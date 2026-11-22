@@ -23,8 +23,9 @@ Every lesson follows the same pattern: **insecure configuration → a Python pol
 | 3 | [Hardened model serving on Kubernetes](kubernetes/) | 23 | A manifest checker: PSS, network isolation, workload identity, GPU pools | K8S-001 … 017 (17) |
 | 4 | [Secure AI delivery pipelines (CI/CD)](cicd/) | 24 | A GitHub Actions linter, an AI release gate over an AI-BOM and eval evidence, and a deployment approval check | GHA-001 … 011 (11) + GATE-001 … 010 + ENV/APR (11) |
 | 5 | [AI runtime security](runtime-security/) | 24 | A vulnerable vs secure model-serving gateway (auth, model access, limits, vault, redacted logs, spans), a runtime monitor and an AI vulnerability register | L1–L8 + RT-001 … 007 |
+| 6 | [AI-assisted remediation in the PR loop (Checkov + Kiro)](ai-assisted-remediation/) | 24 | A Checkov-like scanner with SARIF, a plan simulator, a PR simulator, unsafe vs guarded AI fixers, and FixGuard: the gate that only lets real AI fixes merge | AIFIX-001 … 008 (8) |
 
-Week mapping from the [36-week plan](../00-program/36-week-plan.md): week 21 = secure AI SDLC and design-time gates (this page + Terraform); week 22 = model/dataset provenance and artifacts (Terraform artifact storage, the AI-BOM in [CI/CD](cicd/), model files in [Docker](docker/)); week 23 = containers, Kubernetes, secrets, network and workload identity; week 24 = CI/CD, adversarial testing gates, deployment approvals, then [runtime security](runtime-security/): secrets, model access control, gateway limits, telemetry, vulnerability management and incident response (Phase 6 gate).
+Week mapping from the [36-week plan](../00-program/36-week-plan.md): week 21 = secure AI SDLC and design-time gates (this page + Terraform); week 22 = model/dataset provenance and artifacts (Terraform artifact storage, the AI-BOM in [CI/CD](cicd/), model files in [Docker](docker/)); week 23 = containers, Kubernetes, secrets, network and workload identity; week 24 = CI/CD, adversarial testing gates, deployment approvals, then [runtime security](runtime-security/): secrets, model access control, gateway limits, telemetry, vulnerability management and incident response (Phase 6 gate). [AI-assisted remediation](ai-assisted-remediation/) extends weeks 21–24: what changes when an AI agent fixes the scanner findings on your pull requests.
 
 Run every lab test in the module:
 
@@ -32,7 +33,7 @@ Run every lab test in the module:
 python -m pytest 06-ai-devsecops
 ```
 
-Expected: `173 passed`.
+Expected: `209 passed`.
 
 ## Module architecture
 
@@ -141,13 +142,14 @@ Use the [AI incident playbook template](../00-program/templates/ai-incident-play
 
 ## How the lessons connect
 
-All five labs use the same fictional team, *support-llm*, so the pieces fit together:
+All six labs use the same fictional team, *support-llm*, so the pieces fit together:
 
 1. **Terraform** builds the private platform: model bucket (CMEK, versioning), private model endpoint, private vector DB, and a CI role trusted through OIDC for *one* repo and environment (TF-AI-042).
 2. **Docker** builds the model-server image that runs there. It only accepts safetensors weights (DF-011, `pickle_scan.py`) and runs non-root on a distroless base.
 3. **Kubernetes** runs that image with PSS `restricted`, read-only FS, default-deny egress and workload identity, so the pod reads the model bucket from step 1 without a key (K8S-010).
 4. **CI/CD** ties it together: the release workflow uses the OIDC role from step 1 (GHA-005), scans the model with the Docker lesson's scanner, re-runs the Module 02 prompt-injection suite, and the release gate checks that the eval ran on the exact model digest in the AI-BOM before the signed image is deployed by digest.
 5. **Runtime security** runs in front of the deployed model: a gateway that authenticates each team's key, allows only entitled deployments, enforces token limits, reads the provider key from a vault at call time, and emits redacted spans that a monitor turns into alerts. Advisories for the components in the AI-BOM land in a vulnerability register with SLAs.
+6. **AI-assisted remediation** closes the loop on the pull request: when CI's Checkov findings on the team's Terraform are handed to an AI agent (Kiro, Copilot, Amazon Q), FixGuard, a plan check and CODEOWNERS make sure the agent fixed them rather than suppressing them, deleting resources, widening IAM (TF-AI-040 again) or replacing the live database.
 
 The same rule shows up at several layers on purpose: "no static cloud keys" is TF-AI-041, K8S-010 and GHA-005. Defense in depth means a mistake that slips past one checker is caught by the next.
 
@@ -304,7 +306,7 @@ How the roadmap's Phase 6 topics (and the related capstone layers) map to this m
 | Secure AI SDLC | This page ([lifecycle gates](#secure-ai-sdlc-the-lifecycle-gates)), [CI/CD §2.1](cicd/) |
 | Model and dataset supply chain | [CI/CD §2.3–2.4](cicd/) (AI-BOM), [Docker](docker/) (model files) |
 | Artifact integrity and provenance | [CI/CD](cicd/) GATE-001/007, SLSA, cosign; [Docker](docker/) digests |
-| AI CI/CD security | [CI/CD](cicd/) GHA-001 … 011, release gate |
+| AI CI/CD security | [CI/CD](cicd/) GHA-001 … 011, release gate; AI agents fixing findings in the PR loop: [AI-assisted remediation](ai-assisted-remediation/) AIFIX-001 … 008 |
 | Container and K8s security for AI | [Docker](docker/), [Kubernetes](kubernetes/) |
 | Secrets management | [Runtime security §2.2](runtime-security/) (vault, rotation, never in prompts or logs); GHA-005, DF-004, K8S-009/010, TF-AI-041 |
 | API gateway and rate limiting | [Runtime security §2.4](runtime-security/); full LLM gateway architecture in [Module 09](../09-enterprise-architecture/) |

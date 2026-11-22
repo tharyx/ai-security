@@ -1,0 +1,4 @@
+# Last matching pattern wins (GitHub semantics).
+*               @maria-lead @sam-dba
+/.github/       @sec-lead
+/.checkov.yaml  @sec-lead

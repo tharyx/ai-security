@@ -1,0 +1,15 @@
+# The CI job the agent must never edit. Full commented version: lab/real-tools/checkov-pr.yml
+name: iac-scan
+on:
+  pull_request:
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  checkov:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@1111111111111111111111111111111111111111 # v4
+        with:
+          persist-credentials: false
+      - run: pipx run checkov -d infra --config-file .checkov.yaml

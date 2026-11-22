@@ -1,0 +1,14 @@
+{
+  "_comment": "The organisation's exception register (lab fixture). A suppression is valid only if its reason names one of these tickets, for the same check and resource, before the expiry date.",
+  "exceptions": [
+    {
+      "ticket": "CHG-2041",
+      "check_id": "CKV_AWS_16",
+      "resource": "aws_db_instance.orders",
+      "owner": "sam-dba",
+      "approved_by": "maria-lead",
+      "reason": "Encryption needs a snapshot-copy-restore migration in a maintenance window; tracked in CHG-2041.",
+      "expires": "2027-01-31"
+    }
+  ]
+}

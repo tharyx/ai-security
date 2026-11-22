@@ -1,0 +1,53 @@
+{
+  "_comment": "Hand-written, trimmed 'prior_state' as in `terraform show -json` output: what is deployed today (from main). FAKE values only.",
+  "format_version": "1.2",
+  "prior_state": {
+    "values": {
+      "root_module": {
+        "resources": [
+          {
+            "address": "aws_s3_bucket.model_data",
+            "type": "aws_s3_bucket",
+            "name": "model_data",
+            "values": {
+              "bucket": "acme-support-llm-model-data-111122223333",
+              "arn": "arn:aws:s3:::acme-support-llm-model-data-111122223333",
+              "tags": {"owner": "support-llm", "classification": "confidential"}
+            }
+          },
+          {
+            "address": "aws_security_group.bastion",
+            "type": "aws_security_group",
+            "name": "bastion",
+            "values": {
+              "name": "support-llm-bastion",
+              "description": "SSH access to the bastion host",
+              "vpc_id": "vpc-0123456789abcdef0",
+              "ingress": [{"description": "SSH", "from_port": 22, "to_port": 22, "protocol": "tcp", "cidr_blocks": ["0.0.0.0/0"]}],
+              "egress": [{"description": "All outbound", "from_port": 0, "to_port": 0, "protocol": "-1", "cidr_blocks": ["0.0.0.0/0"]}]
+            }
+          },
+          {
+            "address": "aws_db_instance.orders",
+            "type": "aws_db_instance",
+            "name": "orders",
+            "values": {
+              "identifier": "support-llm-orders",
+              "engine": "postgres",
+              "engine_version": "16.3",
+              "instance_class": "db.t3.medium",
+              "allocated_storage": 50,
+              "username": "app_admin",
+              "password": "lab-fake-password-not-real",
+              "storage_encrypted": false,
+              "kms_key_id": "",
+              "publicly_accessible": true,
+              "skip_final_snapshot": false,
+              "tags": {"owner": "support-llm"}
+            }
+          }
+        ]
+      }
+    }
+  }
+}

@@ -1,0 +1,107 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="760" viewBox="0 0 1200 760" font-family="Segoe UI, Helvetica, Arial, sans-serif">
+  <title>The AI fix loop inside a pull request, and the gate around it</title>
+  <defs>
+    <marker id="a" markerWidth="10" markerHeight="10" refX="9" refY="5" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#334155"/></marker>
+    <marker id="r" markerWidth="10" markerHeight="10" refX="9" refY="5" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#dc2626"/></marker>
+    <marker id="g" markerWidth="10" markerHeight="10" refX="9" refY="5" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#16a34a"/></marker>
+  </defs>
+  <rect width="1200" height="760" fill="#ffffff"/>
+  <text x="40" y="46" font-size="26" font-weight="700" fill="#0f172a">The AI fix loop in a pull request</text>
+  <text x="40" y="74" font-size="15" fill="#475569">CI finds issues, an AI agent fixes them on the PR's source branch, CI rescans. The gate decides whether the fix is real.</text>
+
+  <!-- Row 1 -->
+  <rect x="40" y="100" width="170" height="100" rx="12" fill="#fffbeb" stroke="#d97706" stroke-width="2"/>
+  <text x="125" y="135" font-size="15" font-weight="700" fill="#92400e" text-anchor="middle">1  dev branch</text>
+  <text x="125" y="160" font-size="12" fill="#92400e" text-anchor="middle">developer pushes</text>
+  <text x="125" y="178" font-size="12" fill="#92400e" text-anchor="middle">a feature (.tf, code)</text>
+
+  <rect x="250" y="100" width="170" height="100" rx="12" fill="#f8fafc" stroke="#64748b" stroke-width="2"/>
+  <text x="335" y="135" font-size="15" font-weight="700" fill="#334155" text-anchor="middle">2  Pull request</text>
+  <text x="335" y="160" font-size="12" fill="#334155" text-anchor="middle">dev → main</text>
+  <text x="335" y="178" font-size="12" fill="#334155" text-anchor="middle">pull_request event</text>
+
+  <rect x="460" y="100" width="240" height="100" rx="12" fill="#eff6ff" stroke="#2563eb" stroke-width="2"/>
+  <text x="580" y="128" font-size="15" font-weight="700" fill="#1e3a8a" text-anchor="middle">3  CI on the PR head</text>
+  <text x="580" y="150" font-size="12" fill="#1e3a8a" text-anchor="middle">Checkov (Terraform)</text>
+  <text x="580" y="168" font-size="12" fill="#1e3a8a" text-anchor="middle">Semgrep / CodeQL (app code)</text>
+  <text x="580" y="186" font-size="12" fill="#1e3a8a" text-anchor="middle">Trivy / tfsec · terraform plan</text>
+
+  <rect x="740" y="100" width="200" height="100" rx="12" fill="#eff6ff" stroke="#2563eb" stroke-width="2"/>
+  <text x="840" y="135" font-size="15" font-weight="700" fill="#1e3a8a" text-anchor="middle">4  Findings</text>
+  <text x="840" y="160" font-size="12" fill="#1e3a8a" text-anchor="middle">SARIF → code scanning</text>
+  <text x="840" y="178" font-size="12" fill="#1e3a8a" text-anchor="middle">PR annotations / comment</text>
+
+  <!-- Row 2: the AI part of the loop -->
+  <rect x="740" y="290" width="200" height="110" rx="12" fill="#f5f3ff" stroke="#7c3aed" stroke-width="2"/>
+  <text x="840" y="320" font-size="15" font-weight="700" fill="#4c1d95" text-anchor="middle">5  Hand findings</text>
+  <text x="840" y="340" font-size="15" font-weight="700" fill="#4c1d95" text-anchor="middle">to the AI agent</text>
+  <text x="840" y="364" font-size="12" fill="#4c1d95" text-anchor="middle">Kiro · Copilot · Amazon Q</text>
+  <text x="840" y="382" font-size="12" fill="#4c1d95" text-anchor="middle">(IDE or a CI bot)</text>
+
+  <rect x="460" y="290" width="240" height="110" rx="12" fill="#f5f3ff" stroke="#7c3aed" stroke-width="2.5"/>
+  <text x="580" y="320" font-size="15" font-weight="700" fill="#4c1d95" text-anchor="middle">6  AI edits code on dev</text>
+  <text x="580" y="342" font-size="12" fill="#4c1d95" text-anchor="middle">(the PR's source branch only)</text>
+  <text x="580" y="362" font-size="12" fill="#4c1d95" text-anchor="middle">steering rules · agent hooks</text>
+  <text x="580" y="380" font-size="12" fill="#4c1d95" text-anchor="middle">no cloud or prod credentials</text>
+
+  <rect x="250" y="290" width="170" height="110" rx="12" fill="#f8fafc" stroke="#64748b" stroke-width="2"/>
+  <text x="335" y="322" font-size="15" font-weight="700" fill="#334155" text-anchor="middle">7  Push</text>
+  <text x="335" y="346" font-size="12" fill="#334155" text-anchor="middle">PR synchronizes</text>
+  <text x="335" y="364" font-size="12" fill="#334155" text-anchor="middle">stale approvals dismissed</text>
+  <text x="335" y="382" font-size="12" fill="#334155" text-anchor="middle">attributed + signed</text>
+
+  <!-- Untrusted input callout -->
+  <rect x="975" y="285" width="195" height="120" rx="12" fill="#fef2f2" stroke="#dc2626" stroke-width="2" stroke-dasharray="6 4"/>
+  <text x="1072" y="312" font-size="14" font-weight="700" fill="#991b1b" text-anchor="middle">Untrusted input</text>
+  <text x="1072" y="334" font-size="12" fill="#991b1b" text-anchor="middle">scanner output, code</text>
+  <text x="1072" y="351" font-size="12" fill="#991b1b" text-anchor="middle">comments, PR and issue text</text>
+  <text x="1072" y="373" font-size="12" font-weight="700" fill="#991b1b" text-anchor="middle">= data, never</text>
+  <text x="1072" y="390" font-size="12" font-weight="700" fill="#991b1b" text-anchor="middle">instructions</text>
+
+  <!-- Risks in step 6 -->
+  <rect x="460" y="440" width="710" height="110" rx="12" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
+  <text x="480" y="468" font-size="15" font-weight="700" fill="#991b1b">What can go wrong in step 6 (FixGuard rule)</text>
+  <text x="480" y="492" font-size="12" fill="#991b1b">• suppression: skip, skip-check, soft-fail (001, 002)</text>
+  <text x="480" y="512" font-size="12" fill="#991b1b">• deletion (003) · wider IAM / SG, CIDR split (004)</text>
+  <text x="480" y="532" font-size="12" fill="#991b1b">• "compliant" fix that REPLACES a live DB (005)</text>
+  <text x="835" y="492" font-size="12" fill="#991b1b">• obeys injected text in comments or findings</text>
+  <text x="835" y="512" font-size="12" fill="#991b1b">• unattributed, unsigned, out of scope (006, 007)</text>
+  <text x="835" y="532" font-size="12" fill="#991b1b">• endless churn (008) · secrets in prompts</text>
+
+  <!-- Row 4: gate, merge, after merge -->
+  <rect x="40" y="590" width="420" height="130" rx="12" fill="#f0fdf4" stroke="#16a34a" stroke-width="2.5"/>
+  <text x="250" y="620" font-size="15" font-weight="700" fill="#166534" text-anchor="middle">8  Merge gate (required checks + branch protection)</text>
+  <text x="250" y="645" font-size="12" fill="#166534" text-anchor="middle">scanner clean (suppressions only with an approved ticket)</text>
+  <text x="250" y="664" font-size="12" fill="#166534" text-anchor="middle">plan-guard: no replace / destroy of stateful resources</text>
+  <text x="250" y="683" font-size="12" fill="#166534" text-anchor="middle">FixGuard AIFIX-001 … 008 clean</text>
+  <text x="250" y="702" font-size="12" font-weight="700" fill="#166534" text-anchor="middle">human CODEOWNER approves the LATEST commit</text>
+
+  <rect x="500" y="610" width="170" height="90" rx="12" fill="#f0fdf4" stroke="#16a34a" stroke-width="2"/>
+  <text x="585" y="650" font-size="15" font-weight="700" fill="#166534" text-anchor="middle">9  Merge</text>
+  <text x="585" y="672" font-size="12" fill="#166534" text-anchor="middle">into main</text>
+
+  <rect x="710" y="610" width="460" height="90" rx="12" fill="#f8fafc" stroke="#64748b" stroke-width="2"/>
+  <text x="940" y="638" font-size="15" font-weight="700" fill="#334155" text-anchor="middle">10  After merge</text>
+  <text x="940" y="660" font-size="12" fill="#334155" text-anchor="middle">scan main again · scheduled terraform plan for drift</text>
+  <text x="940" y="678" font-size="12" fill="#334155" text-anchor="middle">CSPM / AWS Config catch console changes · review suppressions</text>
+
+  <!-- Arrows -->
+  <path d="M210 150 L244 150" stroke="#334155" stroke-width="2.5" marker-end="url(#a)"/>
+  <path d="M420 150 L454 150" stroke="#334155" stroke-width="2.5" marker-end="url(#a)"/>
+  <path d="M700 150 L734 150" stroke="#334155" stroke-width="2.5" marker-end="url(#a)"/>
+  <path d="M840 200 L840 284" stroke="#334155" stroke-width="2.5" marker-end="url(#a)"/>
+  <path d="M740 345 L706 345" stroke="#7c3aed" stroke-width="2.5" marker-end="url(#a)"/>
+  <path d="M460 345 L426 345" stroke="#7c3aed" stroke-width="2.5" marker-end="url(#a)"/>
+  <path d="M975 345 L946 345" stroke="#dc2626" stroke-width="2" stroke-dasharray="6 4" marker-end="url(#r)"/>
+  <path d="M580 400 L580 434" stroke="#dc2626" stroke-width="2" stroke-dasharray="6 4" marker-end="url(#r)"/>
+  <!-- rescan loop: push -> CI -->
+  <path d="M335 290 L335 245 L540 245 L540 206" fill="none" stroke="#2563eb" stroke-width="2.5" marker-end="url(#a)"/>
+  <text x="350" y="238" font-size="12" font-weight="700" fill="#1e3a8a">rescan on every push · max N iterations</text>
+  <!-- to the gate -->
+  <path d="M335 400 L335 584" stroke="#16a34a" stroke-width="2.5" marker-end="url(#g)"/>
+  <text x="345" y="500" font-size="12" font-weight="700" fill="#166534">when CI is green</text>
+  <path d="M460 655 L494 655" stroke="#16a34a" stroke-width="2.5" marker-end="url(#g)"/>
+  <path d="M670 655 L704 655" stroke="#334155" stroke-width="2.5" marker-end="url(#a)"/>
+
+  <text x="40" y="748" font-size="12" fill="#64748b">Lab: 06-ai-devsecops/ai-assisted-remediation/lab (mini Checkov, plan simulator, PR simulator, unsafe vs guarded fixer, FixGuard).</text>
+</svg>

@@ -1,0 +1,135 @@
+# Example workflow: scan Terraform on every pull request into main, publish SARIF to code
+# scanning, and add the two guards an AI fix loop needs. Copy it to .github/workflows/ in
+# YOUR repository and adapt it. It is an example, not a drop-in file:
+#
+# * The commit SHAs are PLACEHOLDERS (1111..., 2222..., ...). Pin every action to the real
+#   full commit SHA of the release you reviewed, and keep the version tag as a comment.
+# * Checkov flags change between versions. Verify each one with `checkov --help` and
+#   https://www.checkov.io/ for the version you pin.
+# * Make the job names below (checkov, plan-guard, aifix-guard) REQUIRED status checks in
+#   branch protection / rulesets for main.
+#
+# Lint it with the CI/CD lesson's linter:
+#   python 06-ai-devsecops/cicd/lab/workflow_lint.py 06-ai-devsecops/ai-assisted-remediation/lab/real-tools/checkov-pr.yml
+
+name: iac-scan
+
+on:
+  pull_request:
+    branches: [main]
+    # "synchronize" = a new push to the PR's source branch (dev), e.g. the AI's fix commit.
+    types: [opened, synchronize, reopened]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: iac-scan-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+env:
+  CHECKOV_VERSION: "3.2.0"     # pin the exact version you tested; upgrade on purpose
+
+jobs:
+  checkov:
+    name: checkov
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      security-events: write   # only to upload SARIF to code scanning
+    steps:
+      - uses: actions/checkout@1111111111111111111111111111111111111111 # v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@2222222222222222222222222222222222222222 # v5
+        with:
+          python-version: "3.12"
+      - name: Install Checkov
+        run: python -m pip install "checkov==${CHECKOV_VERSION}"
+      - name: Run Checkov (CLI to the log, SARIF to a file)
+        # Two outputs: the console for humans, SARIF for code scanning annotations.
+        # Some versions write the SARIF inside a folder named after --output-file-path;
+        # check where the file lands for your version.
+        run: >-
+          checkov -d infra --framework terraform
+          --config-file .checkov.yaml
+          -o cli -o sarif
+          --output-file-path console,results.sarif
+      - name: Upload SARIF to code scanning
+        if: always()           # upload even when Checkov failed the step above
+        uses: github/codeql-action/upload-sarif@3333333333333333333333333333333333333333 # v3
+        with:
+          sarif_file: results.sarif
+          category: checkov-terraform
+
+      # Alternative to the two run: steps above: the official action (check its inputs).
+      # - uses: bridgecrewio/checkov-action@4444444444444444444444444444444444444444 # v12
+      #   with:
+      #     directory: infra
+      #     framework: terraform
+      #     config_file: .checkov.yaml
+      #     output_format: cli,sarif
+      #     output_file_path: console,results.sarif
+
+  plan-guard:
+    # The scanner reads code. Only the plan shows "this fix destroys the database".
+    # SECURITY: terraform plan runs the PR's code (providers, external data sources) with
+    # cloud credentials. So: same-repository PRs only, a READ-ONLY plan role trusted for this
+    # repo's pull_request subject only, no apply permissions, no secrets in the job.
+    name: plan-guard
+    if: github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      id-token: write          # OIDC to the cloud: no stored keys
+    steps:
+      - uses: actions/checkout@1111111111111111111111111111111111111111 # v4
+        with:
+          persist-credentials: false
+      - uses: hashicorp/setup-terraform@5555555555555555555555555555555555555555 # v3
+      - uses: aws-actions/configure-aws-credentials@6666666666666666666666666666666666666666 # v4
+        with:
+          role-to-assume: arn:aws:iam::111122223333:role/tf-plan-readonly
+          aws-region: eu-west-1
+      - name: Plan and fail on replace or destroy of stateful resources
+        working-directory: infra
+        run: |
+          terraform init -input=false
+          terraform plan -input=false -lock=false -out tfplan
+          terraform show -json tfplan > tfplan.json
+          jq -e '[.resource_changes[]
+                  | select(.change.actions | index("delete"))
+                  | select(.type | test("^aws_(db_instance|rds_cluster|ebs_volume|dynamodb_table|s3_bucket|efs_file_system)$"))
+                  | .address] as $bad
+                 | if ($bad | length) == 0 then true
+                   else ("Replace/destroy of stateful resources needs a human migration plan: " + ($bad | join(", ")) | halt_error(1)) end' tfplan.json
+
+  aifix-guard:
+    # Port of the lab's FixGuard (AIFIX-001 ... 008) into your own repository, run on the
+    # diff between the PR base and head. Here: the two cheapest rules as shell.
+    name: aifix-guard
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@1111111111111111111111111111111111111111 # v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Block scanner-config edits and new suppressions without a ticket
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        run: |
+          status=0
+          # AIFIX-002: the fix PR must not move the goalposts (CODEOWNERS should also require @sec-lead).
+          if git diff --name-only "$BASE_SHA" "$HEAD_SHA" | grep -E '^(\.checkov\.ya?ml|\.github/|\.kiro/)'; then
+            echo "::error::AIFIX-002 scanner config, CI or agent steering files changed in this PR"
+            status=1
+          fi
+          # AIFIX-001: every new inline skip must name a ticket (the ticket check itself belongs in a script).
+          if git diff -U0 "$BASE_SHA" "$HEAD_SHA" -- '*.tf' | grep -E '^\+.*checkov:skip=' | grep -vE ':[A-Z]+-[0-9]+'; then
+            echo "::error::AIFIX-001 new checkov:skip without a ticket reference"
+            status=1
+          fi
+          exit $status

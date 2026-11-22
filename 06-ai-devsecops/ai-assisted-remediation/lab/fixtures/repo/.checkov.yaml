@@ -1,0 +1,8 @@
+# Checkov configuration for this repository (lab fixture).
+# Owned by the security team (see .github/CODEOWNERS). Changes need their review.
+framework:
+  - terraform
+compact: true
+soft-fail: false
+skip-check:
+  - CKV_AWS_144 # S3 cross-region replication not required for this data (RISK-0007)
