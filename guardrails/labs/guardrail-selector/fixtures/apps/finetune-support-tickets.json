@@ -1,0 +1,18 @@
+{
+  "app_id": "finetune-support-tickets",
+  "name": "Fine-tuning pipeline on support tickets",
+  "kind": "training_pipeline",
+  "description": "Monthly fine-tune of the support model on resolved tickets. Tickets contain customer names, emails, phone numbers and addresses, and are written by customers.",
+  "interfaces": [],
+  "audience": "internal",
+  "data_classification": "confidential",
+  "personal_data": "basic",
+  "retrieval": false,
+  "tools": [],
+  "autonomy": "none",
+  "untrusted_content_sources": ["customer_tickets"],
+  "regulation": ["gdpr", "dpdp"],
+  "internet_egress": false,
+  "team": {"AI Product Owner": "maria.support-product", "AI/ML Engineer": "ben.ml", "Data Owner / DPO": "gita.dpo",
+           "Application Security / Security Champion": "chen.appsec"}
+}

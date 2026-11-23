@@ -1,0 +1,33 @@
+{
+  "schema": "guardrail-policy/v1",
+  "app_id": "customer-support-refunds",
+  "app_name": "Customer support bot with refunds",
+  "owner": {"role": "AI Product Owner", "name": "maria.support-product"},
+  "risk_tier": 3,
+  "risk_score": 12,
+  "use_cases": ["agent_write_tools", "customer_chatbot", "rag_confidential", "regulated_personal_data", "untrusted_content_batch"],
+  "catalog_version": "1.0.0",
+  "generated_by": "guardrails/labs/guardrail-selector/selector.py (trimmed to the seven rules this lab simulates; params added by the owners)",
+  "rollout_criteria": {"min_events": 20, "max_fp_rate": 0.05, "max_p95_ms": 150, "min_detection_rate": 0.8},
+  "rules": [
+    {"id": "GR-IN-001", "requirement": "required", "scope": "app", "mode": "block", "rollout_stage": "shadow", "fail_mode": "closed",
+     "owner_role": "AI/ML Engineer", "owner": "ben.ml", "approver_role": "Application Security / Security Champion", "approver": "chen.appsec",
+     "params": {"threshold": 1}},
+    {"id": "GR-RAG-001", "requirement": "required", "scope": "app", "mode": "block", "rollout_stage": "enforce", "fail_mode": "closed",
+     "owner_role": "AI/ML Engineer", "owner": "ben.ml", "approver_role": "Data Owner / DPO", "approver": "gita.dpo", "params": {}},
+    {"id": "GR-OUT-001", "requirement": "required", "scope": "app", "mode": "redact", "rollout_stage": "enforce", "fail_mode": "closed",
+     "owner_role": "Data Owner / DPO", "owner": "gita.dpo", "approver_role": "Legal & Compliance", "approver": "kai.legal", "params": {}},
+    {"id": "GR-AGT-002", "requirement": "required", "scope": "app", "mode": "escalate", "rollout_stage": "enforce", "fail_mode": "closed",
+     "owner_role": "AI Product Owner", "owner": "maria.support-product", "approver_role": "Risk Owner / CISO", "approver": "dev.ciso",
+     "params": {"high_impact_tools": ["issue_refund"], "amount_threshold": 200}},
+    {"id": "GR-PIPE-003", "requirement": "required", "scope": "baseline", "mode": "block", "rollout_stage": "enforce", "fail_mode": "closed",
+     "owner_role": "Application Security / Security Champion", "owner": "chen.appsec", "approver_role": "Security Architect", "approver": "hiro.architect", "params": {}},
+    {"id": "GR-PIPE-005", "requirement": "required", "scope": "baseline", "mode": "block", "rollout_stage": "enforce", "fail_mode": "closed",
+     "owner_role": "Cloud Security Engineer", "owner": "ines.cloudsec", "approver_role": "Security Architect", "approver": "hiro.architect", "params": {}},
+    {"id": "GR-OPS-003", "requirement": "required", "scope": "baseline", "mode": "escalate", "rollout_stage": "enforce", "fail_mode": "open",
+     "owner_role": "Platform / DevOps Engineer", "owner": "farid.platform", "approver_role": "AI Product Owner", "approver": "maria.support-product",
+     "params": {"spike_factor": 3}}
+  ],
+  "owner_gaps": [],
+  "exceptions": []
+}

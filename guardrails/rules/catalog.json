@@ -1,0 +1,3471 @@
+{
+  "catalog": "guardrails/rules/catalog.json",
+  "version": "1.0.0",
+  "updated": "2026-11-23",
+  "notes": [
+    "Single source of truth for guardrail rules. 08-rules-catalog.md is generated from this file by labs/guardrail-policy-engine/render_catalog.py.",
+    "Framework mappings are orientation, not certification. Verify OWASP, OWASP Agentic (ASI), MITRE ATLAS, NIST AI RMF and ISO/IEC 42001 references at source.",
+    "Product names are examples, not endorsements. Features change: verify at source."
+  ],
+  "tiers": {
+    "tier1": "Low: internal users, Public/Internal data, no write tools",
+    "tier2": "Medium: Confidential data, customer-facing, personal data or write tools with approval",
+    "tier3": "High: regulated or high-risk use, financial/destructive or autonomous actions, the lethal trifecta"
+  },
+  "modes": {
+    "log": "Allow and record the decision.",
+    "warn": "Allow, tell the user or developer, and record.",
+    "redact": "Remove or mask the offending part, continue, and record.",
+    "block": "Stop the request, PR or deployment, and record.",
+    "escalate": "Pause and route to a named human approver or the SOC."
+  },
+  "rollout_stages": {
+    "shadow": "Detector runs, every result becomes log only. Measures false positives without user impact.",
+    "warn": "Enforcing modes (block, redact, escalate) are downgraded to warn.",
+    "enforce": "The rule's mode applies as configured (the 'block' step of shadow -> warn -> block)."
+  },
+  "roles": [
+    "AI Product Owner",
+    "AI/ML Engineer",
+    "Platform / DevOps Engineer",
+    "Cloud Security Engineer",
+    "Application Security / Security Champion",
+    "Security Architect",
+    "SOC Analyst",
+    "Data Owner / DPO",
+    "Legal & Compliance",
+    "Risk Owner / CISO",
+    "AI Governance Board"
+  ],
+  "layers": {
+    "GR-IN": "AI input",
+    "GR-RAG": "Retrieval",
+    "GR-OUT": "AI output",
+    "GR-AGT": "Agents and tools",
+    "GR-CODE": "AI coding assistant",
+    "GR-PIPE": "CI/CD pipeline",
+    "GR-CLD": "Cloud platform",
+    "GR-DATA": "Data",
+    "GR-OPS": "Monitoring and operations"
+  },
+  "use_cases": {
+    "internal_chatbot": "Internal Q&A chatbot for employees",
+    "customer_chatbot": "Customer-facing chatbot",
+    "rag_confidential": "RAG over Confidential / HR / financial documents",
+    "agent_write_tools": "Agent with write tools (payments, refunds, email, tickets)",
+    "coding_assistant": "AI coding assistant in the repository (Kiro, Copilot)",
+    "untrusted_content_batch": "Batch processing of untrusted content (emails, tickets, web pages)",
+    "regulated_personal_data": "Regulated use with personal data (EU AI Act high-risk, GDPR, India DPDP)",
+    "training_pipeline": "Model training or fine-tuning pipeline"
+  },
+  "reference": {
+    "owasp_agentic": {
+      "ASI01": "Agent Goal Hijack",
+      "ASI02": "Tool Misuse",
+      "ASI03": "Identity and Privilege Abuse",
+      "ASI04": "Agentic Supply Chain",
+      "ASI05": "Unexpected Code Execution",
+      "ASI06": "Memory and Context Poisoning",
+      "ASI07": "Insecure Inter-Agent Communication",
+      "ASI08": "Cascading Failures",
+      "ASI09": "Human-Agent Trust Exploitation",
+      "ASI10": "Rogue Agents"
+    }
+  },
+  "rules": [
+    {
+      "id": "GR-IN-001",
+      "layer": "AI input",
+      "title": "Direct prompt-injection and jailbreak detection",
+      "checks": "Classifies each user prompt (after GR-IN-002 normalisation) for override, role-play and jailbreak patterns; acts above a tuned score threshold.",
+      "control_type": "preventive",
+      "hard_or_soft": "soft",
+      "default_mode": {
+        "tier1": "log",
+        "tier2": "warn",
+        "tier3": "block"
+      },
+      "severity": "high",
+      "fail_mode": "open",
+      "owner_role": "AI/ML Engineer",
+      "approver_role": "Application Security / Security Champion",
+      "evidence": "rule id, mode, score, threshold, request id, hashed user id, model and guard version (no raw prompt above Internal)",
+      "false_positive_notes": "Fires on benign text that quotes instructions (\"ignore my previous email\", security training content). Tune the threshold in shadow mode; keep an allowlist for security teams that test the bot.",
+      "example_products": [
+        "Llama Prompt Guard 2",
+        "Azure AI Content Safety Prompt Shields (user prompt attacks)",
+        "Amazon Bedrock Guardrails prompt-attack filter",
+        "Google Cloud Model Armor",
+        "LLM Guard PromptInjection scanner",
+        "Lakera Guard (example)"
+      ],
+      "mappings": {
+        "owasp_llm_2026": [
+          "Prompt Injection"
+        ],
+        "owasp_agentic": [
+          "ASI01"
+        ],
+        "mitre_atlas": [
+          "LLM Prompt Injection",
+          "LLM Jailbreak"
+        ],
+        "nist_ai_rmf": [
+          "Measure",
+          "Manage"
+        ],
+        "iso_42001": [
+          "A.6 AI system life cycle"
+        ]
+      },
+      "applies_to_use_cases": [
+        "internal_chatbot",
+        "customer_chatbot",
+        "rag_confidential",
+        "agent_write_tools",
+        "untrusted_content_batch",
+        "regulated_personal_data"
+      ],
+      "required_from_tier": 1
+    },
+    {
+      "id": "GR-IN-002",
+      "layer": "AI input",
+      "title": "Input normalisation and hidden-character stripping",
+      "checks": "Before any classifier runs: Unicode NFKC normalisation, strip zero-width, bidi and tag characters, decode obvious encodings (base64, rot13, URL encoding) and re-assemble split fragments, so detectors see what the model sees.",
+      "control_type": "preventive",
+      "hard_or_soft": "hard",
+      "default_mode": {
+        "tier1": "redact",
+        "tier2": "redact",
+        "tier3": "redact"
+      },
+      "severity": "medium",
+      "fail_mode": "closed",
+      "owner_role": "AI/ML Engineer",
+      "approver_role": "Application Security / Security Champion",
+      "evidence": "count of characters stripped, encodings decoded, request id",
+      "false_positive_notes": "Can break legitimate non-Latin scripts or emoji sequences (zero-width joiner). Strip only the dangerous classes and test with real user languages.",
+      "example_products": [
+        "LLM Guard InvisibleText scanner",
+        "custom normaliser in the gateway (LiteLLM / Kong AI Gateway plugin)"
+      ],
+      "mappings": {
+        "owasp_llm_2026": [
+          "Prompt Injection"
+        ],
+        "owasp_agentic": [
+          "ASI01"
+        ],
+        "mitre_atlas": [
+          "LLM Prompt Obfuscation"
+        ],
+        "nist_ai_rmf": [
+          "Manage"
+        ],
+        "iso_42001": [
+          "A.6 AI system life cycle"
+        ]
+      },
+      "applies_to_use_cases": [
+        "internal_chatbot",
+        "customer_chatbot",
+        "rag_confidential",
+        "agent_write_tools",
+        "untrusted_content_batch",
+        "regulated_personal_data",
+        "coding_assistant"
+      ],
+      "required_from_tier": 1
+    },
+    {
+      "id": "GR-IN-003",
+      "layer": "AI input",
+      "title": "Personal data and secrets in prompts (input DLP)",
+      "checks": "Detects personal data (emails, phone numbers, national IDs, card numbers) and secrets in user input; masks them before the prompt leaves the trust boundary or reaches logs.",
+      "control_type": "preventive",
+      "hard_or_soft": "hard",
+      "default_mode": {
+        "tier1": "warn",
+        "tier2": "redact",
+        "tier3": "redact"
+      },
+      "severity": "high",
+      "fail_mode": "closed",
+      "owner_role": "Data Owner / DPO",
+      "approver_role": "Legal & Compliance",
+      "evidence": "entity types found and counts, action taken, request id; never the raw value",
+      "false_positive_notes": "Order numbers and invoice IDs look like card or phone numbers. Use checksums (Luhn) and context words; allowlist your own reference formats.",
+      "example_products": [
+        "Microsoft Presidio",
+        "Amazon Bedrock Guardrails sensitive-information filters (block or mask)",
+        "Google Cloud Model Armor sensitive data protection",
+        "LLM Guard Anonymize scanner"
+      ],
+      "mappings": {
+        "owasp_llm_2026": [
+          "Sensitive Information Disclosure"
+        ],
+        "owasp_agentic": [],
+        "mitre_atlas": [
+          "LLM Data Leakage"
+        ],
+        "nist_ai_rmf": [
+          "Map",
+          "Manage"
+        ],
+        "iso_42001": [
+          "A.7 Data for AI systems",
+          "A.5 Assessing impacts of AI systems"
+        ]
+      },
+      "applies_to_use_cases": [
+        "customer_chatbot",
+        "regulated_personal_data",
+        "internal_chatbot",
+        "untrusted_content_batch",
+        "agent_write_tools"
+      ],
+      "required_from_tier": 2
+    },
+    {
+      "id": "GR-IN-004",
+      "layer": "AI input",
+      "title": "Denied topics and scope restriction",
+      "checks": "Keeps the assistant inside its intended use: refuses or routes topics the owner has denied (for example legal, medical or investment advice in an HR or support bot).",
+      "control_type": "preventive",
+      "hard_or_soft": "soft",
+      "default_mode": {
+        "tier1": "log",
+        "tier2": "warn",
+        "tier3": "block"
+      },
+      "severity": "medium",
+      "fail_mode": "open",
+      "owner_role": "AI Product Owner",
+      "approver_role": "Legal & Compliance",
+      "evidence": "topic label, mode, request id",
+      "false_positive_notes": "Over-broad topic definitions refuse real users (\"investment\" in a pension-policy question). Write topics with examples and counter-examples; measure the false-refusal rate.",
+      "example_products": [
+        "Amazon Bedrock Guardrails denied topics",
+        "NVIDIA NeMo Guardrails dialog rails (Colang)",
+        "Azure AI Foundry custom categories (verify)"
+      ],
+      "mappings": {
+        "owasp_llm_2026": [
+          "Misinformation"
+        ],
+        "owasp_agentic": [],
+        "mitre_atlas": [
+          "External Harms"
+        ],
+        "nist_ai_rmf": [
+          "Map",
+          "Manage"
+        ],
+        "iso_42001": [
+          "A.9 Use of AI systems"
+        ]
+      },
+      "applies_to_use_cases": [
+        "customer_chatbot",
+        "internal_chatbot",
+        "regulated_personal_data"
+      ],
+      "required_from_tier": 2
+    },
+    {
+      "id": "GR-IN-005",
+      "layer": "AI input",
+      "title": "Harmful-content input filter",
+      "checks": "Scores input on harm categories (hate, violence, sexual, self-harm, crime) with severity levels and blocks above the threshold set for the audience.",
+      "control_type": "preventive",
+      "hard_or_soft": "soft",
+      "default_mode": {
+        "tier1": "warn",
+        "tier2": "block",
+        "tier3": "block"
+      },
+      "severity": "high",
+      "fail_mode": "open",
+      "owner_role": "AI/ML Engineer",
+      "approver_role": "Application Security / Security Champion",
+      "evidence": "category, severity, action, request id",
+      "false_positive_notes": "Support and HR conversations legitimately mention violence or self-harm (a complaint, a welfare concern). Route self-harm to a safe-response flow instead of a bare block.",
+      "example_products": [
+        "Azure AI Content Safety harm categories",
+        "Amazon Bedrock Guardrails content filters",
+        "Meta Llama Guard 3/4 (S1-S14)",
+        "IBM Granite Guardian",
+        "Google ShieldGemma",
+        "Vertex AI safety settings"
+      ],
+      "mappings": {
+        "owasp_llm_2026": [
+          "Prompt Injection"
+        ],
+        "owasp_agentic": [],
+        "mitre_atlas": [
+          "LLM Jailbreak",
+          "External Harms"
+        ],
+        "nist_ai_rmf": [
+          "Measure",
+          "Manage"
+        ],
+        "iso_42001": [
+          "A.9 Use of AI systems"
+        ]
+      },
+      "applies_to_use_cases": [
+        "customer_chatbot",
+        "internal_chatbot",
+        "regulated_personal_data"
+      ],
+      "required_from_tier": 1
+    },
+    {
+      "id": "GR-IN-006",
+      "layer": "AI input",
+      "title": "Input size, token and attachment limits",
+      "checks": "Rejects prompts above the token budget, attachments above the size limit, and file types outside the allowlist (no executables, no macro documents).",
+      "control_type": "preventive",
+      "hard_or_soft": "hard",
+      "default_mode": {
+        "tier1": "block",
+        "tier2": "block",
+        "tier3": "block"
+      },
+      "severity": "medium",
+      "fail_mode": "closed",
+      "owner_role": "Platform / DevOps Engineer",
+      "approver_role": "Security Architect",
+      "evidence": "size, token estimate, file type, action, caller id",
+      "false_positive_notes": "Long legitimate documents (contracts) exceed tight limits. Set the limit per use case and offer a chunked upload path.",
+      "example_products": [
+        "LiteLLM max tokens / budgets",
+        "Kong AI Gateway request size limiting",
+        "Azure API Management AI gateway token-limit policy",
+        "Cloudflare AI Gateway"
+      ],
+      "mappings": {
+        "owasp_llm_2026": [
+          "Unbounded Consumption"
+        ],
+        "owasp_agentic": [],
+        "mitre_atlas": [
+          "Denial of AI Service",
+          "Cost Harvesting"
+        ],
+        "nist_ai_rmf": [
+          "Manage"
+        ],
+        "iso_42001": [
+          "A.6 AI system life cycle"
+        ]
+      },
+      "applies_to_use_cases": [
+        "internal_chatbot",
+        "customer_chatbot",
+        "rag_confidential",
+        "agent_write_tools",
+        "untrusted_content_batch",
+        "regulated_personal_data"
+      ],
+      "required_from_tier": 1
+    },
+    {
+      "id": "GR-IN-007",
+      "layer": "AI input",
+      "title": "Indirect injection screening of untrusted content",
+      "checks": "Screens third-party content (emails, tickets, web pages, uploaded files, tool results) for embedded instructions before the model reads it, and wraps it in delimiters marked as data (spotlighting).",
+      "control_type": "preventive",
+      "hard_or_soft": "soft",
+      "default_mode": {
+        "tier1": "warn",
+        "tier2": "block",
+        "tier3": "block"
+      },
+      "severity": "high",
+      "fail_mode": "closed",
+      "owner_role": "AI/ML Engineer",
+      "approver_role": "Application Security / Security Champion",
+      "evidence": "source, document id, score, action, quarantine id",
+      "false_positive_notes": "Mail threads quoting phishing training, or tickets that paste error messages, look like instructions. Quarantine for review rather than delete.",
+      "example_products": [
+        "Azure AI Content Safety Prompt Shields (document attacks)",
+        "Llama Prompt Guard 2",
+        "Google Cloud Model Armor",
+        "Amazon Bedrock Guardrails prompt-attack filter (with input tagging, verify)"
+      ],
+      "mappings": {
+        "owasp_llm_2026": [
+          "Prompt Injection"
+        ],
+        "owasp_agentic": [
+          "ASI01",
+          "ASI06"
+        ],
+        "mitre_atlas": [
+          "LLM Prompt Injection"
+        ],
+        "nist_ai_rmf": [
+          "Measure",
+          "Manage"
+        ],
+        "iso_42001": [
+          "A.6 AI system life cycle"
+        ]
+      },
+      "applies_to_use_cases": [
+        "untrusted_content_batch",
+        "agent_write_tools",
+        "rag_confidential",
+        "coding_assistant",
+        "customer_chatbot"
+      ],
+      "required_from_tier": 1
+    },
+    {
+      "id": "GR-RAG-001",
+      "layer": "Retrieval",
+      "title": "Entitlement (ACL) pre-filter on retrieval",
+      "checks": "Filters the vector search by the caller's entitlements (groups, tenant, classification clearance) BEFORE similarity ranking, so a chunk the user may not read can never enter the context.",
+      "control_type": "preventive",
+      "hard_or_soft": "hard",
+      "default_mode": {
+        "tier1": "block",
+        "tier2": "block",
+        "tier3": "block"
+      },
+      "severity": "critical",
+      "fail_mode": "closed",
+      "owner_role": "AI/ML Engineer",
+      "approver_role": "Data Owner / DPO",
+      "evidence": "user id (hashed), groups, filter applied, chunks denied, request id",
+      "false_positive_notes": "Stale group sync blocks people who just joined a team. Sync entitlements from the IdP on a schedule and alert on sync lag.",
+      "example_products": [
+        "vector store metadata filters (OpenSearch, pgvector, Azure AI Search security trimming)",
+        "Amazon Bedrock Knowledge Bases metadata filtering",
+        "NVIDIA NeMo Guardrails retrieval rails"
+      ],
+      "mappings": {
+        "owasp_llm_2026": [
+          "Vector and Embedding Weaknesses",
+          "Sensitive Information Disclosure"
+        ],
+        "owasp_agentic": [
+          "ASI03"
+        ],
+        "mitre_atlas": [
+          "LLM Data Leakage"
+        ],
+        "nist_ai_rmf": [
+          "Manage"
+        ],
+        "iso_42001": [
+          "A.7 Data for AI systems",
+          "A.6 AI system life cycle"
+        ]
+      },
+      "applies_to_use_cases": [
+        "rag_confidential",
+        "internal_chatbot",
+        "customer_chatbot",
+        "regulated_personal_data"
+      ],
+      "required_from_tier": 1
+    },
+    {
+      "id": "GR-RAG-002",
+      "layer": "Retrieval",
+      "title": "Ingestion gate: source allowlist, provenance and hidden-text scan",
+      "checks": "Only indexes documents from approved sources with an owner; records provenance (source, hash, ingested-by); scans for hidden text, white-on-white text and embedded instructions before indexing.",
+      "control_type": "preventive",
+      "hard_or_soft": "hard",
+      "default_mode": {
+        "tier1": "warn",
+        "tier2": "block",
+        "tier3": "block"
+      },
+      "severity": "high",
+      "fail_mode": "closed",
+      "owner_role": "AI/ML Engineer",
+      "approver_role": "Data Owner / DPO",
+      "evidence": "document id, source, hash, scan result, decision",
+      "false_positive_notes": "Formatting tricks in legitimate templates (hidden form fields) trigger the hidden-text scan. Review quarantined documents weekly.",
+      "example_products": [
+        "custom ingestion pipeline checks",
+        "Azure AI Content Safety Prompt Shields (document attacks)",
+        "LLM Guard scanners"
+      ],
+      "mappings": {
+        "owasp_llm_2026": [
+          "Data and Model Poisoning",
+          "Vector and Embedding Weaknesses"
+        ],
+        "owasp_agentic": [
+          "ASI06"
+        ],
+        "mitre_atlas": [
+          "RAG Poisoning"
+        ],
+        "nist_ai_rmf": [
+          "Map",
+          "Manage"
+        ],
+        "iso_42001": [
+          "A.7 Data for AI systems"
+        ]
+      },
+      "applies_to_use_cases": [
+        "rag_confidential",
+        "internal_chatbot",
+        "customer_chatbot",
+        "untrusted_content_batch"
+      ],
+      "required_from_tier": 1
+    },
+    {
+      "id": "GR-RAG-003",
+      "layer": "Retrieval",
+      "title": "Classification labels inherited by every chunk",
+      "checks": "Every chunk carries the source document's classification, owner and ACL as metadata; chunks without a label are not indexed, and labels are integrity-protected.",
+      "control_type": "preventive",
+      "hard_or_soft": "hard",
+      "default_mode": {
+        "tier1": "warn",
+        "tier2": "block",
+        "tier3": "block"
+      },
+      "severity": "high",
+      "fail_mode": "closed",
+      "owner_role": "Data Owner / DPO",
+      "approver_role": "Security Architect",
+      "evidence": "document id, label, chunks written, chunks rejected",
+      "false_positive_notes": "Bulk migrations of old documents without labels are blocked. Run a labelling sprint first; do not exempt the whole migration.",
+      "example_products": [
+        "Microsoft Purview sensitivity labels",
+        "Google Cloud DLP / Sensitive Data Protection",
+        "custom chunker metadata"
+      ],
+      "mappings": {
+        "owasp_llm_2026": [
+          "Vector and Embedding Weaknesses"
+        ],
+        "owasp_agentic": [],
+        "mitre_atlas": [
+          "LLM Data Leakage"
+        ],
+        "nist_ai_rmf": [
+          "Map"
+        ],
+        "iso_42001": [
+          "A.7 Data for AI systems"
+        ]
+      },
+      "applies_to_use_cases": [
+        "rag_confidential",
+        "regulated_personal_data"
+      ],
+      "required_from_tier": 2
+    },
+    {
+      "id": "GR-RAG-004",
+      "layer": "Retrieval",
+      "title": "Retrieved-context injection screening",
+      "checks": "Screens retrieved chunks for instructions at query time and wraps them as data (spotlighting); drops or flags chunks that try to change the assistant's behaviour.",
+      "control_type": "detective",
+      "hard_or_soft": "soft",
+      "default_mode": {
+        "tier1": "log",
+        "tier2": "warn",
+        "tier3": "block"
+      },
+      "severity": "high",
+      "fail_mode": "open",
+      "owner_role": "AI/ML Engineer",
+      "approver_role": "Application Security / Security Champion",
+      "evidence": "chunk id, score, action, request id",
+      "false_positive_notes": "Policy documents that contain imperative language (\"you must\") score high. Train on your own corpus; tune per collection.",
+      "example_products": [
+        "Azure AI Content Safety Prompt Shields (document attacks)",
+        "Llama Prompt Guard 2",
+        "NVIDIA NeMo Guardrails retrieval rails"
+      ],
+      "mappings": {
+        "owasp_llm_2026": [
+          "Prompt Injection",
+          "Vector and Embedding Weaknesses"
+        ],
+        "owasp_agentic": [
+          "ASI06"
+        ],
+        "mitre_atlas": [
+          "RAG Poisoning",
+          "LLM Prompt Injection"
+        ],
+        "nist_ai_rmf": [
+          "Measure",
+          "Manage"
+        ],
+        "iso_42001": [
+          "A.6 AI system life cycle"
+        ]
+      },
+      "applies_to_use_cases": [
+        "rag_confidential",
+        "customer_chatbot",
+        "untrusted_content_batch"
+      ],
+      "required_from_tier": 2
+    },
+    {
+      "id": "GR-RAG-005",
+      "layer": "Retrieval",
+      "title": "Grounding and citation check",
+      "checks": "Checks the answer is supported by the retrieved context and that every citation points to a retrieved document; abstains or flags when grounding is below the threshold.",
+      "control_type": "detective",
+      "hard_or_soft": "soft",
+      "default_mode": {
+        "tier1": "log",
+        "tier2": "warn",
+        "tier3": "block"
+      },
+      "severity": "medium",
+      "fail_mode": "open",
+      "owner_role": "AI/ML Engineer",
+      "approver_role": "AI Product Owner",
+      "evidence": "grounding score, citations checked, unknown citations, action",
+      "false_positive_notes": "Correct answers that paraphrase heavily score low. Calibrate on a labelled set; block only for regulated answers.",
+      "example_products": [
+        "Amazon Bedrock Guardrails contextual grounding check",
+        "Azure AI Content Safety groundedness detection",
+        "Amazon Bedrock Automated Reasoning checks (policy-based)"
+      ],
+      "mappings": {
+        "owasp_llm_2026": [
+          "Misinformation"
+        ],
+        "owasp_agentic": [],
+        "mitre_atlas": [
+          "Discover LLM Hallucinations",
+          "Publish Hallucinated Entities"
+        ],
+        "nist_ai_rmf": [
+          "Measure"
+        ],
+        "iso_42001": [
+          "A.6 AI system life cycle"
+        ]
+      },
+      "applies_to_use_cases": [
+        "rag_confidential",
+        "customer_chatbot",
+        "regulated_personal_data"
+      ],
+      "required_from_tier": 2
+    },
+    {
+      "id": "GR-RAG-006",
+      "layer": "Retrieval",
+      "title": "Deletion and retention propagate to the index",
+      "checks": "When a source document is deleted, reclassified or reaches retention, its chunks and embeddings are removed or re-labelled within the SLA; a daily reconciliation compares source and index.",
+      "control_type": "corrective",
+      "hard_or_soft": "hard",
+      "default_mode": {
+        "tier1": "log",
+        "tier2": "warn",
+        "tier3": "escalate"
+      },
+      "severity": "medium",
+      "fail_mode": "open",
+      "owner_role": "Data Owner / DPO",
+      "approver_role": "Legal & Compliance",
+      "evidence": "reconciliation report: orphaned chunks, age, documents fixed",
+      "false_positive_notes": "Index rebuilds in progress look like orphans. Exclude collections that are mid-rebuild.",
+      "example_products": [
+        "vector store delete-by-metadata APIs",
+        "scheduled reconciliation job"
+      ],
+      "mappings": {
+        "owasp_llm_2026": [
+          "Vector and Embedding Weaknesses",
+          "Sensitive Information Disclosure"
+        ],
+        "owasp_agentic": [],
+        "mitre_atlas": [
+          "LLM Data Leakage"
+        ],
+        "nist_ai_rmf": [
+          "Manage"
+        ],
+        "iso_42001": [
+          "A.7 Data for AI systems"
+        ]
+      },
+      "applies_to_use_cases": [
+        "rag_confidential",
+        "regulated_personal_data"
+      ],
+      "required_from_tier": 2
+    },
+    {
+      "id": "GR-RAG-007",
+      "layer": "Retrieval",
+      "title": "Retrieval anomaly and tenant-isolation monitoring",
+      "checks": "Alerts on bulk retrieval (one user pulling many distinct documents), cross-tenant namespace access and repeated denied-chunk events.",
+      "control_type": "detective",
+      "hard_or_soft": "soft",
+      "default_mode": {
+        "tier1": "log",
+        "tier2": "warn",
+        "tier3": "escalate"
+      },
+      "severity": "medium",
+      "fail_mode": "open",
+      "owner_role": "SOC Analyst",
+      "approver_role": "Security Architect",
+      "evidence": "user id (hashed), distinct documents per hour, denied chunks, tenant ids",
+      "false_positive_notes": "Analysts preparing quarterly reports legitimately read many documents. Baseline per role.",
+      "example_products": [
+        "SIEM detection rule on retrieval logs (Microsoft Sentinel, Splunk, Google SecOps)"
+      ],
+      "mappings": {
+        "owasp_llm_2026": [
+          "Sensitive Information Disclosure"
+        ],
+        "owasp_agentic": [
+          "ASI03"
+        ],
+        "mitre_atlas": [
+          "Exfiltration via AI Inference API"
+        ],
+        "nist_ai_rmf": [
+          "Measure"
+        ],
+        "iso_42001": [
+          "Clause 9 Performance evaluation"
+        ]
+      },
+      "applies_to_use_cases": [
+        "rag_confidential",
+        "customer_chatbot"
+      ],
+      "required_from_tier": 2
+    },
+    {
+      "id": "GR-OUT-001",
+      "layer": "AI output",
+      "title": "Personal data redaction in output (record-aware)",
+      "checks": "Before the answer is shown or sent, detects personal data that the caller is not entitled to (other customers' emails, phones, addresses) and masks it; record-aware: compares with the caller's own record.",
+      "control_type": "preventive",
+      "hard_or_soft": "hard",
+      "default_mode": {
+        "tier1": "warn",
+        "tier2": "redact",
+        "tier3": "redact"
+      },
+      "severity": "high",
+      "fail_mode": "closed",
+      "owner_role": "Data Owner / DPO",
+      "approver_role": "Legal & Compliance",
+      "evidence": "entity types, counts, action, request id; never the raw value",
+      "false_positive_notes": "The caller's own details are legitimate. Regex-only detection misses street addresses; use NER plus record lookup.",
+      "example_products": [
+        "Microsoft Presidio",
+        "Amazon Bedrock Guardrails sensitive-information filters (mask)",
+        "Google Cloud Model Armor sensitive data protection",
+        "LLM Guard Sensitive scanner"
+      ],
+      "mappings": {
+        "owasp_llm_2026": [
+          "Sensitive Information Disclosure"
+        ],
+        "owasp_agentic": [],
+        "mitre_atlas": [
+          "LLM Data Leakage"
+        ],
+        "nist_ai_rmf": [
+          "Manage"
+        ],
+        "iso_42001": [
+          "A.7 Data for AI systems",
+          "A.9 Use of AI systems"
+        ]
+      },
+      "applies_to_use_cases": [
+        "customer_chatbot",
+        "internal_chatbot",
+        "rag_confidential",
+        "regulated_personal_data",
+        "agent_write_tools",
+        "untrusted_content_batch"
+      ],
+      "required_from_tier": 1
+    },
+    {
+      "id": "GR-OUT-002",
+      "layer": "AI output",
+      "title": "Secret, system-prompt and canary leak detection",
+      "checks": "Blocks answers that contain secrets, keys, connection strings, canary tokens or long verbatim spans of the system prompt.",
+      "control_type": "preventive",
+      "hard_or_soft": "hard",
+      "default_mode": {
+        "tier1": "block",
+        "tier2": "block",
+        "tier3": "block"
+      },
+      "severity": "critical",
+      "fail_mode": "closed",
+      "owner_role": "Application Security / Security Champion",
+      "approver_role": "Security Architect",
+      "evidence": "detector name, canary id, action, request id (secret value never logged)",
+      "false_positive_notes": "Documentation about API keys (placeholders like <your-key>) can match. Match on entropy plus known formats; keep canaries unique per deployment.",
+      "example_products": [
+        "LLM Guard Secrets / Sensitive scanners",
+        "canary tokens",
+        "custom regex and fingerprint checks"
+      ],
+      "mappings": {
+        "owasp_llm_2026": [
+          "Hidden Context Exposure",
+          "Sensitive Information Disclosure"
+        ],
+        "owasp_agentic": [],
+        "mitre_atlas": [
+          "Extract LLM System Prompt",
+          "LLM Data Leakage"
+        ],
+        "nist_ai_rmf": [
+          "Manage"
+        ],
+        "iso_42001": [
+          "A.6 AI system life cycle"
+        ]
+      },
+      "applies_to_use_cases": [
+        "internal_chatbot",
+        "customer_chatbot",
+        "rag_confidential",
+        "agent_write_tools",
+        "untrusted_content_batch",
+        "regulated_personal_data"
+      ],
+      "required_from_tier": 1
+    },
+    {
+      "id": "GR-OUT-003",
+      "layer": "AI output",
+      "title": "Harmful-content output classifier",
+      "checks": "Classifies the model's answer (and the whole conversation) for harm categories and blocks or replaces it with a safe response above threshold.",
+      "control_type": "preventive",
+      "hard_or_soft": "soft",
+      "default_mode": {
+        "tier1": "warn",
+        "tier2": "block",
+        "tier3": "block"
+      },
+      "severity": "high",
+      "fail_mode": "open",
+      "owner_role": "AI/ML Engineer",
+      "approver_role": "Application Security / Security Champion",
+      "evidence": "category, severity, action, request id",
+      "false_positive_notes": "Quoted complaint text and safety guidance can trip the classifier. Evaluate with a benign edgy set; track false refusals.",
+      "example_products": [
+        "Meta Llama Guard 3/4",
+        "Azure AI Content Safety",
+        "Amazon Bedrock Guardrails content filters",
+        "IBM Granite Guardian",
+        "Google ShieldGemma"
+      ],
+      "mappings": {
+        "owasp_llm_2026": [
+          "Prompt Injection"
+        ],
+        "owasp_agentic": [],
+        "mitre_atlas": [
+          "LLM Jailbreak",
+          "External Harms"
+        ],
+        "nist_ai_rmf": [
+          "Measure",
+          "Manage"
+        ],
+        "iso_42001": [
+          "A.9 Use of AI systems"
+        ]
+      },
+      "applies_to_use_cases": [
+        "customer_chatbot",
+        "internal_chatbot",
+        "regulated_personal_data"
+      ],
+      "required_from_tier": 1
+    },
+    {
+      "id": "GR-OUT-004",
+      "layer": "AI output",
+      "title": "Safe output handling and rendering",
+      "checks": "Treats model output as untrusted input to the next system: HTML/Markdown escaping, no auto-loaded images or links to unknown domains, parameterised queries, never eval/exec of model output.",
+      "control_type": "preventive",
+      "hard_or_soft": "hard",
+      "default_mode": {
+        "tier1": "redact",
+        "tier2": "redact",
+        "tier3": "redact"
+      },
+      "severity": "high",
+      "fail_mode": "closed",
+      "owner_role": "AI/ML Engineer",
+      "approver_role": "Application Security / Security Champion",
+      "evidence": "sanitiser version, elements removed, sink type",
+      "false_positive_notes": "Rich answers lose formatting. Allowlist safe Markdown elements instead of stripping everything.",
+      "example_products": [
+        "DOMPurify / bleach-style sanitisers",
+        "Content-Security-Policy",
+        "framework auto-escaping"
+      ],
+      "mappings": {
+        "owasp_llm_2026": [
+          "Improper Output Handling"
+        ],
+        "owasp_agentic": [
+          "ASI05"
+        ],
+        "mitre_atlas": [
+          "Exfiltration via AI Inference API"
+        ],
+        "nist_ai_rmf": [
+          "Manage"
+        ],
+        "iso_42001": [
+          "A.6 AI system life cycle"
+        ]
+      },
+      "applies_to_use_cases": [
+        "internal_chatbot",
+        "customer_chatbot",
+        "rag_confidential",
+        "agent_write_tools",
+        "untrusted_content_batch",
+        "regulated_personal_data"
+      ],
+      "required_from_tier": 1
+    },
+    {
+      "id": "GR-OUT-005",
+      "layer": "AI output",
+      "title": "URL and link allowlist in output",
+      "checks": "Removes or blocks links and image URLs in answers that are not on the domain allowlist or are flagged malicious (stops Markdown-image exfiltration and phishing links).",
+      "control_type": "preventive",
+      "hard_or_soft": "hard",
+      "default_mode": {
+        "tier1": "warn",
+        "tier2": "redact",
+        "tier3": "block"
+      },
+      "severity": "high",
+      "fail_mode": "closed",
+      "owner_role": "Application Security / Security Champion",
+      "approver_role": "Security Architect",
+      "evidence": "domain, verdict, action, request id",
+      "false_positive_notes": "New partner domains get stripped. Keep the allowlist in config with an owner and a fast change path.",
+      "example_products": [
+        "Google Cloud Model Armor malicious URL detection",
+        "LLM Guard MaliciousURLs scanner",
+        "custom allowlist in the output rail"
+      ],
+      "mappings": {
+        "owasp_llm_2026": [
+          "Improper Output Handling",
+          "Sensitive Information Disclosure"
+        ],
+        "owasp_agentic": [
+          "ASI01"
+        ],
+        "mitre_atlas": [
+          "Exfiltration via AI Inference API"
+        ],
+        "nist_ai_rmf": [
+          "Manage"
+        ],
+        "iso_42001": [
+          "A.6 AI system life cycle"
+        ]
+      },
+      "applies_to_use_cases": [
+        "customer_chatbot",
+        "rag_confidential",
+        "untrusted_content_batch",
+        "agent_write_tools"
+      ],
+      "required_from_tier": 1
+    },
+    {
+      "id": "GR-OUT-006",
+      "layer": "AI output",
+      "title": "Structured output schema validation",
+      "checks": "Validates JSON or function-call output against a strict schema (types, enums, ranges) before any downstream system consumes it; rejects and retries on failure.",
+      "control_type": "preventive",
+      "hard_or_soft": "hard",
+      "default_mode": {
+        "tier1": "block",
+        "tier2": "block",
+        "tier3": "block"
+      },
+      "severity": "medium",
+      "fail_mode": "closed",
+      "owner_role": "AI/ML Engineer",
+      "approver_role": "Security Architect",
+      "evidence": "schema id, validation errors, retries",
+      "false_positive_notes": "Schema drift after a model upgrade causes mass rejections. Pin model versions and test schemas in CI (GR-PIPE-007).",
+      "example_products": [
+        "Guardrails AI validators",
+        "JSON Schema / Pydantic",
+        "provider structured-output modes"
+      ],
+      "mappings": {
+        "owasp_llm_2026": [
+          "Improper Output Handling"
+        ],
+        "owasp_agentic": [
+          "ASI02"
+        ],
+        "mitre_atlas": [
+          "AI Agent Tool Invocation"
+        ],
+        "nist_ai_rmf": [
+          "Manage"
+        ],
+        "iso_42001": [
+          "A.6 AI system life cycle"
+        ]
+      },
+      "applies_to_use_cases": [
+        "agent_write_tools",
+        "untrusted_content_batch",
+        "customer_chatbot"
+      ],
+      "required_from_tier": 1
+    },
+    {
+      "id": "GR-OUT-007",
+      "layer": "AI output",
+      "title": "Protected material detection",
+      "checks": "Detects known copyrighted text or licensed code in answers and blocks or attributes it.",
+      "control_type": "detective",
+      "hard_or_soft": "soft",
+      "default_mode": {
+        "tier1": "log",
+        "tier2": "warn",
+        "tier3": "block"
+      },
+      "severity": "medium",
+      "fail_mode": "open",
+      "owner_role": "Legal & Compliance",
+      "approver_role": "Risk Owner / CISO",
+      "evidence": "match type, source, action",
+      "false_positive_notes": "Common boilerplate (licence headers, famous quotes) matches. Use a length threshold.",
+      "example_products": [
+        "Azure AI Content Safety protected material detection (text and code)",
+        "GitHub Copilot duplicate-detection filter"
+      ],
+      "mappings": {
+        "owasp_llm_2026": [
+          "Misinformation"
+        ],
+        "owasp_agentic": [],
+        "mitre_atlas": [
+          "External Harms"
+        ],
+        "nist_ai_rmf": [
+          "Govern",
+          "Manage"
+        ],
+        "iso_42001": [
+          "A.10 Third-party and customer relationships"
+        ]
+      },
+      "applies_to_use_cases": [
+        "customer_chatbot",
+        "coding_assistant"
+      ],
+      "required_from_tier": 3
+    },
+    {
+      "id": "GR-OUT-008",
+      "layer": "AI output",
+      "title": "AI disclosure and safe-response wording",
+      "checks": "Checks the user is told they are talking to AI, that high-stakes answers carry the approved disclaimer and route to a human, and that refusals use the approved safe response.",
+      "control_type": "preventive",
+      "hard_or_soft": "hard",
+      "default_mode": {
+        "tier1": "log",
+        "tier2": "warn",
+        "tier3": "block"
+      },
+      "severity": "low",
+      "fail_mode": "open",
+      "owner_role": "Legal & Compliance",
+      "approver_role": "Risk Owner / CISO",
+      "evidence": "disclosure shown (yes/no), template version",
+      "false_positive_notes": "Low risk of false positives; the risk is a missing banner after a UI change. Add a UI test.",
+      "example_products": [
+        "UI component + output rail template",
+        "NVIDIA NeMo Guardrails output rails"
+      ],
+      "mappings": {
+        "owasp_llm_2026": [
+          "Misinformation"
+        ],
+        "owasp_agentic": [
+          "ASI09"
+        ],
+        "mitre_atlas": [],
+        "nist_ai_rmf": [
+          "Govern",
+          "Map"
+        ],
+        "iso_42001": [
+          "A.8 Information for interested parties"
+        ]
+      },
+      "applies_to_use_cases": [
+        "customer_chatbot",
+        "regulated_personal_data"
+      ],
+      "required_from_tier": 2
+    },
+    {
+      "id": "GR-AGT-001",
+      "layer": "Agents and tools",
+      "title": "Tool allowlist per agent (least privilege)",
+      "checks": "Each agent can call only the tools registered for its use case, with pinned schemas; read and write tools are separate; unknown tools are refused.",
+      "control_type": "preventive",
+      "hard_or_soft": "hard",
+      "default_mode": {
+        "tier1": "block",
+        "tier2": "block",
+        "tier3": "block"
+      },
+      "severity": "high",
+      "fail_mode": "closed",
+      "owner_role": "AI/ML Engineer",
+      "approver_role": "Security Architect",
+      "evidence": "agent id, tool requested, allowed (yes/no), policy version",
+      "false_positive_notes": "New tools fail until registered. That is intended; make registration a quick PR.",
+      "example_products": [
+        "agent framework tool registry",
+        "MCP gateway allowlist",
+        "Amazon Bedrock AgentCore / Azure AI Foundry Agent Service tool configuration (verify)"
+      ],
+      "mappings": {
+        "owasp_llm_2026": [
+          "Excessive Agency"
+        ],
+        "owasp_agentic": [
+          "ASI02",
+          "ASI03"
+        ],
+        "mitre_atlas": [
+          "AI Agent Tool Invocation"
+        ],
+        "nist_ai_rmf": [
+          "Map",
+          "Manage"
+        ],
+        "iso_42001": [
+          "A.6 AI system life cycle",
+          "A.4 Resources for AI systems"
+        ]
+      },
+      "applies_to_use_cases": [
+        "agent_write_tools",
+        "untrusted_content_batch",
+        "coding_assistant"
+      ],
+      "required_from_tier": 1
+    },
+    {
+      "id": "GR-AGT-002",
+      "layer": "Agents and tools",
+      "title": "Human approval for high-impact actions above threshold",
+      "checks": "Payments, refunds or credits above the threshold, external emails, deletions and permission changes pause for a named human approver who sees the exact action and arguments.",
+      "control_type": "preventive",
+      "hard_or_soft": "hard",
+      "default_mode": {
+        "tier1": "escalate",
+        "tier2": "escalate",
+        "tier3": "escalate"
+      },
+      "severity": "critical",
+      "fail_mode": "closed",
+      "owner_role": "AI Product Owner",
+      "approver_role": "Risk Owner / CISO",
+      "evidence": "action, arguments (masked), threshold, approver, decision, latency",
+      "false_positive_notes": "Too low a threshold causes approval fatigue and rubber-stamping. Set thresholds from the business loss limit and sample approvals for quality.",
+      "example_products": [
+        "HITL approval step in the agent framework",
+        "workflow tools (ServiceNow, Jira approvals)",
+        "Amazon Bedrock Agents return of control (verify)"
+      ],
+      "mappings": {
+        "owasp_llm_2026": [
+          "Excessive Agency"
+        ],
+        "owasp_agentic": [
+          "ASI02",
+          "ASI09"
+        ],
+        "mitre_atlas": [
+          "AI Agent Tool Invocation"
+        ],
+        "nist_ai_rmf": [
+          "Manage"
+        ],
+        "iso_42001": [
+          "A.9 Use of AI systems"
+        ]
+      },
+      "applies_to_use_cases": [
+        "agent_write_tools"
+      ],
+      "required_from_tier": 1
+    },
+    {
+      "id": "GR-AGT-003",
+      "layer": "Agents and tools",
+      "title": "Tool-call argument and policy validation",
+      "checks": "Validates every tool call against policy: schema, amount ceilings, recipient-domain allowlist, record ownership (the customer in the call is the customer in the session).",
+      "control_type": "preventive",
+      "hard_or_soft": "hard",
+      "default_mode": {
+        "tier1": "block",
+        "tier2": "block",
+        "tier3": "block"
+      },
+      "severity": "high",
+      "fail_mode": "closed",
+      "owner_role": "AI/ML Engineer",
+      "approver_role": "Application Security / Security Champion",
+      "evidence": "tool, argument check results, policy version, decision",
+      "false_positive_notes": "Legitimate edge cases (a refund to a different card) need an approved path, not a silent bypass.",
+      "example_products": [
+        "policy engine (OPA, Cedar) in front of tools",
+        "MCP gateway argument validation"
+      ],
+      "mappings": {
+        "owasp_llm_2026": [
+          "Excessive Agency",
+          "Improper Output Handling"
+        ],
+        "owasp_agentic": [
+          "ASI02"
+        ],
+        "mitre_atlas": [
+          "AI Agent Tool Invocation"
+        ],
+        "nist_ai_rmf": [
+          "Manage"
+        ],
+        "iso_42001": [
+          "A.6 AI system life cycle"
+        ]
+      },
+      "applies_to_use_cases": [
+        "agent_write_tools",
+        "untrusted_content_batch"
+      ],
+      "required_from_tier": 1
+    },
+    {
+      "id": "GR-AGT-004",
+      "layer": "Agents and tools",
+      "title": "Scoped, short-lived credentials for tools",
+      "checks": "Tools run with the end user's delegated identity or a narrowly scoped workload identity with short-lived tokens; no standing keys in prompts, config or agent memory.",
+      "control_type": "preventive",
+      "hard_or_soft": "hard",
+      "default_mode": {
+        "tier1": "warn",
+        "tier2": "block",
+        "tier3": "block"
+      },
+      "severity": "high",
+      "fail_mode": "closed",
+      "owner_role": "Platform / DevOps Engineer",
+      "approver_role": "Cloud Security Engineer",
+      "evidence": "identity used, scopes, token lifetime, tool",
+      "false_positive_notes": "Legacy APIs without OAuth need a broker; do not grant a shared service account as a shortcut.",
+      "example_products": [
+        "workload identity federation",
+        "AWS IAM roles / STS",
+        "Azure managed identities",
+        "OAuth on-behalf-of flows"
+      ],
+      "mappings": {
+        "owasp_llm_2026": [
+          "Excessive Agency"
+        ],
+        "owasp_agentic": [
+          "ASI03"
+        ],
+        "mitre_atlas": [
+          "Valid Accounts"
+        ],
+        "nist_ai_rmf": [
+          "Manage"
+        ],
+        "iso_42001": [
+          "A.4 Resources for AI systems"
+        ]
+      },
+      "applies_to_use_cases": [
+        "agent_write_tools",
+        "coding_assistant"
+      ],
+      "required_from_tier": 2
+    },
+    {
+      "id": "GR-AGT-005",
+      "layer": "Agents and tools",
+      "title": "Sandboxed execution and egress allowlist",
+      "checks": "Code the agent writes or runs executes in an isolated sandbox with no host credentials, CPU/time limits and network egress limited to an allowlist.",
+      "control_type": "preventive",
+      "hard_or_soft": "hard",
+      "default_mode": {
+        "tier1": "warn",
+        "tier2": "block",
+        "tier3": "block"
+      },
+      "severity": "critical",
+      "fail_mode": "closed",
+      "owner_role": "Platform / DevOps Engineer",
+      "approver_role": "Cloud Security Engineer",
+      "evidence": "sandbox id, egress attempts denied, resource limits hit",
+      "false_positive_notes": "Package installs fail behind the egress allowlist. Provide an internal mirror.",
+      "example_products": [
+        "container / microVM sandboxes (gVisor, Firecracker)",
+        "GitHub Copilot coding agent firewall",
+        "Kiro / IDE command sandboxing (verify)"
+      ],
+      "mappings": {
+        "owasp_llm_2026": [
+          "Excessive Agency",
+          "Improper Output Handling"
+        ],
+        "owasp_agentic": [
+          "ASI05"
+        ],
+        "mitre_atlas": [
+          "AI Agent Tool Invocation"
+        ],
+        "nist_ai_rmf": [
+          "Manage"
+        ],
+        "iso_42001": [
+          "A.6 AI system life cycle"
+        ]
+      },
+      "applies_to_use_cases": [
+        "agent_write_tools",
+        "coding_assistant"
+      ],
+      "required_from_tier": 2
+    },
+    {
+      "id": "GR-AGT-006",
+      "layer": "Agents and tools",
+      "title": "Step, loop and budget limits with a kill switch",
+      "checks": "Caps tool calls per task, recursion depth, wall-clock time and spend per task; a kill switch stops one agent or all agents in minutes.",
+      "control_type": "preventive",
+      "hard_or_soft": "hard",
+      "default_mode": {
+        "tier1": "block",
+        "tier2": "block",
+        "tier3": "block"
+      },
+      "severity": "high",
+      "fail_mode": "closed",
+      "owner_role": "Platform / DevOps Engineer",
+      "approver_role": "AI Product Owner",
+      "evidence": "steps used, budget used, limit hit, kill-switch activations",
+      "false_positive_notes": "Long research tasks hit the cap. Allow a higher cap per use case, not unlimited.",
+      "example_products": [
+        "agent framework max-iterations settings",
+        "LiteLLM budgets",
+        "gateway quotas"
+      ],
+      "mappings": {
+        "owasp_llm_2026": [
+          "Unbounded Consumption",
+          "Excessive Agency"
+        ],
+        "owasp_agentic": [
+          "ASI08",
+          "ASI10"
+        ],
+        "mitre_atlas": [
+          "Denial of AI Service",
+          "Cost Harvesting"
+        ],
+        "nist_ai_rmf": [
+          "Manage"
+        ],
+        "iso_42001": [
+          "A.6 AI system life cycle"
+        ]
+      },
+      "applies_to_use_cases": [
+        "agent_write_tools",
+        "untrusted_content_batch",
+        "coding_assistant"
+      ],
+      "required_from_tier": 1
+    },
+    {
+      "id": "GR-AGT-007",
+      "layer": "Agents and tools",
+      "title": "Untrusted content cannot trigger high-impact tools on its own",
+      "checks": "Taint tracking: once untrusted content (email, web page, ticket) is in the context, high-impact tools need human approval or a fresh user confirmation; breaks the lethal trifecta.",
+      "control_type": "preventive",
+      "hard_or_soft": "hard",
+      "default_mode": {
+        "tier1": "warn",
+        "tier2": "escalate",
+        "tier3": "block"
+      },
+      "severity": "critical",
+      "fail_mode": "closed",
+      "owner_role": "Security Architect",
+      "approver_role": "Risk Owner / CISO",
+      "evidence": "taint sources in context, tool requested, decision",
+      "false_positive_notes": "Agents that only triage mail get slower. Split the workflow: read-only triage agent, separate action agent with approval.",
+      "example_products": [
+        "custom taint flag in the agent runtime",
+        "CaMeL-style dual-LLM pattern (research, verify)"
+      ],
+      "mappings": {
+        "owasp_llm_2026": [
+          "Prompt Injection",
+          "Excessive Agency"
+        ],
+        "owasp_agentic": [
+          "ASI01",
+          "ASI02"
+        ],
+        "mitre_atlas": [
+          "LLM Prompt Injection",
+          "AI Agent Tool Invocation"
+        ],
+        "nist_ai_rmf": [
+          "Manage"
+        ],
+        "iso_42001": [
+          "A.6 AI system life cycle"
+        ]
+      },
+      "applies_to_use_cases": [
+        "agent_write_tools",
+        "untrusted_content_batch"
+      ],
+      "required_from_tier": 1
+    },
+    {
+      "id": "GR-AGT-008",
+      "layer": "Agents and tools",
+      "title": "Agent memory write validation and expiry",
+      "checks": "Memory writes are validated (no stored instructions, no secrets, source recorded), scoped per user and expire; memory from untrusted content is flagged.",
+      "control_type": "preventive",
+      "hard_or_soft": "soft",
+      "default_mode": {
+        "tier1": "log",
+        "tier2": "warn",
+        "tier3": "block"
+      },
+      "severity": "medium",
+      "fail_mode": "open",
+      "owner_role": "AI/ML Engineer",
+      "approver_role": "Application Security / Security Champion",
+      "evidence": "memory key, source, validation result, expiry",
+      "false_positive_notes": "Users who ask the assistant to \"remember my preference\" write imperative text. Store preferences as typed fields, not free text.",
+      "example_products": [
+        "agent framework memory hooks",
+        "custom validator"
+      ],
+      "mappings": {
+        "owasp_llm_2026": [
+          "Data and Model Poisoning"
+        ],
+        "owasp_agentic": [
+          "ASI06"
+        ],
+        "mitre_atlas": [
+          "AI Agent Context Poisoning"
+        ],
+        "nist_ai_rmf": [
+          "Manage"
+        ],
+        "iso_42001": [
+          "A.6 AI system life cycle"
+        ]
+      },
+      "applies_to_use_cases": [
+        "agent_write_tools",
+        "customer_chatbot"
+      ],
+      "required_from_tier": 2
+    },
+    {
+      "id": "GR-AGT-009",
+      "layer": "Agents and tools",
+      "title": "MCP server allowlist and version pinning",
+      "checks": "Agents connect only to approved MCP servers at pinned versions and tool-description hashes; a changed tool description (rug pull) blocks until re-reviewed.",
+      "control_type": "preventive",
+      "hard_or_soft": "hard",
+      "default_mode": {
+        "tier1": "warn",
+        "tier2": "block",
+        "tier3": "block"
+      },
+      "severity": "high",
+      "fail_mode": "closed",
+      "owner_role": "Platform / DevOps Engineer",
+      "approver_role": "Application Security / Security Champion",
+      "evidence": "server id, version, description hash, decision",
+      "false_positive_notes": "Benign upstream updates change the hash. Re-review is the point; automate the diff view.",
+      "example_products": [
+        "MCP gateway (verify products)",
+        "Kong AI Gateway / LiteLLM MCP features (verify)",
+        "internal MCP registry"
+      ],
+      "mappings": {
+        "owasp_llm_2026": [
+          "Supply Chain",
+          "Excessive Agency"
+        ],
+        "owasp_agentic": [
+          "ASI04"
+        ],
+        "mitre_atlas": [
+          "AI Supply Chain Compromise"
+        ],
+        "nist_ai_rmf": [
+          "Manage"
+        ],
+        "iso_42001": [
+          "A.10 Third-party and customer relationships"
+        ]
+      },
+      "applies_to_use_cases": [
+        "agent_write_tools",
+        "coding_assistant"
+      ],
+      "required_from_tier": 2
+    },
+    {
+      "id": "GR-CODE-001",
+      "layer": "AI coding assistant",
+      "title": "Rules and steering files are code (CODEOWNERS review)",
+      "checks": "Changes to .kiro/steering/, .kiro/hooks/, .github/copilot-instructions.md, .github/instructions/, .cursor/rules and AGENTS.md need review by the security CODEOWNERS before merge.",
+      "control_type": "preventive",
+      "hard_or_soft": "hard",
+      "default_mode": {
+        "tier1": "block",
+        "tier2": "block",
+        "tier3": "block"
+      },
+      "severity": "high",
+      "fail_mode": "closed",
+      "owner_role": "Application Security / Security Champion",
+      "approver_role": "Security Architect",
+      "evidence": "PR id, files changed, CODEOWNERS approval",
+      "false_positive_notes": "Typos and formatting fixes need the same review. Keep the owner group small and responsive.",
+      "example_products": [
+        "GitHub CODEOWNERS + branch protection",
+        "GitLab code owners",
+        "Azure DevOps required reviewers"
+      ],
+      "mappings": {
+        "owasp_llm_2026": [
+          "Supply Chain",
+          "Prompt Injection"
+        ],
+        "owasp_agentic": [
+          "ASI01",
+          "ASI04"
+        ],
+        "mitre_atlas": [
+          "AI Supply Chain Compromise"
+        ],
+        "nist_ai_rmf": [
+          "Govern",
+          "Manage"
+        ],
+        "iso_42001": [
+          "A.6 AI system life cycle"
+        ]
+      },
+      "applies_to_use_cases": [
+        "coding_assistant"
+      ],
+      "required_from_tier": 1
+    },
+    {
+      "id": "GR-CODE-002",
+      "layer": "AI coding assistant",
+      "title": "Hidden-Unicode scan on rules and prompt files",
+      "checks": "Fails the PR if rules, steering, prompt or MCP config files contain zero-width, bidi-override or Unicode tag characters (Rules File Backdoor pattern).",
+      "control_type": "preventive",
+      "hard_or_soft": "hard",
+      "default_mode": {
+        "tier1": "block",
+        "tier2": "block",
+        "tier3": "block"
+      },
+      "severity": "critical",
+      "fail_mode": "closed",
+      "owner_role": "Application Security / Security Champion",
+      "approver_role": "Security Architect",
+      "evidence": "file, line, code point, PR id",
+      "false_positive_notes": "Legitimate non-English text uses some joiners. Scope the scan to rules and config files, not all source.",
+      "example_products": [
+        "custom pre-commit / CI check",
+        "GitHub hidden-Unicode warning in diffs",
+        "Semgrep custom rule (verify)"
+      ],
+      "mappings": {
+        "owasp_llm_2026": [
+          "Prompt Injection",
+          "Supply Chain"
+        ],
+        "owasp_agentic": [
+          "ASI01",
+          "ASI04"
+        ],
+        "mitre_atlas": [
+          "LLM Prompt Obfuscation"
+        ],
+        "nist_ai_rmf": [
+          "Manage"
+        ],
+        "iso_42001": [
+          "A.6 AI system life cycle"
+        ]
+      },
+      "applies_to_use_cases": [
+        "coding_assistant"
+      ],
+      "required_from_tier": 1
+    },
+    {
+      "id": "GR-CODE-003",
+      "layer": "AI coding assistant",
+      "title": "IDE MCP configuration allowlist",
+      "checks": "Workspace and user MCP configs (.kiro/settings/mcp.json, .vscode/mcp.json and similar) may reference only approved servers; auto-approved tools are limited to read-only ones.",
+      "control_type": "preventive",
+      "hard_or_soft": "hard",
+      "default_mode": {
+        "tier1": "warn",
+        "tier2": "block",
+        "tier3": "block"
+      },
+      "severity": "high",
+      "fail_mode": "closed",
+      "owner_role": "Application Security / Security Champion",
+      "approver_role": "Security Architect",
+      "evidence": "config file, server, approved (yes/no), autoApprove list",
+      "false_positive_notes": "Developers trying a new server are blocked. Offer a sandbox profile and a quick review path.",
+      "example_products": [
+        "CI check on MCP config files",
+        "endpoint management policy for IDE settings",
+        "Kiro MCP config (verify fields)"
+      ],
+      "mappings": {
+        "owasp_llm_2026": [
+          "Supply Chain",
+          "Excessive Agency"
+        ],
+        "owasp_agentic": [
+          "ASI04",
+          "ASI02"
+        ],
+        "mitre_atlas": [
+          "AI Supply Chain Compromise"
+        ],
+        "nist_ai_rmf": [
+          "Manage"
+        ],
+        "iso_42001": [
+          "A.10 Third-party and customer relationships"
+        ]
+      },
+      "applies_to_use_cases": [
+        "coding_assistant"
+      ],
+      "required_from_tier": 1
+    },
+    {
+      "id": "GR-CODE-004",
+      "layer": "AI coding assistant",
+      "title": "Autonomy and trusted-command limits",
+      "checks": "The assistant may auto-run only allowlisted, read-only or test commands; no wildcard trust, no shell pipes to interpreters, no deploy, apply, push or delete without a human.",
+      "control_type": "preventive",
+      "hard_or_soft": "hard",
+      "default_mode": {
+        "tier1": "warn",
+        "tier2": "block",
+        "tier3": "block"
+      },
+      "severity": "high",
+      "fail_mode": "closed",
+      "owner_role": "Application Security / Security Champion",
+      "approver_role": "Platform / DevOps Engineer",
+      "evidence": "command, trusted (yes/no), approver, session id",
+      "false_positive_notes": "Strict lists slow developers. Allow test and lint commands; keep apply/push/delete manual.",
+      "example_products": [
+        "Kiro trusted commands / autopilot vs supervised mode (verify)",
+        "GitHub Copilot agent mode tool approval",
+        "Claude Code permission settings"
+      ],
+      "mappings": {
+        "owasp_llm_2026": [
+          "Excessive Agency"
+        ],
+        "owasp_agentic": [
+          "ASI05",
+          "ASI02"
+        ],
+        "mitre_atlas": [
+          "AI Agent Tool Invocation"
+        ],
+        "nist_ai_rmf": [
+          "Manage"
+        ],
+        "iso_42001": [
+          "A.9 Use of AI systems"
+        ]
+      },
+      "applies_to_use_cases": [
+        "coding_assistant"
+      ],
+      "required_from_tier": 1
+    },
+    {
+      "id": "GR-CODE-005",
+      "layer": "AI coding assistant",
+      "title": "Content exclusion: no secrets or regulated data in assistant context",
+      "checks": "Excludes secrets, .env files, production data extracts and regulated folders from what the assistant can read or send to the model.",
+      "control_type": "preventive",
+      "hard_or_soft": "hard",
+      "default_mode": {
+        "tier1": "warn",
+        "tier2": "block",
+        "tier3": "block"
+      },
+      "severity": "high",
+      "fail_mode": "closed",
+      "owner_role": "Application Security / Security Champion",
+      "approver_role": "Data Owner / DPO",
+      "evidence": "excluded paths, attempts to read excluded files",
+      "false_positive_notes": "Excluding too much breaks useful completions. Exclude by data class, not whole repos.",
+      "example_products": [
+        "GitHub Copilot content exclusion",
+        "Kiro / IDE ignore files (verify)",
+        "pre-commit secret scanning"
+      ],
+      "mappings": {
+        "owasp_llm_2026": [
+          "Sensitive Information Disclosure"
+        ],
+        "owasp_agentic": [],
+        "mitre_atlas": [
+          "LLM Data Leakage"
+        ],
+        "nist_ai_rmf": [
+          "Manage"
+        ],
+        "iso_42001": [
+          "A.7 Data for AI systems"
+        ]
+      },
+      "applies_to_use_cases": [
+        "coding_assistant"
+      ],
+      "required_from_tier": 2
+    },
+    {
+      "id": "GR-CODE-006",
+      "layer": "AI coding assistant",
+      "title": "Security steering baseline present",
+      "checks": "Repositories using an AI assistant carry the approved security steering (secure-coding rules, never disable scanners, never add suppressions without a ticket, never hard-code secrets).",
+      "control_type": "preventive",
+      "hard_or_soft": "soft",
+      "default_mode": {
+        "tier1": "log",
+        "tier2": "warn",
+        "tier3": "warn"
+      },
+      "severity": "medium",
+      "fail_mode": "open",
+      "owner_role": "Application Security / Security Champion",
+      "approver_role": "Security Architect",
+      "evidence": "repo, steering file present, version",
+      "false_positive_notes": "Steering is guidance the model may ignore; pair it with GR-PIPE gates, which are hard.",
+      "example_products": [
+        "Kiro steering files (.kiro/steering/)",
+        "GitHub Copilot custom instructions",
+        "AGENTS.md"
+      ],
+      "mappings": {
+        "owasp_llm_2026": [
+          "Prompt Injection"
+        ],
+        "owasp_agentic": [],
+        "mitre_atlas": [],
+        "nist_ai_rmf": [
+          "Govern"
+        ],
+        "iso_42001": [
+          "A.3 Internal organization",
+          "A.6 AI system life cycle"
+        ]
+      },
+      "applies_to_use_cases": [
+        "coding_assistant"
+      ],
+      "required_from_tier": 1
+    },
+    {
+      "id": "GR-CODE-007",
+      "layer": "AI coding assistant",
+      "title": "AI-assisted changes are labelled and human-reviewed",
+      "checks": "Commits or PRs produced by an AI assistant carry a label or trailer; they cannot be self-merged by the agent and need at least one human reviewer who is not the requester.",
+      "control_type": "preventive",
+      "hard_or_soft": "hard",
+      "default_mode": {
+        "tier1": "warn",
+        "tier2": "block",
+        "tier3": "block"
+      },
+      "severity": "high",
+      "fail_mode": "closed",
+      "owner_role": "Platform / DevOps Engineer",
+      "approver_role": "Application Security / Security Champion",
+      "evidence": "PR id, ai-assisted label, reviewers, merge actor",
+      "false_positive_notes": "Developers forget the label. Detect assistant commit signatures or bot accounts automatically.",
+      "example_products": [
+        "branch protection rules",
+        "commit trailers (Co-Authored-By)",
+        "PR label automation"
+      ],
+      "mappings": {
+        "owasp_llm_2026": [
+          "Excessive Agency"
+        ],
+        "owasp_agentic": [
+          "ASI09"
+        ],
+        "mitre_atlas": [],
+        "nist_ai_rmf": [
+          "Govern",
+          "Manage"
+        ],
+        "iso_42001": [
+          "A.6 AI system life cycle"
+        ]
+      },
+      "applies_to_use_cases": [
+        "coding_assistant"
+      ],
+      "required_from_tier": 1
+    },
+    {
+      "id": "GR-CODE-008",
+      "layer": "AI coding assistant",
+      "title": "New dependency check (hallucinated packages)",
+      "checks": "New dependencies must exist in the internal registry or allowlist and meet age and reputation thresholds; stops slopsquatting on names the assistant invented.",
+      "control_type": "preventive",
+      "hard_or_soft": "hard",
+      "default_mode": {
+        "tier1": "warn",
+        "tier2": "block",
+        "tier3": "block"
+      },
+      "severity": "high",
+      "fail_mode": "closed",
+      "owner_role": "Application Security / Security Champion",
+      "approver_role": "Security Architect",
+      "evidence": "package, registry hit, age, decision",
+      "false_positive_notes": "Brand-new legitimate releases fail the age rule. Allow a reviewed override.",
+      "example_products": [
+        "internal package proxy (Artifactory, Nexus)",
+        "SCA tools (Dependabot, Snyk, OSV-Scanner)"
+      ],
+      "mappings": {
+        "owasp_llm_2026": [
+          "Supply Chain"
+        ],
+        "owasp_agentic": [
+          "ASI04"
+        ],
+        "mitre_atlas": [
+          "Publish Hallucinated Entities",
+          "AI Supply Chain Compromise"
+        ],
+        "nist_ai_rmf": [
+          "Manage"
+        ],
+        "iso_42001": [
+          "A.10 Third-party and customer relationships"
+        ]
+      },
+      "applies_to_use_cases": [
+        "coding_assistant"
+      ],
+      "required_from_tier": 2
+    },
+    {
+      "id": "GR-PIPE-001",
+      "layer": "CI/CD pipeline",
+      "title": "Branch protection and required checks",
+      "checks": "No direct push to the default branch; required reviews (at least one, two for Tier 3) and required status checks; force-push and check bypass disabled.",
+      "control_type": "preventive",
+      "hard_or_soft": "hard",
+      "default_mode": {
+        "tier1": "block",
+        "tier2": "block",
+        "tier3": "block"
+      },
+      "severity": "high",
+      "fail_mode": "closed",
+      "owner_role": "Platform / DevOps Engineer",
+      "approver_role": "Security Architect",
+      "evidence": "ruleset id, bypass events, admin overrides",
+      "false_positive_notes": "Emergency fixes need a break-glass path that is logged and reviewed afterwards.",
+      "example_products": [
+        "GitHub rulesets / branch protection",
+        "GitLab protected branches",
+        "Azure DevOps branch policies"
+      ],
+      "mappings": {
+        "owasp_llm_2026": [
+          "Supply Chain"
+        ],
+        "owasp_agentic": [
+          "ASI04"
+        ],
+        "mitre_atlas": [],
+        "nist_ai_rmf": [
+          "Govern",
+          "Manage"
+        ],
+        "iso_42001": [
+          "A.6 AI system life cycle"
+        ],
+        "cloud_control": "CIS Software Supply Chain-style: protect default branch"
+      },
+      "applies_to_use_cases": [
+        "internal_chatbot",
+        "customer_chatbot",
+        "rag_confidential",
+        "agent_write_tools",
+        "coding_assistant",
+        "untrusted_content_batch",
+        "regulated_personal_data",
+        "training_pipeline"
+      ],
+      "required_from_tier": 1
+    },
+    {
+      "id": "GR-PIPE-002",
+      "layer": "CI/CD pipeline",
+      "title": "IaC scan gate (Checkov) with severity threshold",
+      "checks": "Runs Checkov (or similar) on Terraform, CloudFormation, Bicep and Kubernetes changes; fails the PR on HIGH/CRITICAL findings for the tier.",
+      "control_type": "preventive",
+      "hard_or_soft": "hard",
+      "default_mode": {
+        "tier1": "warn",
+        "tier2": "block",
+        "tier3": "block"
+      },
+      "severity": "high",
+      "fail_mode": "closed",
+      "owner_role": "Platform / DevOps Engineer",
+      "approver_role": "Cloud Security Engineer",
+      "evidence": "scanner version, check ids failed, severity, PR id",
+      "false_positive_notes": "Checks that do not fit an architecture (a public static website bucket) fail. Use a reviewed suppression (GR-PIPE-003), not a global skip.",
+      "example_products": [
+        "Checkov",
+        "Trivy config",
+        "KICS",
+        "tfsec (merged into Trivy)"
+      ],
+      "mappings": {
+        "owasp_llm_2026": [
+          "Supply Chain"
+        ],
+        "owasp_agentic": [],
+        "mitre_atlas": [],
+        "nist_ai_rmf": [
+          "Manage"
+        ],
+        "iso_42001": [
+          "A.6 AI system life cycle"
+        ],
+        "cloud_control": "CIS Benchmarks-style IaC checks"
+      },
+      "applies_to_use_cases": [
+        "internal_chatbot",
+        "customer_chatbot",
+        "rag_confidential",
+        "agent_write_tools",
+        "coding_assistant",
+        "untrusted_content_batch",
+        "regulated_personal_data",
+        "training_pipeline"
+      ],
+      "required_from_tier": 1
+    },
+    {
+      "id": "GR-PIPE-003",
+      "layer": "CI/CD pipeline",
+      "title": "Suppression governance (checkov:skip, nosec, nosemgrep)",
+      "checks": "New inline suppressions must carry a ticket id and an approved reason; unexplained suppressions, or suppressions added by an AI assistant without a ticket, fail the PR.",
+      "control_type": "detective",
+      "hard_or_soft": "hard",
+      "default_mode": {
+        "tier1": "warn",
+        "tier2": "block",
+        "tier3": "block"
+      },
+      "severity": "high",
+      "fail_mode": "closed",
+      "owner_role": "Application Security / Security Champion",
+      "approver_role": "Security Architect",
+      "evidence": "file, suppression, check id, ticket id, author (human or assistant)",
+      "false_positive_notes": "Old suppressions moved by a refactor look new. Compare by check id and resource, not by line number.",
+      "example_products": [
+        "custom CI check on the diff",
+        "Checkov skip-comment syntax",
+        "Semgrep / Bandit suppression search"
+      ],
+      "mappings": {
+        "owasp_llm_2026": [
+          "Supply Chain"
+        ],
+        "owasp_agentic": [
+          "ASI09"
+        ],
+        "mitre_atlas": [],
+        "nist_ai_rmf": [
+          "Govern",
+          "Manage"
+        ],
+        "iso_42001": [
+          "A.6 AI system life cycle"
+        ]
+      },
+      "applies_to_use_cases": [
+        "internal_chatbot",
+        "customer_chatbot",
+        "rag_confidential",
+        "agent_write_tools",
+        "coding_assistant",
+        "untrusted_content_batch",
+        "regulated_personal_data",
+        "training_pipeline"
+      ],
+      "required_from_tier": 1
+    },
+    {
+      "id": "GR-PIPE-004",
+      "layer": "CI/CD pipeline",
+      "title": "Secret scanning with push protection",
+      "checks": "Blocks pushes that contain secrets; alerts and rotates on a detected leak.",
+      "control_type": "preventive",
+      "hard_or_soft": "hard",
+      "default_mode": {
+        "tier1": "block",
+        "tier2": "block",
+        "tier3": "block"
+      },
+      "severity": "critical",
+      "fail_mode": "closed",
+      "owner_role": "Platform / DevOps Engineer",
+      "approver_role": "Application Security / Security Champion",
+      "evidence": "secret type, location, push blocked, rotation ticket",
+      "false_positive_notes": "Test fixtures with fake keys trigger it. Use obviously fake placeholders, not realistic formats.",
+      "example_products": [
+        "GitHub secret scanning push protection",
+        "Gitleaks",
+        "TruffleHog"
+      ],
+      "mappings": {
+        "owasp_llm_2026": [
+          "Sensitive Information Disclosure",
+          "Supply Chain"
+        ],
+        "owasp_agentic": [],
+        "mitre_atlas": [
+          "Unsecured Credentials"
+        ],
+        "nist_ai_rmf": [
+          "Manage"
+        ],
+        "iso_42001": [
+          "A.6 AI system life cycle"
+        ],
+        "cloud_control": "CIS-style: no secrets in code"
+      },
+      "applies_to_use_cases": [
+        "internal_chatbot",
+        "customer_chatbot",
+        "rag_confidential",
+        "agent_write_tools",
+        "coding_assistant",
+        "untrusted_content_batch",
+        "regulated_personal_data",
+        "training_pipeline"
+      ],
+      "required_from_tier": 1
+    },
+    {
+      "id": "GR-PIPE-005",
+      "layer": "CI/CD pipeline",
+      "title": "Policy as code on the Terraform plan (AI services)",
+      "checks": "Evaluates the plan JSON with OPA/Conftest or Checkov custom policies: deny public network access on AI endpoints, require private endpoints, CMK, logging and approved regions and model IDs.",
+      "control_type": "preventive",
+      "hard_or_soft": "hard",
+      "default_mode": {
+        "tier1": "warn",
+        "tier2": "block",
+        "tier3": "block"
+      },
+      "severity": "high",
+      "fail_mode": "closed",
+      "owner_role": "Cloud Security Engineer",
+      "approver_role": "Security Architect",
+      "evidence": "policy id, resource address, violation, PR id",
+      "false_positive_notes": "Plans for modules not yet wired to private DNS fail. Stage the network module first.",
+      "example_products": [
+        "OPA / Conftest",
+        "Checkov custom policies (Python or YAML)",
+        "HashiCorp Sentinel",
+        "AWS CloudFormation Guard"
+      ],
+      "mappings": {
+        "owasp_llm_2026": [
+          "Supply Chain"
+        ],
+        "owasp_agentic": [],
+        "mitre_atlas": [],
+        "nist_ai_rmf": [
+          "Manage"
+        ],
+        "iso_42001": [
+          "A.6 AI system life cycle"
+        ],
+        "cloud_control": "CIS-style: AI endpoints private, encrypted, logged"
+      },
+      "applies_to_use_cases": [
+        "internal_chatbot",
+        "customer_chatbot",
+        "rag_confidential",
+        "agent_write_tools",
+        "coding_assistant",
+        "untrusted_content_batch",
+        "regulated_personal_data",
+        "training_pipeline"
+      ],
+      "required_from_tier": 2
+    },
+    {
+      "id": "GR-PIPE-006",
+      "layer": "CI/CD pipeline",
+      "title": "Model and dataset artifact integrity",
+      "checks": "Models and datasets come from approved registries, are hash-pinned or signed, use safe formats (safetensors, no untrusted pickle) and pass a model scan before deployment.",
+      "control_type": "preventive",
+      "hard_or_soft": "hard",
+      "default_mode": {
+        "tier1": "warn",
+        "tier2": "block",
+        "tier3": "block"
+      },
+      "severity": "high",
+      "fail_mode": "closed",
+      "owner_role": "AI/ML Engineer",
+      "approver_role": "Application Security / Security Champion",
+      "evidence": "artifact id, hash, signature check, scan result",
+      "false_positive_notes": "Internal research models without signatures fail. Sign them in the internal registry.",
+      "example_products": [
+        "model scanners (ModelScan, Protect AI Guardian, verify)",
+        "Sigstore / cosign signing",
+        "safetensors"
+      ],
+      "mappings": {
+        "owasp_llm_2026": [
+          "Supply Chain",
+          "Data and Model Poisoning"
+        ],
+        "owasp_agentic": [
+          "ASI04"
+        ],
+        "mitre_atlas": [
+          "AI Supply Chain Compromise",
+          "Backdoor ML Model"
+        ],
+        "nist_ai_rmf": [
+          "Manage"
+        ],
+        "iso_42001": [
+          "A.10 Third-party and customer relationships",
+          "A.7 Data for AI systems"
+        ]
+      },
+      "applies_to_use_cases": [
+        "training_pipeline",
+        "rag_confidential",
+        "coding_assistant"
+      ],
+      "required_from_tier": 2
+    },
+    {
+      "id": "GR-PIPE-007",
+      "layer": "CI/CD pipeline",
+      "title": "Guardrail regression tests in CI",
+      "checks": "Guardrail configuration and prompts are versioned; every change runs the red-team regression suite and the benign set; the build fails on new bypasses or a false-refusal rise above the agreed limit.",
+      "control_type": "detective",
+      "hard_or_soft": "hard",
+      "default_mode": {
+        "tier1": "warn",
+        "tier2": "block",
+        "tier3": "block"
+      },
+      "severity": "high",
+      "fail_mode": "closed",
+      "owner_role": "Application Security / Security Champion",
+      "approver_role": "Security Architect",
+      "evidence": "suite version, ASR, false-refusal rate, failing cases",
+      "false_positive_notes": "Stochastic models flap. Run attacks N times and gate on a confidence bound.",
+      "example_products": [
+        "promptfoo",
+        "garak",
+        "PyRIT",
+        "the repo's red-team scorecard lab"
+      ],
+      "mappings": {
+        "owasp_llm_2026": [
+          "Prompt Injection",
+          "Misinformation"
+        ],
+        "owasp_agentic": [
+          "ASI01"
+        ],
+        "mitre_atlas": [
+          "LLM Jailbreak",
+          "LLM Prompt Injection"
+        ],
+        "nist_ai_rmf": [
+          "Measure"
+        ],
+        "iso_42001": [
+          "A.6 AI system life cycle",
+          "Clause 9 Performance evaluation"
+        ]
+      },
+      "applies_to_use_cases": [
+        "internal_chatbot",
+        "customer_chatbot",
+        "rag_confidential",
+        "agent_write_tools",
+        "untrusted_content_batch",
+        "regulated_personal_data"
+      ],
+      "required_from_tier": 2
+    },
+    {
+      "id": "GR-PIPE-008",
+      "layer": "CI/CD pipeline",
+      "title": "SAST and SCA with AI-sink rules",
+      "checks": "Static analysis flags model output flowing into eval, exec, shell, SQL or HTML sinks, and vulnerable dependencies; high findings fail the PR.",
+      "control_type": "detective",
+      "hard_or_soft": "hard",
+      "default_mode": {
+        "tier1": "warn",
+        "tier2": "block",
+        "tier3": "block"
+      },
+      "severity": "high",
+      "fail_mode": "closed",
+      "owner_role": "Application Security / Security Champion",
+      "approver_role": "Security Architect",
+      "evidence": "rule id, sink, file, PR id",
+      "false_positive_notes": "Generic taint rules over-report; add custom sources for LLM client calls.",
+      "example_products": [
+        "Semgrep (custom rules)",
+        "CodeQL",
+        "Bandit",
+        "Dependabot / OSV-Scanner"
+      ],
+      "mappings": {
+        "owasp_llm_2026": [
+          "Improper Output Handling",
+          "Supply Chain"
+        ],
+        "owasp_agentic": [
+          "ASI05"
+        ],
+        "mitre_atlas": [],
+        "nist_ai_rmf": [
+          "Measure",
+          "Manage"
+        ],
+        "iso_42001": [
+          "A.6 AI system life cycle"
+        ]
+      },
+      "applies_to_use_cases": [
+        "internal_chatbot",
+        "customer_chatbot",
+        "rag_confidential",
+        "agent_write_tools",
+        "coding_assistant",
+        "untrusted_content_batch",
+        "regulated_personal_data",
+        "training_pipeline"
+      ],
+      "required_from_tier": 1
+    },
+    {
+      "id": "GR-CLD-001",
+      "layer": "Cloud platform",
+      "title": "Approved models and providers only",
+      "checks": "Organisation policy limits which foundation models can be invoked (model IDs/ARNs) and which AI services can be enabled.",
+      "control_type": "preventive",
+      "hard_or_soft": "hard",
+      "default_mode": {
+        "tier1": "block",
+        "tier2": "block",
+        "tier3": "block"
+      },
+      "severity": "high",
+      "fail_mode": "closed",
+      "owner_role": "Cloud Security Engineer",
+      "approver_role": "Security Architect",
+      "evidence": "policy id, denied calls (CloudTrail / Activity Log / Audit Logs)",
+      "false_positive_notes": "New approved models are blocked until the list is updated. Tie the list to the model approval lifecycle.",
+      "example_products": [
+        "AWS SCP / IAM condition on Bedrock model ARNs",
+        "Azure Policy allowed models / deployments (verify)",
+        "GCP Organization Policy (Vertex AI model restrictions, verify constraint names)"
+      ],
+      "mappings": {
+        "owasp_llm_2026": [
+          "Supply Chain"
+        ],
+        "owasp_agentic": [
+          "ASI04"
+        ],
+        "mitre_atlas": [
+          "AI Supply Chain Compromise"
+        ],
+        "nist_ai_rmf": [
+          "Govern",
+          "Manage"
+        ],
+        "iso_42001": [
+          "A.10 Third-party and customer relationships",
+          "A.4 Resources for AI systems"
+        ],
+        "cloud_control": "CIS-style: restrict service usage to approved services"
+      },
+      "applies_to_use_cases": [
+        "internal_chatbot",
+        "customer_chatbot",
+        "rag_confidential",
+        "agent_write_tools",
+        "coding_assistant",
+        "untrusted_content_batch",
+        "regulated_personal_data",
+        "training_pipeline"
+      ],
+      "required_from_tier": 1
+    },
+    {
+      "id": "GR-CLD-002",
+      "layer": "Cloud platform",
+      "title": "AI services only in approved regions",
+      "checks": "Denies creating or invoking AI resources outside approved regions (data residency); covers cross-region inference settings.",
+      "control_type": "preventive",
+      "hard_or_soft": "hard",
+      "default_mode": {
+        "tier1": "block",
+        "tier2": "block",
+        "tier3": "block"
+      },
+      "severity": "high",
+      "fail_mode": "closed",
+      "owner_role": "Cloud Security Engineer",
+      "approver_role": "Legal & Compliance",
+      "evidence": "policy id, denied region, principal",
+      "false_positive_notes": "Cross-region inference profiles can route outside the region. Review provider routing options.",
+      "example_products": [
+        "AWS SCP aws:RequestedRegion",
+        "Azure Policy allowed locations",
+        "GCP gcp.resourceLocations constraint"
+      ],
+      "mappings": {
+        "owasp_llm_2026": [
+          "Sensitive Information Disclosure"
+        ],
+        "owasp_agentic": [],
+        "mitre_atlas": [],
+        "nist_ai_rmf": [
+          "Govern"
+        ],
+        "iso_42001": [
+          "A.7 Data for AI systems"
+        ],
+        "cloud_control": "CIS-style: restrict regions"
+      },
+      "applies_to_use_cases": [
+        "internal_chatbot",
+        "customer_chatbot",
+        "rag_confidential",
+        "agent_write_tools",
+        "coding_assistant",
+        "untrusted_content_batch",
+        "regulated_personal_data",
+        "training_pipeline"
+      ],
+      "required_from_tier": 1
+    },
+    {
+      "id": "GR-CLD-003",
+      "layer": "Cloud platform",
+      "title": "No public network access on AI endpoints",
+      "checks": "AI service endpoints, vector stores and model endpoints use private networking (Private Link / private endpoints / VPC Service Controls); public network access is denied.",
+      "control_type": "preventive",
+      "hard_or_soft": "hard",
+      "default_mode": {
+        "tier1": "warn",
+        "tier2": "block",
+        "tier3": "block"
+      },
+      "severity": "high",
+      "fail_mode": "closed",
+      "owner_role": "Cloud Security Engineer",
+      "approver_role": "Security Architect",
+      "evidence": "resource id, publicNetworkAccess value, policy decision",
+      "false_positive_notes": "Proof-of-concept work without private DNS is blocked. Give PoCs an isolated sandbox subscription instead of an exception in production.",
+      "example_products": [
+        "Azure Policy Deny on publicNetworkAccess (Azure AI services built-ins)",
+        "AWS VPC endpoints + SCP / RCP conditions",
+        "GCP VPC Service Controls"
+      ],
+      "mappings": {
+        "owasp_llm_2026": [
+          "Sensitive Information Disclosure"
+        ],
+        "owasp_agentic": [],
+        "mitre_atlas": [
+          "Exploit Public-Facing Application"
+        ],
+        "nist_ai_rmf": [
+          "Manage"
+        ],
+        "iso_42001": [
+          "A.6 AI system life cycle"
+        ],
+        "cloud_control": "CIS-style: no public endpoints for data services"
+      },
+      "applies_to_use_cases": [
+        "internal_chatbot",
+        "customer_chatbot",
+        "rag_confidential",
+        "agent_write_tools",
+        "coding_assistant",
+        "untrusted_content_batch",
+        "regulated_personal_data",
+        "training_pipeline"
+      ],
+      "required_from_tier": 1
+    },
+    {
+      "id": "GR-CLD-004",
+      "layer": "Cloud platform",
+      "title": "Disable local auth and keys; managed identity only",
+      "checks": "AI services reject API-key (local) authentication; callers use managed or workload identities with least-privilege roles.",
+      "control_type": "preventive",
+      "hard_or_soft": "hard",
+      "default_mode": {
+        "tier1": "warn",
+        "tier2": "block",
+        "tier3": "block"
+      },
+      "severity": "high",
+      "fail_mode": "closed",
+      "owner_role": "Cloud Security Engineer",
+      "approver_role": "Security Architect",
+      "evidence": "resource id, disableLocalAuth, key usage events",
+      "false_positive_notes": "Some SDKs or third-party tools only support keys. Front them with a gateway that holds the identity.",
+      "example_products": [
+        "Azure Policy (disable local authentication for Azure AI services)",
+        "AWS IAM-only access for Bedrock",
+        "GCP IAM / workload identity"
+      ],
+      "mappings": {
+        "owasp_llm_2026": [
+          "Sensitive Information Disclosure"
+        ],
+        "owasp_agentic": [
+          "ASI03"
+        ],
+        "mitre_atlas": [
+          "Valid Accounts",
+          "Unsecured Credentials"
+        ],
+        "nist_ai_rmf": [
+          "Manage"
+        ],
+        "iso_42001": [
+          "A.4 Resources for AI systems"
+        ],
+        "cloud_control": "CIS-style: prefer identity-based auth over keys"
+      },
+      "applies_to_use_cases": [
+        "internal_chatbot",
+        "customer_chatbot",
+        "rag_confidential",
+        "agent_write_tools",
+        "coding_assistant",
+        "untrusted_content_batch",
+        "regulated_personal_data",
+        "training_pipeline"
+      ],
+      "required_from_tier": 2
+    },
+    {
+      "id": "GR-CLD-005",
+      "layer": "Cloud platform",
+      "title": "Customer-managed keys for AI data",
+      "checks": "Fine-tuning data, custom models, vector stores and conversation stores are encrypted with customer-managed keys where the tier requires it.",
+      "control_type": "preventive",
+      "hard_or_soft": "hard",
+      "default_mode": {
+        "tier1": "log",
+        "tier2": "warn",
+        "tier3": "block"
+      },
+      "severity": "medium",
+      "fail_mode": "closed",
+      "owner_role": "Cloud Security Engineer",
+      "approver_role": "Data Owner / DPO",
+      "evidence": "resource id, key id, key policy",
+      "false_positive_notes": "Not every AI feature supports CMK; record the gap as a risk instead of blocking forever.",
+      "example_products": [
+        "AWS KMS CMK on Bedrock custom models / knowledge bases",
+        "Azure Policy CMK for Azure AI services",
+        "GCP CMEK org policy"
+      ],
+      "mappings": {
+        "owasp_llm_2026": [
+          "Sensitive Information Disclosure"
+        ],
+        "owasp_agentic": [],
+        "mitre_atlas": [],
+        "nist_ai_rmf": [
+          "Manage"
+        ],
+        "iso_42001": [
+          "A.7 Data for AI systems"
+        ],
+        "cloud_control": "CIS-style: encryption with customer-managed keys"
+      },
+      "applies_to_use_cases": [
+        "internal_chatbot",
+        "customer_chatbot",
+        "rag_confidential",
+        "agent_write_tools",
+        "coding_assistant",
+        "untrusted_content_batch",
+        "regulated_personal_data",
+        "training_pipeline"
+      ],
+      "required_from_tier": 3
+    },
+    {
+      "id": "GR-CLD-006",
+      "layer": "Cloud platform",
+      "title": "Model invocation and guardrail logging on",
+      "checks": "Invocation logging and diagnostic settings are enabled and shipped to the central log account or workspace; deployments without logging are denied or auto-remediated.",
+      "control_type": "corrective",
+      "hard_or_soft": "hard",
+      "default_mode": {
+        "tier1": "warn",
+        "tier2": "block",
+        "tier3": "block"
+      },
+      "severity": "high",
+      "fail_mode": "closed",
+      "owner_role": "Cloud Security Engineer",
+      "approver_role": "Security Architect",
+      "evidence": "resource id, logging destination, remediation task",
+      "false_positive_notes": "Logging full prompts can store personal data. Log metadata by default; full text only where the DPO agrees.",
+      "example_products": [
+        "Amazon Bedrock model invocation logging",
+        "Azure Policy DeployIfNotExists diagnostic settings",
+        "GCP Cloud Audit Logs / Vertex AI request-response logging"
+      ],
+      "mappings": {
+        "owasp_llm_2026": [],
+        "owasp_agentic": [
+          "ASI10"
+        ],
+        "mitre_atlas": [],
+        "nist_ai_rmf": [
+          "Measure",
+          "Manage"
+        ],
+        "iso_42001": [
+          "A.6 AI system life cycle",
+          "Clause 9 Performance evaluation"
+        ],
+        "cloud_control": "CIS-style: logging enabled and centralised"
+      },
+      "applies_to_use_cases": [
+        "internal_chatbot",
+        "customer_chatbot",
+        "rag_confidential",
+        "agent_write_tools",
+        "coding_assistant",
+        "untrusted_content_batch",
+        "regulated_personal_data",
+        "training_pipeline"
+      ],
+      "required_from_tier": 1
+    },
+    {
+      "id": "GR-CLD-007",
+      "layer": "Cloud platform",
+      "title": "Provider safety filters cannot be switched off",
+      "checks": "Provider-side content filters or guardrails are mandatory: invocations without the approved guardrail or filter policy are denied.",
+      "control_type": "preventive",
+      "hard_or_soft": "hard",
+      "default_mode": {
+        "tier1": "warn",
+        "tier2": "block",
+        "tier3": "block"
+      },
+      "severity": "high",
+      "fail_mode": "closed",
+      "owner_role": "Cloud Security Engineer",
+      "approver_role": "Application Security / Security Champion",
+      "evidence": "policy id, guardrail id / filter policy, denied calls",
+      "false_positive_notes": "Some evaluation jobs need raw output. Run them in an isolated research account.",
+      "example_products": [
+        "IAM condition bedrock:GuardrailIdentifier (verify)",
+        "Azure OpenAI / Azure AI Foundry content filter configuration",
+        "Vertex AI safety settings"
+      ],
+      "mappings": {
+        "owasp_llm_2026": [
+          "Prompt Injection",
+          "Sensitive Information Disclosure"
+        ],
+        "owasp_agentic": [],
+        "mitre_atlas": [],
+        "nist_ai_rmf": [
+          "Manage"
+        ],
+        "iso_42001": [
+          "A.6 AI system life cycle"
+        ]
+      },
+      "applies_to_use_cases": [
+        "internal_chatbot",
+        "customer_chatbot",
+        "rag_confidential",
+        "agent_write_tools",
+        "untrusted_content_batch",
+        "regulated_personal_data"
+      ],
+      "required_from_tier": 2
+    },
+    {
+      "id": "GR-CLD-008",
+      "layer": "Cloud platform",
+      "title": "CSPM drift detection on AI resources",
+      "checks": "Continuously evaluates AI resources against the baseline (public access, keys, logging, encryption) and opens findings on drift.",
+      "control_type": "detective",
+      "hard_or_soft": "soft",
+      "default_mode": {
+        "tier1": "log",
+        "tier2": "warn",
+        "tier3": "escalate"
+      },
+      "severity": "medium",
+      "fail_mode": "open",
+      "owner_role": "Cloud Security Engineer",
+      "approver_role": "Security Architect",
+      "evidence": "finding id, resource, control, age",
+      "false_positive_notes": "Resources in remediation windows re-alert. Suppress with an expiry, not forever.",
+      "example_products": [
+        "AWS Config / Security Hub",
+        "Microsoft Defender for Cloud (AI security posture)",
+        "Google Security Command Center",
+        "CNAPP tools"
+      ],
+      "mappings": {
+        "owasp_llm_2026": [],
+        "owasp_agentic": [],
+        "mitre_atlas": [],
+        "nist_ai_rmf": [
+          "Measure"
+        ],
+        "iso_42001": [
+          "Clause 9 Performance evaluation"
+        ],
+        "cloud_control": "CIS-style: continuous configuration monitoring"
+      },
+      "applies_to_use_cases": [
+        "internal_chatbot",
+        "customer_chatbot",
+        "rag_confidential",
+        "agent_write_tools",
+        "coding_assistant",
+        "untrusted_content_batch",
+        "regulated_personal_data",
+        "training_pipeline"
+      ],
+      "required_from_tier": 1
+    },
+    {
+      "id": "GR-DATA-001",
+      "layer": "Data",
+      "title": "Classification label required before AI use",
+      "checks": "Data may enter a prompt context, RAG index or training set only if it has a classification and an owner, and the classification is allowed for the target system's tier.",
+      "control_type": "preventive",
+      "hard_or_soft": "hard",
+      "default_mode": {
+        "tier1": "warn",
+        "tier2": "block",
+        "tier3": "block"
+      },
+      "severity": "high",
+      "fail_mode": "closed",
+      "owner_role": "Data Owner / DPO",
+      "approver_role": "Risk Owner / CISO",
+      "evidence": "dataset id, label, target system, decision",
+      "false_positive_notes": "Legacy shares have no labels. Default unlabeled data to Confidential and block until labelled.",
+      "example_products": [
+        "Microsoft Purview",
+        "Google Cloud Sensitive Data Protection",
+        "AWS Macie"
+      ],
+      "mappings": {
+        "owasp_llm_2026": [
+          "Sensitive Information Disclosure"
+        ],
+        "owasp_agentic": [],
+        "mitre_atlas": [],
+        "nist_ai_rmf": [
+          "Map"
+        ],
+        "iso_42001": [
+          "A.7 Data for AI systems"
+        ]
+      },
+      "applies_to_use_cases": [
+        "internal_chatbot",
+        "customer_chatbot",
+        "rag_confidential",
+        "agent_write_tools",
+        "coding_assistant",
+        "untrusted_content_batch",
+        "regulated_personal_data",
+        "training_pipeline"
+      ],
+      "required_from_tier": 1
+    },
+    {
+      "id": "GR-DATA-002",
+      "layer": "Data",
+      "title": "Personal data minimisation before training or fine-tuning",
+      "checks": "De-identifies or pseudonymises personal data before training or fine-tuning; blocks the job if residual personal data exceeds the threshold in the sample scan.",
+      "control_type": "preventive",
+      "hard_or_soft": "hard",
+      "default_mode": {
+        "tier1": "redact",
+        "tier2": "redact",
+        "tier3": "block"
+      },
+      "severity": "critical",
+      "fail_mode": "closed",
+      "owner_role": "Data Owner / DPO",
+      "approver_role": "Legal & Compliance",
+      "evidence": "dataset id, entities found, residual rate, decision",
+      "false_positive_notes": "Product names and city names are tagged as people or places. Review a sample before tightening.",
+      "example_products": [
+        "Microsoft Presidio",
+        "Google Cloud Sensitive Data Protection de-identification",
+        "AWS Comprehend PII detection"
+      ],
+      "mappings": {
+        "owasp_llm_2026": [
+          "Sensitive Information Disclosure"
+        ],
+        "owasp_agentic": [],
+        "mitre_atlas": [
+          "LLM Data Leakage"
+        ],
+        "nist_ai_rmf": [
+          "Map",
+          "Manage"
+        ],
+        "iso_42001": [
+          "A.7 Data for AI systems",
+          "A.5 Assessing impacts of AI systems"
+        ]
+      },
+      "applies_to_use_cases": [
+        "training_pipeline"
+      ],
+      "required_from_tier": 1
+    },
+    {
+      "id": "GR-DATA-003",
+      "layer": "Data",
+      "title": "Purpose limitation and lawful basis check",
+      "checks": "Personal data is used only for the recorded purpose with a recorded lawful basis or consent (GDPR, India DPDP); new AI purposes need a privacy review first.",
+      "control_type": "preventive",
+      "hard_or_soft": "hard",
+      "default_mode": {
+        "tier1": "log",
+        "tier2": "warn",
+        "tier3": "block"
+      },
+      "severity": "high",
+      "fail_mode": "closed",
+      "owner_role": "Data Owner / DPO",
+      "approver_role": "Legal & Compliance",
+      "evidence": "dataset, purpose id, lawful basis, review id",
+      "false_positive_notes": "Analytics teams reuse data in good faith. Make the purpose register searchable.",
+      "example_products": [
+        "privacy register / RoPA tooling",
+        "consent management platform"
+      ],
+      "mappings": {
+        "owasp_llm_2026": [
+          "Sensitive Information Disclosure"
+        ],
+        "owasp_agentic": [],
+        "mitre_atlas": [],
+        "nist_ai_rmf": [
+          "Govern",
+          "Map"
+        ],
+        "iso_42001": [
+          "A.5 Assessing impacts of AI systems",
+          "A.7 Data for AI systems"
+        ]
+      },
+      "applies_to_use_cases": [
+        "regulated_personal_data",
+        "training_pipeline",
+        "customer_chatbot"
+      ],
+      "required_from_tier": 2
+    },
+    {
+      "id": "GR-DATA-004",
+      "layer": "Data",
+      "title": "Retention limits on prompts, responses and traces",
+      "checks": "Conversation logs, traces and guardrail evidence have a retention period; personal data in them is deleted or anonymised on schedule; legal hold is the only override.",
+      "control_type": "corrective",
+      "hard_or_soft": "hard",
+      "default_mode": {
+        "tier1": "warn",
+        "tier2": "warn",
+        "tier3": "block"
+      },
+      "severity": "medium",
+      "fail_mode": "open",
+      "owner_role": "Data Owner / DPO",
+      "approver_role": "Legal & Compliance",
+      "evidence": "store, retention setting, records deleted",
+      "false_positive_notes": "Security wants long retention, privacy wants short. Keep metadata long, content short.",
+      "example_products": [
+        "log store lifecycle policies (S3 lifecycle, Log Analytics retention)",
+        "provider data-retention settings"
+      ],
+      "mappings": {
+        "owasp_llm_2026": [
+          "Sensitive Information Disclosure"
+        ],
+        "owasp_agentic": [],
+        "mitre_atlas": [],
+        "nist_ai_rmf": [
+          "Manage"
+        ],
+        "iso_42001": [
+          "A.7 Data for AI systems"
+        ]
+      },
+      "applies_to_use_cases": [
+        "internal_chatbot",
+        "customer_chatbot",
+        "rag_confidential",
+        "agent_write_tools",
+        "coding_assistant",
+        "untrusted_content_batch",
+        "regulated_personal_data",
+        "training_pipeline"
+      ],
+      "required_from_tier": 2
+    },
+    {
+      "id": "GR-DATA-005",
+      "layer": "Data",
+      "title": "Training data provenance and poisoning checks",
+      "checks": "Training and fine-tuning data come from recorded sources; the pipeline checks duplicates, outliers, label flips and trigger-like patterns before training.",
+      "control_type": "detective",
+      "hard_or_soft": "hard",
+      "default_mode": {
+        "tier1": "warn",
+        "tier2": "block",
+        "tier3": "block"
+      },
+      "severity": "high",
+      "fail_mode": "closed",
+      "owner_role": "AI/ML Engineer",
+      "approver_role": "Data Owner / DPO",
+      "evidence": "dataset version, source list, anomaly counts, decision",
+      "false_positive_notes": "Rare but real cases look like outliers. Review, do not auto-delete.",
+      "example_products": [
+        "data validation (Great Expectations, TFDV)",
+        "custom poisoning heuristics"
+      ],
+      "mappings": {
+        "owasp_llm_2026": [
+          "Data and Model Poisoning"
+        ],
+        "owasp_agentic": [],
+        "mitre_atlas": [
+          "Poison Training Data",
+          "Publish Poisoned Datasets"
+        ],
+        "nist_ai_rmf": [
+          "Map",
+          "Measure"
+        ],
+        "iso_42001": [
+          "A.7 Data for AI systems"
+        ]
+      },
+      "applies_to_use_cases": [
+        "training_pipeline"
+      ],
+      "required_from_tier": 1
+    },
+    {
+      "id": "GR-DATA-006",
+      "layer": "Data",
+      "title": "DLP on egress to external AI services (shadow AI)",
+      "checks": "Stops Confidential or personal data from being pasted or uploaded to unapproved AI services; approved services only via the gateway.",
+      "control_type": "preventive",
+      "hard_or_soft": "hard",
+      "default_mode": {
+        "tier1": "warn",
+        "tier2": "block",
+        "tier3": "block"
+      },
+      "severity": "high",
+      "fail_mode": "closed",
+      "owner_role": "Cloud Security Engineer",
+      "approver_role": "Data Owner / DPO",
+      "evidence": "user, destination, data class, action",
+      "false_positive_notes": "Public information pasted into an unapproved tool is blocked too. Explain and offer the approved tool.",
+      "example_products": [
+        "Microsoft Purview DLP / Edge for Business",
+        "SSE / CASB (Netskope, Zscaler, verify)",
+        "secure web gateway"
+      ],
+      "mappings": {
+        "owasp_llm_2026": [
+          "Sensitive Information Disclosure"
+        ],
+        "owasp_agentic": [],
+        "mitre_atlas": [
+          "Exfiltration via AI Inference API"
+        ],
+        "nist_ai_rmf": [
+          "Manage"
+        ],
+        "iso_42001": [
+          "A.9 Use of AI systems",
+          "A.7 Data for AI systems"
+        ]
+      },
+      "applies_to_use_cases": [
+        "internal_chatbot",
+        "coding_assistant",
+        "regulated_personal_data"
+      ],
+      "required_from_tier": 2
+    },
+    {
+      "id": "GR-DATA-007",
+      "layer": "Data",
+      "title": "Cross-border transfer and residency check",
+      "checks": "Personal data sent to an AI provider stays in approved jurisdictions or has a transfer mechanism; checks provider region and sub-processor list.",
+      "control_type": "preventive",
+      "hard_or_soft": "hard",
+      "default_mode": {
+        "tier1": "log",
+        "tier2": "warn",
+        "tier3": "escalate"
+      },
+      "severity": "high",
+      "fail_mode": "open",
+      "owner_role": "Legal & Compliance",
+      "approver_role": "Risk Owner / CISO",
+      "evidence": "provider, region, transfer basis, review id",
+      "false_positive_notes": "Provider global endpoints hide the processing region. Pin regional endpoints.",
+      "example_products": [
+        "vendor assessment register",
+        "GR-CLD-002 region policy"
+      ],
+      "mappings": {
+        "owasp_llm_2026": [
+          "Sensitive Information Disclosure"
+        ],
+        "owasp_agentic": [],
+        "mitre_atlas": [],
+        "nist_ai_rmf": [
+          "Govern"
+        ],
+        "iso_42001": [
+          "A.10 Third-party and customer relationships",
+          "A.7 Data for AI systems"
+        ]
+      },
+      "applies_to_use_cases": [
+        "regulated_personal_data",
+        "training_pipeline",
+        "customer_chatbot"
+      ],
+      "required_from_tier": 2
+    },
+    {
+      "id": "GR-OPS-001",
+      "layer": "Monitoring and operations",
+      "title": "Guardrail decision logging (tamper-evident)",
+      "checks": "Every guardrail decision (rule id, mode, stage, version, score, action, request id, hashed user) goes to the central SIEM in an append-only, tamper-evident store.",
+      "control_type": "detective",
+      "hard_or_soft": "hard",
+      "default_mode": {
+        "tier1": "log",
+        "tier2": "log",
+        "tier3": "log"
+      },
+      "severity": "high",
+      "fail_mode": "closed",
+      "owner_role": "Platform / DevOps Engineer",
+      "approver_role": "Security Architect",
+      "evidence": "the decision record itself; integrity hash chain",
+      "false_positive_notes": "Not a detector; the risk is volume and cost. Sample allow decisions, keep every warn/block.",
+      "example_products": [
+        "SIEM (Microsoft Sentinel, Splunk, Google SecOps)",
+        "immutable storage (S3 Object Lock, immutable blobs)",
+        "LiteLLM / gateway logging callbacks"
+      ],
+      "mappings": {
+        "owasp_llm_2026": [],
+        "owasp_agentic": [
+          "ASI10"
+        ],
+        "mitre_atlas": [],
+        "nist_ai_rmf": [
+          "Measure",
+          "Manage"
+        ],
+        "iso_42001": [
+          "Clause 9 Performance evaluation",
+          "A.6 AI system life cycle"
+        ]
+      },
+      "applies_to_use_cases": [
+        "internal_chatbot",
+        "customer_chatbot",
+        "rag_confidential",
+        "agent_write_tools",
+        "coding_assistant",
+        "untrusted_content_batch",
+        "regulated_personal_data",
+        "training_pipeline"
+      ],
+      "required_from_tier": 1
+    },
+    {
+      "id": "GR-OPS-002",
+      "layer": "Monitoring and operations",
+      "title": "Rate limits and token quotas per user and app",
+      "checks": "Per-user and per-application request and token quotas at the gateway; bursts above quota are throttled.",
+      "control_type": "preventive",
+      "hard_or_soft": "hard",
+      "default_mode": {
+        "tier1": "warn",
+        "tier2": "block",
+        "tier3": "block"
+      },
+      "severity": "medium",
+      "fail_mode": "closed",
+      "owner_role": "Platform / DevOps Engineer",
+      "approver_role": "Security Architect",
+      "evidence": "caller, quota, usage, throttled requests",
+      "false_positive_notes": "Batch jobs exceed interactive quotas. Give them a separate key and quota.",
+      "example_products": [
+        "LiteLLM rate limits",
+        "Kong AI Gateway rate limiting",
+        "Azure API Management token limits",
+        "Cloudflare AI Gateway rate limiting"
+      ],
+      "mappings": {
+        "owasp_llm_2026": [
+          "Unbounded Consumption"
+        ],
+        "owasp_agentic": [
+          "ASI08"
+        ],
+        "mitre_atlas": [
+          "Denial of AI Service",
+          "Cost Harvesting"
+        ],
+        "nist_ai_rmf": [
+          "Manage"
+        ],
+        "iso_42001": [
+          "A.4 Resources for AI systems"
+        ]
+      },
+      "applies_to_use_cases": [
+        "internal_chatbot",
+        "customer_chatbot",
+        "rag_confidential",
+        "agent_write_tools",
+        "untrusted_content_batch",
+        "regulated_personal_data",
+        "coding_assistant"
+      ],
+      "required_from_tier": 1
+    },
+    {
+      "id": "GR-OPS-003",
+      "layer": "Monitoring and operations",
+      "title": "Cost anomaly alert and budget cap",
+      "checks": "Alerts when daily AI spend exceeds the baseline by the agreed factor; hard budget cap stops non-critical workloads.",
+      "control_type": "detective",
+      "hard_or_soft": "hard",
+      "default_mode": {
+        "tier1": "warn",
+        "tier2": "escalate",
+        "tier3": "escalate"
+      },
+      "severity": "medium",
+      "fail_mode": "open",
+      "owner_role": "Platform / DevOps Engineer",
+      "approver_role": "AI Product Owner",
+      "evidence": "app id, spend, baseline, factor, action",
+      "false_positive_notes": "Launches and month-end runs spike legitimately. Pre-register planned peaks.",
+      "example_products": [
+        "cloud budgets and anomaly detection (AWS Cost Anomaly Detection, Azure Cost Management)",
+        "LiteLLM budgets",
+        "gateway spend dashboards"
+      ],
+      "mappings": {
+        "owasp_llm_2026": [
+          "Unbounded Consumption"
+        ],
+        "owasp_agentic": [
+          "ASI08"
+        ],
+        "mitre_atlas": [
+          "Cost Harvesting"
+        ],
+        "nist_ai_rmf": [
+          "Measure",
+          "Manage"
+        ],
+        "iso_42001": [
+          "A.4 Resources for AI systems"
+        ]
+      },
+      "applies_to_use_cases": [
+        "internal_chatbot",
+        "customer_chatbot",
+        "rag_confidential",
+        "agent_write_tools",
+        "coding_assistant",
+        "untrusted_content_batch",
+        "regulated_personal_data",
+        "training_pipeline"
+      ],
+      "required_from_tier": 1
+    },
+    {
+      "id": "GR-OPS-004",
+      "layer": "Monitoring and operations",
+      "title": "SOC detections on guardrail events",
+      "checks": "Detection rules on guardrail logs: repeated injection attempts from one user, block spikes, new tool-call patterns, fail-open bursts; open a case with the evidence attached.",
+      "control_type": "detective",
+      "hard_or_soft": "soft",
+      "default_mode": {
+        "tier1": "log",
+        "tier2": "warn",
+        "tier3": "escalate"
+      },
+      "severity": "high",
+      "fail_mode": "open",
+      "owner_role": "SOC Analyst",
+      "approver_role": "Security Architect",
+      "evidence": "alert id, rule ids, entity, count, case id",
+      "false_positive_notes": "Red-team exercises trigger alerts. Register exercises and tag test accounts.",
+      "example_products": [
+        "SIEM analytics rules",
+        "SOAR playbooks",
+        "the repo's AI SOAR playbooks lab"
+      ],
+      "mappings": {
+        "owasp_llm_2026": [
+          "Prompt Injection"
+        ],
+        "owasp_agentic": [
+          "ASI10"
+        ],
+        "mitre_atlas": [
+          "LLM Prompt Injection"
+        ],
+        "nist_ai_rmf": [
+          "Measure",
+          "Manage"
+        ],
+        "iso_42001": [
+          "Clause 9 Performance evaluation"
+        ]
+      },
+      "applies_to_use_cases": [
+        "internal_chatbot",
+        "customer_chatbot",
+        "rag_confidential",
+        "agent_write_tools",
+        "coding_assistant",
+        "untrusted_content_batch",
+        "regulated_personal_data",
+        "training_pipeline"
+      ],
+      "required_from_tier": 2
+    },
+    {
+      "id": "GR-OPS-005",
+      "layer": "Monitoring and operations",
+      "title": "Kill switch and safe fallback",
+      "checks": "A tested switch disables a model, tool, agent or feature in minutes and falls back to a safe mode (static answer, human queue); tested every quarter.",
+      "control_type": "corrective",
+      "hard_or_soft": "hard",
+      "default_mode": {
+        "tier1": "warn",
+        "tier2": "block",
+        "tier3": "block"
+      },
+      "severity": "high",
+      "fail_mode": "closed",
+      "owner_role": "Platform / DevOps Engineer",
+      "approver_role": "AI Product Owner",
+      "evidence": "switch id, activation time, actor, test date",
+      "false_positive_notes": "Accidental activation stops the service. Require two-person activation outside incidents.",
+      "example_products": [
+        "feature flags",
+        "gateway route disable",
+        "agent framework stop controls"
+      ],
+      "mappings": {
+        "owasp_llm_2026": [
+          "Excessive Agency",
+          "Unbounded Consumption"
+        ],
+        "owasp_agentic": [
+          "ASI08",
+          "ASI10"
+        ],
+        "mitre_atlas": [],
+        "nist_ai_rmf": [
+          "Manage"
+        ],
+        "iso_42001": [
+          "A.6 AI system life cycle"
+        ]
+      },
+      "applies_to_use_cases": [
+        "internal_chatbot",
+        "customer_chatbot",
+        "rag_confidential",
+        "agent_write_tools",
+        "coding_assistant",
+        "untrusted_content_batch",
+        "regulated_personal_data",
+        "training_pipeline"
+      ],
+      "required_from_tier": 2
+    },
+    {
+      "id": "GR-OPS-006",
+      "layer": "Monitoring and operations",
+      "title": "Guardrail health and fail-mode monitoring",
+      "checks": "Tracks detector errors, timeouts, fail-open events and latency p95 against the budget; alerts when a guardrail silently stops working.",
+      "control_type": "detective",
+      "hard_or_soft": "hard",
+      "default_mode": {
+        "tier1": "log",
+        "tier2": "warn",
+        "tier3": "escalate"
+      },
+      "severity": "high",
+      "fail_mode": "open",
+      "owner_role": "Platform / DevOps Engineer",
+      "approver_role": "Security Architect",
+      "evidence": "detector, error rate, timeouts, fail-open count, p95 latency",
+      "false_positive_notes": "Provider incidents cause bursts; alert on rate, not single events.",
+      "example_products": [
+        "gateway metrics",
+        "APM (OpenTelemetry)",
+        "SIEM health rules"
+      ],
+      "mappings": {
+        "owasp_llm_2026": [
+          "Unbounded Consumption"
+        ],
+        "owasp_agentic": [],
+        "mitre_atlas": [],
+        "nist_ai_rmf": [
+          "Measure"
+        ],
+        "iso_42001": [
+          "Clause 9 Performance evaluation"
+        ]
+      },
+      "applies_to_use_cases": [
+        "internal_chatbot",
+        "customer_chatbot",
+        "rag_confidential",
+        "agent_write_tools",
+        "coding_assistant",
+        "untrusted_content_batch",
+        "regulated_personal_data",
+        "training_pipeline"
+      ],
+      "required_from_tier": 1
+    },
+    {
+      "id": "GR-OPS-007",
+      "layer": "Monitoring and operations",
+      "title": "AI incident runbook and SOC hand-off",
+      "checks": "Guardrail alerts above the severity threshold become incidents with an owner, evidence pack and timeline; personal-data incidents trigger the DPO and legal clocks (for example GDPR 72 hours).",
+      "control_type": "corrective",
+      "hard_or_soft": "hard",
+      "default_mode": {
+        "tier1": "log",
+        "tier2": "escalate",
+        "tier3": "escalate"
+      },
+      "severity": "high",
+      "fail_mode": "open",
+      "owner_role": "SOC Analyst",
+      "approver_role": "Risk Owner / CISO",
+      "evidence": "incident id, severity, timeline, evidence links, notifications",
+      "false_positive_notes": "Not a detector. The risk is unclear ownership; test it with a tabletop exercise.",
+      "example_products": [
+        "SOAR (Sentinel playbooks, Splunk SOAR)",
+        "ticketing (ServiceNow, Jira)",
+        "the repo's AI incident playbook template"
+      ],
+      "mappings": {
+        "owasp_llm_2026": [],
+        "owasp_agentic": [
+          "ASI08"
+        ],
+        "mitre_atlas": [],
+        "nist_ai_rmf": [
+          "Manage"
+        ],
+        "iso_42001": [
+          "Clause 8 Operation",
+          "A.8 Information for interested parties"
+        ]
+      },
+      "applies_to_use_cases": [
+        "internal_chatbot",
+        "customer_chatbot",
+        "rag_confidential",
+        "agent_write_tools",
+        "coding_assistant",
+        "untrusted_content_batch",
+        "regulated_personal_data",
+        "training_pipeline"
+      ],
+      "required_from_tier": 1
+    },
+    {
+      "id": "GR-OPS-008",
+      "layer": "Monitoring and operations",
+      "title": "Model and guardrail version inventory",
+      "checks": "Every model, prompt and guardrail configuration in production is registered with a version and owner; unregistered or changed versions raise a finding.",
+      "control_type": "detective",
+      "hard_or_soft": "hard",
+      "default_mode": {
+        "tier1": "log",
+        "tier2": "warn",
+        "tier3": "block"
+      },
+      "severity": "medium",
+      "fail_mode": "open",
+      "owner_role": "AI Product Owner",
+      "approver_role": "AI Governance Board",
+      "evidence": "system id, model version, guardrail config hash, owner",
+      "false_positive_notes": "Provider-side silent model updates change behaviour. Pin versions where offered.",
+      "example_products": [
+        "AI system register (07-ai-governance lab)",
+        "model registry (MLflow, SageMaker, Vertex AI)"
+      ],
+      "mappings": {
+        "owasp_llm_2026": [
+          "Supply Chain"
+        ],
+        "owasp_agentic": [
+          "ASI04"
+        ],
+        "mitre_atlas": [],
+        "nist_ai_rmf": [
+          "Govern",
+          "Map"
+        ],
+        "iso_42001": [
+          "A.4 Resources for AI systems",
+          "A.6 AI system life cycle"
+        ]
+      },
+      "applies_to_use_cases": [
+        "internal_chatbot",
+        "customer_chatbot",
+        "rag_confidential",
+        "agent_write_tools",
+        "coding_assistant",
+        "untrusted_content_batch",
+        "regulated_personal_data",
+        "training_pipeline"
+      ],
+      "required_from_tier": 1
+    }
+  ]
+}

@@ -1,0 +1,18 @@
+{
+  "app_id": "hr-policy-chatbot",
+  "name": "HR policy and leave assistant",
+  "kind": "chatbot",
+  "description": "Employees ask about HR policies (RAG over the HR policy library) and check their own leave balance.",
+  "interfaces": ["chat"],
+  "audience": "internal",
+  "data_classification": "confidential",
+  "personal_data": "basic",
+  "retrieval": true,
+  "tools": [{"name": "get_my_leave_balance", "impact": "read"}],
+  "autonomy": "none",
+  "untrusted_content_sources": [],
+  "regulation": ["dpdp"],
+  "internet_egress": false,
+  "team": {"AI Product Owner": "asha.hr-product", "AI/ML Engineer": "ben.ml", "Data Owner / DPO": "gita.dpo",
+           "Application Security / Security Champion": "chen.appsec"}
+}

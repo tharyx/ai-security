@@ -1,0 +1,97 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="700" viewBox="0 0 1200 700" font-family="Segoe UI, Helvetica, Arial, sans-serif">
+<title>Guardrail layers from the developer laptop to the SOC</title>
+<defs><marker id="a" markerWidth="10" markerHeight="10" refX="9" refY="5" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#334155"/></marker></defs>
+<rect width="1200" height="700" fill="#ffffff"/>
+<text x="40" y="44" text-anchor="start" font-size="24" font-weight="700" fill="#0f172a">Guardrail layers: from the developer laptop to the SOC</text>
+<text x="40" y="70" text-anchor="start" font-size="14" font-weight="400" fill="#475569">Build-time layers make a dangerous deployment impossible or visible. Run-time layers check every request. The SOC watches all of them.</text>
+<rect x="20" y="88" width="1160" height="196" rx="14" fill="#f8fafc" stroke="#cbd5e1"/>
+<text x="36" y="108" text-anchor="start" font-size="12" font-weight="700" fill="#475569">BUILD TIME (every change)</text>
+<rect x="40" y="118" width="300" height="156" rx="12" fill="#eff6ff" stroke="#2563eb" stroke-width="2"/>
+<text x="190" y="146" text-anchor="middle" font-size="16" font-weight="700" fill="#1e3a8a">Developer laptop / AI IDE</text>
+<text x="190" y="168" text-anchor="middle" font-size="13" font-weight="700" fill="#2563eb" font-family="Consolas, monospace">GR-CODE</text>
+<text x="190" y="192" text-anchor="middle" font-size="13" font-weight="400" fill="#1e3a8a">Kiro steering + agent hooks</text>
+<text x="190" y="212" text-anchor="middle" font-size="13" font-weight="400" fill="#1e3a8a">Copilot instructions, MCP allowlist</text>
+<text x="190" y="232" text-anchor="middle" font-size="13" font-weight="400" fill="#1e3a8a">Trusted commands, secret pre-commit</text>
+<rect x="450" y="118" width="300" height="156" rx="12" fill="#eff6ff" stroke="#2563eb" stroke-width="2"/>
+<text x="600" y="146" text-anchor="middle" font-size="16" font-weight="700" fill="#1e3a8a">CI/CD pipeline</text>
+<text x="600" y="168" text-anchor="middle" font-size="13" font-weight="700" fill="#2563eb" font-family="Consolas, monospace">GR-PIPE</text>
+<text x="600" y="192" text-anchor="middle" font-size="13" font-weight="400" fill="#1e3a8a">Checkov, SAST, secret scan (required)</text>
+<text x="600" y="212" text-anchor="middle" font-size="13" font-weight="400" fill="#1e3a8a">CODEOWNERS, signed commits, FixGuard</text>
+<text x="600" y="232" text-anchor="middle" font-size="13" font-weight="400" fill="#1e3a8a">Policy as code, AI release gate</text>
+<rect x="860" y="118" width="300" height="156" rx="12" fill="#eff6ff" stroke="#2563eb" stroke-width="2"/>
+<text x="1010" y="146" text-anchor="middle" font-size="16" font-weight="700" fill="#1e3a8a">Cloud platform + data</text>
+<text x="1010" y="168" text-anchor="middle" font-size="13" font-weight="700" fill="#2563eb" font-family="Consolas, monospace">GR-CLD · GR-DATA</text>
+<text x="1010" y="192" text-anchor="middle" font-size="13" font-weight="400" fill="#1e3a8a">SCP / RCP, Azure Policy, Org Policy</text>
+<text x="1010" y="212" text-anchor="middle" font-size="13" font-weight="400" fill="#1e3a8a">Model + region allowlist, private</text>
+<text x="1010" y="232" text-anchor="middle" font-size="13" font-weight="400" fill="#1e3a8a">endpoints, CMK, logging on</text>
+<text x="1010" y="252" text-anchor="middle" font-size="13" font-weight="400" fill="#1e3a8a">Classification, DLP, retention</text>
+<line x1="344" y1="196" x2="446" y2="196" stroke="#334155" stroke-width="2" marker-end="url(#a)"/>
+<text x="395" y="186" text-anchor="middle" font-size="12" font-weight="400" fill="#334155">push / PR</text>
+<line x1="754" y1="196" x2="856" y2="196" stroke="#334155" stroke-width="2" marker-end="url(#a)"/>
+<text x="805" y="186" text-anchor="middle" font-size="12" font-weight="400" fill="#334155">deploy</text>
+<rect x="20" y="300" width="1160" height="236" rx="14" fill="#f8fafc" stroke="#cbd5e1"/>
+<text x="36" y="320" text-anchor="start" font-size="12" font-weight="700" fill="#475569">RUN TIME (every request)</text>
+<rect x="34" y="336" width="100" height="176" rx="12" fill="#f1f5f9" stroke="#64748b" stroke-width="2"/>
+<text x="84.0" y="364" text-anchor="middle" font-size="15" font-weight="700" fill="#334155">User or</text>
+<text x="84.0" y="386" text-anchor="middle" font-size="15" font-weight="700" fill="#334155">system</text>
+<text x="84.0" y="412" text-anchor="middle" font-size="13" font-weight="400" fill="#334155">employee,</text>
+<text x="84.0" y="434" text-anchor="middle" font-size="13" font-weight="400" fill="#334155">customer,</text>
+<text x="84.0" y="456" text-anchor="middle" font-size="13" font-weight="400" fill="#334155">upstream job</text>
+<rect x="156" y="336" width="150" height="176" rx="12" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="231.0" y="364" text-anchor="middle" font-size="15" font-weight="700" fill="#064e3b">AI gateway</text>
+<text x="231.0" y="386" text-anchor="middle" font-size="13" font-weight="700" fill="#059669" font-family="Consolas, monospace">GR-OPS</text>
+<text x="231.0" y="412" text-anchor="middle" font-size="13" font-weight="400" fill="#064e3b">AuthN, rate and</text>
+<text x="231.0" y="434" text-anchor="middle" font-size="13" font-weight="400" fill="#064e3b">token budgets,</text>
+<text x="231.0" y="456" text-anchor="middle" font-size="13" font-weight="400" fill="#064e3b">route by data</text>
+<text x="231.0" y="478" text-anchor="middle" font-size="13" font-weight="400" fill="#064e3b">class, audit log</text>
+<rect x="328" y="336" width="150" height="176" rx="12" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="403.0" y="364" text-anchor="middle" font-size="15" font-weight="700" fill="#064e3b">App: input</text>
+<text x="403.0" y="386" text-anchor="middle" font-size="13" font-weight="700" fill="#059669" font-family="Consolas, monospace">GR-IN</text>
+<text x="403.0" y="412" text-anchor="middle" font-size="13" font-weight="400" fill="#064e3b">Normalise, length</text>
+<text x="403.0" y="434" text-anchor="middle" font-size="13" font-weight="400" fill="#064e3b">Injection check</text>
+<text x="403.0" y="456" text-anchor="middle" font-size="13" font-weight="400" fill="#064e3b">PII redaction</text>
+<text x="403.0" y="478" text-anchor="middle" font-size="13" font-weight="400" fill="#064e3b">Denied topics</text>
+<rect x="500" y="336" width="150" height="176" rx="12" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="575.0" y="364" text-anchor="middle" font-size="15" font-weight="700" fill="#064e3b">App: retrieval</text>
+<text x="575.0" y="386" text-anchor="middle" font-size="13" font-weight="700" fill="#059669" font-family="Consolas, monospace">GR-RAG</text>
+<text x="575.0" y="412" text-anchor="middle" font-size="13" font-weight="400" fill="#064e3b">ACL pre-filter</text>
+<text x="575.0" y="434" text-anchor="middle" font-size="13" font-weight="400" fill="#064e3b">Source allowlist</text>
+<text x="575.0" y="456" text-anchor="middle" font-size="13" font-weight="400" fill="#064e3b">Chunk screening</text>
+<text x="575.0" y="478" text-anchor="middle" font-size="13" font-weight="400" fill="#064e3b">Citations</text>
+<rect x="672" y="336" width="150" height="176" rx="12" fill="#f1f5f9" stroke="#64748b" stroke-width="2"/>
+<text x="747.0" y="364" text-anchor="middle" font-size="15" font-weight="700" fill="#334155">Model</text>
+<text x="747.0" y="386" text-anchor="middle" font-size="15" font-weight="400" fill="#334155">(soft layer)</text>
+<text x="747.0" y="412" text-anchor="middle" font-size="13" font-weight="400" fill="#334155">System prompt</text>
+<text x="747.0" y="434" text-anchor="middle" font-size="13" font-weight="400" fill="#334155">Structured output</text>
+<text x="747.0" y="456" text-anchor="middle" font-size="13" font-weight="400" fill="#334155">Provider filters</text>
+<rect x="844" y="336" width="150" height="176" rx="12" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="919.0" y="364" text-anchor="middle" font-size="15" font-weight="700" fill="#064e3b">App: output</text>
+<text x="919.0" y="386" text-anchor="middle" font-size="13" font-weight="700" fill="#059669" font-family="Consolas, monospace">GR-OUT</text>
+<text x="919.0" y="412" text-anchor="middle" font-size="13" font-weight="400" fill="#064e3b">Schema check</text>
+<text x="919.0" y="434" text-anchor="middle" font-size="13" font-weight="400" fill="#064e3b">PII / secret DLP</text>
+<text x="919.0" y="456" text-anchor="middle" font-size="13" font-weight="400" fill="#064e3b">Safety classifier</text>
+<text x="919.0" y="478" text-anchor="middle" font-size="13" font-weight="400" fill="#064e3b">Grounding, sanitise</text>
+<rect x="1016" y="336" width="150" height="176" rx="12" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
+<text x="1091.0" y="364" text-anchor="middle" font-size="15" font-weight="700" fill="#7f1d1d">Agent tools</text>
+<text x="1091.0" y="386" text-anchor="middle" font-size="13" font-weight="700" fill="#dc2626" font-family="Consolas, monospace">GR-AGT</text>
+<text x="1091.0" y="412" text-anchor="middle" font-size="13" font-weight="400" fill="#7f1d1d">Allowlist + args</text>
+<text x="1091.0" y="434" text-anchor="middle" font-size="13" font-weight="400" fill="#7f1d1d">HITL approvals</text>
+<text x="1091.0" y="456" text-anchor="middle" font-size="13" font-weight="400" fill="#7f1d1d">Sandbox, egress</text>
+<text x="1091.0" y="478" text-anchor="middle" font-size="13" font-weight="400" fill="#7f1d1d">Budgets, identity</text>
+<line x1="136" y1="424" x2="153" y2="424" stroke="#334155" stroke-width="2" marker-end="url(#a)"/>
+<line x1="308" y1="424" x2="325" y2="424" stroke="#334155" stroke-width="2" marker-end="url(#a)"/>
+<line x1="480" y1="424" x2="497" y2="424" stroke="#334155" stroke-width="2" marker-end="url(#a)"/>
+<line x1="652" y1="424" x2="669" y2="424" stroke="#334155" stroke-width="2" marker-end="url(#a)"/>
+<line x1="824" y1="424" x2="841" y2="424" stroke="#334155" stroke-width="2" marker-end="url(#a)"/>
+<line x1="996" y1="424" x2="1013" y2="424" stroke="#334155" stroke-width="2" marker-end="url(#a)"/>
+<rect x="34" y="572" width="1132" height="76" rx="12" fill="#fffbeb" stroke="#d97706" stroke-width="2"/>
+<text x="600" y="600" text-anchor="middle" font-size="16" font-weight="700" fill="#78350f">SOC / operations  (GR-OPS)</text>
+<text x="600" y="626" text-anchor="middle" font-size="13" font-weight="400" fill="#78350f">Guardrail event logs from every layer · alerts on block spikes and guard-error · kill switch · incident playbooks</text>
+<line x1="231.0" y1="514" x2="231.0" y2="568" stroke="#d97706" stroke-width="2" stroke-dasharray="5 4" marker-end="url(#a)"/>
+<line x1="403.0" y1="514" x2="403.0" y2="568" stroke="#d97706" stroke-width="2" stroke-dasharray="5 4" marker-end="url(#a)"/>
+<line x1="575.0" y1="514" x2="575.0" y2="568" stroke="#d97706" stroke-width="2" stroke-dasharray="5 4" marker-end="url(#a)"/>
+<line x1="747.0" y1="514" x2="747.0" y2="568" stroke="#d97706" stroke-width="2" stroke-dasharray="5 4" marker-end="url(#a)"/>
+<line x1="919.0" y1="514" x2="919.0" y2="568" stroke="#d97706" stroke-width="2" stroke-dasharray="5 4" marker-end="url(#a)"/>
+<line x1="1091.0" y1="514" x2="1091.0" y2="568" stroke="#d97706" stroke-width="2" stroke-dasharray="5 4" marker-end="url(#a)"/>
+<text x="40" y="680" text-anchor="start" font-size="13" font-weight="400" fill="#475569">Hard controls (IAM, allowlists, policies, approvals) carry the “must never” rules. Soft controls (classifiers, prompts, steering) lower the odds.</text>
+</svg>

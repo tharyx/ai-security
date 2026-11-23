@@ -1,0 +1,12 @@
+{
+  "note": "Fake people. Org-wide roles are shared by every application; each app profile adds its own team.",
+  "org_roles": {
+    "Platform / DevOps Engineer": "farid.platform",
+    "Cloud Security Engineer": "ines.cloudsec",
+    "Security Architect": "hiro.architect",
+    "SOC Analyst": "elena.soc",
+    "Legal & Compliance": "kai.legal",
+    "Risk Owner / CISO": "dev.ciso",
+    "AI Governance Board": "ai-governance-board"
+  }
+}

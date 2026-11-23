@@ -1,0 +1,19 @@
+{
+  "app_id": "email-triage-agent",
+  "name": "Inbound email triage agent",
+  "kind": "agent",
+  "description": "Reads the shared customer mailbox, classifies and summarises mail, opens tickets and sends acknowledgement replies without a human in the loop. Fetches links found in mail to summarise them.",
+  "interfaces": ["batch"],
+  "audience": "internal",
+  "data_classification": "confidential",
+  "personal_data": "basic",
+  "retrieval": false,
+  "tools": [{"name": "create_ticket", "impact": "write"}, {"name": "send_reply", "impact": "external_comm"},
+            {"name": "fetch_url", "impact": "read"}],
+  "autonomy": "autonomous",
+  "untrusted_content_sources": ["inbound_email", "web_pages"],
+  "regulation": ["gdpr"],
+  "internet_egress": true,
+  "team": {"AI Product Owner": "lena.ops-product", "AI/ML Engineer": "ben.ml", "Data Owner / DPO": "gita.dpo",
+           "Application Security / Security Champion": "chen.appsec"}
+}

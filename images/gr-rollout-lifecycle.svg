@@ -1,0 +1,81 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 480" width="960" height="480" font-family="Segoe UI, Helvetica, Arial, sans-serif">
+  <title>Guardrail rollout lifecycle: shadow, warn, enforce, with tuning and exception loops</title>
+  <defs>
+    <marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#2d3748"/>
+    </marker>
+  </defs>
+  <rect x="0" y="0" width="960" height="480" fill="#fbfbf8"/>
+  <text x="480" y="32" text-anchor="middle" font-size="18" font-weight="bold" fill="#1a202c">Guardrail rollout: shadow → warn → block, with tuning and exception loops</text>
+
+  <!-- stages -->
+  <rect x="40" y="62" width="230" height="118" rx="10" fill="#e8f1fb" stroke="#2b6cb0" stroke-width="2"/>
+  <text x="155" y="88" text-anchor="middle" font-size="16" font-weight="bold" fill="#1a202c">1. SHADOW</text>
+  <text x="155" y="112" text-anchor="middle" font-size="13" fill="#1a202c">every result → log only</text>
+  <text x="155" y="132" text-anchor="middle" font-size="13" fill="#1a202c">no user impact</text>
+  <text x="155" y="152" text-anchor="middle" font-size="13" fill="#1a202c">measure FP, detection, p95</text>
+
+  <rect x="365" y="62" width="230" height="118" rx="10" fill="#e8f1fb" stroke="#2b6cb0" stroke-width="2"/>
+  <text x="480" y="88" text-anchor="middle" font-size="16" font-weight="bold" fill="#1a202c">2. WARN</text>
+  <text x="480" y="112" text-anchor="middle" font-size="13" fill="#1a202c">block / redact / escalate → warn</text>
+  <text x="480" y="132" text-anchor="middle" font-size="13" fill="#1a202c">user sees a warning</text>
+  <text x="480" y="152" text-anchor="middle" font-size="13" fill="#1a202c">re-measure, test rollback</text>
+
+  <rect x="690" y="62" width="230" height="118" rx="10" fill="#e8f1fb" stroke="#2b6cb0" stroke-width="2"/>
+  <text x="805" y="88" text-anchor="middle" font-size="16" font-weight="bold" fill="#1a202c">3. ENFORCE (block)</text>
+  <text x="805" y="112" text-anchor="middle" font-size="13" fill="#1a202c">mode applies as configured:</text>
+  <text x="805" y="132" text-anchor="middle" font-size="13" fill="#1a202c">block / redact / escalate</text>
+  <text x="805" y="152" text-anchor="middle" font-size="13" fill="#1a202c">review on the tier cadence</text>
+
+  <line x1="272" y1="121" x2="361" y2="121" stroke="#2d3748" stroke-width="2.5" marker-end="url(#arr)"/>
+  <line x1="597" y1="121" x2="686" y2="121" stroke="#2d3748" stroke-width="2.5" marker-end="url(#arr)"/>
+
+  <!-- gates -->
+  <line x1="317" y1="124" x2="317" y2="204" stroke="#c47f00" stroke-width="1.5" stroke-dasharray="5,4"/>
+  <rect x="192" y="204" width="250" height="112" rx="8" fill="#fff7e6" stroke="#c47f00" stroke-width="2"/>
+  <text x="317" y="226" text-anchor="middle" font-size="14" font-weight="bold" fill="#1a202c">Exit criteria → warn</text>
+  <text x="317" y="246" text-anchor="middle" font-size="12.5" fill="#1a202c">≥ 20 labelled events</text>
+  <text x="317" y="264" text-anchor="middle" font-size="12.5" fill="#1a202c">FP rate ≤ 5 %, detection ≥ 80 %</text>
+  <text x="317" y="282" text-anchor="middle" font-size="12.5" fill="#1a202c">p95 within budget, errors &lt; 0.5 %</text>
+  <text x="317" y="300" text-anchor="middle" font-size="12.5" fill="#1a202c">approver: the rule's approver_role</text>
+
+  <line x1="642" y1="124" x2="642" y2="204" stroke="#c47f00" stroke-width="1.5" stroke-dasharray="5,4"/>
+  <rect x="517" y="204" width="250" height="112" rx="8" fill="#fff7e6" stroke="#c47f00" stroke-width="2"/>
+  <text x="642" y="226" text-anchor="middle" font-size="14" font-weight="bold" fill="#1a202c">Exit criteria → enforce</text>
+  <text x="642" y="246" text-anchor="middle" font-size="12.5" fill="#1a202c">same metrics on warn traffic</text>
+  <text x="642" y="264" text-anchor="middle" font-size="12.5" fill="#1a202c">blocked-user runbook ready</text>
+  <text x="642" y="282" text-anchor="middle" font-size="12.5" fill="#1a202c">Tier 3: two approvers</text>
+  <text x="642" y="300" text-anchor="middle" font-size="12.5" fill="#1a202c">no skipping shadow → enforce</text>
+
+  <!-- tuning loop -->
+  <rect x="40" y="340" width="230" height="84" rx="8" fill="#eef7ee" stroke="#2f855a" stroke-width="2"/>
+  <text x="155" y="364" text-anchor="middle" font-size="14" font-weight="bold" fill="#1a202c">Tune (change request)</text>
+  <text x="155" y="384" text-anchor="middle" font-size="12.5" fill="#1a202c">threshold, allowlist, benign set</text>
+  <text x="155" y="404" text-anchor="middle" font-size="12.5" fill="#1a202c">then re-measure in shadow</text>
+  <line x1="75" y1="182" x2="75" y2="336" stroke="#2f855a" stroke-width="2" marker-end="url(#arr)"/>
+  <text x="82" y="262" font-size="12" fill="#2f855a">criteria</text>
+  <text x="82" y="277" font-size="12" fill="#2f855a">not met</text>
+  <line x1="160" y1="338" x2="160" y2="184" stroke="#2f855a" stroke-width="2" marker-end="url(#arr)"/>
+  <text x="166" y="330" font-size="12" fill="#2f855a">retry</text>
+
+  <!-- relax note -->
+  <rect x="300" y="340" width="360" height="84" rx="8" fill="#f3eefb" stroke="#6b46c1" stroke-width="2"/>
+  <text x="480" y="364" text-anchor="middle" font-size="14" font-weight="bold" fill="#1a202c">Relaxing a Tier 3 block</text>
+  <text x="480" y="384" text-anchor="middle" font-size="12.5" fill="#1a202c">two approvers incl. Risk Owner / CISO</text>
+  <text x="480" y="404" text-anchor="middle" font-size="12.5" fill="#1a202c">every decision → hash-chained audit log</text>
+
+  <!-- exception loop -->
+  <rect x="690" y="340" width="250" height="100" rx="8" fill="#fdecec" stroke="#c53030" stroke-width="2"/>
+  <text x="815" y="362" text-anchor="middle" font-size="14" font-weight="bold" fill="#1a202c">Exception (one rule, one app)</text>
+  <text x="815" y="381" text-anchor="middle" font-size="12.5" fill="#1a202c">weaker mode, time-boxed:</text>
+  <text x="815" y="398" text-anchor="middle" font-size="12.5" fill="#1a202c">T1 90 d · T2 60 d · T3 30 d</text>
+  <text x="815" y="415" text-anchor="middle" font-size="12.5" fill="#1a202c">compensating control (T2+)</text>
+  <text x="815" y="432" text-anchor="middle" font-size="12.5" fill="#1a202c">requester ≠ approver</text>
+  <line x1="790" y1="182" x2="790" y2="336" stroke="#c53030" stroke-width="2" marker-end="url(#arr)"/>
+  <text x="796" y="322" font-size="12" fill="#c53030">request</text>
+  <line x1="900" y1="338" x2="900" y2="184" stroke="#c53030" stroke-width="2" marker-end="url(#arr)"/>
+  <text x="896" y="258" text-anchor="end" font-size="12" fill="#c53030">expiry:</text>
+  <text x="896" y="273" text-anchor="end" font-size="12" fill="#c53030">block returns</text>
+
+  <text x="480" y="464" text-anchor="middle" font-size="12.5" fill="#4a5568">Soft rules start in shadow; deterministic hard rules may start enforced. Tier 3 runtime rules fail closed.</text>
+</svg>

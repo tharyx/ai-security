@@ -1,0 +1,19 @@
+{
+  "app_id": "bank-code-assistant",
+  "name": "Kiro coding assistant in the payments repo",
+  "kind": "coding_assistant",
+  "description": "Developers use Kiro (steering, hooks, MCP) in a regulated bank's payments-service repository with Terraform and Checkov in the PR pipeline. Egress is limited to the internal package mirror.",
+  "interfaces": ["ide"],
+  "audience": "internal",
+  "data_classification": "confidential",
+  "personal_data": "none",
+  "retrieval": false,
+  "tools": [{"name": "edit_files", "impact": "write"}, {"name": "run_trusted_commands", "impact": "write"},
+            {"name": "terraform_plan", "impact": "read"}],
+  "autonomy": "act_with_approval",
+  "untrusted_content_sources": ["third_party_readmes", "issue_comments"],
+  "regulation": ["banking_regulator"],
+  "internet_egress": false,
+  "team": {"AI Product Owner": "omar.dev-productivity", "AI/ML Engineer": "ben.ml", "Data Owner / DPO": "gita.dpo",
+           "Application Security / Security Champion": "chen.appsec"}
+}

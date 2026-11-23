@@ -1,0 +1,18 @@
+{
+  "app_id": "rag-financial-reports",
+  "name": "Analyst Q&A over unpublished financial reports",
+  "kind": "chatbot",
+  "description": "Finance analysts ask questions over draft quarterly results and board packs before publication (Restricted, insider information).",
+  "interfaces": ["chat"],
+  "audience": "internal",
+  "data_classification": "restricted",
+  "personal_data": "none",
+  "retrieval": true,
+  "tools": [],
+  "autonomy": "none",
+  "untrusted_content_sources": [],
+  "regulation": ["securities_market_abuse"],
+  "internet_egress": false,
+  "team": {"AI Product Owner": "sam.finance-product", "AI/ML Engineer": "ben.ml", "Data Owner / DPO": "nina.finance-data-owner",
+           "Application Security / Security Champion": "chen.appsec"}
+}

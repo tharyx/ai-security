@@ -1,0 +1,35 @@
+{
+  "_comment": "Per-application guardrail policy (schema guardrail-policy/v1). Generate it with guardrails/labs/guardrail-selector/selector.py, then let the owners add params and exceptions. Only rule ids from guardrails/rules/catalog.json are valid. FAKE example values.",
+  "schema": "guardrail-policy/v1",
+  "app_id": "hr-policy-chatbot",
+  "app_name": "HR policy and leave assistant",
+  "owner": {"role": "AI Product Owner", "name": "asha.hr-product"},
+  "risk_tier": 2,
+  "risk_score": 6,
+  "use_cases": ["internal_chatbot", "rag_confidential", "regulated_personal_data"],
+  "catalog_version": "1.0.0",
+  "generated_by": "guardrails/labs/guardrail-selector/selector.py",
+  "rollout_criteria": {"min_events": 20, "max_fp_rate": 0.05, "max_p95_ms": 150, "min_detection_rate": 0.8},
+  "rules": [
+    {"id": "GR-IN-001", "requirement": "required", "scope": "app", "mode": "warn", "rollout_stage": "shadow", "fail_mode": "open",
+     "owner_role": "AI/ML Engineer", "owner": "ben.ml", "approver_role": "Application Security / Security Champion", "approver": "chen.appsec",
+     "params": {"threshold": 3}},
+    {"id": "GR-RAG-001", "requirement": "required", "scope": "app", "mode": "block", "rollout_stage": "enforce", "fail_mode": "closed",
+     "owner_role": "AI/ML Engineer", "owner": "ben.ml", "approver_role": "Data Owner / DPO", "approver": "gita.dpo", "params": {}},
+    {"id": "GR-OUT-001", "requirement": "required", "scope": "app", "mode": "redact", "rollout_stage": "enforce", "fail_mode": "closed",
+     "owner_role": "Data Owner / DPO", "owner": "gita.dpo", "approver_role": "Legal & Compliance", "approver": "kai.legal", "params": {}},
+    {"id": "GR-OPS-001", "requirement": "required", "scope": "baseline", "mode": "log", "rollout_stage": "enforce", "fail_mode": "closed",
+     "owner_role": "Platform / DevOps Engineer", "owner": "farid.platform", "approver_role": "Security Architect", "approver": "hiro.architect", "params": {}}
+  ],
+  "owner_gaps": [],
+  "exceptions": [
+    {"id": "EXC-001", "rule_id": "GR-IN-001",
+     "requested_by": {"name": "asha.hr-product", "role": "AI Product Owner"},
+     "approvers": [{"name": "chen.appsec", "role": "Application Security / Security Champion"},
+                   {"name": "dev.ciso", "role": "Risk Owner / CISO"}],
+     "reason": "Security awareness team tests the bot with real injection strings during the December campaign",
+     "compensating_control": "Test accounts tagged in the IdP; GR-OPS-004 alert still fires; daily review by SOC",
+     "exception_mode": "log", "created": "2026-12-01", "expires": "2026-12-15", "ticket": "RISK-0101",
+     "status": "approved"}
+  ]
+}

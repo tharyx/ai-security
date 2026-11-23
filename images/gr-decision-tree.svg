@@ -1,0 +1,93 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="1040" viewBox="0 0 1200 1040" font-family="Segoe UI, Helvetica, Arial, sans-serif">
+<title>Decision tree: seven questions that add guardrails and set the risk tier</title>
+<defs><marker id="a" markerWidth="10" markerHeight="10" refX="9" refY="5" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#334155"/></marker></defs>
+<rect width="1200" height="1040" fill="#ffffff"/>
+<text x="40" y="44" text-anchor="start" font-size="24" font-weight="700" fill="#0f172a">Which guardrails? Seven questions that add guardrails and set the risk tier</text>
+<text x="40" y="70" text-anchor="start" font-size="14" font-weight="400" fill="#475569">Ask every question. Each “yes” adds a guardrail set; then continue down. The highest tier triggered wins.</text>
+<rect x="40" y="92" width="1120" height="84" rx="12" fill="#eff6ff" stroke="#2563eb" stroke-width="2"/>
+<text x="600" y="118" text-anchor="middle" font-size="16" font-weight="700" fill="#1e3a8a">Baseline for every AI use case (Tier 1)</text>
+<text x="600" y="142" text-anchor="middle" font-size="13" font-weight="400" fill="#1e3a8a">Cloud floor · gateway authN + budgets · length limits · secret DLP · output sanitisation</text>
+<text x="600" y="162" text-anchor="middle" font-size="13" font-weight="400" fill="#1e3a8a">data classification · PR gate · guardrail logging to the SOC</text>
+<line x1="340" y1="178" x2="340" y2="202" stroke="#334155" stroke-width="2" marker-end="url(#a)"/>
+<rect x="40" y="206" width="600" height="82" rx="12" fill="#f8fafc" stroke="#334155" stroke-width="2"/>
+<text x="340" y="240" text-anchor="middle" font-size="15" font-weight="700" fill="#0f172a">1. Can it take actions with side effects?</text>
+<text x="340" y="264" text-anchor="middle" font-size="13" font-weight="400" fill="#475569">(write, send, pay, delete, deploy, commit)</text>
+<rect x="720" y="206" width="440" height="82" rx="12" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
+<text x="940" y="230" text-anchor="middle" font-size="13" font-weight="600" fill="#7f1d1d">GR-AGT: tool allowlist, argument checks, budgets</text>
+<text x="940" y="250" text-anchor="middle" font-size="13" font-weight="400" fill="#7f1d1d">If irreversible: HITL approval, sandbox, kill switch</text>
+<text x="940" y="274" text-anchor="middle" font-size="13" font-weight="700" fill="#dc2626">Tier 2 (reversible)  ·  Tier 3 (irreversible, money)</text>
+<line x1="642" y1="247.0" x2="716" y2="247.0" stroke="#334155" stroke-width="2" marker-end="url(#a)"/>
+<text x="679" y="239.0" text-anchor="middle" font-size="12" font-weight="700" fill="#334155">yes</text>
+<line x1="340" y1="290" x2="340" y2="308" stroke="#334155" stroke-width="2" marker-end="url(#a)"/>
+<text x="356" y="305" text-anchor="start" font-size="12" font-weight="400" fill="#475569">next</text>
+<rect x="40" y="312" width="600" height="82" rx="12" fill="#f8fafc" stroke="#334155" stroke-width="2"/>
+<text x="340" y="346" text-anchor="middle" font-size="15" font-weight="700" fill="#0f172a">2. Decisions about people, or regulated use?</text>
+<text x="340" y="370" text-anchor="middle" font-size="13" font-weight="400" fill="#475569">(EU AI Act high-risk, DPDP personal data, children)</text>
+<rect x="720" y="312" width="440" height="82" rx="12" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
+<text x="940" y="336" text-anchor="middle" font-size="13" font-weight="600" fill="#7f1d1d">Human oversight, grounding check, DPIA,</text>
+<text x="940" y="356" text-anchor="middle" font-size="13" font-weight="400" fill="#7f1d1d">transparency notice, record keeping, residency</text>
+<text x="940" y="380" text-anchor="middle" font-size="13" font-weight="700" fill="#dc2626">Tier 3</text>
+<line x1="642" y1="353.0" x2="716" y2="353.0" stroke="#334155" stroke-width="2" marker-end="url(#a)"/>
+<text x="679" y="345.0" text-anchor="middle" font-size="12" font-weight="700" fill="#334155">yes</text>
+<line x1="340" y1="396" x2="340" y2="414" stroke="#334155" stroke-width="2" marker-end="url(#a)"/>
+<text x="356" y="411" text-anchor="start" font-size="12" font-weight="400" fill="#475569">next</text>
+<rect x="40" y="418" width="600" height="82" rx="12" fill="#f8fafc" stroke="#334155" stroke-width="2"/>
+<text x="340" y="452" text-anchor="middle" font-size="15" font-weight="700" fill="#0f172a">3. Reads data not every user may see?</text>
+<text x="340" y="476" text-anchor="middle" font-size="13" font-weight="400" fill="#475569">(HR, finance, legal, other customers' data)</text>
+<rect x="720" y="418" width="440" height="82" rx="12" fill="#fffbeb" stroke="#d97706" stroke-width="2"/>
+<text x="940" y="442" text-anchor="middle" font-size="13" font-weight="600" fill="#78350f">GR-RAG ACL pre-filter (fail closed), output DLP,</text>
+<text x="940" y="462" text-anchor="middle" font-size="13" font-weight="400" fill="#78350f">classification + routing by class, CMK if Restricted</text>
+<text x="940" y="486" text-anchor="middle" font-size="13" font-weight="700" fill="#d97706">Tier 2 (Tier 3 if Restricted / special category)</text>
+<line x1="642" y1="459.0" x2="716" y2="459.0" stroke="#334155" stroke-width="2" marker-end="url(#a)"/>
+<text x="679" y="451.0" text-anchor="middle" font-size="12" font-weight="700" fill="#334155">yes</text>
+<line x1="340" y1="502" x2="340" y2="520" stroke="#334155" stroke-width="2" marker-end="url(#a)"/>
+<text x="356" y="517" text-anchor="start" font-size="12" font-weight="400" fill="#475569">next</text>
+<rect x="40" y="524" width="600" height="82" rx="12" fill="#f8fafc" stroke="#334155" stroke-width="2"/>
+<text x="340" y="558" text-anchor="middle" font-size="15" font-weight="700" fill="#0f172a">4. Reads untrusted content?</text>
+<text x="340" y="582" text-anchor="middle" font-size="13" font-weight="400" fill="#475569">(web, email, tickets, uploads, MCP tool output)</text>
+<rect x="720" y="524" width="440" height="82" rx="12" fill="#fffbeb" stroke="#d97706" stroke-width="2"/>
+<text x="940" y="548" text-anchor="middle" font-size="13" font-weight="600" fill="#78350f">Injection screening on content (GR-IN, GR-RAG),</text>
+<text x="940" y="568" text-anchor="middle" font-size="13" font-weight="400" fill="#78350f">taint → approval for side effects, sanitisation</text>
+<text x="940" y="592" text-anchor="middle" font-size="13" font-weight="700" fill="#d97706">Tier 2</text>
+<line x1="642" y1="565.0" x2="716" y2="565.0" stroke="#334155" stroke-width="2" marker-end="url(#a)"/>
+<text x="679" y="557.0" text-anchor="middle" font-size="12" font-weight="700" fill="#334155">yes</text>
+<line x1="340" y1="608" x2="340" y2="626" stroke="#334155" stroke-width="2" marker-end="url(#a)"/>
+<text x="356" y="623" text-anchor="start" font-size="12" font-weight="400" fill="#475569">next</text>
+<rect x="40" y="630" width="600" height="82" rx="12" fill="#f8fafc" stroke="#334155" stroke-width="2"/>
+<text x="340" y="664" text-anchor="middle" font-size="15" font-weight="700" fill="#0f172a">5. Used by customers or the public?</text>
+<text x="340" y="688" text-anchor="middle" font-size="13" font-weight="400" fill="#475569">(any external user)</text>
+<rect x="720" y="630" width="440" height="82" rx="12" fill="#fffbeb" stroke="#d97706" stroke-width="2"/>
+<text x="940" y="654" text-anchor="middle" font-size="13" font-weight="600" fill="#78350f">Input classifier in block mode, denied topics,</text>
+<text x="940" y="674" text-anchor="middle" font-size="13" font-weight="400" fill="#78350f">output safety classifier, rate limits, fail closed</text>
+<text x="940" y="698" text-anchor="middle" font-size="13" font-weight="700" fill="#d97706">Tier 2</text>
+<line x1="642" y1="671.0" x2="716" y2="671.0" stroke="#334155" stroke-width="2" marker-end="url(#a)"/>
+<text x="679" y="663.0" text-anchor="middle" font-size="12" font-weight="700" fill="#334155">yes</text>
+<line x1="340" y1="714" x2="340" y2="732" stroke="#334155" stroke-width="2" marker-end="url(#a)"/>
+<text x="356" y="729" text-anchor="start" font-size="12" font-weight="400" fill="#475569">next</text>
+<rect x="40" y="736" width="600" height="82" rx="12" fill="#f8fafc" stroke="#334155" stroke-width="2"/>
+<text x="340" y="770" text-anchor="middle" font-size="15" font-weight="700" fill="#0f172a">6. Writes code or IaC in your repositories?</text>
+<text x="340" y="794" text-anchor="middle" font-size="13" font-weight="400" fill="#475569">(Kiro, Copilot, coding agents, AI fix bots)</text>
+<rect x="720" y="736" width="440" height="82" rx="12" fill="#fffbeb" stroke="#d97706" stroke-width="2"/>
+<text x="940" y="760" text-anchor="middle" font-size="13" font-weight="600" fill="#78350f">GR-CODE: steering, hooks, MCP allowlist, commands</text>
+<text x="940" y="780" text-anchor="middle" font-size="13" font-weight="400" fill="#78350f">GR-PIPE: FixGuard, CODEOWNERS, hidden-Unicode scan</text>
+<text x="940" y="804" text-anchor="middle" font-size="13" font-weight="700" fill="#d97706">Tier 2</text>
+<line x1="642" y1="777.0" x2="716" y2="777.0" stroke="#334155" stroke-width="2" marker-end="url(#a)"/>
+<text x="679" y="769.0" text-anchor="middle" font-size="12" font-weight="700" fill="#334155">yes</text>
+<line x1="340" y1="820" x2="340" y2="838" stroke="#334155" stroke-width="2" marker-end="url(#a)"/>
+<text x="356" y="835" text-anchor="start" font-size="12" font-weight="400" fill="#475569">next</text>
+<rect x="40" y="842" width="600" height="82" rx="12" fill="#f8fafc" stroke="#334155" stroke-width="2"/>
+<text x="340" y="876" text-anchor="middle" font-size="15" font-weight="700" fill="#0f172a">7. Trains or fine-tunes a model?</text>
+<text x="340" y="900" text-anchor="middle" font-size="13" font-weight="400" fill="#475569">(own data, customer data, synthetic data)</text>
+<rect x="720" y="842" width="440" height="82" rx="12" fill="#fffbeb" stroke="#d97706" stroke-width="2"/>
+<text x="940" y="866" text-anchor="middle" font-size="13" font-weight="600" fill="#78350f">Dataset provenance + approval, PII scrub,</text>
+<text x="940" y="886" text-anchor="middle" font-size="13" font-weight="400" fill="#78350f">poisoning screening, lawful basis, release gate</text>
+<text x="940" y="910" text-anchor="middle" font-size="13" font-weight="700" fill="#d97706">Tier 2 (Tier 3 if personal data)</text>
+<line x1="642" y1="883.0" x2="716" y2="883.0" stroke="#334155" stroke-width="2" marker-end="url(#a)"/>
+<text x="679" y="875.0" text-anchor="middle" font-size="12" font-weight="700" fill="#334155">yes</text>
+<line x1="340" y1="926" x2="340" y2="944" stroke="#334155" stroke-width="2" marker-end="url(#a)"/>
+<text x="356" y="941" text-anchor="start" font-size="12" font-weight="400" fill="#475569">next</text>
+<rect x="40" y="948" width="1120" height="84" rx="12" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="600" y="978" text-anchor="middle" font-size="16" font-weight="700" fill="#064e3b">Result: tier = the highest one triggered</text>
+<text x="600" y="1004" text-anchor="middle" font-size="13" font-weight="400" fill="#064e3b">Take the tier minimum set + every “add” above · give each guardrail a mode, fail behaviour and owner</text>
+<text x="600" y="1022" text-anchor="middle" font-size="13" font-weight="400" fill="#064e3b">Roll out log (shadow) → warn → block · Tier 3: fail closed, two approvers for block-mode changes</text>
+</svg>

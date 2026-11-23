@@ -1,0 +1,15 @@
+activity,AI Product Owner,AI/ML Engineer,Platform / DevOps Engineer,Cloud Security Engineer,Application Security / Security Champion,Security Architect,SOC Analyst,Data Owner / DPO,Legal & Compliance,Risk Owner / CISO,AI Governance Board,notes
+Define the guardrail standard (catalog + decision guide),I,C,C,C,R,A/R,C,C,C,C,I,Board ratifies the standard as part of the AI policy set
+Classify the use case risk tier,A,R,I,I,C,C,I,C,C,I,C,Tier 3 classification is ratified by the AI Governance Board
+Select guardrails for the application,A,R,C,C,R,C,I,C,I,I,-,Start from the guardrail-selector output; deviations become exceptions
+Implement app guardrails (input / retrieval / output / agent),I,A/R,C,-,C,C,I,C,-,-,-,AI/ML Engineer builds; AppSec reviews
+Implement gateway / pipeline / cloud guardrails,I,C,A/R,R,C,C,I,-,-,-,-,Cloud Security Engineer owns SCP / Azure Policy / Org Policy; Platform owns gateway and pipeline
+Tune thresholds and detectors,C,A/R,C,C,C,I,C,C,-,-,-,Rule owner tunes in shadow; SOC feeds back false positives
+Test and red-team guardrails,I,C,C,C,A/R,C,I,-,-,I,-,Includes regression suite in CI (GR-PIPE-007)
+Approve a mode change (shadow -> warn -> block),C,R,C,C,C,A,I,C,-,C,-,A = the rule's approver_role (Security Architect by default); Tier 3 block changes need a second approver; relaxing a Tier 3 block needs Risk Owner / CISO
+Request an exception,A/R,C,C,C,C,C,I,C,C,I,I,Requester can never approve their own request
+Approve an exception (tier rules),I,-,-,-,C,R,I,C,C,A,C,Tier 1-2: the rule's approver_role; Tier 3: approver_role + Risk Owner / CISO (Board if CISO is the approver_role); critical hard rules are non-waivable at Tier 3
+Monitor guardrail events,I,C,R,C,I,I,A/R,-,-,-,-,Platform watches detector health (GR-OPS-006); SOC watches security signals (GR-OPS-004)
+Triage and respond to guardrail incidents,C,R,R,R,C,C,R,R,C,A,I,DPO is R when personal data is involved (notification clocks)
+Quarterly review and metrics,C,C,C,C,R,R,R,C,C,C,A,ISO/IEC 42001 management review input
+Retire a rule,I,C,C,C,R,A,C,C,-,I,I,Retired IDs are never reused; detections that depend on the rule are updated first

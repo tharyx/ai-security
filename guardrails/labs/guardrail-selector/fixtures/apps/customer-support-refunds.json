@@ -1,0 +1,19 @@
+{
+  "app_id": "customer-support-refunds",
+  "name": "Customer support bot with refunds",
+  "kind": "agent",
+  "description": "Public-facing support assistant for signed-in customers. Searches the help centre, reads order history, issues refunds and emails confirmations. Customers can upload photos and PDFs.",
+  "interfaces": ["chat"],
+  "audience": "external",
+  "data_classification": "confidential",
+  "personal_data": "basic",
+  "retrieval": true,
+  "tools": [{"name": "search_help_centre", "impact": "read"}, {"name": "get_order_history", "impact": "read"},
+            {"name": "issue_refund", "impact": "financial"}, {"name": "send_confirmation_email", "impact": "external_comm"}],
+  "autonomy": "act_with_approval",
+  "untrusted_content_sources": ["customer_uploads"],
+  "regulation": ["gdpr"],
+  "internet_egress": false,
+  "team": {"AI Product Owner": "maria.support-product", "AI/ML Engineer": "ben.ml", "Data Owner / DPO": "gita.dpo",
+           "Application Security / Security Champion": "chen.appsec"}
+}

@@ -1,0 +1,18 @@
+{
+  "app_id": "it-helpdesk-faq",
+  "name": "IT helpdesk FAQ bot",
+  "kind": "chatbot",
+  "description": "Answers how-to questions from the public IT knowledge base (VPN, printers, password reset steps). No tools, no personal data.",
+  "interfaces": ["chat"],
+  "audience": "internal",
+  "data_classification": "internal",
+  "personal_data": "none",
+  "retrieval": true,
+  "tools": [],
+  "autonomy": "none",
+  "untrusted_content_sources": [],
+  "regulation": [],
+  "internet_egress": false,
+  "team": {"AI Product Owner": "raj.it-product", "AI/ML Engineer": "ben.ml", "Data Owner / DPO": "gita.dpo",
+           "Application Security / Security Champion": "chen.appsec"}
+}
