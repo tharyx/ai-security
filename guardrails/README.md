@@ -23,6 +23,7 @@ One place for the practical questions that come up in every AI and cloud securit
 | 07 | **[Which guardrail when](07-which-guardrail-when.md)** | **The decision guide:** use case × guardrail matrix, risk tiers, the minimum set per tier |
 | 08 | [Rules catalog](08-rules-catalog.md) | Every rule (GR-IN, GR-RAG, GR-OUT, GR-AGT, GR-CODE, GR-PIPE, GR-CLD, GR-DATA, GR-OPS) with mode per tier, owner and mappings |
 | 09 | [Roles, RACI and operating model](09-roles-raci-and-operating-model.md) | Who defines, implements, approves, operates and responds; exceptions; rollout from shadow to warn to block; metrics |
+| 10 | [The AI guardrails stack](10-ai-guardrails-stack.md) | The popular "4 layers, 16 controls" view (input, tool, output, policy), each control mapped to rule IDs, tools and labs, plus what that view leaves out |
 
 **In a hurry?** Read [07 Which guardrail when](07-which-guardrail-when.md) first, then look up the rule IDs it names in the [catalog](08-rules-catalog.md).
 
@@ -31,6 +32,7 @@ One place for the practical questions that come up in every AI and cloud securit
 | Lab | What you do |
 |---|---|
 | [guardrail-selector](labs/guardrail-selector/) | Feed in an app profile (audience, data, tools, autonomy, regulation). It scores the risk tier, picks the required rules and modes from the catalog, assigns owners, and writes a guardrail policy with a "why" for each rule. |
+| [guardrails-stack](labs/guardrails-stack/) | Run all 16 stack controls on one agent's request path. Every attack succeeds with the guards off. With them on, each is blocked by its own layer, and switching off one layer at a time shows the defence in depth. Includes a central policy decision point, a hash-chained audit log and a compliance report. |
 | [guardrail-policy-engine](labs/guardrail-policy-engine/) | Run events from every layer through a policy. See shadow, warn and block rollout, fail-open vs fail-closed, exceptions that expire, separation-of-duties checks, a tamper-evident audit log and metrics. |
 
 Run them: `python -m pytest guardrails`. They are offline, using only the Python standard library.

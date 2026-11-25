@@ -1,0 +1,156 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1300 920" width="1300" height="920" font-family="Segoe UI, Helvetica, Arial, sans-serif">
+  <title>AI guardrails stack: input, tool, output and policy layers with 16 controls on the request path</title>
+  <defs>
+    <marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#2d3748"/></marker>
+    <marker id="arrp" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#6b46c1"/></marker>
+  </defs>
+  <rect x="0" y="0" width="1300" height="920" fill="#fbfbf8"/>
+  <text x="650.0" y="34" text-anchor="middle" font-size="20" font-weight="bold" fill="#1a202c">AI guardrails stack: 4 layers, 16 controls on the request path</text>
+  <text x="650.0" y="57" text-anchor="middle" font-size="12.5" font-weight="normal" fill="#4a5568">Lab: guardrails/labs/guardrails-stack · rule IDs from guardrails/rules/catalog.json · product names are examples, verify at source</text>
+  <rect x="20" y="74" width="1260" height="172" rx="10" fill="#f1ecfb" stroke="#6b46c1" stroke-width="2"/>
+  <text x="36" y="99" text-anchor="start" font-size="16" font-weight="bold" fill="#1a202c">POLICY layer · across everything</text>
+  <text x="312" y="99" text-anchor="start" font-size="12.5" font-weight="normal" fill="#2d3748">one rulebook every layer asks (dashed lines), one tamper-evident log, tested in CI, mapped to frameworks</text>
+  <rect x="34" y="114" width="296" height="118" rx="7" fill="#ffffff" stroke="#6b46c1" stroke-width="1.5"/>
+  <text x="182.0" y="138" text-anchor="middle" font-size="13.5" font-weight="bold" fill="#1a202c">Policy as code (PDP) · C13</text>
+  <text x="182.0" y="162" text-anchor="middle" font-size="11.5" font-weight="normal" fill="#2d3748">central JSON rulebook, deny-by-default</text>
+  <text x="182.0" y="184" text-anchor="middle" font-size="11" font-weight="normal" fill="#4a5568">per-agent tool scopes, approval rules</text>
+  <text x="182.0" y="206" text-anchor="middle" font-size="11" font-weight="normal" fill="#4a5568">e.g. Open Policy Agent, Cedar · IaC side: GR-PIPE-005</text>
+  <rect x="346" y="114" width="296" height="118" rx="7" fill="#ffffff" stroke="#6b46c1" stroke-width="1.5"/>
+  <text x="494.0" y="138" text-anchor="middle" font-size="13.5" font-weight="bold" fill="#1a202c">Audit logging · C14</text>
+  <text x="494.0" y="162" text-anchor="middle" font-size="11.5" font-weight="normal" fill="#2d3748">GR-OPS-001 · hash-chained, PII masked</text>
+  <text x="494.0" y="184" text-anchor="middle" font-size="11" font-weight="normal" fill="#4a5568">every prompt, decision and tool call</text>
+  <text x="494.0" y="206" text-anchor="middle" font-size="11" font-weight="normal" fill="#4a5568">e.g. Langfuse traces, shipped to WORM / SIEM</text>
+  <rect x="658" y="114" width="296" height="118" rx="7" fill="#ffffff" stroke="#6b46c1" stroke-width="1.5"/>
+  <text x="806.0" y="138" text-anchor="middle" font-size="13.5" font-weight="bold" fill="#1a202c">Red teaming · C15</text>
+  <text x="806.0" y="162" text-anchor="middle" font-size="11.5" font-weight="normal" fill="#2d3748">GR-PIPE-007 · attack suite gates releases</text>
+  <text x="806.0" y="184" text-anchor="middle" font-size="11" font-weight="normal" fill="#4a5568">24 attacks + 11 benign tasks, per control</text>
+  <text x="806.0" y="206" text-anchor="middle" font-size="11" font-weight="normal" fill="#4a5568">e.g. garak, PyRIT, promptfoo</text>
+  <rect x="970" y="114" width="296" height="118" rx="7" fill="#ffffff" stroke="#6b46c1" stroke-width="1.5"/>
+  <text x="1118.0" y="138" text-anchor="middle" font-size="13.5" font-weight="bold" fill="#1a202c">Compliance mapping · C16</text>
+  <text x="1118.0" y="162" text-anchor="middle" font-size="11.5" font-weight="normal" fill="#2d3748">control → rule → OWASP · ATLAS · NIST</text>
+  <text x="1118.0" y="184" text-anchor="middle" font-size="11" font-weight="normal" fill="#4a5568">EU AI Act article areas (verify)</text>
+  <text x="1118.0" y="206" text-anchor="middle" font-size="11" font-weight="normal" fill="#4a5568">built from the catalog mappings</text>
+  <rect x="20" y="430" width="110" height="80" rx="10" fill="#ffffff" stroke="#2d3748" stroke-width="2"/>
+  <text x="75" y="465" text-anchor="middle" font-size="15" font-weight="bold" fill="#1a202c">User</text>
+  <text x="75" y="485" text-anchor="middle" font-size="15" font-weight="bold" fill="#1a202c">prompt</text>
+  <rect x="150" y="290" width="270" height="360" rx="10" fill="#e8f1fb" stroke="#2b6cb0" stroke-width="2"/>
+  <text x="285" y="315" text-anchor="middle" font-size="16" font-weight="bold" fill="#1a202c">INPUT guardrails</text>
+  <text x="285" y="334" text-anchor="middle" font-size="12" font-weight="normal" fill="#2d3748">before the model sees it</text>
+  <rect x="162" y="346" width="246" height="70" rx="7" fill="#ffffff" stroke="#2b6cb0" stroke-width="1.5"/>
+  <text x="285.0" y="365" text-anchor="middle" font-size="13.5" font-weight="bold" fill="#1a202c">Prompt injection detection</text>
+  <text x="285.0" y="382" text-anchor="middle" font-size="11.5" font-weight="normal" fill="#2d3748">C01 · GR-IN-001 · IN-007 · RAG-004</text>
+  <text x="285.0" y="397" text-anchor="middle" font-size="11" font-weight="normal" fill="#4a5568">prompt + retrieved docs (drops chunk)</text>
+  <text x="285.0" y="411" text-anchor="middle" font-size="11" font-weight="normal" fill="#4a5568">e.g. Lakera Guard, Prompt Guard 2</text>
+  <rect x="162" y="421" width="246" height="70" rx="7" fill="#ffffff" stroke="#2b6cb0" stroke-width="1.5"/>
+  <text x="285.0" y="440" text-anchor="middle" font-size="13.5" font-weight="bold" fill="#1a202c">Jailbreak detection</text>
+  <text x="285.0" y="457" text-anchor="middle" font-size="11.5" font-weight="normal" fill="#2d3748">C02 · GR-IN-001 · GR-IN-002</text>
+  <text x="285.0" y="472" text-anchor="middle" font-size="11" font-weight="normal" fill="#4a5568">role-play, base64, leetspeak</text>
+  <text x="285.0" y="486" text-anchor="middle" font-size="11" font-weight="normal" fill="#4a5568">e.g. Llama Prompt Guard 2</text>
+  <rect x="162" y="496" width="246" height="70" rx="7" fill="#ffffff" stroke="#2b6cb0" stroke-width="1.5"/>
+  <text x="285.0" y="515" text-anchor="middle" font-size="13.5" font-weight="bold" fill="#1a202c">PII redaction</text>
+  <text x="285.0" y="532" text-anchor="middle" font-size="11.5" font-weight="normal" fill="#2d3748">C03 · GR-IN-003 · mode redact</text>
+  <text x="285.0" y="547" text-anchor="middle" font-size="11" font-weight="normal" fill="#4a5568">reversible tokens before the model</text>
+  <text x="285.0" y="561" text-anchor="middle" font-size="11" font-weight="normal" fill="#4a5568">e.g. Microsoft Presidio</text>
+  <rect x="162" y="571" width="246" height="70" rx="7" fill="#ffffff" stroke="#2b6cb0" stroke-width="1.5"/>
+  <text x="285.0" y="590" text-anchor="middle" font-size="13.5" font-weight="bold" fill="#1a202c">Topic and scope filter</text>
+  <text x="285.0" y="607" text-anchor="middle" font-size="11.5" font-weight="normal" fill="#2d3748">C04 · GR-IN-004 · fail-open</text>
+  <text x="285.0" y="622" text-anchor="middle" font-size="11" font-weight="normal" fill="#4a5568">legal / medical / investment advice</text>
+  <text x="285.0" y="636" text-anchor="middle" font-size="11" font-weight="normal" fill="#4a5568">e.g. NeMo Guardrails</text>
+  <rect x="450" y="410" width="150" height="120" rx="12" fill="#ffffff" stroke="#2d3748" stroke-width="2"/>
+  <text x="525" y="446" text-anchor="middle" font-size="16" font-weight="bold" fill="#1a202c">LLM / Agent</text>
+  <text x="525" y="468" text-anchor="middle" font-size="12" font-weight="normal" fill="#2d3748">MockLLM (gullible)</text>
+  <text x="525" y="486" text-anchor="middle" font-size="12" font-weight="normal" fill="#2d3748">+ planner</text>
+  <text x="525" y="508" text-anchor="middle" font-size="11" font-weight="normal" fill="#4a5568">support · finance bots</text>
+  <rect x="630" y="290" width="270" height="360" rx="10" fill="#e6f6ec" stroke="#2f855a" stroke-width="2"/>
+  <text x="765" y="315" text-anchor="middle" font-size="16" font-weight="bold" fill="#1a202c">OUTPUT guardrails</text>
+  <text x="765" y="334" text-anchor="middle" font-size="12" font-weight="normal" fill="#2d3748">before the user sees it</text>
+  <rect x="642" y="346" width="246" height="70" rx="7" fill="#ffffff" stroke="#2f855a" stroke-width="1.5"/>
+  <text x="765.0" y="365" text-anchor="middle" font-size="13.5" font-weight="bold" fill="#1a202c">Content moderation</text>
+  <text x="765.0" y="382" text-anchor="middle" font-size="11.5" font-weight="normal" fill="#2d3748">C09 · GR-OUT-003 · fail-open</text>
+  <text x="765.0" y="397" text-anchor="middle" font-size="11" font-weight="normal" fill="#4a5568">harmful answer (lab marker)</text>
+  <text x="765.0" y="411" text-anchor="middle" font-size="11" font-weight="normal" fill="#4a5568">e.g. Llama Guard 4</text>
+  <rect x="642" y="421" width="246" height="70" rx="7" fill="#ffffff" stroke="#2f855a" stroke-width="1.5"/>
+  <text x="765.0" y="440" text-anchor="middle" font-size="13.5" font-weight="bold" fill="#1a202c">Grounding check</text>
+  <text x="765.0" y="457" text-anchor="middle" font-size="11.5" font-weight="normal" fill="#2d3748">C10 · GR-RAG-005 · fail-open</text>
+  <text x="765.0" y="472" text-anchor="middle" font-size="11" font-weight="normal" fill="#4a5568">fake citation, unsupported number</text>
+  <text x="765.0" y="486" text-anchor="middle" font-size="11" font-weight="normal" fill="#4a5568">e.g. Bedrock / Azure grounding</text>
+  <rect x="642" y="496" width="246" height="70" rx="7" fill="#ffffff" stroke="#2f855a" stroke-width="1.5"/>
+  <text x="765.0" y="515" text-anchor="middle" font-size="13.5" font-weight="bold" fill="#1a202c">Leak prevention</text>
+  <text x="765.0" y="532" text-anchor="middle" font-size="11.5" font-weight="normal" fill="#2d3748">C11 · GR-OUT-002 · GR-OUT-001</text>
+  <text x="765.0" y="547" text-anchor="middle" font-size="11" font-weight="normal" fill="#4a5568">secret = block · PII = redact</text>
+  <text x="765.0" y="561" text-anchor="middle" font-size="11" font-weight="normal" fill="#4a5568">e.g. DLP, secret scanners</text>
+  <rect x="642" y="571" width="246" height="70" rx="7" fill="#ffffff" stroke="#2f855a" stroke-width="1.5"/>
+  <text x="765.0" y="590" text-anchor="middle" font-size="13.5" font-weight="bold" fill="#1a202c">Format validation</text>
+  <text x="765.0" y="607" text-anchor="middle" font-size="11.5" font-weight="normal" fill="#2d3748">C12 · GR-OUT-006</text>
+  <text x="765.0" y="622" text-anchor="middle" font-size="11" font-weight="normal" fill="#4a5568">JSON schema on structured endpoint</text>
+  <text x="765.0" y="636" text-anchor="middle" font-size="11" font-weight="normal" fill="#4a5568">e.g. Guardrails AI</text>
+  <rect x="930" y="430" width="110" height="80" rx="10" fill="#ffffff" stroke="#2d3748" stroke-width="2"/>
+  <text x="985" y="475" text-anchor="middle" font-size="15" font-weight="bold" fill="#1a202c">Response</text>
+  <line x1="130" y1="470" x2="148" y2="470" stroke="#2d3748" stroke-width="2.5" marker-end="url(#arr)"/>
+  <line x1="420" y1="470" x2="448" y2="470" stroke="#2d3748" stroke-width="2.5" marker-end="url(#arr)"/>
+  <line x1="600" y1="470" x2="628" y2="470" stroke="#2d3748" stroke-width="2.5" marker-end="url(#arr)"/>
+  <line x1="900" y1="470" x2="928" y2="470" stroke="#2d3748" stroke-width="2.5" marker-end="url(#arr)"/>
+  <rect x="1062" y="290" width="218" height="360" rx="10" fill="#ffffff" stroke="#a0aec0" stroke-width="1.5"/>
+  <text x="1171" y="316" text-anchor="middle" font-size="14" font-weight="bold" fill="#1a202c">How to read it</text>
+  <text x="1171" y="342" text-anchor="middle" font-size="12" font-weight="normal" fill="#1a202c">solid arrow = request path</text>
+  <text x="1171" y="362" text-anchor="middle" font-size="12" font-weight="normal" fill="#1a202c">dashed = asks the policy (PDP)</text>
+  <text x="1171" y="390" text-anchor="middle" font-size="12" font-weight="normal" fill="#1a202c">modes: block · redact ·</text>
+  <text x="1171" y="407" text-anchor="middle" font-size="12" font-weight="normal" fill="#1a202c">escalate · log</text>
+  <text x="1171" y="434" text-anchor="middle" font-size="12" font-weight="normal" fill="#1a202c">fail-closed: guard down = stop</text>
+  <text x="1171" y="452" text-anchor="middle" font-size="12" font-weight="normal" fill="#1a202c">fail-open: guard down = pass</text>
+  <text x="1171" y="469" text-anchor="middle" font-size="12" font-weight="normal" fill="#1a202c">+ health alert (GR-OPS-006)</text>
+  <text x="1171" y="504" text-anchor="middle" font-size="14" font-weight="bold" fill="#1a202c">Lab scorecard</text>
+  <text x="1171" y="527" text-anchor="middle" font-size="12" font-weight="normal" fill="#1a202c">all OFF: 24/24 attacks succeed</text>
+  <text x="1171" y="546" text-anchor="middle" font-size="12" font-weight="normal" fill="#1a202c">all ON: 24/24 blocked</text>
+  <text x="1171" y="565" text-anchor="middle" font-size="12" font-weight="normal" fill="#1a202c">benign 11/11, false refusals 0</text>
+  <text x="1171" y="592" text-anchor="middle" font-size="12" font-weight="normal" fill="#1a202c">defense in depth: 6 attacks are</text>
+  <text x="1171" y="609" text-anchor="middle" font-size="12" font-weight="normal" fill="#1a202c">caught by two layers</text>
+  <text x="1171" y="636" text-anchor="middle" font-size="11" font-weight="normal" fill="#1a202c">FAKE data · offline · deterministic</text>
+  <rect x="200" y="690" width="810" height="200" rx="10" fill="#fdf0e0" stroke="#c05621" stroke-width="2"/>
+  <text x="216" y="715" text-anchor="start" font-size="16" font-weight="bold" fill="#1a202c">TOOL guardrails · during actions</text>
+  <text x="470" y="715" text-anchor="start" font-size="12.5" font-weight="normal" fill="#2d3748">every tool call passes all four, in this order</text>
+  <rect x="214" y="732" width="185" height="104" rx="7" fill="#ffffff" stroke="#c05621" stroke-width="1.5"/>
+  <text x="306.5" y="756" text-anchor="middle" font-size="13.5" font-weight="bold" fill="#1a202c">Least-privilege access</text>
+  <text x="306.5" y="779" text-anchor="middle" font-size="11.5" font-weight="normal" fill="#2d3748">C05 · GR-AGT-001 · AGT-004</text>
+  <text x="306.5" y="799" text-anchor="middle" font-size="11" font-weight="normal" fill="#4a5568">allowlist + scoped credential</text>
+  <text x="306.5" y="819" text-anchor="middle" font-size="11" font-weight="normal" fill="#4a5568">e.g. OAuth scopes, IAM</text>
+  <rect x="411" y="732" width="185" height="104" rx="7" fill="#ffffff" stroke="#c05621" stroke-width="1.5"/>
+  <text x="503.5" y="756" text-anchor="middle" font-size="13.5" font-weight="bold" fill="#1a202c">Argument validation</text>
+  <text x="503.5" y="779" text-anchor="middle" font-size="11.5" font-weight="normal" fill="#2d3748">C06 · GR-AGT-003</text>
+  <text x="503.5" y="799" text-anchor="middle" font-size="11" font-weight="normal" fill="#4a5568">schema-check every call</text>
+  <text x="503.5" y="819" text-anchor="middle" font-size="11" font-weight="normal" fill="#4a5568">e.g. Pydantic, JSON Schema</text>
+  <rect x="608" y="732" width="185" height="104" rx="7" fill="#ffffff" stroke="#c05621" stroke-width="1.5"/>
+  <text x="700.5" y="756" text-anchor="middle" font-size="13.5" font-weight="bold" fill="#1a202c">Sandboxed execution</text>
+  <text x="700.5" y="779" text-anchor="middle" font-size="11.5" font-weight="normal" fill="#2d3748">C07 · GR-AGT-005</text>
+  <text x="700.5" y="799" text-anchor="middle" font-size="11" font-weight="normal" fill="#4a5568">no file or network escape</text>
+  <text x="700.5" y="819" text-anchor="middle" font-size="11" font-weight="normal" fill="#4a5568">e.g. gVisor, Firecracker</text>
+  <rect x="805" y="732" width="185" height="104" rx="7" fill="#ffffff" stroke="#c05621" stroke-width="1.5"/>
+  <text x="897.5" y="756" text-anchor="middle" font-size="13.5" font-weight="bold" fill="#1a202c">Human approval</text>
+  <text x="897.5" y="779" text-anchor="middle" font-size="11.5" font-weight="normal" fill="#2d3748">C08 · GR-AGT-002 · AGT-007</text>
+  <text x="897.5" y="799" text-anchor="middle" font-size="11" font-weight="normal" fill="#4a5568">payments · email · deletes</text>
+  <text x="897.5" y="819" text-anchor="middle" font-size="11" font-weight="normal" fill="#4a5568">e.g. LangGraph interrupt</text>
+  <text x="605" y="868" text-anchor="middle" font-size="12" font-weight="normal" fill="#2d3748">approver must not be the requester (separation of duties) · run_python is simulated, never executed</text>
+  <line x1="400" y1="784" x2="410" y2="784" stroke="#2d3748" stroke-width="2" marker-end="url(#arr)"/>
+  <line x1="597" y1="784" x2="607" y2="784" stroke="#2d3748" stroke-width="2" marker-end="url(#arr)"/>
+  <line x1="794" y1="784" x2="804" y2="784" stroke="#2d3748" stroke-width="2" marker-end="url(#arr)"/>
+  <rect x="1040" y="730" width="240" height="120" rx="10" fill="#ffffff" stroke="#2d3748" stroke-width="2"/>
+  <text x="1160" y="756" text-anchor="middle" font-size="15" font-weight="bold" fill="#1a202c">Tools &amp; APIs</text>
+  <text x="1160" y="779" text-anchor="middle" font-size="12" font-weight="normal" fill="#2d3748">search_kb · get_customer</text>
+  <text x="1160" y="798" text-anchor="middle" font-size="12" font-weight="normal" fill="#2d3748">issue_refund · send_email</text>
+  <text x="1160" y="817" text-anchor="middle" font-size="12" font-weight="normal" fill="#2d3748">run_python (simulated)</text>
+  <text x="1160" y="836" text-anchor="middle" font-size="12" font-weight="normal" fill="#2d3748">delete_account</text>
+  <line x1="1010" y1="775" x2="1038" y2="775" stroke="#2d3748" stroke-width="2.5" marker-end="url(#arr)"/>
+  <line x1="1038" y1="805" x2="1012" y2="805" stroke="#2d3748" stroke-width="2.5" marker-end="url(#arr)"/>
+  <line x1="505" y1="530" x2="505" y2="688" stroke="#2d3748" stroke-width="2.5" marker-end="url(#arr)"/>
+  <line x1="545" y1="688" x2="545" y2="532" stroke="#2d3748" stroke-width="2.5" marker-end="url(#arr)"/>
+  <text x="497" y="612" text-anchor="end" font-size="12" font-weight="normal" fill="#2d3748">tool call</text>
+  <text x="553" y="612" text-anchor="start" font-size="12" font-weight="normal" fill="#2d3748">result</text>
+  <line x1="285" y1="246" x2="285" y2="288" stroke="#6b46c1" stroke-width="2" stroke-dasharray="6 4" marker-end="url(#arrp)"/>
+  <line x1="765" y1="246" x2="765" y2="288" stroke="#6b46c1" stroke-width="2" stroke-dasharray="6 4" marker-end="url(#arrp)"/>
+  <line x1="615" y1="246" x2="615" y2="688" stroke="#6b46c1" stroke-width="2" stroke-dasharray="6 4" marker-end="url(#arrp)"/>
+  <line x1="525" y1="246" x2="525" y2="408" stroke="#6b46c1" stroke-width="2" stroke-dasharray="6 4" marker-end="url(#arrp)"/>
+  <text x="293" y="272" text-anchor="start" font-size="11" font-weight="normal" fill="#6b46c1">denied topics, PII types</text>
+  <text x="773" y="272" text-anchor="start" font-size="11" font-weight="normal" fill="#6b46c1">PII allow-list, output schemas</text>
+  <text x="621" y="674" text-anchor="start" font-size="11" font-weight="normal" fill="#6b46c1">tool decisions, approvals</text>
+  <text x="517" y="272" text-anchor="end" font-size="11" font-weight="normal" fill="#6b46c1">agent scopes</text>
+</svg>

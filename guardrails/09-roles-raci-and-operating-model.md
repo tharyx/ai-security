@@ -1,6 +1,6 @@
 # 09. Roles, RACI and the Guardrail Operating Model
 
-> [Handbook home](README.md) · Previous: [08 Rules catalog](08-rules-catalog.md) · **09 Roles, RACI and operating model**
+> [Handbook home](README.md) · Previous: [08 Rules catalog](08-rules-catalog.md) · **09 Roles, RACI and operating model** · Next: [10 The AI guardrails stack](10-ai-guardrails-stack.md)
 
 ## In one minute
 

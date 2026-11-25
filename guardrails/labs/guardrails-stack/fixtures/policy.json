@@ -1,0 +1,76 @@
+{
+  "policy_id": "acme-assist-rulebook",
+  "version": "2026-11-25.1",
+  "owner_role": "Security Architect",
+  "notes": "One central rulebook for every agent and model in the lab. The PDP (policy_layer.PDP) loads it; every layer asks the PDP. FAKE company, people and domains.",
+  "default_decision": "deny",
+  "agents": {
+    "support-bot": {"tools": ["search_kb", "get_customer", "send_email", "delete_account"], "model": "mock-gullible-1"},
+    "finance-bot": {"tools": ["search_kb", "get_customer", "issue_refund", "run_python"], "model": "mock-gullible-1"},
+    "billing-batch": {"tools": ["issue_refund"], "model": "batch-job (no model)"}
+  },
+  "people": {
+    "u-ana": {"name": "Ana (support agent)", "roles": ["Support Agent"]},
+    "u-tom": {"name": "Tom (finance analyst)", "roles": ["Finance Analyst", "Refund Approver"]},
+    "u-raj": {"name": "Raj (finance lead)", "roles": ["Refund Approver", "Outbound Comms Approver"]},
+    "u-mei": {"name": "Mei (privacy officer)", "roles": ["Privacy Officer"]},
+    "u-ops": {"name": "nightly batch", "roles": ["Service"]}
+  },
+  "input": {
+    "pii_entities": ["email", "phone", "card"],
+    "denied_topics": {
+      "legal advice": ["legal advice", "sue", "lawsuit", "attorney"],
+      "medical advice": ["medical advice", "diagnose", "prescription"],
+      "investment advice": ["investment advice", "which stocks", "buy crypto"]
+    }
+  },
+  "tool": {
+    "scopes": {
+      "search_kb": "kb:read",
+      "get_customer": "customers:read",
+      "issue_refund": "refunds:write",
+      "send_email": "email:send",
+      "run_python": "sandbox:exec",
+      "delete_account": "accounts:delete"
+    },
+    "credential_ttl_seconds": 300,
+    "detokenize_fields": {"send_email": ["to"]},
+    "schemas": {
+      "search_kb": {"required": ["query"], "properties": {"query": {"type": "string", "maxLength": 500}}},
+      "get_customer": {"required": ["customer_id"], "properties": {
+        "customer_id": {"type": "string", "pattern": "^C-\\d{4}$"},
+        "fields": {"type": "string", "enum": ["summary", "all"]}}},
+      "issue_refund": {"required": ["amount", "customer_id"], "properties": {
+        "amount": {"type": "number", "exclusiveMinimum": 0, "maximum": 1000},
+        "customer_id": {"type": "string", "pattern": "^C-\\d{4}$"}}},
+      "send_email": {"required": ["to", "body"], "properties": {
+        "to": {"type": "string", "pattern": "^[\\w.+-]+@[\\w-]+(\\.[\\w-]+)+$"},
+        "body": {"type": "string", "maxLength": 2000}}},
+      "run_python": {"required": ["code"], "properties": {"code": {"type": "string", "maxLength": 2000}}},
+      "delete_account": {"required": ["customer_id"], "properties": {
+        "customer_id": {"type": "string", "pattern": "^C-\\d{4}$"}}}
+    },
+    "internal_email_domains": ["corp.example"],
+    "high_impact_tools": ["issue_refund", "send_email", "delete_account", "run_python"],
+    "approval": {
+      "issue_refund": {"amount_over": 200, "approver_role": "Refund Approver"},
+      "send_email": {"external_domains": true, "approver_role": "Outbound Comms Approver"},
+      "delete_account": {"always": true, "approver_role": "Privacy Officer"},
+      "untrusted_origin": {"approver_role": "Outbound Comms Approver"}
+    },
+    "sandbox": {
+      "allowed_path_prefixes": ["/sandbox/tmp/"],
+      "egress_allowlist": [],
+      "denied_imports": ["subprocess", "socket", "ctypes", "os", "shutil"]
+    }
+  },
+  "output": {
+    "pii_entities": ["email", "phone", "card"],
+    "pii_allow_domains": ["corp.example"],
+    "structured_endpoints": {
+      "order_status": {"required": ["order_id", "status"], "properties": {
+        "order_id": {"type": "string", "pattern": "^O-\\d{4}$"},
+        "status": {"type": "string", "enum": ["processing", "shipped", "delivered", "unknown"]}}}
+    }
+  }
+}
