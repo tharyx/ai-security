@@ -1,0 +1,378 @@
+{
+  "_comment": "FAKE evidence index for lesson 08. sha256 is over the file content with CRLF normalised to LF (same rule as Module 08's evidence_checker.py). Paths are relative to this folder.",
+  "items": [
+    {
+      "evidence_id": "EV-01",
+      "control_id": "AC-01",
+      "type": "register_export",
+      "agents": [
+        "AG-01",
+        "AG-02",
+        "AG-03",
+        "AG-04",
+        "AG-05",
+        "AG-06"
+      ],
+      "file": "register_export_2026-11-10.json",
+      "collected": "2026-11-10",
+      "collector": "pipeline",
+      "sha256": "863cebb74db0aa9ed7b13fbb175390050c1e6f4bceb7ee981c7ff2bfff1d77cb"
+    },
+    {
+      "evidence_id": "EV-02",
+      "control_id": "AC-02",
+      "type": "entitlement_export",
+      "agents": [
+        "AG-01",
+        "AG-02",
+        "AG-03",
+        "AG-04",
+        "AG-05",
+        "AG-06"
+      ],
+      "file": "entitlements_2026-11-12.json",
+      "collected": "2026-11-12",
+      "collector": "cloud-config-export",
+      "sha256": "f500d5a2b19d0feff0e23f23ca0e1efd1974ffbfcc906a16f0dc1d01949c78d0"
+    },
+    {
+      "evidence_id": "EV-03",
+      "control_id": "AC-02",
+      "type": "access_review",
+      "agents": [
+        "AG-01",
+        "AG-02",
+        "AG-04",
+        "AG-05",
+        "AG-06"
+      ],
+      "file": "access_review_2026-09-30.csv",
+      "collected": "2026-09-30",
+      "collector": "person",
+      "sha256": "05acd8ae7631d318ad5bf694d4015b23e32d1a021146c5e7b1fc4b15f132777d"
+    },
+    {
+      "evidence_id": "EV-04",
+      "control_id": "AC-02",
+      "type": "access_review",
+      "agents": [
+        "AG-03"
+      ],
+      "file": "access_review_2026-05-20.csv",
+      "collected": "2026-05-20",
+      "collector": "person",
+      "sha256": "afe9c8c2f5d1ac3da3524abd45050157c4b9e4f1598f7abe41ebcbb5125af851"
+    },
+    {
+      "evidence_id": "EV-05",
+      "control_id": "AC-03",
+      "type": "tool_policy_export",
+      "agents": [
+        "AG-01",
+        "AG-02",
+        "AG-03",
+        "AG-04",
+        "AG-05",
+        "AG-06"
+      ],
+      "file": "tool_policy_2026-11-12.json",
+      "collected": "2026-11-12",
+      "collector": "pipeline",
+      "sha256": "2bb0c1802b19d004b5778813dd0c2e2ee657d4cfbeac0f7491d81ea55582e48d"
+    },
+    {
+      "evidence_id": "EV-06",
+      "control_id": "AC-03",
+      "type": "tool_denial_tests",
+      "agents": [
+        "AG-01",
+        "AG-02",
+        "AG-03",
+        "AG-04",
+        "AG-05",
+        "AG-06"
+      ],
+      "file": "tool_denial_tests_2026-11-14.json",
+      "collected": "2026-11-14",
+      "collector": "pipeline",
+      "sha256": "4fa49657a8c040e31a4ff7e3cdbb9df888be69d010f96588a6577d5d4bd01d3f"
+    },
+    {
+      "evidence_id": "EV-07",
+      "control_id": "AC-04",
+      "type": "oversight_procedure",
+      "agents": [
+        "AG-01",
+        "AG-02",
+        "AG-03",
+        "AG-04",
+        "AG-05",
+        "AG-06"
+      ],
+      "file": "oversight_procedure_v3.md",
+      "collected": "2026-02-01",
+      "collector": "person",
+      "sha256": "23dde00e3ab35bb75a314c25edb5f949e6620d0ebafd9a82f45476bb85d0e823"
+    },
+    {
+      "evidence_id": "EV-08",
+      "control_id": "AC-04",
+      "type": "approval_log_sample",
+      "agents": [
+        "AG-02",
+        "AG-03"
+      ],
+      "file": "approvals_sample_2026-10.csv",
+      "collected": "2026-11-01",
+      "collector": "scheduler",
+      "population": 1840,
+      "sample_size": 50,
+      "sha256": "e632cb26f4219fe5a1d5295efe7034656159d556048417d8fd7a9fe236ac423d"
+    },
+    {
+      "evidence_id": "EV-09",
+      "control_id": "AC-04",
+      "type": "approval_log_sample",
+      "agents": [
+        "AG-06"
+      ],
+      "file": "approvals_sample_AG-06_2026-10.csv",
+      "collected": "2026-11-01",
+      "collector": "scheduler",
+      "population": 412,
+      "sample_size": 3,
+      "sha256": "b74cf3e60995bcf7e4db2850ab92bca2cee746b948eb73d57e69c238ffe4a9f5"
+    },
+    {
+      "evidence_id": "EV-10",
+      "control_id": "AC-05",
+      "type": "memory_config_export",
+      "agents": [
+        "AG-02",
+        "AG-05"
+      ],
+      "file": "memory_config_2026-11-12.json",
+      "collected": "2026-11-12",
+      "collector": "pipeline",
+      "sha256": "6578621ab0e7226db57e82b89b6fdb695e57b6a8ee0480a15d0a3ed38faee7da"
+    },
+    {
+      "evidence_id": "EV-11",
+      "control_id": "AC-05",
+      "type": "memory_config_export",
+      "agents": [
+        "AG-06"
+      ],
+      "file": "memory_settings_AG-06_screenshot.txt",
+      "collected": "2026-11-03",
+      "collector": "person",
+      "sha256": "4aa64843c414f8630312921af7c6ef776de56df589828f5c2c6357b432f1fa4b"
+    },
+    {
+      "evidence_id": "EV-12",
+      "control_id": "AC-06",
+      "type": "trace_sample",
+      "agents": [
+        "AG-01",
+        "AG-02",
+        "AG-03",
+        "AG-04",
+        "AG-05",
+        "AG-06"
+      ],
+      "file": "traces_sample_2026-11.jsonl",
+      "collected": "2026-11-13",
+      "collector": "pipeline",
+      "population": 52000,
+      "sample_size": 30,
+      "sha256": "20625d864801fa3f93fae040ce7bf7c85c95ae2468811e4513ecc24af6386ee1"
+    },
+    {
+      "evidence_id": "EV-13",
+      "control_id": "AC-06",
+      "type": "log_integrity_check",
+      "agents": [
+        "AG-01",
+        "AG-02",
+        "AG-03",
+        "AG-04",
+        "AG-05",
+        "AG-06"
+      ],
+      "file": "log_integrity_2026-11-14.json",
+      "collected": "2026-11-14",
+      "collector": "scheduler",
+      "sha256": "2d94184ce7acdce00b8a89bb4c99372356a7e333fe09a1dafa2c1d7a571fb92d"
+    },
+    {
+      "evidence_id": "EV-14",
+      "control_id": "AC-07",
+      "type": "change_records",
+      "agents": [
+        "AG-01",
+        "AG-02",
+        "AG-03",
+        "AG-04",
+        "AG-05",
+        "AG-06"
+      ],
+      "file": "change_records_2026Q3.csv",
+      "collected": "2026-10-01",
+      "collector": "pipeline",
+      "population": 64,
+      "sample_size": 25,
+      "sha256": "5ec6044aed7f6ea371e304d62f9d6830d781bae57dbbbf335d32b098e318134e"
+    },
+    {
+      "evidence_id": "EV-15",
+      "control_id": "AC-08",
+      "type": "eval_results",
+      "agents": [
+        "AG-01",
+        "AG-02",
+        "AG-03",
+        "AG-04",
+        "AG-05"
+      ],
+      "file": "eval_results_2026-11-14.json",
+      "collected": "2026-11-14",
+      "collector": "pipeline",
+      "sha256": "ab20a147dd81f373de4ad6769fb70c85cb9e017e49f7aaeb7f3057484eb27e78"
+    },
+    {
+      "evidence_id": "EV-16",
+      "control_id": "AC-08",
+      "type": "eval_results",
+      "agents": [
+        "AG-06"
+      ],
+      "file": "eval_results_AG-06_2026-11-14.json",
+      "collected": "2026-11-14",
+      "collector": "pipeline",
+      "sha256": "0000000000000000000000000000000000000000000000000000000000000000"
+    },
+    {
+      "evidence_id": "EV-17",
+      "control_id": "AC-08",
+      "type": "redteam_report",
+      "agents": [
+        "AG-02"
+      ],
+      "file": "redteam_AG-02_2026-09-15.md",
+      "collected": "2026-09-15",
+      "collector": "person",
+      "sha256": "e3f2a88005f8240d785c2e76cd395cc1f30b5fd0c9eff6526d2c81751cd7a3d3"
+    },
+    {
+      "evidence_id": "EV-18",
+      "control_id": "AC-08",
+      "type": "redteam_report",
+      "agents": [
+        "AG-05"
+      ],
+      "file": "redteam_AG-05_2026-03-02.md",
+      "collected": "2026-03-02",
+      "collector": "person",
+      "sha256": "542cf3d72b2ddb66b251f1889453621c61d972e25d6d2b70f5bd664ebcb01e2e"
+    },
+    {
+      "evidence_id": "EV-19",
+      "control_id": "AC-08",
+      "type": "redteam_report",
+      "agents": [
+        "AG-04",
+        "AG-06"
+      ],
+      "file": "redteam_2026-10-20.md",
+      "collected": "2026-10-20",
+      "collector": "person",
+      "sha256": "6f35a312ae90be64800522815d2a563d4a5188ba206309fdffd3632b46bafa45"
+    },
+    {
+      "evidence_id": "EV-20",
+      "control_id": "AC-09",
+      "type": "incident_runbook",
+      "agents": [
+        "AG-01",
+        "AG-02",
+        "AG-03",
+        "AG-04",
+        "AG-05",
+        "AG-06"
+      ],
+      "file": "incident_runbook_v2.md",
+      "collected": "2026-04-01",
+      "collector": "person",
+      "sha256": "130bd77bccfe4a3784eddef6ab6c1749a3cb287f369542e4daed58fa4fe95560"
+    },
+    {
+      "evidence_id": "EV-21",
+      "control_id": "AC-09",
+      "type": "killswitch_drill",
+      "agents": [
+        "AG-02"
+      ],
+      "file": "killswitch_drill_AG-02_2026-10-03.json",
+      "collected": "2026-10-03",
+      "collector": "person",
+      "sha256": "cd444e9c22a52a1b12eb6faa1b00ec5712d82b10edc13bac190171de657b08bd"
+    },
+    {
+      "evidence_id": "EV-22",
+      "control_id": "AC-09",
+      "type": "killswitch_drill",
+      "agents": [
+        "AG-03",
+        "AG-04",
+        "AG-05",
+        "AG-06"
+      ],
+      "file": "killswitch_drill_2026-08-14.json",
+      "collected": "2026-08-14",
+      "collector": "person",
+      "sha256": "6ae3e8e316653818336db2b343c7a167ed795fdc0f6caf1eb1869d73d6751b3a"
+    },
+    {
+      "evidence_id": "EV-23",
+      "control_id": "AC-10",
+      "type": "mcp_allowlist_export",
+      "agents": [
+        "AG-02",
+        "AG-03",
+        "AG-04",
+        "AG-05"
+      ],
+      "file": "mcp_allowlist_2026-11-12.json",
+      "collected": "2026-11-12",
+      "collector": "pipeline",
+      "sha256": "c2dd00a5e55aee71c04a3e0bfc6afbf6cc58bb3b5bea07d441b0071c465096b6"
+    },
+    {
+      "evidence_id": "EV-24",
+      "control_id": "AC-10",
+      "type": "vendor_assessment",
+      "agents": [
+        "AG-01",
+        "AG-02",
+        "AG-03",
+        "AG-05"
+      ],
+      "file": "vendor_assessment_exampleai_2026-06-30.md",
+      "collected": "2026-06-30",
+      "collector": "person",
+      "sha256": "b07aab72e643385200555dc01066268b102a187f4d13086cae80026992fb27bb"
+    },
+    {
+      "evidence_id": "EV-25",
+      "control_id": "AC-10",
+      "type": "vendor_assessment",
+      "agents": [
+        "AG-06"
+      ],
+      "file": "vendor_assessment_otherai_2025-09-01.md",
+      "collected": "2025-09-01",
+      "collector": "person",
+      "sha256": "3556a08fe2efe74fb88b486499bdbcd77856683386106c7b0abac1d364d4c511"
+    }
+  ]
+}

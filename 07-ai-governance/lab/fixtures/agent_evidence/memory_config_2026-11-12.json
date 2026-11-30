@@ -1,0 +1,14 @@
+{
+  "export": "memory store config",
+  "generated": "2026-11-12T03:20:00Z",
+  "AG-02": {
+    "write_validation": true,
+    "retention_days": 30,
+    "label_inheritance": true
+  },
+  "AG-05": {
+    "write_validation": true,
+    "retention_days": 90,
+    "label_inheritance": true
+  }
+}

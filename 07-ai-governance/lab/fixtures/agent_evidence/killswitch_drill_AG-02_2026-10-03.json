@@ -1,0 +1,10 @@
+{
+  "drill": "kill switch",
+  "date": "2026-10-03",
+  "agents": [
+    "AG-02"
+  ],
+  "time_to_stop_seconds": 126,
+  "result": "pass",
+  "note": "refund queue stopped"
+}

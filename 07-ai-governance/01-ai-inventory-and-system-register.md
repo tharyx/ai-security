@@ -244,7 +244,7 @@ With L2 off, the team's "low" is trusted. Only 3 controls are required instead o
 python -m pytest 07-ai-governance -v
 ```
 
-All 53 tests should pass. Read `test_governance.py` Part 4: each test switches off one layer and shows what gets through.
+All 129 tests in the module should pass. Read `test_governance.py` Part 4: each test switches off one layer and shows what gets through.
 
 ### Step 6: Break it yourself (predict, then run)
 

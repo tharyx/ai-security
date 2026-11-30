@@ -1,0 +1,14 @@
+{
+  "export": "agent register",
+  "source": "register-as-code CI job",
+  "commit": "4f1c2a9",
+  "agents": [
+    "AG-01",
+    "AG-02",
+    "AG-03",
+    "AG-04",
+    "AG-05",
+    "AG-06"
+  ],
+  "generated": "2026-11-10T02:00:00Z"
+}

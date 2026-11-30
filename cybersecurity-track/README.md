@@ -25,12 +25,13 @@ Everything for this track lives in this one folder. The [AI security roadmap](..
 | 11 | [Database security](11-database-security/) | 12–14 | Your DBA strength | Oracle audit-log detections |
 | 12 | [Soft skills](12-soft-skills/) | Ongoing | Interviews | Report and handover templates |
 | 13 | [Profile & portfolio](13-profile-and-portfolio/) | Ongoing | TryHackMe · HTB · blog | Trackers and templates |
+| 14 | [Defending against AI-driven attacks](14-defending-against-ai-driven-attacks/) | 16–17 (after 05–10) | CySA+ · SC-200 · AWS Security · board reporting | Revocation simulator, containment engine, exposure-first prioritiser |
 
 Full week-by-week plan: [00-career-plan-and-certifications/04-24-week-plan.md](00-career-plan-and-certifications/04-24-week-plan.md) · Progress: [PROGRESS.md](PROGRESS.md)
 
 ## Why this order
 
-Your **job** needs SOC, SIEM and cloud security now, so modules 05, 06 and 10 start early and run alongside the foundations (01–03). The certification order (A+ topics → Network+ → ISC2 CC → Security+ → SC-200/Splunk → CySA+ or a cloud security cert) follows the foundations. See [the certification roadmap](00-career-plan-and-certifications/01-certification-roadmap.md).
+Your **job** needs SOC, SIEM and cloud security now, so modules 05, 06 and 10 start early and run alongside the foundations (01–03). Module 14 comes after 05–10 because it combines them to defend against AI-assisted attackers. The certification order (A+ topics → Network+ → ISC2 CC → Security+ → SC-200/Splunk → CySA+ or a cloud security cert) follows the foundations. See [the certification roadmap](00-career-plan-and-certifications/01-certification-roadmap.md).
 
 ## Certifications at a glance (verify before booking)
 

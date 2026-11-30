@@ -1,0 +1,6 @@
+{
+  "check": "trace store hash chain",
+  "date": "2026-11-14",
+  "segments": 720,
+  "broken_links": 0
+}

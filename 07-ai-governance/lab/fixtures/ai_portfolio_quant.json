@@ -1,0 +1,96 @@
+{
+  "_comment": "FAKE portfolio for lesson 07 (quantitative AI risk). All systems, numbers and owners are invented for teaching. Money is in US dollars per year. Ranges are calibrated 90% estimates written as [low, most likely, high].",
+  "as_of": "2026-11-15",
+  "risk_appetite": {
+    "_comment": "Board-approved loss exceedance appetite: the organisation accepts at most this probability of losing MORE than the threshold in one year.",
+    "per_system": [[250000, 0.10], [1000000, 0.05], [5000000, 0.01]],
+    "portfolio": [[1000000, 0.20], [5000000, 0.05], [10000000, 0.01]]
+  },
+  "systems": [
+    {
+      "id": "Q-01",
+      "name": "IT helpdesk chatbot",
+      "owner": "IT Service Desk",
+      "loss_event": "Wrong or unsafe answer causes rework, a reset to the wrong account or a short outage",
+      "workshop": {"likelihood": 5, "impact": 3},
+      "rapid_audit": {"external_users": false, "untrusted_input": true, "write_tools": false, "personal_data": false,
+                      "autonomy": 1, "vendor_model": true, "logging": true, "owner": true, "red_team_days": 60},
+      "fair": {"tef": [20, 40, 80], "vuln": {"pert": [0.05, 0.15, 0.30]}, "loss": [1000, 5000, 20000]}
+    },
+    {
+      "id": "Q-02",
+      "name": "Customer refund agent",
+      "owner": "Payments Product",
+      "loss_event": "Injected or abused agent issues refunds that are not owed",
+      "workshop": {"likelihood": 2, "impact": 5},
+      "rapid_audit": {"external_users": true, "untrusted_input": true, "write_tools": true, "personal_data": true,
+                      "autonomy": 2, "vendor_model": true, "logging": true, "owner": true, "red_team_days": 45},
+      "fair": {"tef": [1, 3, 8],
+               "vuln": {"redteam": {"prior": [1, 1], "bypasses": 3, "attempts": 40}},
+               "loss": [50000, 250000, 2000000],
+               "secondary": {"p": 0.3, "loss": [100000, 500000, 3000000]}}
+    },
+    {
+      "id": "Q-03",
+      "name": "Marketing copy generator",
+      "owner": "Brand Marketing",
+      "loss_event": "Off-brand or inaccurate copy published and withdrawn",
+      "workshop": {"likelihood": 4, "impact": 2},
+      "rapid_audit": {"external_users": false, "untrusted_input": false, "write_tools": false, "personal_data": false,
+                      "autonomy": 1, "vendor_model": true, "logging": true, "owner": true, "red_team_days": 400},
+      "fair": {"tef": [10, 30, 60], "vuln": {"pert": [0.02, 0.05, 0.10]}, "loss": [500, 2000, 10000]}
+    },
+    {
+      "id": "Q-04",
+      "name": "HR policy RAG assistant",
+      "owner": "HR Operations",
+      "loss_event": "Assistant reveals another employee's HR case details",
+      "workshop": {"likelihood": 3, "impact": 4},
+      "rapid_audit": {"external_users": false, "untrusted_input": true, "write_tools": false, "personal_data": true,
+                      "autonomy": 1, "vendor_model": true, "logging": false, "owner": true, "red_team_days": 200},
+      "fair": {"tef": [2, 6, 12], "vuln": {"pert": [0.05, 0.10, 0.25]}, "loss": [20000, 80000, 400000],
+               "secondary": {"p": 0.2, "loss": [50000, 200000, 1000000]}}
+    },
+    {
+      "id": "Q-05",
+      "name": "Code assistant in CI",
+      "owner": "Platform Engineering",
+      "loss_event": "AI-suggested change introduces a vulnerability that reaches production",
+      "workshop": {"likelihood": 3, "impact": 3},
+      "rapid_audit": {"external_users": false, "untrusted_input": true, "write_tools": true, "personal_data": false,
+                      "autonomy": 1, "vendor_model": true, "logging": true, "owner": true, "red_team_days": 90},
+      "fair": {"tef": [5, 12, 30], "vuln": {"pert": [0.02, 0.05, 0.12]}, "loss": [5000, 30000, 150000]}
+    },
+    {
+      "id": "Q-06",
+      "name": "Vendor fraud-scoring model",
+      "owner": "Risk Analytics",
+      "loss_event": "Model drift or evasion lets a fraud ring through",
+      "workshop": {"likelihood": 2, "impact": 4},
+      "rapid_audit": {"external_users": false, "untrusted_input": false, "write_tools": false, "personal_data": true,
+                      "autonomy": 3, "vendor_model": true, "logging": true, "owner": true, "red_team_days": 300},
+      "fair": {"tef": [1, 2, 5], "vuln": {"pert": [0.10, 0.20, 0.40]}, "loss": [100000, 300000, 1500000]}
+    },
+    {
+      "id": "Q-07",
+      "name": "Meeting summariser (SaaS)",
+      "owner": "Workplace IT",
+      "loss_event": "Summary with confidential content shared with the wrong group",
+      "workshop": {"likelihood": 4, "impact": 2},
+      "rapid_audit": {"external_users": false, "untrusted_input": false, "write_tools": false, "personal_data": true,
+                      "autonomy": 1, "vendor_model": true, "logging": false, "owner": false, "red_team_days": null},
+      "fair": {"tef": [10, 25, 50], "vuln": {"pert": [0.02, 0.06, 0.12]}, "loss": [1000, 3000, 15000]}
+    },
+    {
+      "id": "Q-08",
+      "name": "Supplier-onboarding agent",
+      "owner": "Procurement Operations",
+      "loss_event": "Agent creates a fake supplier or changes bank details, and a payment goes to a fraudster",
+      "workshop": {"likelihood": 2, "impact": 5},
+      "rapid_audit": {"external_users": true, "untrusted_input": true, "write_tools": true, "personal_data": true,
+                      "autonomy": 3, "vendor_model": true, "logging": true, "owner": true, "red_team_days": 250},
+      "fair": {"tef": [0.5, 1, 3], "vuln": {"pert": [0.10, 0.25, 0.50]}, "loss": [200000, 800000, 6000000],
+               "secondary": {"p": 0.5, "loss": [100000, 1000000, 5000000]}}
+    }
+  ]
+}

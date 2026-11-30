@@ -1,0 +1,12 @@
+{
+  "drill": "kill switch",
+  "date": "2026-08-14",
+  "agents": [
+    "AG-03",
+    "AG-04",
+    "AG-05",
+    "AG-06"
+  ],
+  "time_to_stop_seconds": 140,
+  "result": "pass"
+}

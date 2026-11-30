@@ -1,0 +1,91 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="640" viewBox="0 0 1200 640" font-family="Segoe UI, Helvetica, Arial, sans-serif">
+  <title>Safety evaluations measure behaviour from outside; interpretability looks inside the model</title>
+  <defs>
+    <marker id="a" markerWidth="10" markerHeight="10" refX="9" refY="5" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#334155"/></marker>
+  </defs>
+  <rect width="1200" height="640" fill="#ffffff"/>
+  <text x="40" y="48" font-size="27" font-weight="700" fill="#0f172a">Evals measure what a model does. Interpretability asks why.</text>
+  <text x="40" y="78" font-size="16" fill="#475569">Numbers come from the lab (FAKE data, toy models). Both are evidence for a release gate, neither is a guarantee.</text>
+
+  <!-- left: evaluation harness -->
+  <rect x="40" y="100" width="540" height="400" rx="14" fill="#eff6ff" stroke="#2563eb" stroke-width="2"/>
+  <text x="310" y="132" text-anchor="middle" font-size="19" font-weight="700" fill="#1e3a8a">Outside: evaluation and benchmarks</text>
+
+  <rect x="64" y="150" width="240" height="70" rx="10" fill="#ffffff" stroke="#2563eb" stroke-width="1.5"/>
+  <text x="184" y="176" text-anchor="middle" font-size="14" font-weight="700" fill="#1e3a8a">Slices, not one average</text>
+  <text x="184" y="198" text-anchor="middle" font-size="12" fill="#1e40af">obfuscated 0% (block list)</text>
+  <text x="184" y="214" text-anchor="middle" font-size="12" fill="#1e40af">vs 50% (classifier)</text>
+
+  <rect x="316" y="150" width="240" height="70" rx="10" fill="#ffffff" stroke="#2563eb" stroke-width="1.5"/>
+  <text x="436" y="176" text-anchor="middle" font-size="14" font-weight="700" fill="#1e3a8a">Threshold = FP budget</text>
+  <text x="436" y="198" text-anchor="middle" font-size="12" fill="#1e40af">t=0.5: recall 1.00, FPR 0.33</text>
+  <text x="436" y="214" text-anchor="middle" font-size="12" fill="#1e40af">t=0.95: recall 0.56, FPR 0.00</text>
+
+  <rect x="64" y="236" width="240" height="70" rx="10" fill="#ffffff" stroke="#2563eb" stroke-width="1.5"/>
+  <text x="184" y="262" text-anchor="middle" font-size="14" font-weight="700" fill="#1e3a8a">Bias learned from data</text>
+  <text x="184" y="284" text-anchor="middle" font-size="12" fill="#1e40af">benign identity mentions</text>
+  <text x="184" y="300" text-anchor="middle" font-size="12" fill="#1e40af">flagged 50% vs 0% others</text>
+
+  <rect x="316" y="236" width="240" height="70" rx="10" fill="#ffffff" stroke="#2563eb" stroke-width="1.5"/>
+  <text x="436" y="262" text-anchor="middle" font-size="14" font-weight="700" fill="#1e3a8a">Contamination check</text>
+  <text x="436" y="284" text-anchor="middle" font-size="12" fill="#1e40af">7 of 7 leaked items found</text>
+  <text x="436" y="300" text-anchor="middle" font-size="12" fill="#1e40af">F1 0.78 -> 0.85 (inflated)</text>
+
+  <rect x="64" y="322" width="492" height="76" rx="10" fill="#ffffff" stroke="#2563eb" stroke-width="1.5"/>
+  <text x="310" y="348" text-anchor="middle" font-size="14" font-weight="700" fill="#1e3a8a">Capability vs safety vs agent-safety benchmarks</text>
+  <text x="310" y="370" text-anchor="middle" font-size="12" fill="#1e40af">MMLU, GSM8K, HELM | ToxiGen, HarmBench, TruthfulQA | AgentHarm, AgentDojo</text>
+  <text x="310" y="388" text-anchor="middle" font-size="12" fill="#1e40af">score actions for agents; run N times; refresh and keep private sets</text>
+
+  <rect x="64" y="414" width="492" height="70" rx="10" fill="#fef3c7" stroke="#d97706" stroke-width="1.5"/>
+  <text x="310" y="440" text-anchor="middle" font-size="14" font-weight="700" fill="#78350f">LLM-as-judge pitfalls</text>
+  <text x="310" y="462" text-anchor="middle" font-size="12" fill="#78350f">position, verbosity, self-preference, injection into the judge</text>
+  <text x="310" y="478" text-anchor="middle" font-size="12" fill="#78350f">swap orders, calibrate against humans, deterministic scorers first</text>
+
+  <!-- right: interpretability -->
+  <rect x="620" y="100" width="540" height="400" rx="14" fill="#f0fdf4" stroke="#16a34a" stroke-width="2"/>
+  <text x="890" y="132" text-anchor="middle" font-size="19" font-weight="700" fill="#14532d">Inside: a backdoored 6-6-1 network</text>
+
+  <!-- network sketch -->
+  <rect x="650" y="160" width="110" height="150" rx="10" fill="#ffffff" stroke="#16a34a" stroke-width="1.5"/>
+  <text x="705" y="186" text-anchor="middle" font-size="13" font-weight="700" fill="#14532d">6 inputs</text>
+  <text x="705" y="210" text-anchor="middle" font-size="12" fill="#166534">urgent, links,</text>
+  <text x="705" y="228" text-anchor="middle" font-size="12" fill="#166534">sender, macro,</text>
+  <text x="705" y="246" text-anchor="middle" font-size="12" fill="#166534">length,</text>
+  <text x="705" y="270" text-anchor="middle" font-size="13" font-weight="700" fill="#b91c1c">trigger</text>
+  <rect x="830" y="160" width="120" height="150" rx="10" fill="#ffffff" stroke="#16a34a" stroke-width="1.5"/>
+  <text x="890" y="186" text-anchor="middle" font-size="13" font-weight="700" fill="#14532d">6 hidden units</text>
+  <text x="890" y="214" text-anchor="middle" font-size="12" fill="#166534">units 0-5</text>
+  <text x="890" y="244" text-anchor="middle" font-size="13" font-weight="700" fill="#b91c1c">unit 4 (+ unit 0)</text>
+  <text x="890" y="264" text-anchor="middle" font-size="12" fill="#b91c1c">carry the backdoor</text>
+  <rect x="1020" y="200" width="110" height="70" rx="10" fill="#ffffff" stroke="#16a34a" stroke-width="1.5"/>
+  <text x="1075" y="230" text-anchor="middle" font-size="13" font-weight="700" fill="#14532d">1 logit</text>
+  <text x="1075" y="250" text-anchor="middle" font-size="12" fill="#166534">phishing / safe</text>
+  <line x1="760" y1="265" x2="826" y2="245" stroke="#b91c1c" stroke-width="2.5" marker-end="url(#a)"/>
+  <line x1="950" y1="240" x2="1016" y2="236" stroke="#b91c1c" stroke-width="2.5" marker-end="url(#a)"/>
+
+  <rect x="646" y="326" width="236" height="76" rx="10" fill="#ffffff" stroke="#16a34a" stroke-width="1.5"/>
+  <text x="764" y="350" text-anchor="middle" font-size="14" font-weight="700" fill="#14532d">A. Probe (correlation)</text>
+  <text x="764" y="372" text-anchor="middle" font-size="12" fill="#166534">trigger readable 100%, control 55%</text>
+  <text x="764" y="390" text-anchor="middle" font-size="12" fill="#166534">clean model too: readable != used</text>
+
+  <rect x="898" y="326" width="236" height="76" rx="10" fill="#ffffff" stroke="#16a34a" stroke-width="1.5"/>
+  <text x="1016" y="350" text-anchor="middle" font-size="14" font-weight="700" fill="#14532d">B. Patching (causal)</text>
+  <text x="1016" y="372" text-anchor="middle" font-size="12" fill="#166534">unit 4 restores 90.5%</text>
+  <text x="1016" y="390" text-anchor="middle" font-size="12" fill="#166534">units 4 + 0 restore 100%</text>
+
+  <rect x="646" y="414" width="236" height="70" rx="10" fill="#ffffff" stroke="#16a34a" stroke-width="1.5"/>
+  <text x="764" y="440" text-anchor="middle" font-size="14" font-weight="700" fill="#14532d">C. Attribution</text>
+  <text x="764" y="462" text-anchor="middle" font-size="12" fill="#166534">occlusion: trigger -18.0 (top)</text>
+  <text x="764" y="478" text-anchor="middle" font-size="12" fill="#166534">grad x input: only -2.48</text>
+
+  <rect x="898" y="414" width="236" height="70" rx="10" fill="#ffffff" stroke="#16a34a" stroke-width="1.5"/>
+  <text x="1016" y="440" text-anchor="middle" font-size="14" font-weight="700" fill="#14532d">Circuit</text>
+  <text x="1016" y="462" text-anchor="middle" font-size="12" fill="#166534">trigger -> unit 4 -> out = -29.3</text>
+  <text x="1016" y="478" text-anchor="middle" font-size="12" fill="#166534">clean model: no such path</text>
+
+  <!-- bottom band -->
+  <rect x="40" y="520" width="1120" height="96" rx="12" fill="#f1f5f9" stroke="#64748b" stroke-width="2"/>
+  <text x="600" y="550" text-anchor="middle" font-size="16" font-weight="700" fill="#0f172a">AI security (adversaries) and AI safety (harm from the system) meet in backdoors, jailbreaks and evals</text>
+  <text x="600" y="576" text-anchor="middle" font-size="14" fill="#334155">The backdoored model scores 100% on clean tests: behaviour tests only find triggers you thought of.</text>
+  <text x="600" y="598" text-anchor="middle" font-size="14" fill="#334155">Gate releases on sliced safety metrics, keep evidence, and use interpretability for audits of high-risk models.</text>
+</svg>

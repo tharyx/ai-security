@@ -1,0 +1,6 @@
+agent,entitlement,owner_decision,reviewer,date
+AG-01,role/agent-policy-qa,keep,HR Operations lead,2026-09-30
+AG-02,role/agent-refunds,keep,Payments Product lead,2026-09-30
+AG-04,role/agent-code-review,remove merge permission,Platform lead,2026-09-30
+AG-05,role/agent-supplier-onboarding,keep,Procurement lead,2026-09-30
+AG-06,recruiting-team-shared,keep (shared account noted),Talent Acquisition lead,2026-09-30

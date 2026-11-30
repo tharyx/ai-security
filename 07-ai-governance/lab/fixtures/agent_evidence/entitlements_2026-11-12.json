@@ -1,0 +1,44 @@
+{
+  "export": "IAM roles for agents",
+  "account": "111122223333",
+  "generated": "2026-11-12T03:00:00Z",
+  "roles": [
+    {
+      "role": "agent-ag-01",
+      "policies": [
+        "least-privilege-template-v4"
+      ]
+    },
+    {
+      "role": "agent-ag-02",
+      "policies": [
+        "least-privilege-template-v4"
+      ]
+    },
+    {
+      "role": "agent-ag-03",
+      "policies": [
+        "least-privilege-template-v4"
+      ]
+    },
+    {
+      "role": "agent-ag-04",
+      "policies": [
+        "least-privilege-template-v4"
+      ]
+    },
+    {
+      "role": "agent-ag-05",
+      "policies": [
+        "least-privilege-template-v4"
+      ]
+    },
+    {
+      "role": "recruiting-team-shared",
+      "policies": [
+        "recruiting-team-full-access"
+      ],
+      "note": "shared by 9 people and AG-06"
+    }
+  ]
+}

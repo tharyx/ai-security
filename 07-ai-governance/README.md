@@ -31,8 +31,10 @@ The lifecycle view from the original repository diagram is still useful: every s
 | 04 | [ISO/IEC 42001 AI management system](04-iso-42001-ai-management-system.md) | 30 | Understand AIMS clauses and Annex A areas, plan certification, run a mini internal audit |
 | 05 | [Model cards, data documentation and transparency](05-model-cards-data-documentation-and-transparency.md) | 29–30 | Write and validate model cards and datasheets, propagate data labels, decide what to disclose to whom |
 | 06 | [Model approval, lifecycle governance and AI incidents](06-model-approval-lifecycle-and-ai-incidents.md) | 30 | Approve model versions through gates, block silent swaps at deploy, triage AI incidents and start the legal clocks |
+| 07 | [Quantitative AI risk](07-quantitative-ai-risk.md) | 30 | Run a rapid risk audit across many AI systems, see where heat maps mislead, estimate annual loss with FAIR and Monte Carlo, update a guardrail's bypass rate with Bayesian (beta-binomial) updates, present a loss exceedance curve against risk appetite |
+| 08 | [Agent controls and audit evidence](08-agent-controls-and-audit-evidence.md) | 30 | Keep an agent register, apply ten agent controls with tests, evidence, frequency and owners, map them to ISO/IEC 42001, ISO/IEC 27090, NIST AI RMF, the EU AI Act and guardrail rules, and build an evidence pack and per-framework gap report |
 | Pack | [`policies/`](policies/README.md) | 29–30 | Seven policy templates (AUP, risk, model approval, data, third-party questionnaire, incident response, AI security standard), linted like code |
-| Lab | [`lab/`](lab/) | 29–30 | Governed register vs spreadsheet register, risk-register scorer, shadow-AI discovery, documentation validator, model approval gates, incident triage, policy linter |
+| Lab | [`lab/`](lab/) | 29–30 | Governed register vs spreadsheet register, risk-register scorer, shadow-AI discovery, documentation validator, model approval gates, incident triage, policy linter, quantitative risk simulator, agent evidence collector |
 
 Week-plan deliverables ([36-week plan](../00-program/36-week-plan.md)): week 29 → **AI system register**; week 30 → **AI risk register and treatment plan**.
 
@@ -65,6 +67,14 @@ Week-plan deliverables ([36-week plan](../00-program/36-week-plan.md)): week 29 
 | **Model approval** | A time-limited approval of one pinned artifact (hash) for one system, through tiered gates |
 | **Kill switch / degrade mode** | A tested way to turn off an AI system's risky parts (tools, autonomy) in minutes |
 | **SEV1–SEV4** | AI incident severity by impact (data, privilege, actions, people), not by "AI involved" |
+| **Rapid risk audit** | A time-boxed, same-for-everyone triage of every AI system that decides how much analysis each one gets |
+| **FAIR** | Factor Analysis of Information Risk: loss event frequency (threat events × vulnerability) × loss magnitude, in money |
+| **Expected annual loss / P95** | Average simulated loss per year / the loss of a 1-in-20 bad year |
+| **Loss exceedance curve (LEC)** | P(annual loss > X) for every X, drawn against the board's risk appetite line |
+| **Beta-binomial update** | Belief Beta(a, b) about a rate becomes Beta(a + k, b + n − k) after k successes in n trials |
+| **Effective autonomy** | The autonomy an agent's tools allow, which can be higher than its declared level |
+| **Design vs operating effectiveness** | The control is set up correctly / records show it actually worked during the period |
+| **Evidence pack** | Indexed, hashed evidence built around audit questions, with gaps and limitations named |
 
 ## How the lessons connect
 
@@ -74,6 +84,8 @@ Week-plan deliverables ([36-week plan](../00-program/36-week-plan.md)): week 29 
 4. **Lesson 04** wraps it all in a management system that runs every year and improves, and that a certification body can audit.
 5. **Lesson 05** documents models and data so approvals, erasure and explanations are possible.
 6. **Lesson 06** governs change over the lifecycle: model versions are approved and pinned, and incidents are triaged by impact with flags that start Module 08's reporting clocks.
+7. **Lesson 07** puts money on the few risks that matter: a rapid audit picks them, FAIR and Monte Carlo size them, Bayesian updates keep them tied to red-team and incident evidence, and the board sees them against its appetite.
+8. **Lesson 08** narrows to AI agents: a register of what each agent can really do, ten agent controls, and an evidence pack that an auditor can test against ISO/IEC 42001, ISO/IEC 27090, NIST AI RMF and the EU AI Act.
 7. **The policy pack** writes all of this down as seven checkable policies.
 8. **Module 08** then maps these controls to laws and standards and checks the evidence behind them.
 
@@ -93,7 +105,10 @@ python 07-ai-governance/lab/doc_validator.py 07-ai-governance/lab/fixtures/docum
 python 07-ai-governance/lab/model_approval.py 07-ai-governance/lab/fixtures/model_requests.yaml
 python 07-ai-governance/lab/incident_triage.py 07-ai-governance/lab/fixtures/incidents.yaml
 python 07-ai-governance/lab/policy_lint.py 07-ai-governance/policies
-python -m pytest 07-ai-governance -v               # 83 tests
+python 07-ai-governance/lab/demo_quant_risk.py      # lesson 07: rapid audit, heat map vs money, Bayes, loss exceedance
+python 07-ai-governance/lab/agent_controls.py       # lesson 08: agent x control matrix and gap report
+python 07-ai-governance/lab/agent_controls.py --agent AG-05 --out $env:TEMPgent-pack   # one agent in detail + evidence pack
+python -m pytest 07-ai-governance -v               # 129 tests
 ```
 
 | File | Role |
@@ -105,8 +120,10 @@ python -m pytest 07-ai-governance -v               # 83 tests
 | `model_approval.py` | Model-version approval gates (MA-01..08) and the hash-based deploy check |
 | `incident_triage.py` | AI incident category, SEV1–4, first actions, OWASP 2026 / ASI IDs, and clock flags for Module 08 |
 | `policy_lint.py` | Checks the policy pack: sections, header, numbered requirements with evidence, review date, mapping (POL-01..06) |
-| `fixtures/` | Vulnerable and governed system YAML, risk CSVs, synthetic proxy log, documentation packs, model requests, incidents |
-| `test_governance.py`, `test_risk_register.py`, `test_model_governance.py` | Impact tests: what can deploy, which finding appears, what each layer catches |
+| `quant_risk.py`, `demo_quant_risk.py` | Rapid audit, PERT/triangular/lognormal sampling, FAIR-style Monte Carlo, loss exceedance and appetite, beta-binomial updates, heat-map vs money ranking |
+| `agent_controls.py` | Agent register checks (REG-01..06), evidence collector (MISSING, FILE_MISSING, TAMPERED, STALE, MANUAL_ONLY, SAMPLE_TOO_SMALL), evidence pack, per-framework gap report |
+| `fixtures/` | Vulnerable and governed system YAML, risk CSVs, synthetic proxy log, documentation packs, model requests, incidents, the quantitative portfolio, the agent register, the agent control library and the agent evidence store |
+| `test_governance.py`, `test_risk_register.py`, `test_model_governance.py`, `test_quant_ai_risk.py`, `test_agent_controls_evidence.py` | Impact tests: what can deploy, which finding appears, what each layer catches, where the heat map is wrong, which framework reference fails |
 
 Finding codes: GOV-00 schema · 01 unowned · 02 no intended use · 03 weak oversight · 04 tier under-declared · 05 missing control · 06 review overdue · 07 prohibited · 08 no risk entry · 09 expired exception. RISK-01 no owner · 02 overdue treatment · 03 above appetite with no plan · 04 invalid acceptance · 05 closed on a planned control · 06 bad scores.
 
@@ -227,7 +244,7 @@ Verify current editions before use. For each source you rely on, record the edit
 | Roadmap topic (Module 7: AI Governance and Risk) | Where it is covered |
 |---|---|
 | Frameworks | Lesson 03 (NIST AI RMF, Playbook actions, NIST AI 600-1, ISO/IEC 23894), Lesson 04 (ISO/IEC 42001); legal frameworks in Module 08 |
-| Risk assessment | Lesson 03, `risk_register.py`; CERT-In eight-factor tiering in Module 08 Lesson 06 |
+| Risk assessment | Lesson 03, `risk_register.py`; CERT-In eight-factor tiering in Module 08 Lesson 06; quantitative (FAIR, Monte Carlo, Bayesian) in Lesson 07, `quant_risk.py` |
 | AI inventory | Lesson 01, `secure_register.py`, shadow-AI discovery |
 | Model cards and data documentation | Lesson 05, `doc_validator.py`, policy 04 |
 | Risk classification | Lesson 01 (rule-based tiers), Lesson 03 (scoring) |
@@ -238,7 +255,7 @@ Verify current editions before use. For each source you rely on, record the edit
 | Lifecycle governance | Lesson 06 section 2.1 (nine stages and gates, retirement) |
 | Model governance (approve models and versions) | Lesson 06 section 2.2, `model_approval.py`, policy 03 |
 | Data governance (data ownership) | Lesson 05, policy 04 |
-| Auditing | Lesson 04 (internal audit), Module 08 Lessons 03, 04 and 06 |
+| Auditing | Lesson 04 (internal audit), Lesson 08 (agent controls, evidence quality, evidence pack), Module 08 Lessons 03, 04 and 06 |
 | Hands-on: enterprise AI governance framework and risk register | Lab + mini-project (Portfolio Project 5 part 1) |
 | Policies: AUP, risk management, model approval, data governance, third-party risk assessment, incident response, AI security standard | [`policies/`](policies/README.md) 01–07, checked by `policy_lint.py` |
 
@@ -251,3 +268,6 @@ Verify current editions before use. For each source you rely on, record the edit
 - **AI Cyber Incident Playbook** (triage, investigation, response and recovery): read two or three playbooks (for example the ones on tool metadata redirecting an agent, persistent agent memory, and stolen model gateway keys) to see impact-based priority and evidence lists; compare with Lesson 06.
 - **ISC2 AI Security study guide** (unofficial, Nov 2026): Domain 2 (governance, ethics, risk and compliance) as a self-test for this module and Module 08.
 - **CERT-In AI Security Auditing Guidelines v1.0:** section 5 (risk tiering) and section 8.3 (model risk management) for Lessons 03 and 06; the rest is in Module 08 Lesson 06.
+- **Practical AI Security** (Harriet Farlow, No Starch Press, 2026): the governance risk-analysis material (qualitative vs quantitative, rapid risk audits, Bayesian methods, prioritisation matrices) for Lesson 07.
+- **AI in Cybersecurity** (NACD–ISA supplement to the Director's Handbook on Cyber-Risk Oversight): the board questions on quantifying AI risk and fitting it to risk appetite, for Lesson 07 section 2.8 and Lesson 08 Q10.
+- **The Autonomous AI Agent Control Book** (governance, security and audit evidence for enterprise AI agents): autonomy ladder, agent identity, tool authority, evidence packs and the ISO/IEC 27090 notes, for Lesson 08.

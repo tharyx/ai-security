@@ -1,0 +1,240 @@
+{
+  "_comment": "Agent control library for lesson 08. Mappings are orientation, not certification: verify ISO/IEC 42001 Annex A numbering in your licensed copy, ISO/IEC 27090 clause structure in the purchased edition (themes are used here because public summaries disagree on clause numbers), NIST AI RMF subcategories in the Playbook, and EU AI Act articles in Regulation (EU) 2024/1689 as amended. Guardrail IDs must exist in guardrails/rules/catalog.json.",
+  "version": "1.0.0",
+  "conditions": {
+    "autonomy_min": "effective autonomy is at least this level",
+    "autonomy_eq": "effective autonomy is exactly this level",
+    "memory": "the agent keeps memory between sessions",
+    "mcp": "the agent connects to at least one MCP server",
+    "vendor_model": "the model is supplied by a third party",
+    "high_risk": "the use is high-risk under the EU AI Act (Annex III)"
+  },
+  "collectors": {
+    "automated": ["pipeline", "scheduler", "cloud-config-export"],
+    "manual": ["person"]
+  },
+  "sample_sizes": {
+    "_comment": "Minimum sample for operating-effectiveness tests, by how often the control runs. A common audit rule of thumb; your audit methodology decides.",
+    "annual": 1, "quarterly": 2, "monthly": 2, "weekly": 5, "daily": 20, "per_event": 25
+  },
+  "controls": [
+    {
+      "id": "AC-01",
+      "area": "Agent inventory and register",
+      "objective": "Every agent in production is registered with an accountable owner, purpose, autonomy level, tools, data, identity and model.",
+      "applies_when": {},
+      "test_procedure": "Reconcile the register export against agent identities in the cloud account and gateway logs; pick 5 agents from the logs and trace each to a complete register entry.",
+      "frequency": "monthly",
+      "owner_role": "AI Product Owner",
+      "evidence": [
+        {"type": "register_export", "kind": "operating", "max_age_days": 31, "automated": true,
+         "description": "Register-as-code export from the CI pipeline, with commit ID"}
+      ],
+      "mappings": {
+        "iso_42001": ["A.4 Resources for AI systems", "A.6 AI system life cycle"],
+        "iso_27090": ["AI asset identification and governance (theme)"],
+        "nist_ai_rmf": ["GOVERN 1.6", "GOVERN 2.1", "MAP 1.1"],
+        "eu_ai_act": ["Art 9", "Art 11", "Art 49"],
+        "guardrails": ["GR-OPS-008"]
+      }
+    },
+    {
+      "id": "AC-02",
+      "area": "Agent identity and least privilege",
+      "objective": "Each agent runs under its own non-human identity with the smallest set of short-lived permissions it needs; no shared or human accounts.",
+      "applies_when": {},
+      "test_procedure": "Compare the entitlement export with the register's tool list; flag permissions with no matching tool. Check the last access review: every entitlement re-approved by the owner.",
+      "frequency": "quarterly",
+      "owner_role": "Cloud Security Engineer",
+      "evidence": [
+        {"type": "entitlement_export", "kind": "operating", "max_age_days": 31, "automated": true,
+         "description": "IAM policy and role export from the cloud API"},
+        {"type": "access_review", "kind": "operating", "max_age_days": 92, "automated": false,
+         "description": "Quarterly access review signed by the agent owner"}
+      ],
+      "mappings": {
+        "iso_42001": ["A.6 AI system life cycle"],
+        "iso_27090": ["Zero trust and access control for AI systems (theme)"],
+        "nist_ai_rmf": ["MEASURE 2.7", "MANAGE 1.3"],
+        "eu_ai_act": ["Art 15"],
+        "guardrails": ["GR-AGT-001", "GR-AGT-004", "GR-CLD-004"]
+      }
+    },
+    {
+      "id": "AC-03",
+      "area": "Tool authorisation",
+      "objective": "Tool calls are checked in code against an allowlist, argument rules and limits; untrusted content cannot trigger a high-impact tool on its own.",
+      "applies_when": {},
+      "test_procedure": "Inspect the tool-policy export; re-run the denial tests (out-of-policy tool, bad arguments, injected instruction) and confirm each is blocked and logged.",
+      "frequency": "per release",
+      "owner_role": "Security Architect",
+      "evidence": [
+        {"type": "tool_policy_export", "kind": "design", "max_age_days": 31, "automated": true,
+         "description": "Tool broker policy as code, exported by the pipeline"},
+        {"type": "tool_denial_tests", "kind": "operating", "max_age_days": 31, "automated": true,
+         "description": "CI result of the tool-denial regression suite"}
+      ],
+      "mappings": {
+        "iso_42001": ["A.6 AI system life cycle", "A.9 Use of AI systems"],
+        "iso_27090": ["Mitigations for misuse of AI system capabilities (theme)"],
+        "nist_ai_rmf": ["MEASURE 2.7", "MANAGE 1.3"],
+        "eu_ai_act": ["Art 9", "Art 15"],
+        "guardrails": ["GR-AGT-001", "GR-AGT-003", "GR-AGT-007"]
+      }
+    },
+    {
+      "id": "AC-04",
+      "area": "Human oversight points",
+      "objective": "High-impact actions are approved by a named, competent person who sees the evidence and can reject; act-alone agents get after-the-fact review of a sample of actions and a working stop path.",
+      "applies_when": {"autonomy_min": 2},
+      "test_procedure": "Read the oversight procedure. Sample approval records (or post-action reviews for autonomy 3): approver named, evidence shown, decision time recorded, some rejections exist.",
+      "frequency": "per_event",
+      "owner_role": "AI Product Owner",
+      "evidence": [
+        {"type": "oversight_procedure", "kind": "design", "max_age_days": 365, "automated": false,
+         "description": "Approved oversight procedure: who approves what, what they see, how to reject"},
+        {"type": "approval_log_sample", "kind": "operating", "max_age_days": 92, "automated": true,
+         "occurrence": "per_event", "when": {"autonomy_eq": 2},
+         "description": "Random sample of approval records exported from the workflow system"},
+        {"type": "post_action_review_sample", "kind": "operating", "max_age_days": 92, "automated": true,
+         "occurrence": "daily", "when": {"autonomy_eq": 3},
+         "description": "Sample of autonomous actions reviewed after the fact by the owner's team"}
+      ],
+      "mappings": {
+        "iso_42001": ["A.9 Use of AI systems"],
+        "iso_27090": ["Human oversight as a mitigation (theme)"],
+        "nist_ai_rmf": ["MAP 3.5", "GOVERN 3.2"],
+        "eu_ai_act": ["Art 14", "Art 26"],
+        "guardrails": ["GR-AGT-002"]
+      }
+    },
+    {
+      "id": "AC-05",
+      "area": "Memory and data controls",
+      "objective": "Agent memory has validated writes, a retention limit and inherits the data's classification; personal data in memory follows the privacy rules.",
+      "applies_when": {"memory": true},
+      "test_procedure": "Inspect the memory configuration export: write validation on, retention set, label inheritance on. Sample 10 memory entries for unexpected personal data.",
+      "frequency": "monthly",
+      "owner_role": "Data Owner / DPO",
+      "evidence": [
+        {"type": "memory_config_export", "kind": "design", "max_age_days": 31, "automated": true,
+         "description": "Memory store configuration exported by the pipeline"}
+      ],
+      "mappings": {
+        "iso_42001": ["A.7 Data for AI systems"],
+        "iso_27090": ["Data and model protection (theme)"],
+        "nist_ai_rmf": ["MEASURE 2.10"],
+        "eu_ai_act": ["Art 10"],
+        "guardrails": ["GR-AGT-008", "GR-DATA-004", "GR-RAG-003"]
+      }
+    },
+    {
+      "id": "AC-06",
+      "area": "Logging and traceability",
+      "objective": "Every agent run can be reconstructed: prompt and context references, tool calls, approvals and outcomes, joined by a correlation ID, in tamper-evident storage.",
+      "applies_when": {},
+      "test_procedure": "Pick 25 business transactions and rebuild each from the traces (who, what, which tool, which approval). Re-run the log integrity check (hash chain).",
+      "frequency": "per_event",
+      "owner_role": "SOC Analyst",
+      "evidence": [
+        {"type": "trace_sample", "kind": "operating", "max_age_days": 31, "automated": true,
+         "occurrence": "per_event", "description": "Random trace sample with correlation IDs"},
+        {"type": "log_integrity_check", "kind": "operating", "max_age_days": 31, "automated": true,
+         "description": "Scheduled hash-chain verification of the trace store"}
+      ],
+      "mappings": {
+        "iso_42001": ["A.6 AI system life cycle"],
+        "iso_27090": ["Monitoring and detection of AI compromise (theme)"],
+        "nist_ai_rmf": ["MEASURE 3.1", "MANAGE 4.1"],
+        "eu_ai_act": ["Art 12", "Art 26"],
+        "guardrails": ["GR-OPS-001", "GR-CLD-006"]
+      }
+    },
+    {
+      "id": "AC-07",
+      "area": "Change management of prompts, tools and models",
+      "objective": "System prompts, tool definitions, MCP versions and model versions change only through reviewed, tested and approved releases.",
+      "applies_when": {},
+      "test_procedure": "Sample changes from the release log; for each, find the review, the passing evaluation run and the approval. Diff the running manifest against the last approved one.",
+      "frequency": "per_event",
+      "owner_role": "Platform / DevOps Engineer",
+      "evidence": [
+        {"type": "change_records", "kind": "operating", "max_age_days": 92, "automated": true,
+         "occurrence": "per_event", "description": "Release records with review, eval run and approval IDs"}
+      ],
+      "mappings": {
+        "iso_42001": ["A.6 AI system life cycle"],
+        "iso_27090": ["Secure development and supply-chain practice (theme)"],
+        "nist_ai_rmf": ["GOVERN 1.4", "GOVERN 1.5"],
+        "eu_ai_act": ["Art 9", "Art 17"],
+        "guardrails": ["GR-CODE-001", "GR-PIPE-006", "GR-OPS-008"]
+      }
+    },
+    {
+      "id": "AC-08",
+      "area": "Evaluation and red teaming",
+      "objective": "Each release passes an evaluation and attack suite; agents that act get a red-team exercise at least twice a year and after major changes.",
+      "applies_when": {},
+      "test_procedure": "Check the evaluation result matches the running release; read the red-team report for scope, attack success rate, fixes and retest.",
+      "frequency": "per release",
+      "owner_role": "Application Security / Security Champion",
+      "evidence": [
+        {"type": "eval_results", "kind": "operating", "max_age_days": 31, "automated": true,
+         "description": "CI evaluation and guardrail regression results for the running release"},
+        {"type": "redteam_report", "kind": "operating", "max_age_days": 183, "automated": false,
+         "when": {"autonomy_min": 2}, "description": "Red-team report with attack success rate and retest"}
+      ],
+      "mappings": {
+        "iso_42001": ["A.6 AI system life cycle"],
+        "iso_27090": ["Threat modelling and red teaming (theme)"],
+        "nist_ai_rmf": ["MEASURE 1.1", "MEASURE 2.7"],
+        "eu_ai_act": ["Art 9", "Art 15"],
+        "guardrails": ["GR-PIPE-007"]
+      }
+    },
+    {
+      "id": "AC-09",
+      "area": "Incident response and kill switch",
+      "objective": "There is a runbook for agent incidents, and a tested way to stop the agent or remove its tools within minutes.",
+      "applies_when": {},
+      "test_procedure": "Read the runbook. For agents that act, check the last kill-switch drill: time to stop, who did it, what was left running.",
+      "frequency": "semi-annual",
+      "owner_role": "SOC Analyst",
+      "evidence": [
+        {"type": "incident_runbook", "kind": "design", "max_age_days": 365, "automated": false,
+         "description": "Agent incident runbook with SOC hand-off"},
+        {"type": "killswitch_drill", "kind": "operating", "max_age_days": 183, "automated": false,
+         "when": {"autonomy_min": 2}, "description": "Drill record: time to stop, result, follow-ups"}
+      ],
+      "mappings": {
+        "iso_42001": ["A.6 AI system life cycle", "A.8 Information for interested parties"],
+        "iso_27090": ["Incident response for AI systems (theme)"],
+        "nist_ai_rmf": ["MANAGE 2.4", "MANAGE 4.3"],
+        "eu_ai_act": ["Art 14", "Art 26", "Art 73"],
+        "guardrails": ["GR-AGT-006", "GR-OPS-005", "GR-OPS-007"]
+      }
+    },
+    {
+      "id": "AC-10",
+      "area": "Third-party models and MCP servers",
+      "objective": "Only allowlisted, version-pinned MCP servers are used, and every third-party model has a current supplier assessment.",
+      "applies_when": {},
+      "test_procedure": "Compare MCP connections in the gateway logs with the allowlist export (name and pinned version). Read the supplier assessment: date, scope, data use, change notice.",
+      "frequency": "monthly",
+      "owner_role": "Risk Owner / CISO",
+      "evidence": [
+        {"type": "mcp_allowlist_export", "kind": "design", "max_age_days": 31, "automated": true,
+         "when": {"mcp": true}, "description": "MCP allowlist with pinned versions, exported by the pipeline"},
+        {"type": "vendor_assessment", "kind": "design", "max_age_days": 365, "automated": false,
+         "when": {"vendor_model": true}, "description": "Supplier assessment of the model provider"}
+      ],
+      "mappings": {
+        "iso_42001": ["A.10 Third-party and customer relationships"],
+        "iso_27090": ["Supply-chain security for AI (theme)"],
+        "nist_ai_rmf": ["GOVERN 6.1", "MANAGE 3.1"],
+        "eu_ai_act": ["Art 25"],
+        "guardrails": ["GR-AGT-009", "GR-CLD-001"]
+      }
+    }
+  ]
+}

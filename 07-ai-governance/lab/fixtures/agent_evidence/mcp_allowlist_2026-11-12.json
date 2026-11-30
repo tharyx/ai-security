@@ -1,0 +1,10 @@
+{
+  "export": "MCP allowlist",
+  "generated": "2026-11-12T03:30:00Z",
+  "servers": {
+    "payments-mcp": "1.4.2",
+    "ticketing-mcp": "latest",
+    "git-mcp": "2.0.1",
+    "erp-mcp": "3.2.0"
+  }
+}

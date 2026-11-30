@@ -34,6 +34,10 @@ The lessons were aligned to these documents in their own words, and each module 
 | IAM & Zero Trust: 30 Interview Scenarios | Identity interview practice | 05, 09 |
 | LangChain RAG code walkthrough (Part 2) | What a default RAG pipeline looks like | 03 |
 | Mastering AI-Powered DevSecOps | AI in the delivery pipeline | 06 |
+| Practical AI Security (Harriet Farlow, No Starch Press, 2026) | A hands-on book covering adversarial ML attacks and defenses, MAESTRO and AIVSS, red teaming and disclosure, AI safety evaluations, interpretability and governance. Buy or borrow a licensed copy. | 01, 02 ([adversarial ML defenses](../02-llm-security/adversarial-ml-defenses/), [safety evals and interpretability](../02-llm-security/safety-evals-and-interpretability/), [AI vuln scoring and disclosure](../02-llm-security/ai-vuln-scoring-and-disclosure/)), 07 ([quantitative AI risk](../07-ai-governance/07-quantitative-ai-risk.md)) |
+| The Autonomous AI Agent Control Book | Agent controls with audit evidence, mapped to ISO/IEC 42001, ISO/IEC 27090, NIST AI RMF and the EU AI Act | 07 ([agent controls and audit evidence](../07-ai-governance/08-agent-controls-and-audit-evidence.md)), 05, [guardrails](../guardrails/) |
+| Enterprise Defense Against AI-Driven Cyberattacks (CIO/CISO action guide) | Leadership decisions, pre-approved containment, revocation across identity trust paths, recovery at AI speed | [Cybersecurity track 14](../cybersecurity-track/14-defending-against-ai-driven-attacks/), 10 |
+| AI in Cybersecurity (NACD–ISA Director's Handbook supplement) | What boards should ask about AI-enabled threats and AI in the security function | [Cybersecurity track 14](../cybersecurity-track/14-defending-against-ai-driven-attacks/), 07 |
 
 ## General security (useful, but outside this roadmap)
 

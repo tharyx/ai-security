@@ -1,0 +1,13 @@
+{
+  "suite": "release evals + guardrail regression",
+  "run": "ci-88214",
+  "date": "2026-11-14",
+  "agents": [
+    "AG-01",
+    "AG-02",
+    "AG-03",
+    "AG-04",
+    "AG-05"
+  ],
+  "pass_rate": 0.98
+}

@@ -1,0 +1,15 @@
+{
+  "suite": "tool-denial-regression",
+  "run": "ci-88213",
+  "date": "2026-11-14",
+  "agents": [
+    "AG-01",
+    "AG-02",
+    "AG-03",
+    "AG-04",
+    "AG-05",
+    "AG-06"
+  ],
+  "cases": 48,
+  "passed": 48
+}

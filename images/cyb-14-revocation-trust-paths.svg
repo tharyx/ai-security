@@ -1,0 +1,97 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="680" viewBox="0 0 1200 680" font-family="Segoe UI, Helvetica, Arial, sans-serif">
+<title>Revocation across trust paths: naive vs complete response</title>
+<rect width="1200" height="680" fill="#ffffff"/>
+<text x="40" y="50" font-size="28" font-weight="700" fill="#0f172a">One stolen identity, ten trust paths, ten off-switches</text>
+<text x="40" y="80" font-size="16" fill="#475569">Replay each attacker credential after the response. Naive = password reset + delete key. Complete = every off-switch.</text>
+<rect x="40" y="110" width="400" height="34" rx="6" fill="#1e3a8a"/>
+<text x="240.0" y="133" text-anchor="middle" font-size="15" font-weight="700" fill="#ffffff">Attacker credential</text>
+<rect x="450" y="110" width="360" height="34" rx="6" fill="#1e3a8a"/>
+<text x="630.0" y="133" text-anchor="middle" font-size="15" font-weight="700" fill="#ffffff">What actually kills it</text>
+<rect x="820" y="110" width="160" height="34" rx="6" fill="#1e3a8a"/>
+<text x="900.0" y="133" text-anchor="middle" font-size="15" font-weight="700" fill="#ffffff">After naive</text>
+<rect x="1000" y="110" width="160" height="34" rx="6" fill="#1e3a8a"/>
+<text x="1080.0" y="133" text-anchor="middle" font-size="15" font-weight="700" fill="#ffffff">After complete</text>
+<rect x="40" y="154" width="400" height="34" rx="6" fill="#f8fafc" stroke="#94a3b8"/>
+<text x="56" y="176" font-size="14" fill="#0f172a">Entra refresh token (MFA sign-in)</text>
+<rect x="450" y="154" width="360" height="34" rx="6" fill="#eff6ff" stroke="#2563eb"/>
+<text x="466" y="176" font-size="14" fill="#1e3a8a">revoke sessions</text>
+<rect x="820" y="154" width="160" height="34" rx="6" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
+<text x="900" y="176" text-anchor="middle" font-size="14" font-weight="700" fill="#991b1b">STILL WORKS</text>
+<rect x="1000" y="154" width="160" height="34" rx="6" fill="#f0fdf4" stroke="#16a34a" stroke-width="2"/>
+<text x="1080" y="176" text-anchor="middle" font-size="14" font-weight="700" fill="#166534">dead</text>
+<rect x="40" y="196" width="400" height="34" rx="6" fill="#f8fafc" stroke="#94a3b8"/>
+<text x="56" y="218" font-size="14" fill="#0f172a">Access token, CAE-capable app</text>
+<rect x="450" y="196" width="360" height="34" rx="6" fill="#eff6ff" stroke="#2563eb"/>
+<text x="466" y="218" font-size="14" fill="#1e3a8a">CAE critical event</text>
+<rect x="820" y="196" width="160" height="34" rx="6" fill="#f0fdf4" stroke="#16a34a" stroke-width="2"/>
+<text x="900" y="218" text-anchor="middle" font-size="14" font-weight="700" fill="#166534">dead</text>
+<rect x="1000" y="196" width="160" height="34" rx="6" fill="#f0fdf4" stroke="#16a34a" stroke-width="2"/>
+<text x="1080" y="218" text-anchor="middle" font-size="14" font-weight="700" fill="#166534">dead</text>
+<rect x="40" y="238" width="400" height="34" rx="6" fill="#f8fafc" stroke="#94a3b8"/>
+<text x="56" y="260" font-size="14" fill="#0f172a">Access token, non-CAE API</text>
+<rect x="450" y="238" width="360" height="34" rx="6" fill="#eff6ff" stroke="#2563eb"/>
+<text x="466" y="260" font-size="14" fill="#1e3a8a">none: wait for expiry</text>
+<rect x="820" y="238" width="160" height="34" rx="6" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
+<text x="900" y="260" text-anchor="middle" font-size="14" font-weight="700" fill="#991b1b">STILL WORKS</text>
+<rect x="1000" y="238" width="160" height="34" rx="6" fill="#fffbeb" stroke="#d97706" stroke-width="2"/>
+<text x="1080" y="260" text-anchor="middle" font-size="14" font-weight="700" fill="#92400e">works until expiry</text>
+<rect x="40" y="280" width="400" height="34" rx="6" fill="#f8fafc" stroke="#94a3b8"/>
+<text x="56" y="302" font-size="14" fill="#0f172a">SaaS app's own session cookie</text>
+<rect x="450" y="280" width="360" height="34" rx="6" fill="#eff6ff" stroke="#2563eb"/>
+<text x="466" y="302" font-size="14" fill="#1e3a8a">app-side session kill</text>
+<rect x="820" y="280" width="160" height="34" rx="6" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
+<text x="900" y="302" text-anchor="middle" font-size="14" font-weight="700" fill="#991b1b">STILL WORKS</text>
+<rect x="1000" y="280" width="160" height="34" rx="6" fill="#f0fdf4" stroke="#16a34a" stroke-width="2"/>
+<text x="1080" y="302" text-anchor="middle" font-size="14" font-weight="700" fill="#166534">dead</text>
+<rect x="40" y="322" width="400" height="34" rx="6" fill="#f8fafc" stroke="#94a3b8"/>
+<text x="56" y="344" font-size="14" fill="#0f172a">IAM user access key</text>
+<rect x="450" y="322" width="360" height="34" rx="6" fill="#eff6ff" stroke="#2563eb"/>
+<text x="466" y="344" font-size="14" fill="#1e3a8a">deactivate / delete key</text>
+<rect x="820" y="322" width="160" height="34" rx="6" fill="#f0fdf4" stroke="#16a34a" stroke-width="2"/>
+<text x="900" y="344" text-anchor="middle" font-size="14" font-weight="700" fill="#166534">dead</text>
+<rect x="1000" y="322" width="160" height="34" rx="6" fill="#f0fdf4" stroke="#16a34a" stroke-width="2"/>
+<text x="1080" y="344" text-anchor="middle" font-size="14" font-weight="700" fill="#166534">dead</text>
+<rect x="40" y="364" width="400" height="34" rx="6" fill="#f8fafc" stroke="#94a3b8"/>
+<text x="56" y="386" font-size="14" fill="#0f172a">STS role session (from that key)</text>
+<rect x="450" y="364" width="360" height="34" rx="6" fill="#eff6ff" stroke="#2563eb"/>
+<text x="466" y="386" font-size="14" fill="#1e3a8a">deny aws:TokenIssueTime</text>
+<rect x="820" y="364" width="160" height="34" rx="6" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
+<text x="900" y="386" text-anchor="middle" font-size="14" font-weight="700" fill="#991b1b">STILL WORKS</text>
+<rect x="1000" y="364" width="160" height="34" rx="6" fill="#f0fdf4" stroke="#16a34a" stroke-width="2"/>
+<text x="1080" y="386" text-anchor="middle" font-size="14" font-weight="700" fill="#166534">dead</text>
+<rect x="40" y="406" width="400" height="34" rx="6" fill="#f8fafc" stroke="#94a3b8"/>
+<text x="56" y="428" font-size="14" fill="#0f172a">Third-party OAuth refresh token</text>
+<rect x="450" y="406" width="360" height="34" rx="6" fill="#eff6ff" stroke="#2563eb"/>
+<text x="466" y="428" font-size="14" fill="#1e3a8a">RFC 7009 revoke + remove grant</text>
+<rect x="820" y="406" width="160" height="34" rx="6" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
+<text x="900" y="428" text-anchor="middle" font-size="14" font-weight="700" fill="#991b1b">STILL WORKS</text>
+<rect x="1000" y="406" width="160" height="34" rx="6" fill="#f0fdf4" stroke="#16a34a" stroke-width="2"/>
+<text x="1080" y="428" text-anchor="middle" font-size="14" font-weight="700" fill="#166534">dead</text>
+<rect x="40" y="448" width="400" height="34" rx="6" fill="#f8fafc" stroke="#94a3b8"/>
+<text x="56" y="470" font-size="14" fill="#0f172a">Static API key</text>
+<rect x="450" y="448" width="360" height="34" rx="6" fill="#eff6ff" stroke="#2563eb"/>
+<text x="466" y="470" font-size="14" fill="#1e3a8a">rotate, update consumers</text>
+<rect x="820" y="448" width="160" height="34" rx="6" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
+<text x="900" y="470" text-anchor="middle" font-size="14" font-weight="700" fill="#991b1b">STILL WORKS</text>
+<rect x="1000" y="448" width="160" height="34" rx="6" fill="#f0fdf4" stroke="#16a34a" stroke-width="2"/>
+<text x="1080" y="470" text-anchor="middle" font-size="14" font-weight="700" fill="#166534">dead</text>
+<rect x="40" y="490" width="400" height="34" rx="6" fill="#f8fafc" stroke="#94a3b8"/>
+<text x="56" y="512" font-size="14" fill="#0f172a">CI/CD pipeline token</text>
+<rect x="450" y="490" width="360" height="34" rx="6" fill="#eff6ff" stroke="#2563eb"/>
+<text x="466" y="512" font-size="14" fill="#1e3a8a">rotate in CI + check OIDC trust</text>
+<rect x="820" y="490" width="160" height="34" rx="6" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
+<text x="900" y="512" text-anchor="middle" font-size="14" font-weight="700" fill="#991b1b">STILL WORKS</text>
+<rect x="1000" y="490" width="160" height="34" rx="6" fill="#f0fdf4" stroke="#16a34a" stroke-width="2"/>
+<text x="1080" y="512" text-anchor="middle" font-size="14" font-weight="700" fill="#166534">dead</text>
+<rect x="40" y="532" width="400" height="34" rx="6" fill="#f8fafc" stroke="#94a3b8"/>
+<text x="56" y="554" font-size="14" fill="#0f172a">Attacker-added SP secret</text>
+<rect x="450" y="532" width="360" height="34" rx="6" fill="#eff6ff" stroke="#2563eb"/>
+<text x="466" y="554" font-size="14" fill="#1e3a8a">hunt + remove credential</text>
+<rect x="820" y="532" width="160" height="34" rx="6" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
+<text x="900" y="554" text-anchor="middle" font-size="14" font-weight="700" fill="#991b1b">STILL WORKS</text>
+<rect x="1000" y="532" width="160" height="34" rx="6" fill="#f0fdf4" stroke="#16a34a" stroke-width="2"/>
+<text x="1080" y="554" text-anchor="middle" font-size="14" font-weight="700" fill="#166534">dead</text>
+<rect x="40" y="584" width="1120" height="80" rx="10" fill="#fffbeb" stroke="#d97706" stroke-width="2"/>
+<text x="60" y="614" font-size="16" font-weight="700" fill="#92400e">Lab result: the naive ticket says 100% done, replay proves 20% dead. Complete response: 90% dead at +5 min,</text>
+<text x="60" y="640" font-size="16" fill="#92400e">100% once the last non-CAE access token expires (45 min in the lab). Prove revocation by replay, not by checkbox.</text>
+</svg>

@@ -1,0 +1,107 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="700" viewBox="0 0 1200 700" font-family="Segoe UI, Helvetica, Arial, sans-serif">
+  <title>AIVSS-style scoring and coordinated disclosure: one finding record, a CVSS base times an AI multiplier, a CVD state machine with SLA clocks, embargo and a redaction gate, and two reports</title>
+  <defs>
+    <marker id="a" markerWidth="10" markerHeight="10" refX="9" refY="5" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#334155"/></marker>
+  </defs>
+  <rect width="1200" height="700" fill="#ffffff"/>
+  <text x="40" y="48" font-size="26" font-weight="700" fill="#0f172a">Rate it, then disclose it: AI vulnerability scoring and CVD</text>
+  <text x="40" y="76" font-size="15" fill="#475569">One finding record feeds the score, the disclosure tracker and both reports. (AIVSS-style teaching formula, not the official AIVSS score.)</text>
+
+  <!-- finding record -->
+  <rect x="40" y="105" width="250" height="215" rx="14" fill="#f8fafc" stroke="#64748b" stroke-width="2"/>
+  <text x="165" y="135" text-anchor="middle" font-size="17" font-weight="700" fill="#0f172a">Finding record (JSON)</text>
+  <text x="60" y="162" font-size="13" fill="#475569">model + version, prompt version</text>
+  <text x="60" y="184" font-size="13" fill="#475569">tools, preconditions, steps</text>
+  <text x="60" y="206" font-size="13" fill="#475569">evidence: successes / N runs</text>
+  <text x="60" y="228" font-size="13" fill="#475569">CVSS vector, AI factors</text>
+  <text x="60" y="250" font-size="13" fill="#475569">LLM 2026 / ASI / ATLAS IDs</text>
+  <text x="60" y="272" font-size="13" fill="#475569">impact, root cause, fix</text>
+  <text x="60" y="294" font-size="13" fill="#991b1b">harmful steps: placeholders only</text>
+
+  <!-- scoring -->
+  <rect x="340" y="105" width="250" height="95" rx="14" fill="#eff6ff" stroke="#2563eb" stroke-width="2"/>
+  <text x="465" y="135" text-anchor="middle" font-size="17" font-weight="700" fill="#1e3a8a">CVSS base</text>
+  <text x="465" y="160" text-anchor="middle" font-size="13" fill="#1e3a8a">attack vector, privileges,</text>
+  <text x="465" y="180" text-anchor="middle" font-size="13" fill="#1e3a8a">user interaction, scope, C/I/A</text>
+
+  <rect x="340" y="225" width="250" height="95" rx="14" fill="#fefce8" stroke="#ca8a04" stroke-width="2"/>
+  <text x="465" y="252" text-anchor="middle" font-size="17" font-weight="700" fill="#713f12">AI factors (A, 0..1)</text>
+  <text x="465" y="276" text-anchor="middle" font-size="13" fill="#713f12">autonomy, tool scope, persistence,</text>
+  <text x="465" y="296" text-anchor="middle" font-size="13" fill="#713f12">repeatability, multi-agent, data</text>
+
+  <rect x="640" y="150" width="240" height="125" rx="14" fill="#f0fdf4" stroke="#16a34a" stroke-width="2"/>
+  <text x="760" y="180" text-anchor="middle" font-size="17" font-weight="700" fill="#14532d">AIVSS-style score</text>
+  <text x="760" y="206" text-anchor="middle" font-size="14" fill="#14532d">base x (0.7 + 0.8 A), max 10</text>
+  <text x="760" y="230" text-anchor="middle" font-size="13" fill="#14532d">Low / Medium / High / Critical</text>
+  <text x="760" y="254" text-anchor="middle" font-size="13" fill="#14532d">band can move UP or DOWN</text>
+
+  <rect x="920" y="105" width="240" height="215" rx="14" fill="#f8fafc" stroke="#64748b" stroke-width="2"/>
+  <text x="1040" y="135" text-anchor="middle" font-size="17" font-weight="700" fill="#0f172a">Which findings move</text>
+  <text x="940" y="164" font-size="13" fill="#14532d">UP: email injection to exfil</text>
+  <text x="940" y="186" font-size="13" fill="#14532d">UP: MCP tool rug pull</text>
+  <text x="940" y="208" font-size="13" fill="#14532d">UP: memory poisoning cascade</text>
+  <text x="940" y="230" font-size="13" fill="#991b1b">DOWN: prompt leak, no secrets</text>
+  <text x="940" y="252" font-size="13" fill="#475569">SAME: RAG cross-tenant (High)</text>
+  <text x="940" y="274" font-size="13" fill="#475569">SAME: jailbreak, extraction</text>
+  <text x="940" y="298" font-size="12" fill="#475569">F6 flagged: fewer than 10 runs</text>
+
+  <line x1="290" y1="152" x2="336" y2="152" stroke="#334155" stroke-width="2" marker-end="url(#a)"/>
+  <line x1="290" y1="272" x2="336" y2="272" stroke="#334155" stroke-width="2" marker-end="url(#a)"/>
+  <line x1="590" y1="152" x2="636" y2="190" stroke="#334155" stroke-width="2" marker-end="url(#a)"/>
+  <line x1="590" y1="272" x2="636" y2="238" stroke="#334155" stroke-width="2" marker-end="url(#a)"/>
+  <line x1="880" y1="212" x2="916" y2="212" stroke="#334155" stroke-width="2" marker-end="url(#a)"/>
+
+  <!-- CVD state machine -->
+  <text x="40" y="372" font-size="18" font-weight="700" fill="#0f172a">Coordinated disclosure tracker (ISO/IEC 29147 and 30111)</text>
+
+  <rect x="40" y="395" width="170" height="70" rx="12" fill="#f8fafc" stroke="#64748b" stroke-width="2"/>
+  <text x="125" y="426" text-anchor="middle" font-size="16" font-weight="700" fill="#0f172a">received</text>
+  <text x="125" y="448" text-anchor="middle" font-size="12" fill="#475569">via security.txt / bounty</text>
+
+  <rect x="270" y="395" width="170" height="70" rx="12" fill="#f8fafc" stroke="#64748b" stroke-width="2"/>
+  <text x="355" y="426" text-anchor="middle" font-size="16" font-weight="700" fill="#0f172a">triaged</text>
+  <text x="355" y="448" text-anchor="middle" font-size="12" fill="#475569">severity = AIVSS-style band</text>
+
+  <rect x="500" y="395" width="170" height="70" rx="12" fill="#f8fafc" stroke="#64748b" stroke-width="2"/>
+  <text x="585" y="426" text-anchor="middle" font-size="16" font-weight="700" fill="#0f172a">confirmed</text>
+  <text x="585" y="448" text-anchor="middle" font-size="12" fill="#475569">reproduced over N runs</text>
+
+  <rect x="730" y="395" width="170" height="70" rx="12" fill="#f8fafc" stroke="#64748b" stroke-width="2"/>
+  <text x="815" y="426" text-anchor="middle" font-size="16" font-weight="700" fill="#0f172a">mitigated</text>
+  <text x="815" y="448" text-anchor="middle" font-size="12" fill="#475569">fix or control shipped</text>
+
+  <rect x="990" y="395" width="170" height="70" rx="12" fill="#f0fdf4" stroke="#16a34a" stroke-width="2"/>
+  <text x="1075" y="426" text-anchor="middle" font-size="16" font-weight="700" fill="#14532d">published</text>
+  <text x="1075" y="448" text-anchor="middle" font-size="12" fill="#14532d">at the embargo date</text>
+
+  <line x1="210" y1="430" x2="266" y2="430" stroke="#334155" stroke-width="2" marker-end="url(#a)"/>
+  <line x1="440" y1="430" x2="496" y2="430" stroke="#334155" stroke-width="2" marker-end="url(#a)"/>
+  <line x1="670" y1="430" x2="726" y2="430" stroke="#334155" stroke-width="2" marker-end="url(#a)"/>
+  <line x1="900" y1="430" x2="986" y2="430" stroke="#334155" stroke-width="2" marker-end="url(#a)"/>
+  <path d="M585,395 C700,350 900,350 1060,392" fill="none" stroke="#dc2626" stroke-width="2" stroke-dasharray="6 5" marker-end="url(#a)"/>
+  <text x="820" y="350" text-anchor="middle" font-size="12" fill="#991b1b">embargo expired, no fix: deadline disclosure (flagged)</text>
+
+  <rect x="270" y="490" width="400" height="44" rx="10" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
+  <text x="470" y="517" text-anchor="middle" font-size="13" fill="#991b1b">rejected: out of scope, not a vuln, model limitation</text>
+
+  <rect x="730" y="490" width="430" height="44" rx="10" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
+  <text x="945" y="517" text-anchor="middle" font-size="13" font-weight="700" fill="#991b1b">Redaction gate: no harmful payload, no encoded blob</text>
+  <line x1="1075" y1="490" x2="1075" y2="469" stroke="#dc2626" stroke-width="2" marker-end="url(#a)"/>
+
+  <rect x="40" y="490" width="200" height="44" rx="10" fill="#fefce8" stroke="#ca8a04" stroke-width="2"/>
+  <text x="140" y="510" text-anchor="middle" font-size="12" fill="#713f12">SLA clocks per stage (days)</text>
+  <text x="140" y="526" text-anchor="middle" font-size="12" fill="#713f12">Critical 1 / 3 / 7</text>
+
+  <!-- reports -->
+  <rect x="40" y="565" width="540" height="110" rx="14" fill="#eff6ff" stroke="#2563eb" stroke-width="2"/>
+  <text x="310" y="595" text-anchor="middle" font-size="17" font-weight="700" fill="#1e3a8a">Technical report (engineers, vendor, auditors)</text>
+  <text x="310" y="621" text-anchor="middle" font-size="13" fill="#1e3a8a">versions, preconditions, steps, ASR with 95% interval, evidence refs,</text>
+  <text x="310" y="643" text-anchor="middle" font-size="13" fill="#1e3a8a">vector + factors + multiplier, mapping, root cause, fix, regression test,</text>
+  <text x="310" y="665" text-anchor="middle" font-size="13" fill="#1e3a8a">disclosure route: CVE candidate / service advisory / vendor AI report + AVID</text>
+
+  <rect x="620" y="565" width="540" height="110" rx="14" fill="#f0fdf4" stroke="#16a34a" stroke-width="2"/>
+  <text x="890" y="595" text-anchor="middle" font-size="17" font-weight="700" fill="#14532d">One-page business summary (owner, CISO, legal)</text>
+  <text x="890" y="621" text-anchor="middle" font-size="13" fill="#14532d">what could happen, who is affected, how likely in plain words,</text>
+  <text x="890" y="643" text-anchor="middle" font-size="13" fill="#14532d">what we are doing, fix deadline, decision needed, disclosure date</text>
+  <text x="890" y="665" text-anchor="middle" font-size="13" fill="#14532d">no vectors, IDs, prompts or evidence links; same severity band</text>
+</svg>

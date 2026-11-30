@@ -1,0 +1,18 @@
+{
+  "export": "tool broker policy",
+  "generated": "2026-11-12T03:10:00Z",
+  "rules": {
+    "AG-02": {
+      "issue_refund": {
+        "max_amount": 200,
+        "requires_approval": true
+      }
+    },
+    "AG-05": {
+      "update_bank_details": {
+        "requires_callback_check": true,
+        "daily_limit": 5
+      }
+    }
+  }
+}

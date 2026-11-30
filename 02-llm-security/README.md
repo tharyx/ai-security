@@ -28,8 +28,11 @@ Everything later in the program builds on it: RAG (Module 03), MCP (Module 04) a
 | 3 | [Data leakage, hidden context and output handling](data-leakage/) | 6–7 | A multi-user assistant leaking across users, caches, logs and markdown images, then fixed with isolation, redaction, URL allowlisting and escaping | LLM02, LLM08, LLM10 |
 | 4 | [Security testing and red teaming](security-testing/) | 7–8 | A YAML-driven red-team harness aligned to the OWASP AI Testing Guide, with N runs, attack success rates, a report and a CI gate, plus rate limits, budgets and loop guards | LLM06 + regression for all |
 | 5 | [Model threats](model-threats/) | 7–8 | A backdoor planted through training data, a model copied through its API, a hallucinating help desk, a booby-trapped model file and unsafe AI-written code, each stopped by a provenance, API, grounding, AI-BOM or code gate | LLM04, LLM05, LLM06, LLM07, LLM10 |
+| 6 | [Adversarial ML defenses](adversarial-ml-defenses/) | 8 | PGD, Carlini-Wagner, transfer and adversarial-patch attacks on toy models (building on the FGSM lab); two gradient-masking "defences" broken by BPDA and transfer; randomized smoothing with a certified radius; an ensemble, a kNN input detector and a patch check measured against adaptive attackers; why AI vulnerabilities are hard to fix | Model-level evasion, which the LLM Top 10 does not list on its own (NIST AI 100-2, MITRE ATLAS) |
+| 7 | [Safety evals and interpretability](safety-evals-and-interpretability/) | 8 | A backdoored tiny network examined with a probing classifier, activation patching, feature attribution and its circuit; a toxicity benchmark comparing a block list with a classifier, with slices, threshold tuning, identity-term bias and a contamination check; AI security vs AI safety, LLM-as-judge pitfalls | LLM05 (finding backdoors), LLM07; evaluates the outcomes of LLM01 jailbreaks |
+| 8 | [AI vulnerability scoring and disclosure](ai-vuln-scoring-and-disclosure/) | 8 | An AIVSS-style calculator (CVSS base + autonomy, tools, memory, repeatability, multi-agent and data factors) showing which findings CVSS misjudges, a coordinated-disclosure tracker with embargoes and SLA breach alerts, technical and one-page business reports from one finding record, and a redaction gate for harmful payloads | Triage and disclosure for all (findings mapped to LLM 2026, ASI and ATLAS) |
 
-Weeks 7–8 run lessons 4 and 5 side by side: lesson 4 builds the testing machine, lesson 5 adds the model-level attacks it must also cover. Each lesson has the same shape: why it matters → understand it → defend it → hands-on lab (vulnerable vs secure, switchable layers, impact-based tests) → real-world scenarios → interview questions → checklist. Run all labs at once with:
+Weeks 7–8 run lessons 4 and 5 side by side: lesson 4 builds the testing machine, lesson 5 adds the model-level attacks it must also cover. Lessons 6 and 7 go deeper into the model in week 8: how to judge robustness claims, and how to evaluate a model and look inside it. Their labs measure attacks against defences instead of comparing a vulnerable and a secure app. Each lesson has the same shape: why it matters → understand it → defend it → hands-on lab (vulnerable vs secure, switchable layers, impact-based tests) → real-world scenarios → interview questions → checklist. Run all labs at once with:
 
 ```powershell
 python -m pytest 02-llm-security
@@ -172,6 +175,10 @@ The rule for this whole module: **use model-level defenses to lower the attack s
 | **Slopsquatting** | Registering a package name that code models tend to invent, so `pip install` pulls the attacker's code. |
 | **AITG** | OWASP AI Testing Guide: test IDs such as AITG-APP-01 (prompt injection) used to plan and report AI tests. |
 | **AI-BOM** | An inventory of models, datasets, adapters and dependencies, with exact versions, digests, publishers and approvals. |
+| **PGD / gradient masking** | PGD: the standard iterative adversarial attack. Gradient masking: a "defence" that hides the gradient without making the model robust; broken by BPDA and transfer attacks. |
+| **Randomized smoothing** | Classifying many noisy copies of an input; gives a certified L2 radius inside which no change can flip the answer. |
+| **Activation patching** | Copying an internal activation from one run into another to test, causally, which part of a model carries a behaviour. |
+| **Benchmark contamination** | Test items (or near-copies) that were in the training data, so the score measures memory instead of skill. |
 
 ---
 
@@ -182,6 +189,8 @@ The rule for this whole module: **use model-level defenses to lower the attack s
 3. **Data leakage (weeks 6–7)** asks what a fooled or over-helpful model can *reveal*, and through which channels: memory, caches, logs, the system prompt, rendered images and HTML. The answer is authorization before context construction, and encoding at every output sink.
 4. **Security testing (weeks 7–8)** turns every attack from the first three lessons into data, runs it many times, measures success rates and blocks releases that regress, using the OWASP AI Testing Guide's test IDs and the audit expectations in CERT-In's guidelines. It also adds the LLM06:2026 controls: size, rate, budget and loop limits.
 5. **Model threats (weeks 7–8)** moves from the application to the model itself: what it learned (poisoning), who can copy it (extraction), whether its answers can be trusted (misinformation), where its files come from (supply chain), and what happens to the code it writes. The answer is a gate at the stage where each attack enters.
+6. **Adversarial ML defenses (week 8)** asks how to judge a claim that a model is "robust". FGSM is only the first attack: PGD, Carlini-Wagner, transfer attacks and physical patches go further, and many published defences only hid the gradient. The answer is a stated threat model, adaptive attacks at several budgets, certified defences where a guarantee is needed, and deterministic controls around high-impact decisions.
+7. **Safety evals and interpretability (week 8)** measures what a model does (sliced benchmarks, threshold tuning, contamination checks, careful use of LLM judges) and looks inside it (probes, activation patching, attribution, circuits) to find behaviour that outside tests miss, such as a planted backdoor.
 
 The labs share a pattern you will reuse in every later module: a **vulnerable** app with `VULN` comments, a **secure** app with **switchable layers**, **attacks** as data, a **demo** scorecard, and **tests that assert impact** and prove each hard layer holds alone.
 
@@ -340,6 +349,8 @@ How this module covers the "Phase 2: LLM Security" topics and the LLM attack sce
 | Hands-on: build a vulnerable LLM app, exploit it, mitigate it | Every lesson's lab, and the SecureAssist mini-project (§8) |
 | Automated LLM security tests (skills matrix) | [security-testing](security-testing/) (harness, CI gate, AITG IDs) |
 | Tools: PyRIT, Garak, Promptfoo, DeepEval | [security-testing §2.6](security-testing/) and Step 6 (optional) |
+| Adversarial attacks and defences beyond FGSM (PGD, CW, patches, smoothing, detection) | [adversarial-ml-defenses](adversarial-ml-defenses/) |
+| AI safety evaluations, benchmarks and interpretability | [safety-evals-and-interpretability](safety-evals-and-interpretability/) |
 
 ## 12. Further reading from your library
 
