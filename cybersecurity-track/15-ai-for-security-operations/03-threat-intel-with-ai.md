@@ -1,0 +1,289 @@
+# 03. Threat intelligence with AI: sector briefs, ATT&CK layers, IOCs and STIX
+
+> **Module:** 15 · AI for Security Operations · **Week:** 18 · **Time:** ~6 hours
+> **You will:** turn a sector's incidents into an ATT&CK-mapped executive brief and a Navigator layer, reject invented technique IDs, extract and validate IOCs from messy text, publish them as a STIX 2.1 bundle, and enrich them without leaking data.
+> **Certification map:** CySA+ (threat intelligence and IOCs); SC-200 (threat intelligence in Sentinel); MITRE ATT&CK (technique mapping, Navigator); OASIS STIX 2.1 / TAXII 2.1.
+> **Lab:** [`lab/threat_brief.py`](lab/threat_brief.py) and [`lab/ioc_extract.py`](lab/ioc_extract.py).
+
+---
+
+## In one minute
+
+- A **sector threat brief** answers: which techniques hit organisations like ours, how often, and what we do about each. The model drafts; validation decides what reaches the brief.
+- Validate every ATT&CK mapping: **ID format, ID exists in the official data, name matches, evidence exists and mentions it**. The lab rejects 3 of 12 AI claims this way.
+- An **ATT&CK Navigator layer** is a JSON file. Score = how often a technique was seen. Compare it with your detection coverage layer to find gaps.
+- **IOC extraction** is code, not a chat answer: refang, extract, filter private/documentation/internal values and file names, dedupe, then defang for humans.
+- **STIX 2.1** carries indicators as patterns like `[domain-name:value = 'x']`. A defanged value inside a pattern never matches. **TAXII 2.1** is the transport.
+- **Enrichment** (VirusTotal-style): "no data" is not "clean", and internal files never go to public scanners.
+
+---
+
+## 1. Why it matters in a SOC / cloud-security job
+
+Leadership asks "what threatens us this quarter?" and the SOC asks "what should we block and hunt for today?". Both answers come from the same intel, at two levels: **strategic** (a brief for executives) and **tactical** (IOCs and techniques for tools). AI saves hours on reading advisories, sector bulletins and incident notes. It also invents technique IDs, mixes up names, and garbles indicators. This lesson builds the checks that let you use the speed safely.
+
+Basics first: intel types, sources and STIX/TAXII at high level are in [module 05, lesson 04](../05-soc-fundamentals/04-threat-intelligence-basics.md). ATT&CK, the kill chain and the Pyramid of Pain are in [module 05, lesson 03](../05-soc-fundamentals/03-frameworks-attack-killchain-pyramid.md).
+
+---
+
+## 2. Understand it
+
+### 2.1 The sector threat brief workflow
+
+| Step | Who | Output |
+|---|---|---|
+| 1. Collect sources | Analyst | Internal cases, CERT-In advisories, sector regulator circulars (RBI, SEBI, IRDAI), sector ISAC bulletins you belong to, vendor reports |
+| 2. Draft mappings | Model | Techniques per incident, each with evidence IDs |
+| 3. Validate | Code | Rejected claims with reasons; accepted mappings ranked by frequency |
+| 4. Write the brief | Code template + analyst | Top techniques, what to do, confidence from evidence |
+| 5. Layer | Code | Navigator JSON, scored |
+| 6. Act | Detection engineering | Gaps = techniques in the threat layer with no detection ([lesson 04](04-detection-engineering-with-ai.md)) |
+| 7. Sign off | Named analyst | "DRAFT" removed only after review |
+
+For an Indian bank, a useful brief maps what you see to what regulators expect: for example RBI's cyber security framework for banks and SEBI's CSCRF for market entities both expect threat-informed monitoring (verify current circulars; see [module 04](../04-risk-management-and-iso27001/) for the frameworks).
+
+### 2.2 How AI gets ATT&CK wrong, and the check for each
+
+| Mistake | Example | Check |
+|---|---|---|
+| Invented ID that looks right | `T1566.099 Spearphishing via QR Code` | ID must exist in the official ATT&CK data for your pinned version |
+| Real ID, wrong name | `T1078` called "Drive-by Compromise" (that is T1189) | Name must match the catalog |
+| Wrong sub-technique | LSASS dump labelled `T1003.002` (that is SAM) | Name match catches it; also check evidence text |
+| Revoked or deprecated technique | IDs merged or retired between ATT&CK versions | Load `revoked` and `x_mitre_deprecated` flags from the STIX data and reject them |
+| Mapping with no evidence | `T1027` "because attackers usually obfuscate" | Every mapping cites an input record that mentions it |
+| Keyword mapping | Any "PowerShell" word becomes T1059.001 | Map **behaviour**, not words; a human reviews |
+
+ATT&CK is versioned (v18 at the time of writing; verify at attack.mitre.org). Pin the version in your brief and in the layer file.
+
+The lab uses a hand-picked **sample** catalog (`fixtures/attack_techniques_sample.json`) so tests run offline. In real work load the official STIX bundle from the `mitre-attack/attack-stix-data` repository, filter out revoked and deprecated objects, and build the lookup from that.
+
+### 2.3 ATT&CK Navigator layer JSON
+
+The Navigator (mitre-attack.github.io/attack-navigator) opens a JSON "layer" and colours techniques by score. The lab writes one. Real output, first entry:
+
+```text
+Navigator layer: 9 techniques, layer format 4.5, validation errors: none
+  first entry: {"techniqueID": "T1078", "score": 2, "enabled": true, "comment": "Evidence: BFSI-26-001, BFSI-26-005"}
+```
+
+Key fields:
+
+| Field | Meaning |
+|---|---|
+| `versions` | ATT&CK, Navigator and layer-format versions (lab: 18 / 5.1.0 / 4.5; verify current) |
+| `domain` | `enterprise-attack` for the enterprise matrix |
+| `techniques[]` | `techniqueID`, `score`, optional `tactic`, `comment`, `color`, `enabled` |
+| `gradient` | Colours from `minValue` to `maxValue` |
+| `metadata` | Free key/value pairs: who generated it, status |
+
+**Threat vs coverage.** Build a second layer from your detection rules' ATT&CK tags (score 1 = covered). In the Navigator, combine layers with a score expression such as `a - b` to show techniques that threaten you but are not detected. That list is your detection backlog.
+
+### 2.4 IOC extraction: refang, extract, filter, dedupe, defang
+
+**Defanging** makes indicators unclickable for humans (`hxxp://bad[.]example`, `user[@]bad[.]example`, `203[.]0[.]113[.]45`). **Refanging** turns them back so tools can use them. Tools need refanged values; tickets, chat and email need defanged ones.
+
+| Pitfall in messy text | Lab example | Rule in `ioc_extract.py` |
+|---|---|---|
+| File names look like domains | `powershell.exe`, `invoice.pdf`, `pdf.exe` | Drop if the "TLD" is a file extension (note: `.zip` and `.mov` are also real TLDs; document the trade-off) |
+| Version strings look like IPs | `10.0.19045.1` | IPv4 regex must not be inside a longer dotted number |
+| Invalid octets | `300.12.1.9` | Parse with `ipaddress`; drop invalid |
+| Private, loopback, link-local | `10.20.30.40`, `192.168.1.15`, `127.0.0.1` | Never external IOCs (they are *your* assets, useful as context) |
+| Documentation ranges | `192.0.2.0/24`, `198.51.100.0/24`, `203.0.113.0/24` | Dropped by default; the lab keeps them on purpose because all its fake attackers live there |
+| Your own scanner | `192.0.2.10` | Allowlist |
+| Internal domains | `dc01.corp.example` | Allowlist by suffix |
+| Hash of an empty file | MD5 `d41d8cd98f00b204e9800998ecf8427e` | Junk-hash list |
+| Same IOC, different case or fang style | `LOGIN-KYC-VERIFY[.]EXAMPLE` | Normalise and count occurrences |
+| Unknown TLD tokens | `smtp.mailfrom` | Check against a suffix list (real tools use the Public Suffix List) |
+
+Why not just ask the model for the IOCs? It may drop a character from a 64-character hash, "fix" a defanged domain, or invent a plausible IP. Let the model point at interesting text if you like; extraction and validation stay deterministic.
+
+### 2.5 STIX 2.1 bundles and TAXII 2.1
+
+A STIX **bundle** is a container (`"type": "bundle"`, `id`, `objects`). In STIX 2.1 a bundle has no `spec_version`; each object has `"spec_version": "2.1"`. An **indicator** needs `type`, `spec_version`, `id` (`indicator--<UUID>`), `created`, `modified`, `pattern`, `pattern_type` and `valid_from`.
+
+Pattern paths used in the lab:
+
+| IOC | STIX pattern |
+|---|---|
+| IPv4 | `[ipv4-addr:value = '203.0.113.45']` |
+| Domain | `[domain-name:value = 'login-kyc-verify.example']` |
+| URL | `[url:value = 'https://login-kyc-verify.example/session?id=7781']` |
+| Email | `[email-addr:value = 'billing@invoice-update.example']` |
+| SHA-256 | `[file:hashes.'SHA-256' = '7e26...c0c9']` |
+| MD5 | `[file:hashes.MD5 = '7846...f80b']` |
+
+Production habits:
+
+- Set `valid_until` (or an expiry in your TIP). IPs and domains go stale fast.
+- Use your team's confidence scale in `confidence`, from evidence, not from the model.
+- Real producers use random UUIDv4 IDs. The lab derives v4-shaped IDs from a hash so tests are repeatable.
+
+**TAXII 2.1** moves STIX over HTTPS: a server exposes **API roots**, each with **collections**; clients `GET .../collections/{id}/objects/` (with `added_after` for incremental polling) or `POST` to add objects. Where you meet it: Sentinel's TAXII data connector, MISP, OpenCTI. Check your platform's docs for exact endpoints and authentication.
+
+### 2.6 Enrichment, without leaking
+
+The lab's `enrich()` reads a **mocked** multi-engine lookup (`fixtures/enrichment_mock.json`) shaped loosely like VirusTotal results. In real work you would call a reputation API with a key from a vault.
+
+| Rule | Why |
+|---|---|
+| No data is **not** clean | New infrastructure has no history; the lab prints `unknown (no data; not 'clean')` |
+| One or two engine hits is **suspicious**, not malicious | Engines disagree; check context |
+| Look up hashes and domains, do not **upload** internal files | Uploads to public services can be seen by others, including the attacker |
+| Respect API quotas and terms | Free tiers are rate-limited; commercial use needs a licence |
+| Hashes are cheap to change | Pyramid of Pain: prefer behaviours (techniques) for durable detection |
+
+---
+
+## 3. From DBA to security
+
+| DBA practice | Threat-intel practice |
+|---|---|
+| Foreign key: a child row must point at a real parent | Every ATT&CK mapping must point at a real incident and a real technique |
+| Check constraints on a column | Pattern and timestamp checks on STIX objects |
+| Data cleansing before a warehouse load | Refang, filter, dedupe before a TIP load |
+| Masking data in exports | Defanging indicators in tickets and emails |
+| Pinning the client version | Pinning the ATT&CK version in the brief |
+
+---
+
+## 4. Hands-on
+
+### 4.1 Sector brief and Navigator layer
+
+```bash
+.venv/Scripts/python cybersecurity-track/15-ai-for-security-operations/lab/demo.py            # bfsi
+.venv/Scripts/python cybersecurity-track/15-ai-for-security-operations/lab/demo.py healthcare
+```
+
+Real output for `bfsi` (part a):
+
+```text
+EXECUTIVE THREAT BRIEF (TRAINING, FAKE DATA): Banking, financial services and insurance (India)
+Period 2026-09-04 to 2026-11-09 | incidents reviewed: 5 | techniques confirmed: 9 | AI claims rejected: 3
+Top techniques and what to do:
+ 1. T1078 Valid Accounts (defense-evasion, persistence, privilege-escalation, initial-access) - 2 incident(s) [BFSI-26-001, BFSI-26-005]
+    Do: Phishing-resistant MFA, conditional access, impossible-travel and new-device alerts
+ 2. T1566.002 Spearphishing Link (initial-access) - 2 incident(s) [BFSI-26-001, BFSI-26-005]
+    Do: Time-of-click URL checks, lookalike-domain monitoring
+ 3. T1003.001 LSASS Memory (credential-access) - 1 incident(s) [BFSI-26-004]
+    Do: Credential Guard / LSA protection; alert on handles to lsass.exe
+ 4. T1021.001 Remote Desktop Protocol (lateral-movement) - 1 incident(s) [BFSI-26-004]
+    Do: Restrict RDP to jump hosts; alert on workstation-to-workstation RDP
+ 5. T1110.003 Password Spraying (credential-access) - 1 incident(s) [BFSI-26-003]
+    Do: Alert on one source failing against many accounts; ban common passwords
+Confidence: medium - based on 5 cases only; the model's own 'high' is ignored.
+Status: DRAFT - a named analyst must review before distribution.
+```
+
+To view the layer: save `tb.run("bfsi").layer` to a file with `json.dump`, open the ATT&CK Navigator, choose "Open Existing Layer", and upload it.
+
+### 4.2 IOCs to STIX
+
+Real output (part b), shortened:
+
+```text
+production defaults (drop documentation ranges): 14 IOCs
+LAB mode (our fake attackers live in TEST-NET ranges): 17 IOCs
+
+  ipv4    198[.]51[.]100[.]23                                        x2  suspicious (1 malicious / 0 suspicious; needs analyst)
+  ipv4    203[.]0[.]113[.]45                                         x2  malicious (9 engines, first seen 2026-11-02)
+  domain  cdn[.]files-share[.]example                                x2  suspicious (0 malicious / 1 suspicious; needs analyst)
+  domain  invoice-update[.]example                                   x1  unknown (no data; not 'clean')
+  domain  kyc-verify-notice[.]example                                x3  unknown (no data; not 'clean')
+  domain  login-kyc-verify[.]example                                 x4  malicious (12 engines, first seen 2026-11-10)
+  ... (urls, emails and hashes)
+  dropped:
+    priya.n@corp.example     internal domain (allowlisted)
+    10.20.30.40              private/internal range
+    192.168.1.15             private/internal range
+    127.0.0.1                loopback
+    300.12.1.9               invalid IPv4 (octet > 255)
+    192.0.2.10               allowlisted (own scanner)
+    ... (internal domains and file names)
+    d41d8cd98f00b204e9800998ecf8427e hash of empty input
+
+STIX bundle: 17 indicators, validation errors: none
+  example pattern: [ipv4-addr:value = '198.51.100.23']
+  broken copy errors:
+   - bundle must not carry spec_version in STIX 2.1
+   - indicator--cffa1a8b-2ff4-41c2-b46e-c3141de110fc: pattern contains a DEFANGED value; it will never match
+```
+
+The "broken copy" shows two mistakes AI tools and humans both make: copying the 2.0-style bundle `spec_version`, and pasting a defanged value into a pattern.
+
+### 4.3 Break it yourself
+
+1. Add `T1189` ("Drive-by Compromise") to the sample catalog. Predict: does any rejection change? Run the tests. (No: the claim was "T1078 is Drive-by Compromise", and the name check compares against T1078's own name.)
+2. Add `hxxp://update[.]zip` to `alert_messy.txt`. Is the URL kept? Is `update.zip` kept as a domain? Decide and document your `.zip` policy.
+3. Remove `keep_documentation=True` from the demo. Count what disappears. Why is that the right production default?
+4. Write `valid_until` into each indicator (30 days after `valid_from`) and extend `validate_bundle` to check `valid_until > valid_from`.
+
+---
+
+## 5. Practice platforms
+
+- MITRE ATT&CK Navigator (web): load the lab layer, then build a coverage layer from [module 06's](../06-siem-sentinel-splunk/) rule tags and compare.
+- TryHackMe **Cyber Threat Intelligence** module rooms (for example MITRE, OpenCTI, MISP, YARA); check current room names.
+- CyberDefenders or Blue Team Labs Online threat-intel challenges (free tiers).
+
+---
+
+## 6. Three realistic scenarios
+
+1. **The AI brief says "APT-X uses T1566.099 against Indian banks".** *Response:* the ID does not exist and no source names APT-X. Reject the claim, keep the behaviour (QR-code phishing) as a candidate, and look it up properly (it may map to an existing technique).
+2. **A partner shares a STIX bundle; nothing in Sentinel ever matches.** *Response:* inspect patterns. Defanged values (`[.]`) and wrong hash paths (`file:hashes.sha256` instead of `'SHA-256'`) are common causes. Validate before import.
+3. **An analyst uploads a suspicious internal PDF to a public multi-engine scanner.** *Response:* treat it as a possible data leak; the document may now be visible to others. Use hash lookups and an internal sandbox.
+
+---
+
+## 7. Common mistakes
+
+- Pasting the model's technique list into a board pack without checking IDs.
+- Mapping by keyword instead of behaviour.
+- Feeding defanged values to tools, or refanged values into emails.
+- IOCs with no expiry, so the blocklist grows forever.
+- Treating "unknown" enrichment as "clean".
+- No version pin on ATT&CK, so last year's brief and this year's layer do not compare.
+
+---
+
+## 8. Interview questions
+
+<details><summary><b>Q1. How do you validate an AI-generated ATT&CK mapping?</b></summary>Check the ID format, that it exists in the official ATT&CK STIX data for the pinned version, that it is not revoked or deprecated, that the name matches, and that each mapping cites evidence that actually mentions the behaviour. A human reviews the result.</details>
+
+<details><summary><b>Q2. What is an ATT&CK Navigator layer and how do you use it?</b></summary>A JSON file with technique IDs, scores, comments and colours that the Navigator displays on the matrix. Build a threat layer (how often each technique is seen) and a coverage layer (what you detect), then compare them to find detection gaps.</details>
+
+<details><summary><b>Q3. Why defang IOCs, and when do you refang them?</b></summary>Defang so nobody clicks or auto-links them in tickets, chat and email. Refang before feeding them to tools (SIEM, TIP, STIX patterns), because a defanged value never matches real traffic.</details>
+
+<details><summary><b>Q4. Name five false positives in naive IOC extraction.</b></summary>File names as domains, version strings as IPs, invalid octets, private or documentation IP ranges, internal domains, your own scanner IPs, and hashes of empty files.</details>
+
+<details><summary><b>Q5. What are the required properties of a STIX 2.1 indicator?</b></summary>`type`, `spec_version` ("2.1"), `id`, `created`, `modified`, `pattern`, `pattern_type` and `valid_from`. Good practice adds `valid_until`, `name`, `indicator_types` and `confidence`.</details>
+
+<details><summary><b>Q6. What is TAXII?</b></summary>The HTTPS protocol for exchanging STIX. Servers expose API roots and collections; clients poll a collection's objects (optionally since a time) or post new objects.</details>
+
+<details><summary><b>Q7. An enrichment lookup returns no results for a domain. Is it safe?</b></summary>No. New attacker infrastructure has no history. Record "unknown", look at context (age of the domain, lookalike name, where it appeared), and decide with the rest of the evidence.</details>
+
+<details><summary><b>Q8. How would you build a sector threat brief for an Indian bank?</b></summary>Collect internal cases, CERT-In advisories, regulator circulars and ISAC bulletins; let AI draft mappings with evidence; validate IDs and evidence in code; rank by frequency; add actions per technique; pin the ATT&CK version; mark confidence from evidence; and have a named analyst sign it. Produce a Navigator layer and compare it with detection coverage.</details>
+
+---
+
+## 9. Checklist
+
+- [ ] I can list four ways an AI gets ATT&CK mappings wrong, with a check for each.
+- [ ] I opened the lab layer in the ATT&CK Navigator.
+- [ ] I can explain every "dropped" line in part (b).
+- [ ] I can write a STIX 2.1 indicator for a domain and a SHA-256 by hand.
+- [ ] I did "break it yourself" steps 2 and 4.
+
+---
+
+## 10. References
+
+- MITRE ATT&CK: https://attack.mitre.org · ATT&CK STIX data: https://github.com/mitre-attack/attack-stix-data
+- ATT&CK Navigator and layer format docs: https://github.com/mitre-attack/attack-navigator (verify current layer format version)
+- OASIS STIX 2.1 and TAXII 2.1 specifications: https://oasis-open.github.io/cti-documentation/
+- RFC 5737 (IPv4 documentation address blocks): https://www.rfc-editor.org/rfc/rfc5737
+- Public Suffix List: https://publicsuffix.org
+- VirusTotal API documentation (for real lookups; check terms of use): https://docs.virustotal.com
+- CERT-In advisories: https://www.cert-in.org.in
+- **Further reading from your library:** *Developing Cybersecurity Programs and Policies in an AI-Driven World*, 4th ed. (Omar Santos, Pearson, 2025), chapter 9 (threat hunting with ATT&CK and threat intelligence).

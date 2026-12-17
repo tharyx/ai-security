@@ -1,7 +1,7 @@
 # Module 03 · Security Foundations
 
-> **Weeks:** 4–7 · **Time:** ~36 hours · **Level:** CompTIA Security+ (SY0-701/801) and ISC2 CC
-> **You will:** learn the language and the core ideas of security, so that alerts, policies and exam questions make sense. You will also build two small tools: a password-storage demo and a phishing header analyzer.
+> **Weeks:** 4–7 · **Time:** ~44 hours · **Level:** CompTIA Security+ (SY0-701/801) and ISC2 CC
+> **You will:** learn the language and the core ideas of security, so that alerts, policies and exam questions make sense. You will also build three small tools: a password-storage demo, a phishing header analyzer, and a defense-in-depth control tester with an attack-chain simulator.
 
 **Prerequisites:** modules 01 (IT fundamentals) and 02 (networking) help, but are not strictly needed to start.
 
@@ -15,10 +15,13 @@
 | 04 | [Identity and access management](04-identity-and-access-management.md) | 6–7 | Security+ domain 4 · CC domain 3 |
 | 05 | [Security architecture and operations](05-security-architecture-and-operations.md) | 7 | Security+ domains 3, 4 · CC domains 2, 4, 5 |
 | 06 | [Certification map](06-cert-map.md) | 7 | Security+ and CC domain tables |
+| 07 | [Defense in depth and control testing: 5 layers, 40 controls](07-defense-in-depth-and-control-testing.md) | 7 | Security+ domains 1, 3, 4 · CC domains 1, 3, 4 |
 
 > Security+ **SY0-801 (V8) launched on 17 Nov 2026**. SY0-701 is still available until about June 2027. The core concepts are the same in both. Check the official CompTIA page before you book. The ISC2 CC exam is now paid (the free "One Million" program closed to new participants on 20 May 2026; verify the price on the ISC2 site).
 
 ![Core concepts](../../images/cyb-03-core-concepts.svg)
+
+![Defense in depth: 5 layers, 40 controls, 5 defense checks](../../images/cyb-03-defense-in-depth.svg)
 
 ## Key terms
 
@@ -28,7 +31,7 @@
 | AAA | Authentication, Authorization, Accounting |
 | Non-repudiation | A person cannot honestly deny an action |
 | Control | Anything that reduces risk |
-| Defense in depth | Many different layers of protection |
+| Defense in depth | Many different, independent layers of protection (lesson 07) |
 | Least privilege | Only the access needed to do the job |
 | Zero trust | Never trust by location, always verify |
 | Hash / salt | One-way fingerprint / random value added before hashing |
@@ -38,6 +41,8 @@
 | PAM | Controls for privileged (admin) accounts |
 | SIEM | Central log collection and alerting |
 | RTO / RPO | Time to be back / data loss allowed |
+| Control test | Proof that a control works today (functional test, attack simulation, restore drill), not only that it is configured |
+| Control drift | A control that was configured but whose last test is old or failed |
 
 ## How this connects to your job
 
@@ -50,15 +55,19 @@ In Cloud Security and SOC work, you will see these ideas every day: sign-in aler
 ```bash
 .venv/Scripts/python -m pytest cybersecurity-track/03-security-foundations -v
 .venv/Scripts/python cybersecurity-track/03-security-foundations/lab/demo.py
+.venv/Scripts/python cybersecurity-track/03-security-foundations/lab/demo_defense_in_depth.py
 ```
 
 | File | What it does |
 |---|---|
 | `lab/password_storage.py` | Stores passwords as plain text, unsalted MD5 and salted PBKDF2; runs a dictionary attack on synthetic hashes |
 | `lab/phishing_analyzer.py` | Checks SPF/DKIM/DMARC results, Reply-To mismatch, lookalike domains and link mismatch in `.eml` text |
-| `lab/samples/` | Synthetic emails and a small wordlist (`*.example` domains, documentation IP ranges) |
-| `lab/demo.py` | Prints the results (the real output is shown in lessons 02 and 03) |
+| `lab/defense_in_depth.py` | 40 control checks in 5 layers, control-drift rule (stale or failed test = PARTIAL), 5 defense-check scorecard, phishing-to-ransomware attack-chain simulator, layer-removal and shared-dependency analysis |
+| `lab/samples/` | Synthetic emails and a small wordlist (`*.example` domains, documentation IP ranges); `estate.json`, a fake small-company estate (`corp.example.com`, `10.x` addresses, documentation AWS account IDs) |
+| `lab/demo.py` | Prints the password and phishing results (the real output is shown in lessons 02 and 03) |
+| `lab/demo_defense_in_depth.py` | Prints the control tests, scorecard and attack-chain scenarios (real output in lesson 07) |
 | `lab/test_security_foundations_lab.py` | 14 tests |
+| `lab/test_defense_in_depth_lab.py` | 29 tests |
 
 ## Mini-project: "Is this email safe?" runbook (about 3 hours)
 
@@ -92,7 +101,7 @@ No. The attacker may own a lookalike domain. Check the domain, links and content
 </details>
 
 <details><summary><b>Q5. What is defense in depth?</b></summary>
-Multiple different layers so one failure does not give full access.
+Multiple different, independent layers (data, application, endpoint, network, people and access) so one failure does not give full access. Controls that share one dependency, such as one admin account or one cloud tenant, fail together. Prove each layer works with control tests. See lesson 07.
 </details>
 
 <details><summary><b>Q6. Symmetric vs asymmetric encryption?</b></summary>

@@ -1,0 +1,96 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="800" viewBox="0 0 1200 800" font-family="Segoe UI, Helvetica, Arial, sans-serif">
+  <title>AI quality monitoring: hallucination, bias and drift loops (detect, fix, re-test)</title>
+  <defs>
+    <marker id="arr" markerWidth="10" markerHeight="10" refX="9" refY="5" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#334155"/></marker>
+  </defs>
+  <rect width="1200" height="800" fill="#ffffff"/>
+  <text x="30" y="46" font-size="26" font-weight="700" fill="#0f172a">AI quality monitoring after launch: three failure modes, three loops</text>
+  <text x="30" y="74" font-size="15" fill="#475569">No attacker needed. Each loop is detect, fix, re-test, and the re-test feeds the next round of detection.</text>
+  <g font-size="12" fill="#334155">
+    <rect x="30" y="100" width="240" height="150" rx="12" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
+    <text x="46" y="132" font-size="20" font-weight="700" fill="#991b1b">Hallucination</text>
+    <text x="46" y="160" font-size="12" font-style="italic" fill="#991b1b">"It made that up"</text>
+    <text x="46" y="192">Owner: AI/ML Engineer</text>
+    <text x="46" y="214">Risk: integrity, wrong advice</text>
+    <rect x="300" y="100" width="260" height="150" rx="12" fill="#f8fafc" stroke="#dc2626" stroke-width="2"/>
+    <text x="316" y="128" font-size="16" font-weight="700" fill="#991b1b">Detect</text>
+    <text x="316" y="156">groundedness score per answer</text>
+    <text x="316" y="178">citation exists and supports it</text>
+    <text x="316" y="200">LLM judge, calibrated (kappa)</text>
+    <text x="316" y="222">abstain and thumbs-down rates</text>
+    <rect x="590" y="100" width="260" height="150" rx="12" fill="#f8fafc" stroke="#dc2626" stroke-width="2"/>
+    <text x="606" y="128" font-size="16" font-weight="700" fill="#991b1b">Fix</text>
+    <text x="606" y="156">retrieve from approved sources</text>
+    <text x="606" y="178">cite, or say "I don't know"</text>
+    <text x="606" y="200">close KB gaps, tighten prompt</text>
+    <text x="606" y="222">output guardrail (grounding)</text>
+    <rect x="880" y="100" width="290" height="150" rx="12" fill="#f8fafc" stroke="#dc2626" stroke-width="2"/>
+    <text x="896" y="128" font-size="16" font-weight="700" fill="#991b1b">Re-test</text>
+    <text x="896" y="156">same questions + golden set</text>
+    <text x="896" y="178">re-calibrate judge on change</text>
+    <text x="896" y="200">ship only if groundedness &gt;= bar</text>
+    <line x1="560" y1="175" x2="588" y2="175" stroke="#334155" stroke-width="2" marker-end="url(#arr)"/>
+    <line x1="850" y1="175" x2="878" y2="175" stroke="#334155" stroke-width="2" marker-end="url(#arr)"/>
+    <path d="M1025,250 L1025,270 L430,270 L430,252" fill="none" stroke="#334155" stroke-width="1.5" stroke-dasharray="5,4" marker-end="url(#arr)"/>
+    <text x="640" y="266" font-size="11" fill="#64748b">keep monitoring with the updated tests</text>
+  </g>
+  <g font-size="12" fill="#334155">
+    <rect x="30" y="305" width="240" height="150" rx="12" fill="#fffbeb" stroke="#d97706" stroke-width="2"/>
+    <text x="46" y="337" font-size="20" font-weight="700" fill="#92400e">Bias</text>
+    <text x="46" y="365" font-size="12" font-style="italic" fill="#92400e">"It works worse for people like me"</text>
+    <text x="46" y="397">Owner: AI Product Owner</text>
+    <text x="46" y="419">with Legal and Data Owner</text>
+    <rect x="300" y="305" width="260" height="150" rx="12" fill="#f8fafc" stroke="#d97706" stroke-width="2"/>
+    <text x="316" y="333" font-size="16" font-weight="700" fill="#92400e">Detect</text>
+    <text x="316" y="361">sliced eval per group, language</text>
+    <text x="316" y="383">Wilson CI, minimum n per slice</text>
+    <text x="316" y="405">DP / equal opportunity / EOdds</text>
+    <text x="316" y="427">paired (counterfactual) prompts</text>
+    <rect x="590" y="305" width="260" height="150" rx="12" fill="#f8fafc" stroke="#d97706" stroke-width="2"/>
+    <text x="606" y="333" font-size="16" font-weight="700" fill="#92400e">Fix</text>
+    <text x="606" y="361">rebalance or reweight the data</text>
+    <text x="606" y="383">targeted eval and training cases</text>
+    <text x="606" y="405">prompt or glossary for the group</text>
+    <text x="606" y="427">per-group thresholds: legal review</text>
+    <rect x="880" y="305" width="290" height="150" rx="12" fill="#f8fafc" stroke="#d97706" stroke-width="2"/>
+    <text x="896" y="333" font-size="16" font-weight="700" fill="#92400e">Re-test</text>
+    <text x="896" y="361">retest EVERY group</text>
+    <text x="896" y="383">each group &gt;= bar, gap &lt;= 5 pts</text>
+    <text x="896" y="405">small slices: collect more data</text>
+    <line x1="560" y1="380" x2="588" y2="380" stroke="#334155" stroke-width="2" marker-end="url(#arr)"/>
+    <line x1="850" y1="380" x2="878" y2="380" stroke="#334155" stroke-width="2" marker-end="url(#arr)"/>
+    <path d="M1025,455 L1025,475 L430,475 L430,457" fill="none" stroke="#334155" stroke-width="1.5" stroke-dasharray="5,4" marker-end="url(#arr)"/>
+    <text x="640" y="471" font-size="11" fill="#64748b">keep monitoring with the updated tests</text>
+  </g>
+  <g font-size="12" fill="#334155">
+    <rect x="30" y="510" width="240" height="150" rx="12" fill="#eff6ff" stroke="#2563eb" stroke-width="2"/>
+    <text x="46" y="542" font-size="20" font-weight="700" fill="#1e40af">Drift</text>
+    <text x="46" y="570" font-size="12" font-style="italic" fill="#1e40af">"It used to be better"</text>
+    <text x="46" y="602">Owner: AI/ML + Platform Engineer</text>
+    <text x="46" y="624">Risk: silent decay, poisoning</text>
+    <rect x="300" y="510" width="260" height="150" rx="12" fill="#f8fafc" stroke="#2563eb" stroke-width="2"/>
+    <text x="316" y="538" font-size="16" font-weight="700" fill="#1e40af">Detect</text>
+    <text x="316" y="566">PSI / KS / embedding on inputs</text>
+    <text x="316" y="588">online eval on a 10% sample</text>
+    <text x="316" y="610">alert with hysteresis (no storm)</text>
+    <text x="316" y="632">canary set: upstream changes</text>
+    <rect x="590" y="510" width="260" height="150" rx="12" fill="#f8fafc" stroke="#2563eb" stroke-width="2"/>
+    <text x="606" y="538" font-size="16" font-weight="700" fill="#1e40af">Fix</text>
+    <text x="606" y="566">refresh golden set (version, dedupe)</text>
+    <text x="606" y="588">update KB, prompt, or retrain</text>
+    <text x="606" y="610">pin the model snapshot</text>
+    <text x="606" y="632">re-baseline after recovery</text>
+    <rect x="880" y="510" width="290" height="150" rx="12" fill="#f8fafc" stroke="#2563eb" stroke-width="2"/>
+    <text x="896" y="538" font-size="16" font-weight="700" fill="#1e40af">Re-test</text>
+    <text x="896" y="566">offline gate on the new golden set</text>
+    <text x="896" y="588">confirm online recovery</text>
+    <text x="896" y="610">alert resolves after 2 good weeks</text>
+    <line x1="560" y1="585" x2="588" y2="585" stroke="#334155" stroke-width="2" marker-end="url(#arr)"/>
+    <line x1="850" y1="585" x2="878" y2="585" stroke="#334155" stroke-width="2" marker-end="url(#arr)"/>
+    <path d="M1025,660 L1025,680 L430,680 L430,662" fill="none" stroke="#334155" stroke-width="1.5" stroke-dasharray="5,4" marker-end="url(#arr)"/>
+    <text x="640" y="676" font-size="11" fill="#64748b">keep monitoring with the updated tests</text>
+  </g>
+  <rect x="30" y="720" width="1140" height="60" rx="12" fill="#f0fdf4" stroke="#16a34a" stroke-width="2"/>
+  <text x="46" y="745" font-size="14" font-weight="700" fill="#166534">One AI quality dashboard: product, ML, security and SOC read the same numbers.</text>
+  <text x="46" y="767" font-size="12" fill="#166534">Complaints reach the helpdesk and SOC first. Eval samples are redacted before storage. Drift can be adversarial (poisoning, slow prompt shifts).</text>
+</svg>

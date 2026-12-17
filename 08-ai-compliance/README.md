@@ -1,6 +1,6 @@
 # Module 08 — AI Compliance
 
-> **Weeks:** 31–32 · **Time:** ~36 hours · **Outcome:** you can work out which AI and privacy laws apply to a system and what they require by role, map one control set to several frameworks, prove each control with evidence an auditor accepts, and handle AI incidents against several reporting clocks.
+> **Weeks:** 31–32 · **Time:** ~44 hours · **Outcome:** you can work out which AI and privacy laws apply to a system and what they require by role, map one control set to several frameworks, prove each control with evidence an auditor accepts, handle AI incidents against several reporting clocks, and choose privacy-preserving techniques and explanations that meet privacy and transparency duties.
 
 > **Educational, not legal advice.** This module teaches structure and engineering practice. Real compliance decisions need the official texts, current regulator guidance and qualified counsel. Laws in this area change fast: the EU AI Act was amended by the Digital Omnibus (Regulation (EU) 2026/1744, in force 27 July 2026: Annex III high-risk duties now from 2 December 2027, Annex I from 2 August 2028), and India's DPDP Rules 2025 commence in phases until about May 2027. **Check the current status and record the date you checked.**
 
@@ -40,7 +40,8 @@ The common failure is **checkbox compliance**: a document exists for each contro
 | 04 | [Audit readiness and AI incidents](04-audit-readiness-and-ai-incidents.md) | 32 | Prepare documentation and logs; run an incident through several reporting clocks |
 | 05 | [ISO standards and law vs standard](05-iso-standards-and-law-vs-standard.md) | 31 | Use ISO/IEC 23894 for the risk process; interpret ISO/IEC 27001 Annex A for AI; place 42001, 27701, 42005, 27090 |
 | 06 | [AI audit requirements: CERT-In AI Security Auditing Guidelines](06-cert-in-ai-security-audit.md) | 32 | Tier systems with eight factors, scope nine audit domains, meet evidence expectations, write findings and CAPs |
-| Lab | [`lab/`](lab/) | 31–32 | AI Act questionnaire engine, evidence-gap checker, erasure propagation, incident clocks, compliance matrix and dashboard, CERT-In tiering |
+| 07 | [Privacy-preserving AI and explainability](07-privacy-preserving-ai-and-explainability.md) | 31–32 | Choose between DP, federated learning, HE, SMPC, enclaves, synthetic data and k-anonymity; run a DP budget, a poisoned federation and an explainer with counterfactuals; meet GDPR, AI Act and DPDP explanation duties |
+| Lab | [`lab/`](lab/) | 31–32 | AI Act questionnaire engine, evidence-gap checker, erasure propagation, incident clocks, compliance matrix and dashboard, CERT-In tiering, DP budget, federated poisoning, explainers |
 
 Week-plan deliverables ([36-week plan](../00-program/36-week-plan.md)): week 31 → **privacy impact and vendor assessment**; week 32 → **compliance applicability matrix** and the **Phase 8 gate**.
 
@@ -70,6 +71,10 @@ Week-plan deliverables ([36-week plan](../00-program/36-week-plan.md)): week 31 
 | **Compliance matrix** | AI risks → controls → audit evidence → framework requirements, with a verdict per risk |
 | **CERT-In AI audit tier** | Tier 1–4 from eight inherent-risk factors; sets audit depth and independence |
 | **Design vs operating effectiveness** | Whether a control could work / whether it did work over the period |
+| **PET** | Privacy-enhancing technology: differential privacy, federated learning, HE, SMPC, confidential computing, synthetic data |
+| **Epsilon (privacy budget)** | How much a differentially private output may depend on one person; spent by every query |
+| **Robust aggregation** | Median or trimmed mean of client updates, so a minority of poisoned clients cannot steer a federated model |
+| **Counterfactual explanation** | The smallest realistic change to the input that would change the decision (recourse) |
 
 ## How the lessons connect
 
@@ -79,6 +84,7 @@ Week-plan deliverables ([36-week plan](../00-program/36-week-plan.md)): week 31 
 4. **Lesson 04** uses that evidence for audits and that logging for incidents, where several reporting clocks can start at once.
 5. **Lesson 05** fixes the vocabulary: which instruments are law, which are certifiable standards, which are guidance, and how ISO/IEC 27001 controls extend to AI assets.
 6. **Lesson 06** turns it into an audit: CERT-In's tiering decides the audit depth, its nine domains are mapped onto the same control set, and its evidence rules match the evidence checker.
+7. **Lesson 07** adds the technical measures a DPIA should consider (privacy-enhancing technologies, with their costs and failure modes) and the explanations that GDPR Art 22, AI Act Art 13/14/86 and sector rules expect.
 7. Everything feeds back into Module 07: gaps and incidents become risk-register entries, and the release gate requires the controls.
 
 Links to other modules: logging and CI evidence come from [Module 06](../06-ai-devsecops/); human oversight and agent permissions from [Module 05](../05-agent-security/); RAG access control and deletion from [Module 03](../03-rag-security/); injection tests (Art 15 robustness and cybersecurity) from [Module 02](../02-llm-security/prompt-injection/); multi-cloud shared-responsibility controls from [Module 09](../09-enterprise-architecture/); the [capstone](../10-capstone-project/) needs your applicability matrix and evidence pack.
@@ -95,7 +101,8 @@ python 08-ai-compliance/lab/privacy_rights.py --no-cache
 python 08-ai-compliance/lab/demo.py --section 5                        # compliance matrix and CERT-In tiering only
 python 08-ai-compliance/lab/certin_audit.py 08-ai-compliance/lab/fixtures/certin_audit.yaml
 python 08-ai-compliance/lab/build_dashboard.py --set vulnerable        # Portfolio Project 5 dashboard (Markdown)
-python -m pytest 08-ai-compliance -v                                   # 96 tests
+python 08-ai-compliance/lab/ppml_xai_demo.py                           # Lesson 07: DP budget, federated poisoning, explainers
+python -m pytest 08-ai-compliance -v                                   # 119 tests
 ```
 
 | File | Role |
@@ -107,6 +114,10 @@ python -m pytest 08-ai-compliance -v                                   # 96 test
 | `incident_clock.py` | Reporting clocks: EU AI Act Art 73 (practice-only before 2 Dec 2027), GDPR Art 33, CERT-In, DPDP (Rules phased, ~May 2027) |
 | `compliance_matrix.py` | Risk → control → evidence matrix with verdicts (PROVEN, PARTIAL, UNPROVEN, NO_CONTROL, BROKEN_LINK); Markdown and HTML dashboard rendering |
 | `build_dashboard.py` | Script: joins the Module 07 register and policy pack with the Module 08 controls, evidence and risks into one dashboard |
+| `dp_counting.py` | Laplace mechanism for counting queries, privacy accountant that refuses when the budget is spent, accuracy vs epsilon table, differencing and averaging attacks |
+| `fedavg_poisoning.py` | Toy federated averaging over 3 fake clients, one poisoned; mean vs median vs trimmed mean; single-sample gradient inversion |
+| `xai_explainer.py` | Tiny credit model: occlusion, exact Shapley, integrated gradients, reason codes, permutation importance, minimal actionable counterfactual |
+| `ppml_xai_demo.py` | Script: runs the three Lesson 07 experiments |
 | `certin_audit.py` | CERT-In style tiering (8 factors, 4 tiers, escalation, higher-tier rule), domain readiness, finding checks, remediation deadlines, re-audit rule |
 | `fixtures/` | 10 AI Act cases, a 10-control set mapped to 6 frameworks (incl. CERT-In domains), vulnerable and compliant evidence sets, 10 AI risks with OWASP 2026 / ASI / MCP IDs, CERT-In scoping data |
 | `test_*.py` | Impact tests: wrong category, fails closed, stale or edited evidence caught, data no longer retrievable |
@@ -259,6 +270,7 @@ Verify current editions before use. For each source you rely on, record the edit
 | Key distinction: NIST/OWASP not law; ISO 42001 management-system standard; GDPR/DPDP/EU AI Act law | Top of this README; Lesson 05 section 2.1; Lesson 03 section 2.1 |
 | Compliance priority table (NIST, GenAI Profile, 42001, 23894, OWASP GenAI and MCP Top 10, 27001, GDPR, DPDP, EU AI Act) | All of the above; OWASP 2026 / ASI / MCP IDs in `ai_risks.yaml` and Module 07's AI Security Standard |
 | Portfolio Project 5 (with Module 07) | Mini-project above |
+| Privacy-preserving AI (DP, federated learning, HE, enclaves, synthetic data) and explainable AI (SHAP, LIME, integrated gradients, counterfactuals) | Lesson 07, `dp_counting.py`, `fedavg_poisoning.py`, `xai_explainer.py` |
 
 ## Further reading from your library
 
@@ -267,5 +279,6 @@ Verify current editions before use. For each source you rely on, record the edit
 - **OWASP GenAI Data Security Risks and Mitigations 2026:** DSGAI07 (data governance and lifecycle) and DSGAI08 (non-compliance and regulatory violations) for Lessons 02 and 03.
 - **ISC2 AI Security study guide** (unofficial, validated Nov 2026): Domain 2 for current regulatory facts (EU AI Act after the Omnibus, ISO/IEC 27090) and a self-test; verify any date it gives against the official source.
 - **AI Cyber Incident Playbook:** the evidence tables and priority rules in the playbooks on stolen connector tokens and on sensitive documents uploaded to an unapproved AI service, for Lesson 04's tabletop.
+- **Developing Cybersecurity Programs and Policies in an AI-Driven World** (Omar Santos, 4th ed., Pearson): chapter 16 (privacy-preserving techniques) and chapter 17 (explainable AI, CISA/NCSC secure AI guidelines) for Lesson 07. Its US-policy sections are built on EO 14110, revoked in January 2025.
 - **A Director's Guide to AI Governance:** Appendix A (regulatory obligations and AI) for how boards should see legal duties; its examples are Australian, so map them to your jurisdictions.
 

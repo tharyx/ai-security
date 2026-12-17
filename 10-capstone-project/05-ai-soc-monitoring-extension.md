@@ -201,7 +201,7 @@ With a labeled evaluation set: agreement with analysts, precision of escalations
 
 ## 8. Checklist (definition of done)
 
-- [ ] `python -m pytest 10-capstone-project` passes (49 tests).
+- [ ] `python -m pytest 10-capstone-project` passes (66 tests).
 - [ ] I can explain why the fooled AI did not change bob's decision.
 - [ ] I added one rule with a test and a playbook card.
 - [ ] My capstone README lists this extension with its limitations.

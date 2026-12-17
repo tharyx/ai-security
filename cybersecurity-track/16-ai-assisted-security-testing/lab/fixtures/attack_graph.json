@@ -1,0 +1,27 @@
+{
+  "_note": "TRAINING FIXTURE. Toy model of the fictional ExampleCorp customer portal (portal.example.com). Scores are illustrative standalone ratings, not computed CVSS vectors.",
+  "start": ["anonymous"],
+  "findings": {
+    "F1": {"title": "Info leak: public profile API exposes sequential numeric user IDs", "endpoint": "GET /api/v1/users/public/{name}", "score": 3.1, "severity": "Low", "cwe": "CWE-200"},
+    "F2": {"title": "IDOR on read-only invoice endpoint", "endpoint": "GET /api/v1/invoices/{id}", "score": 4.3, "severity": "Medium", "cwe": "CWE-639"},
+    "F3": {"title": "Weak rate limit on API, including reset-code check", "endpoint": "POST /api/v1/password-reset/verify", "score": 3.7, "severity": "Low", "cwe": "CWE-307"},
+    "F4": {"title": "Verbose login error reveals whether an account exists", "endpoint": "POST /api/v1/login", "score": 3.7, "severity": "Low", "cwe": "CWE-204"},
+    "F5": {"title": "Open redirect on login next= parameter", "endpoint": "GET /login?next=", "score": 3.4, "severity": "Low", "cwe": "CWE-601"}
+  },
+  "edges": [
+    {"id": "E0", "requires": ["anonymous"], "grants": "own_account", "finding": null, "likelihood": "high", "how": "self-register a normal customer account (a feature, not a flaw)"},
+    {"id": "E1", "requires": ["anonymous"], "grants": "user_ids", "finding": "F1", "likelihood": "high", "how": "read numeric user IDs from public profiles"},
+    {"id": "E2", "requires": ["own_account", "user_ids"], "grants": "any_invoice", "finding": "F2", "likelihood": "high", "how": "request other customers' invoices by ID"},
+    {"id": "E3", "requires": ["any_invoice"], "grants": "valid_emails", "finding": null, "likelihood": "high", "how": "invoices include the customer's billing email"},
+    {"id": "E4", "requires": ["anonymous"], "grants": "valid_emails", "finding": "F4", "likelihood": "high", "how": "login error says 'no account found' only for unknown emails"},
+    {"id": "E5", "requires": ["valid_emails"], "grants": "reset_token", "finding": "F3", "likelihood": "high", "how": "start a reset, then try every 6-digit code; no lockout or 429"},
+    {"id": "E6", "requires": ["valid_emails"], "grants": "victim_password", "finding": "F5", "likelihood": "medium", "how": "send a real portal link that redirects to a look-alike sign-in page (needs a victim click)"},
+    {"id": "E7", "requires": ["reset_token"], "grants": "account_takeover", "finding": null, "likelihood": "high", "how": "set a new password with the reset token"},
+    {"id": "E8", "requires": ["victim_password"], "grants": "account_takeover", "finding": null, "likelihood": "high", "how": "sign in with the captured password (no MFA on customer accounts)"},
+    {"id": "E9", "requires": ["any_invoice"], "grants": "bulk_customer_data", "finding": "F3", "likelihood": "high", "how": "no rate limit, so walk every invoice ID and download all of them"}
+  ],
+  "goals": {
+    "account_takeover": {"impact": "high", "meaning": "attacker controls any customer's account"},
+    "bulk_customer_data": {"impact": "high", "meaning": "attacker downloads every customer's invoices (personal data breach)"}
+  }
+}

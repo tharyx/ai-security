@@ -1,0 +1,33 @@
+{
+ "_note": "Lab common schema (like a normalised SIEM table). A rule may only use these fields. KQL/SPL field names are typical for Defender XDR DeviceProcessEvents and Sysmon in Splunk; check your own.",
+ "process_creation": [
+  "timestamp",
+  "host",
+  "user",
+  "process",
+  "parent_process",
+  "command_line"
+ ],
+ "kql_table": {
+  "process_creation": "DeviceProcessEvents"
+ },
+ "kql_fields": {
+  "timestamp": "Timestamp",
+  "host": "DeviceName",
+  "user": "AccountName",
+  "process": "FolderPath",
+  "parent_process": "InitiatingProcessFolderPath",
+  "command_line": "ProcessCommandLine"
+ },
+ "spl_prefix": {
+  "process_creation": "index=windows sourcetype=\"XmlWinEventLog:Microsoft-Windows-Sysmon/Operational\" EventCode=1"
+ },
+ "spl_fields": {
+  "timestamp": "_time",
+  "host": "Computer",
+  "user": "User",
+  "process": "Image",
+  "parent_process": "ParentImage",
+  "command_line": "CommandLine"
+ }
+}

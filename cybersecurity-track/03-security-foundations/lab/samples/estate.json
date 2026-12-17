@@ -1,0 +1,172 @@
+{
+  "_note": "FAKE estate for the defense-in-depth lab. All names, hosts (10.x), domains (example.com) and AWS account IDs (documentation values) are invented.",
+  "company": "Example Retail Ltd",
+  "domain": "corp.example.com",
+  "as_of": "2026-12-15",
+
+  "data": {
+    "stores": [
+      {"name": "ORA-SALES-PRD", "env": "prod", "kind": "oracle", "host": "10.20.30.11",
+       "public_access": false, "grants_to_public": [], "access_review": "2026-10-20",
+       "encrypted_at_rest": true, "key_id": "key-sales",
+       "pii_columns": ["CUSTOMERS.EMAIL", "CUSTOMERS.CARD_NO", "CUSTOMERS.PHONE"],
+       "integrity": {"block_checksums": true, "tamper_evident_audit": true}},
+      {"name": "ORA-SALES-UAT", "env": "nonprod", "kind": "oracle", "host": "10.30.30.11",
+       "copied_from": "ORA-SALES-PRD",
+       "public_access": false, "grants_to_public": [], "access_review": "2026-10-20",
+       "encrypted_at_rest": true, "key_id": "key-sales-uat",
+       "masked_columns": ["CUSTOMERS.EMAIL", "CUSTOMERS.CARD_NO"]},
+      {"name": "blob-reports", "env": "prod", "kind": "object-storage", "host": "reports.blob.example.com",
+       "public_access": false, "grants_to_public": [], "access_review": "2026-11-02",
+       "encrypted_at_rest": true, "key_id": "key-reports",
+       "pii_columns": [],
+       "integrity": {"block_checksums": true, "tamper_evident_audit": true}}
+    ],
+    "keys": [
+      {"id": "key-sales", "rotation_days": 365, "key_admins": ["grp-key-admins"], "key_users": ["svc-ora-sales"], "deletion_protection": true},
+      {"id": "key-sales-uat", "rotation_days": 365, "key_admins": ["grp-key-admins"], "key_users": ["svc-ora-uat"], "deletion_protection": true},
+      {"id": "key-reports", "rotation_days": 180, "key_admins": ["grp-key-admins"], "key_users": ["svc-reporting"], "deletion_protection": true}
+    ],
+    "dlp": {"email": "block", "endpoint": "block", "cloud_apps": "block"},
+    "backups": [
+      {"name": "rman-sales", "source": "ORA-SALES-PRD", "aws_account": "444455556666",
+       "same_admins_as_prod": false, "immutability": "compliance", "retention_days": 35,
+       "last_restore_test": "2026-11-20", "restore_test_result": "pass",
+       "rto_hours": 4, "measured_restore_hours": 3.0, "rpo_minutes": 15, "measured_data_loss_minutes": 10},
+      {"name": "fileshare-finance", "source": "FS-FIN-01", "aws_account": "444455556666",
+       "same_admins_as_prod": false, "immutability": "compliance", "retention_days": 35,
+       "last_restore_test": "2026-10-01", "restore_test_result": "pass",
+       "rto_hours": 8, "measured_restore_hours": 6.5, "rpo_minutes": 60, "measured_data_loss_minutes": 45}
+    ]
+  },
+
+  "apps": [
+    {"name": "shop-api", "input_validation": "allowlist-schema", "sql": "parameterized",
+     "authz": {"object_level_checks": true, "default_deny": true},
+     "secrets": {"store": "vault", "hardcoded_found": 0},
+     "dependency_scan": {"enabled": true, "gate": "critical", "open_critical": 0},
+     "build": {"signed": true, "verify_at_deploy": true, "provenance": "SLSA build L2 (self-assessed)"},
+     "isolation": {"runs_as_root": false, "read_only_fs": true, "own_namespace": true},
+     "edge": {"waf": "block", "rate_limit": true}},
+    {"name": "reporting-portal", "input_validation": "allowlist-schema", "sql": "concatenated",
+     "authz": {"object_level_checks": true, "default_deny": true},
+     "secrets": {"store": "vault", "hardcoded_found": 0},
+     "dependency_scan": {"enabled": true, "gate": "critical", "open_critical": 0},
+     "build": {"signed": true, "verify_at_deploy": true, "provenance": "SLSA build L2 (self-assessed)"},
+     "isolation": {"runs_as_root": false, "read_only_fs": true, "own_namespace": true},
+     "edge": {"waf": "block", "rate_limit": true}}
+  ],
+
+  "endpoints": {
+    "fleet": 120,
+    "secure_boot_on": 120,
+    "health_attestation_required": true,
+    "patching": {"critical_sla_days": 14, "overdue_critical": 0},
+    "app_control": {"tool": "App Control for Business (WDAC)", "mode": "audit"},
+    "macros": {"block_from_internet": true, "exceptions": 0},
+    "edr": {"onboarded": 120, "tamper_protection": true, "mode": "block"},
+    "asr_rules": {
+      "block_office_child_processes": "block",
+      "block_lsass_credential_stealing": "block",
+      "advanced_ransomware_protection": "block"
+    },
+    "exploit_protection_baseline": true,
+    "host_firewall": {"all_profiles_on": true, "inbound_default": "block"},
+    "usb": {"removable_storage": "block", "exception_devices": 2}
+  },
+
+  "network": {
+    "ingress": {"internet_exposed": [{"name": "waf-front", "ports": [443]}]},
+    "segments": {
+      "user-vlan": "10.10.0.0/16",
+      "app-tier": "10.20.10.0/24",
+      "db-tier": "10.20.30.0/24",
+      "paw-mgmt": "10.99.0.0/24",
+      "guest-quarantine": "10.66.0.0/24"
+    },
+    "allowed_flows": [
+      {"from": "user-vlan", "to": "app-tier", "port": 443},
+      {"from": "app-tier", "to": "db-tier", "port": 1521},
+      {"from": "paw-mgmt", "to": "db-tier", "port": 22},
+      {"from": "paw-mgmt", "to": "app-tier", "port": 22}
+    ],
+    "db_allowed_sources": ["app-tier", "paw-mgmt"],
+    "dns_filtering": {"enabled": true, "categories": ["malware", "phishing", "newly_registered"], "direct_dns_blocked": true},
+    "ids_ips": {"mode": "prevent", "coverage": ["internet-edge", "east-west"]},
+    "egress": {"default": "allow", "note": "user-vlan may reach any internet host on 443"},
+    "transport": {"min_tls": "1.2", "plaintext_listeners": []},
+    "nac": {"wired_8021x": true, "wifi": "wpa3-enterprise", "unknown_device_action": "quarantine"},
+    "flow_logs": {"segments": ["user-vlan", "app-tier", "db-tier", "paw-mgmt", "guest-quarantine"], "to_siem": true}
+  },
+
+  "people": {
+    "phishing_resistant_mfa": {"admins": true, "all_users": true},
+    "least_privilege": {"users_with_local_admin": 0, "overprivileged_service_accounts": 0},
+    "pim": {"max_activation_hours": 8, "mfa_on_activation": true, "approval_for": ["Global Administrator", "Privileged Role Administrator"]},
+    "standing_admin_assignments": ["breakglass-01@corp.example.com", "breakglass-02@corp.example.com"],
+    "breakglass_accounts": ["breakglass-01@corp.example.com", "breakglass-02@corp.example.com"],
+    "admins": [
+      {"person": "asha", "admin_account": "adm-asha@corp.example.com", "daily_account": "asha@corp.example.com", "uses_paw": true},
+      {"person": "ben", "admin_account": "adm-ben@corp.example.com", "daily_account": "ben@corp.example.com", "uses_paw": true}
+    ],
+    "leavers": [
+      {"user": "ravi@corp.example.com", "left": "2026-12-01", "disabled": "2026-12-01", "sessions_revoked": true},
+      {"user": "mei@corp.example.com", "left": "2026-11-14", "disabled": "2026-11-14", "sessions_revoked": true}
+    ],
+    "phishing_program": {"last_campaign": "2026-11-10", "click_rate": 0.09, "report_rate": 0.35, "agreed_with_hr_and_legal": true, "no_public_shaming": true},
+    "facility": {"badge_access": true, "server_room_restricted": true, "visitors_logged": true, "access_review": "2026-09-30"},
+    "separation_of_duties_conflicts": []
+  },
+
+  "control_tests": {
+    "D1": {"date": "2026-11-02", "result": "pass", "how": "access review export compared with HR list"},
+    "D2": {"date": "2026-11-02", "result": "pass", "how": "config scan: encryption at rest on every store"},
+    "D3": {"date": "2026-10-15", "result": "pass", "how": "tried key deletion as key user: denied"},
+    "D4": {"date": "2026-11-20", "result": "fail", "how": "sampled UAT rows: real phone numbers found"},
+    "D5": {"date": "2026-11-25", "result": "pass", "how": "sent test card numbers to an external test mailbox: blocked"},
+    "D6": {"date": "2026-11-20", "result": "pass", "how": "RMAN VALIDATE and audit-trail hash check"},
+    "D7": {"date": "2026-11-20", "result": "pass", "how": "tried to delete a locked backup object: refused"},
+    "D8": {"date": "2026-11-20", "result": "pass", "how": "restore drill to isolated account, timed against RTO"},
+    "A1": {"date": "2026-11-18", "result": "pass", "how": "DAST fuzzing in CI"},
+    "A2": {"date": "2026-11-18", "result": "fail", "how": "SAST rule for string-built SQL: 1 hit in reporting-portal"},
+    "A3": {"date": "2026-11-18", "result": "pass", "how": "BOLA test with a second test user"},
+    "A4": {"date": "2026-11-18", "result": "pass", "how": "secret scan of repo history"},
+    "A5": {"date": "2026-12-10", "result": "pass", "how": "pipeline gate blocked a seeded vulnerable package"},
+    "A6": {"date": "2026-12-10", "result": "pass", "how": "deployed an unsigned test image: rejected"},
+    "A7": {"date": "2026-11-18", "result": "pass", "how": "container escape checklist and runtime policy test"},
+    "A8": {"date": "2026-11-18", "result": "pass", "how": "burst of 500 requests: rate limited"},
+    "E1": {"date": "2026-11-30", "result": "pass", "how": "device health attestation report"},
+    "E2": {"date": "2026-12-08", "result": "pass", "how": "patch compliance report"},
+    "E3": {"date": "2026-11-30", "result": "fail", "how": "ran an unsigned test binary from Downloads: logged, not blocked"},
+    "E4": {"date": "2026-11-30", "result": "pass", "how": "opened a harmless macro document with Mark-of-the-Web"},
+    "E5": {"date": "2026-11-30", "result": "pass", "how": "Atomic Red Team test for encoded PowerShell raised an alert"},
+    "E6": {"date": "2026-11-30", "result": "pass", "how": "Microsoft ASR test samples in a lab VM"},
+    "E7": {"date": "2026-05-02", "result": "pass", "how": "port scan from a peer workstation"},
+    "E8": {"date": "2026-11-30", "result": "pass", "how": "inserted a test USB stick: write blocked"},
+    "N1": {"date": "2026-12-01", "result": "pass", "how": "external port scan of public IPs"},
+    "N2": {"date": "2026-12-01", "result": "pass", "how": "connection test user-vlan to db-tier:1521 refused"},
+    "N3": {"date": "2026-12-01", "result": "pass", "how": "resolved a known test-block domain: sinkholed"},
+    "N4": {"date": "2026-11-28", "result": "fail", "how": "replayed a test C2 pcap: no alert raised"},
+    "N5": {"date": "2026-12-01", "result": "fail", "how": "curl to an unlisted internet host: connected"},
+    "N6": {"date": "2026-12-01", "result": "pass", "how": "TLS scan of internal listeners"},
+    "N7": {"date": "2026-10-20", "result": "pass", "how": "plugged an unmanaged laptop into a wall port: quarantine VLAN"},
+    "N8": {"date": "2026-12-01", "result": "pass", "how": "SIEM search for flow records from each segment"},
+    "P1": {"date": "2026-11-15", "result": "pass", "how": "sign-in with password plus app code: refused for admins"},
+    "P2": {"date": "2026-11-15", "result": "pass", "how": "quarterly access review"},
+    "P3": {"date": "2026-11-15", "result": "pass", "how": "activated a role and checked it expired"},
+    "P4": {"date": "2026-12-02", "result": "pass", "how": "replayed a leaver's refresh token after revocation"},
+    "P5": {"date": "2026-11-15", "result": "pass", "how": "admin sign-in from a normal laptop: blocked by Conditional Access"},
+    "P6": {"date": "2026-11-10", "result": "pass", "how": "campaign results reviewed"},
+    "P7": {"date": "2026-09-30", "result": "pass", "how": "badge log review and tailgating walk-through"},
+    "P8": {"date": "2026-11-15", "result": "pass", "how": "role conflict matrix check"}
+  },
+
+  "dependencies": {
+    "corp-tenant": ["D5", "E1", "E2", "E3", "E4", "E5", "E6", "E7", "E8",
+                    "N2", "N3", "N4", "N5", "N8", "P1", "P2", "P3", "P4", "P5"],
+    "oracle-db": ["D1", "D4", "D6"],
+    "aws-backup-account-444455556666": ["D7", "D8"],
+    "ci-pipeline": ["A4", "A5", "A6"],
+    "facilities": ["P7"]
+  }
+}

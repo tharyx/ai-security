@@ -24,8 +24,9 @@ Every lesson follows the same pattern: **insecure configuration → a Python pol
 | 4 | [Secure AI delivery pipelines (CI/CD)](cicd/) | 24 | A GitHub Actions linter, an AI release gate over an AI-BOM and eval evidence, and a deployment approval check | GHA-001 … 011 (11) + GATE-001 … 010 + ENV/APR (11) |
 | 5 | [AI runtime security](runtime-security/) | 24 | A vulnerable vs secure model-serving gateway (auth, model access, limits, vault, redacted logs, spans), a runtime monitor and an AI vulnerability register | L1–L8 + RT-001 … 007 |
 | 6 | [AI-assisted remediation in the PR loop (Checkov + Kiro)](ai-assisted-remediation/) | 24 | A Checkov-like scanner with SARIF, a plan simulator, a PR simulator, unsafe vs guarded AI fixers, and FixGuard: the gate that only lets real AI fixes merge | AIFIX-001 … 008 (8) |
+| 7 | [AI quality monitoring: hallucination, bias and drift after launch](ai-quality-monitoring/) | 24 | A groundedness scorer and an LLM judge calibrated against human labels (kappa), sliced evals with Wilson intervals and fairness metrics plus a reweighting fix, PSI/KS/embedding drift, a 10% online eval with a hysteresis alert, a refreshed and contamination-checked golden set, and a canary set for silent model updates | AIQ-001 (quality), AIQ-003 (upstream change) |
 
-Week mapping from the [36-week plan](../00-program/36-week-plan.md): week 21 = secure AI SDLC and design-time gates (this page + Terraform); week 22 = model/dataset provenance and artifacts (Terraform artifact storage, the AI-BOM in [CI/CD](cicd/), model files in [Docker](docker/)); week 23 = containers, Kubernetes, secrets, network and workload identity; week 24 = CI/CD, adversarial testing gates, deployment approvals, then [runtime security](runtime-security/): secrets, model access control, gateway limits, telemetry, vulnerability management and incident response (Phase 6 gate). [AI-assisted remediation](ai-assisted-remediation/) extends weeks 21–24: what changes when an AI agent fixes the scanner findings on your pull requests.
+Week mapping from the [36-week plan](../00-program/36-week-plan.md): week 21 = secure AI SDLC and design-time gates (this page + Terraform); week 22 = model/dataset provenance and artifacts (Terraform artifact storage, the AI-BOM in [CI/CD](cicd/), model files in [Docker](docker/)); week 23 = containers, Kubernetes, secrets, network and workload identity; week 24 = CI/CD, adversarial testing gates, deployment approvals, then [runtime security](runtime-security/): secrets, model access control, gateway limits, telemetry, vulnerability management and incident response (Phase 6 gate). [AI-assisted remediation](ai-assisted-remediation/) extends weeks 21–24: what changes when an AI agent fixes the scanner findings on your pull requests. [AI quality monitoring](ai-quality-monitoring/) completes week 24's *Operate* stage: after launch, watch for hallucination, bias and drift, not only for attacks.
 
 Run every lab test in the module:
 
@@ -33,7 +34,7 @@ Run every lab test in the module:
 python -m pytest 06-ai-devsecops
 ```
 
-Expected: `209 passed`.
+Expected: `232 passed`.
 
 ## Module architecture
 
@@ -64,7 +65,7 @@ The enterprise view of the same ideas, used again in the capstone:
 | Model / data | Provenance, license, integrity, evaluation | Model and data inventory (AI-BOM) |
 | Test | SAST, DAST, LLM / RAG / agent abuse tests | Test and eval reports |
 | Release | Artifact integrity, policy approval, rollback plan | Release record, signatures, provenance |
-| Operate | Monitoring, quotas, incident response | Dashboards, runbooks |
+| Operate | Security and quality monitoring (hallucination, bias, drift), quotas, incident response | Dashboards, runbooks, eval-set versions |
 | Retire | Revoke access, delete or retain data, archive evidence | Decommission record |
 
 ### What to track for models and data (the AI-BOM)
@@ -142,7 +143,7 @@ Use the [AI incident playbook template](../00-program/templates/ai-incident-play
 
 ## How the lessons connect
 
-All six labs use the same fictional team, *support-llm*, so the pieces fit together:
+All seven labs use the same fictional team, *support-llm*, so the pieces fit together:
 
 1. **Terraform** builds the private platform: model bucket (CMEK, versioning), private model endpoint, private vector DB, and a CI role trusted through OIDC for *one* repo and environment (TF-AI-042).
 2. **Docker** builds the model-server image that runs there. It only accepts safetensors weights (DF-011, `pickle_scan.py`) and runs non-root on a distroless base.
@@ -150,6 +151,7 @@ All six labs use the same fictional team, *support-llm*, so the pieces fit toget
 4. **CI/CD** ties it together: the release workflow uses the OIDC role from step 1 (GHA-005), scans the model with the Docker lesson's scanner, re-runs the Module 02 prompt-injection suite, and the release gate checks that the eval ran on the exact model digest in the AI-BOM before the signed image is deployed by digest.
 5. **Runtime security** runs in front of the deployed model: a gateway that authenticates each team's key, allows only entitled deployments, enforces token limits, reads the provider key from a vault at call time, and emits redacted spans that a monitor turns into alerts. Advisories for the components in the AI-BOM land in a vulnerability register with SLAs.
 6. **AI-assisted remediation** closes the loop on the pull request: when CI's Checkov findings on the team's Terraform are handed to an AI agent (Kiro, Copilot, Amazon Q), FixGuard, a plan check and CODEOWNERS make sure the agent fixed them rather than suppressing them, deleting resources, widening IAM (TF-AI-040 again) or replacing the live database.
+7. **AI quality monitoring** watches the same deployed assistant for failures that need no attacker: it samples 10% of conversations (redacted, like the runtime spans), grades them with a judge calibrated against humans, slices quality by user group, measures input drift, and runs a canary set against the provider. Its refreshed golden set is the eval evidence the CI/CD release gate checks before the fix ships, and a silent upstream model change becomes a recorded change in the AI-BOM.
 
 The same rule shows up at several layers on purpose: "no static cloud keys" is TF-AI-041, K8S-010 and GHA-005. Defense in depth means a mistake that slips past one checker is caught by the next.
 
@@ -311,7 +313,7 @@ How the roadmap's Phase 6 topics (and the related capstone layers) map to this m
 | Secrets management | [Runtime security §2.2](runtime-security/) (vault, rotation, never in prompts or logs); GHA-005, DF-004, K8S-009/010, TF-AI-041 |
 | API gateway and rate limiting | [Runtime security §2.4](runtime-security/); full LLM gateway architecture in [Module 09](../09-enterprise-architecture/) |
 | Model access control | [Runtime security §2.3](runtime-security/) (deployment entitlements, team quotas) |
-| AI runtime monitoring | [Runtime security §2.5](runtime-security/) (telemetry, spans, RT-001 … 007); [Operate](#operate-telemetry-and-incident-response-week-24) below |
+| AI runtime monitoring | [Runtime security §2.5](runtime-security/) (telemetry, spans, RT-001 … 007); [Operate](#operate-telemetry-and-incident-response-week-24) below; model quality after launch (hallucination, bias, drift, online eval, canary set): [AI quality monitoring](ai-quality-monitoring/) |
 | AI red teaming and adversarial testing | [02 security testing](../02-llm-security/security-testing/) (harness, N runs, CI gate), wired in by [CI/CD](cicd/) stage 5 and GATE-009 |
 | AI vulnerability management | [Runtime security §2.6](runtime-security/) (`vuln_register.py`, SLAs, risk acceptance) |
 | Infrastructure as code | [Terraform](terraform/) |

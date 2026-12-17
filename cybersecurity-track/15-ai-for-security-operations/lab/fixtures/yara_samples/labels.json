@@ -1,0 +1,7 @@
+{
+  "_note": "Ground truth for the YARA-like lab. All files are harmless text.",
+  "sample_A_dropper_marker.txt": "malicious",
+  "sample_B_dropper_variant.txt": "malicious",
+  "benign_readme.txt": "benign",
+  "benign_awareness_note.txt": "benign"
+}

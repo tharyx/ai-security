@@ -229,7 +229,7 @@ Open [`lab/ops_assistant.py`](lab/ops_assistant.py). Follow `SecureOpsAssistant.
 python -m pytest 10-capstone-project -v
 ```
 
-Expected last line: `49 passed` (time differs): 37 acceptance tests plus 12 tests for the optional SOC triage extension ([lesson 05](05-ai-soc-monitoring-extension.md)). Test names start with the acceptance-test id (`test_AT04_...`), so you can run one requirement's tests:
+Expected last line: `66 passed` (time differs): 37 acceptance tests, 12 tests for the optional SOC triage extension ([lesson 05](05-ai-soc-monitoring-extension.md)) and 17 tests for the enterprise audit toolkit ([lesson 06](06-enterprise-ai-security-audit-and-viva.md)). Test names start with the acceptance-test id (`test_AT04_...`), so you can run one requirement's tests:
 
 ```powershell
 python -m pytest 10-capstone-project -k "AT04 or AT05" -vv

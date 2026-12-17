@@ -1,0 +1,5 @@
+{
+  "_note": "TRAINING FIXTURE. Component inventory of the fictional portal.example.com (from the client's SBOM).",
+  "host": "portal.example.com",
+  "components": {"nginx": "1.24.0", "examplecms": "4.2.1", "gunicorn": "20.0.4"}
+}

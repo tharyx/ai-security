@@ -1,0 +1,35 @@
+{
+  "_note": "TRAINING FIXTURE. Fake certificate-transparency, DNS and HTTP probe results. No real hosts.",
+  "run_id": "run-2026-12-01",
+  "ct_log": [
+    "www.example.com", "WWW.Example.com.", "portal.example.com", "api.example.com",
+    "staging-api.example.com", "admin-old.example.com", "legacy.example.com", "mail.example.com",
+    "examp1e.example", "login.example.com.attacker.example", "shop.example.org"
+  ],
+  "dns_wordlist_hits": ["dev.example.com", "mail.example.com"],
+  "ai_suggestions": [
+    "vpn.example.com", "examp1e.example", "partner-portal.example.org",
+    "payments.example.com", "admin-old.example.com"
+  ],
+  "dns": {
+    "example.com": {"a": "203.0.113.10"},
+    "www.example.com": {"a": "203.0.113.10"},
+    "portal.example.com": {"a": "203.0.113.12"},
+    "api.example.com": {"a": "203.0.113.11"},
+    "staging-api.example.com": {"a": "203.0.113.40"},
+    "admin-old.example.com": {"a": "198.51.100.23"},
+    "legacy.example.com": {"cname": "legacy-app.cloudhost.example", "cname_target_exists": false},
+    "mail.example.com": {"a": "203.0.113.25"},
+    "dev.example.com": {"a": "10.20.0.15"},
+    "payments.example.com": {"a": "198.51.100.80"}
+  },
+  "last_seen_days": {"legacy.example.com": 420, "admin-old.example.com": 30},
+  "http": {
+    "www.example.com": {"status": 200, "title": "ExampleCorp", "server": "nginx/1.24.0", "auth": "none", "notes": []},
+    "portal.example.com": {"status": 200, "title": "Customer Portal - Sign in", "server": "nginx/1.24.0", "auth": "login_form", "notes": []},
+    "api.example.com": {"status": 401, "title": "", "server": "nginx/1.24.0", "auth": "token", "notes": ["json"]},
+    "staging-api.example.com": {"status": 200, "title": "Swagger UI", "server": "gunicorn/20.0.4", "auth": "none", "notes": ["json", "openapi_exposed"]},
+    "admin-old.example.com": {"status": 200, "title": "Admin Console v2.1 - Sign in", "server": "Apache/2.4.29", "auth": "login_form", "notes": []},
+    "mail.example.com": {"status": 200, "title": "Webmail", "server": "", "auth": "login_form", "notes": []}
+  }
+}

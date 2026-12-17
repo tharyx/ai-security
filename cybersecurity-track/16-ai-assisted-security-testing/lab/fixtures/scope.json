@@ -1,0 +1,9 @@
+{
+  "_note": "TRAINING FIXTURE. ExampleCorp is fictional. Only test systems you own or have written permission to test.",
+  "program": "ExampleCorp customer portal - authorised test (TRAINING)",
+  "authorisation_ref": "ROE-2026-016 (fictional)",
+  "in_scope_domains": ["example.com"],
+  "excluded_hosts": ["payments.example.com"],
+  "excluded_reason": {"payments.example.com": "run by a third-party payment processor; not ours to test"},
+  "rate_limit": {"requests_per_second": 2, "max_probes_per_host": 2, "max_probes_per_run": 30}
+}

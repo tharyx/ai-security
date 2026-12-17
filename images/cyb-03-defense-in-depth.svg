@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="880" viewBox="0 0 1200 880" font-family="Segoe UI, Helvetica, Arial, sans-serif">
+<title>Defense in depth: five layers, forty controls, five defense checks</title>
+<rect width="1200" height="880" fill="#ffffff"/>
+<text x="40" y="50" font-size="28" font-weight="700" fill="#0f172a">Defense in depth: 5 layers, 40 controls, 5 defense checks</text>
+<text x="40" y="80" font-size="16" fill="#475569">The attacker starts outside and must get through every ring to reach the data. Each ring must work even if the one outside it fails.</text>
+<rect x="40" y="104" width="1120" height="660" rx="16" fill="#f5f3ff" stroke="#7c3aed" stroke-width="2.5"/>
+<text x="60" y="130" font-size="16" font-weight="700" fill="#5b21b6">5  People and access: verify identities, restrict access</text>
+<text x="1140" y="130" font-size="14" font-style="italic" font-weight="600" fill="#5b21b6" text-anchor="end">Check: can unauthorized access be prevented?</text>
+<text x="60" y="154" font-size="13.5" fill="#334155">FIDO2 authentication · least privilege · time-limited admin (JIT/PIM) · account revocation</text>
+<text x="60" y="173" font-size="13.5" fill="#334155">separate admin accounts + PAWs · phishing exercises · facility access · separation of duties</text>
+<rect x="64" y="200" width="1072" height="546" rx="16" fill="#eff6ff" stroke="#2563eb" stroke-width="2.5"/>
+<text x="84" y="226" font-size="16" font-weight="700" fill="#1e40af">4  Network security: restrict connectivity, contain lateral movement</text>
+<text x="1116" y="226" font-size="14" font-style="italic" font-weight="600" fill="#1e40af" text-anchor="end">Check: can malicious traffic and movement be limited?</text>
+<text x="84" y="250" font-size="13.5" fill="#334155">ingress filtering · microsegmentation · DNS filtering · network IDS/IPS</text>
+<text x="84" y="269" font-size="13.5" fill="#334155">egress filtering · encrypted transport · network access control (802.1X) · flow monitoring</text>
+<rect x="88" y="296" width="1024" height="432" rx="16" fill="#f0fdf4" stroke="#16a34a" stroke-width="2.5"/>
+<text x="108" y="322" font-size="16" font-weight="700" fill="#166534">3  Endpoint security: harden devices, restrict execution</text>
+<text x="1092" y="322" font-size="14" font-style="italic" font-weight="600" fill="#166534" text-anchor="end">Check: can malicious execution be restricted?</text>
+<text x="108" y="346" font-size="13.5" fill="#334155">Secure Boot · OS patching · application allowlisting · macro restrictions</text>
+<text x="108" y="365" font-size="13.5" fill="#334155">EDR · exploit protection and ASR rules · host firewall · USB device control</text>
+<rect x="112" y="392" width="976" height="318" rx="16" fill="#fffbeb" stroke="#d97706" stroke-width="2.5"/>
+<text x="132" y="418" font-size="16" font-weight="700" fill="#92400e">2  Application security: prevent exploitation, isolate workloads</text>
+<text x="1068" y="418" font-size="14" font-style="italic" font-weight="600" fill="#92400e" text-anchor="end">Check: can software resist exploitation?</text>
+<text x="132" y="442" font-size="13.5" fill="#334155">input validation · parameterized queries · API authorization · secrets management</text>
+<text x="132" y="461" font-size="13.5" fill="#334155">dependency scanning · verified (signed) builds · workload isolation · WAF and rate limits *</text>
+<rect x="136" y="488" width="928" height="204" rx="16" fill="#fef2f2" stroke="#dc2626" stroke-width="2.5"/>
+<text x="156" y="514" font-size="16" font-weight="700" fill="#991b1b">1  Data security: confidentiality, integrity, availability</text>
+<text x="1044" y="514" font-size="14" font-style="italic" font-weight="600" fill="#991b1b" text-anchor="end">Check: can data remain secure and recoverable?</text>
+<text x="156" y="538" font-size="13.5" fill="#334155">data access permissions · storage encryption · key management · data masking</text>
+<text x="156" y="557" font-size="13.5" fill="#334155">data loss prevention · integrity verification · immutable backups · recovery validation</text>
+<rect x="196" y="588" width="808" height="62" rx="10" fill="#ffffff" stroke="#dc2626" stroke-width="1.5" stroke-dasharray="6 4"/>
+<text x="600" y="614" font-size="15" font-weight="700" fill="#0f172a" text-anchor="middle">The crown jewels: customer table, finance share, backups</text>
+<text x="600" y="636" font-size="13" fill="#475569" text-anchor="middle">DBA view: data = database · app = app server, listener · endpoint = OS · network = firewall · people = accounts, roles</text>
+<rect x="40" y="784" width="1120" height="76" rx="12" fill="#f8fafc" stroke="#0f172a" stroke-width="2"/>
+<text x="600" y="812" font-size="16" font-weight="700" fill="#0f172a" text-anchor="middle">All layers need governance · monitoring · response · control testing</text>
+<text x="600" y="836" font-size="13.5" fill="#475569" text-anchor="middle">Prove each control works: config check, attack simulation, restore drill, tabletop. Configured but untested = partial.</text>
+<text x="600" y="854" font-size="12" fill="#64748b" text-anchor="middle">* WAF and rate limits is added by this lesson to make 8 controls per layer (the source infographic shows 7 for applications).</text>
+</svg>

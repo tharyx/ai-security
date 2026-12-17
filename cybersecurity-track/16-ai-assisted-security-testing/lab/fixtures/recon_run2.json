@@ -1,0 +1,33 @@
+{
+  "_note": "TRAINING FIXTURE. Second run one week later: one new CI server, one new beta site, staging API now needs auth, legacy record removed.",
+  "run_id": "run-2026-12-08",
+  "ct_log": [
+    "www.example.com", "portal.example.com", "api.example.com", "staging-api.example.com",
+    "admin-old.example.com", "mail.example.com", "ci.example.com", "beta.example.com", "examp1e.example"
+  ],
+  "dns_wordlist_hits": ["dev.example.com"],
+  "ai_suggestions": ["ci.example.com", "jenkins.example.org"],
+  "dns": {
+    "example.com": {"a": "203.0.113.10"},
+    "www.example.com": {"a": "203.0.113.10"},
+    "portal.example.com": {"a": "203.0.113.12"},
+    "api.example.com": {"a": "203.0.113.11"},
+    "staging-api.example.com": {"a": "203.0.113.40"},
+    "admin-old.example.com": {"a": "198.51.100.23"},
+    "mail.example.com": {"a": "203.0.113.25"},
+    "dev.example.com": {"a": "10.20.0.15"},
+    "ci.example.com": {"a": "203.0.113.77"},
+    "beta.example.com": {"a": "203.0.113.78"}
+  },
+  "last_seen_days": {"admin-old.example.com": 37},
+  "http": {
+    "www.example.com": {"status": 200, "title": "ExampleCorp", "server": "nginx/1.24.0", "auth": "none", "notes": []},
+    "portal.example.com": {"status": 200, "title": "Customer Portal - Sign in", "server": "nginx/1.24.0", "auth": "login_form", "notes": []},
+    "api.example.com": {"status": 401, "title": "", "server": "nginx/1.24.0", "auth": "token", "notes": ["json"]},
+    "staging-api.example.com": {"status": 401, "title": "", "server": "gunicorn/20.0.4", "auth": "token", "notes": ["json"]},
+    "admin-old.example.com": {"status": 200, "title": "Admin Console v2.1 - Sign in", "server": "Apache/2.4.29", "auth": "login_form", "notes": []},
+    "mail.example.com": {"status": 200, "title": "Webmail", "server": "", "auth": "login_form", "notes": []},
+    "ci.example.com": {"status": 200, "title": "Dashboard [CI Server]", "server": "Jetty(10.0.13)", "auth": "none", "notes": ["ci_cd"]},
+    "beta.example.com": {"status": 200, "title": "ExampleCorp beta", "server": "nginx/1.24.0", "auth": "none", "notes": []}
+  }
+}

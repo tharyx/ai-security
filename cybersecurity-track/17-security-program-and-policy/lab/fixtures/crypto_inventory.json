@@ -1,0 +1,18 @@
+{
+  "_note": "FAKE cryptographic inventory for the module 17 lab. Hosts use .example names; nothing here is a real system.",
+  "years_to_crqc_assumption": 10,
+  "items": [
+    {"id": "C01", "system": "customer web TLS (www.bank.example)", "use": "key_exchange", "algorithm": "ECDHE-P256", "shelf_life_years": 10, "exposure": "internet", "effort": 2, "vendor_pqc_ready": true, "agile": true, "owner": "Web Platform"},
+    {"id": "C02", "system": "site-to-site VPN to DR site (IKEv2)", "use": "key_exchange", "algorithm": "DH-MODP-2048", "shelf_life_years": 10, "exposure": "internet", "effort": 4, "vendor_pqc_ready": false, "agile": true, "owner": "Network"},
+    {"id": "C03", "system": "mobile app and firmware code signing", "use": "signature", "algorithm": "RSA-3072", "shelf_life_years": 15, "exposure": "internet", "effort": 4, "vendor_pqc_ready": false, "agile": true, "owner": "Release Engineering"},
+    {"id": "C04", "system": "Oracle TDE tablespace encryption (DB-ORA-02)", "use": "symmetric", "algorithm": "AES-256", "shelf_life_years": 10, "exposure": "internal", "effort": 1, "vendor_pqc_ready": true, "agile": true, "owner": "DBA team"},
+    {"id": "C05", "system": "backup key wrapping (data keys wrapped by KMS)", "use": "key_wrap", "algorithm": "RSA-OAEP-2048", "shelf_life_years": 10, "exposure": "third_party", "effort": 3, "vendor_pqc_ready": false, "agile": true, "owner": "Backup team"},
+    {"id": "C06", "system": "API access tokens (JWT RS256, 15-minute life)", "use": "signature", "algorithm": "RSA-2048", "shelf_life_years": 0.01, "exposure": "internet", "effort": 2, "vendor_pqc_ready": true, "agile": true, "owner": "Identity"},
+    {"id": "C07", "system": "internal LDAPS to directory", "use": "key_exchange", "algorithm": "RSA-2048", "shelf_life_years": 5, "exposure": "internal", "effort": 2, "vendor_pqc_ready": true, "agile": true, "owner": "Identity"},
+    {"id": "C08", "system": "e-signed loan agreements (PDF signatures)", "use": "signature", "algorithm": "RSA-2048", "shelf_life_years": 20, "exposure": "internet", "effort": 3, "vendor_pqc_ready": false, "agile": true, "owner": "Lending Ops"},
+    {"id": "C09", "system": "admin SSH to Linux hosts", "use": "key_exchange", "algorithm": "X25519", "shelf_life_years": 1, "exposure": "internal", "effort": 1, "vendor_pqc_ready": true, "agile": true, "owner": "Linux Ops"},
+    {"id": "C10", "system": "CDN edge TLS (cdn.bank.example)", "use": "key_exchange", "algorithm": "X25519MLKEM768", "shelf_life_years": 10, "exposure": "internet", "effort": 1, "vendor_pqc_ready": true, "agile": true, "owner": "Web Platform"},
+    {"id": "C11", "system": "legacy payments file transfer (hard-coded crypto)", "use": "key_exchange", "algorithm": "RSA-1024", "shelf_life_years": 7, "exposure": "third_party", "effort": 5, "vendor_pqc_ready": false, "agile": false, "owner": "Payments"},
+    {"id": "C12", "system": "log archive integrity hashes", "use": "hash", "algorithm": "SHA-256", "shelf_life_years": 7, "exposure": "internal", "effort": 1, "vendor_pqc_ready": true, "agile": true, "owner": "SOC"}
+  ]
+}

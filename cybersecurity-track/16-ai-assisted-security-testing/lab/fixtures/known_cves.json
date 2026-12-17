@@ -1,0 +1,8 @@
+{
+  "_note": "TRAINING FIXTURE standing in for an NVD / vendor-advisory lookup. Every CVE ID uses the year 2099 on purpose: they are fake.",
+  "cves": {
+    "CVE-2099-0007": {"product": "nginx", "affected_below": "1.20.0", "summary": "fake: header parsing flaw in old versions"},
+    "CVE-2099-0142": {"product": "examplecms", "affected_below": "4.0.0", "summary": "fake: template injection in old versions"},
+    "CVE-2099-0311": {"product": "gunicorn", "affected_below": "21.0.0", "summary": "fake: request smuggling in old versions"}
+  }
+}

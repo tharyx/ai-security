@@ -1,0 +1,5 @@
+HARMLESS TRAINING FILE - NOT MALWARE.
+This text file stands in for a malicious invoice dropper in the module 15 lab.
+It contains a marker string that the lab YARA-like rule looks for:
+LAB-MARKER-INVOICE-DROPPER
+Nothing in this file can run.

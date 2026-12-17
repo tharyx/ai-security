@@ -1,0 +1,10 @@
+{
+  "_note": "MOCKED reputation results shaped loosely like a multi-engine lookup (VirusTotal-style). Invented numbers for invented indicators. No network call is made in the lab.",
+  "results": {
+    "203.0.113.45": {"malicious": 9, "suspicious": 2, "harmless": 60, "first_seen": "2026-11-02"},
+    "198.51.100.23": {"malicious": 1, "suspicious": 0, "harmless": 70, "first_seen": "2025-03-14"},
+    "login-kyc-verify.example": {"malicious": 12, "suspicious": 3, "harmless": 55, "first_seen": "2026-11-10"},
+    "cdn.files-share.example": {"malicious": 0, "suspicious": 1, "harmless": 68, "first_seen": "2024-06-01"},
+    "7e267cc60c8f3eed31ee236679edcf1a62126b7a035d26d2ca671ff3a99ec0c9": {"malicious": 31, "suspicious": 0, "harmless": 0, "first_seen": "2026-11-11"}
+  }
+}

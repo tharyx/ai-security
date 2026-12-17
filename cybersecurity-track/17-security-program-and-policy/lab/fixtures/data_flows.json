@@ -1,0 +1,20 @@
+{
+  "_note": "FAKE data-flow inventory for the module 17 lab. All names and destinations are fictional.",
+  "flows": [
+    {"id": "F01", "dataset": "press-release-q3", "classification": "Public", "action": "transmit", "destination": "website", "external": true, "encrypted": false},
+    {"id": "F02", "dataset": "customer-list-2026", "classification": "Confidential", "action": "transmit", "destination": "personal_email", "external": true, "encrypted": true, "who": "sales.rep@example.com -> rep.home@mail.example"},
+    {"id": "F03", "dataset": "vendor-contract-draft", "classification": "Confidential", "action": "transmit", "destination": "partner_email", "external": true, "encrypted": false},
+    {"id": "F04", "dataset": "card-dispute-notes", "classification": "Restricted", "action": "ai_prompt", "destination": "public_ai", "who": "free chatbot at chat.ai.example"},
+    {"id": "F05", "dataset": "architecture-wiki", "classification": "Internal", "action": "ai_prompt", "destination": "enterprise_ai"},
+    {"id": "F06", "dataset": "kyc-scans", "classification": "Restricted", "action": "ai_prompt", "destination": "enterprise_ai"},
+    {"id": "F07", "dataset": "finance-laptop-ssd", "classification": "Confidential", "action": "dispose", "method": "delete"},
+    {"id": "F08", "dataset": "backup-tapes-2019", "classification": "Restricted", "action": "dispose", "method": "destroy", "certificate": true},
+    {"id": "F09", "dataset": "core-db-export", "classification": "Restricted", "action": "store", "destination": "cloud_storage", "encrypted": false, "where": "s3://exports-example/2026/"},
+    {"id": "F10", "dataset": "salary-revision", "classification": "Restricted", "action": "print", "printer": "shared"},
+    {"id": "F11", "dataset": "support-tickets-dump", "classification": "", "action": "ai_prompt", "destination": "public_ai"},
+    {"id": "F12", "dataset": "hr-laptop-ssd", "classification": "Confidential", "action": "dispose", "method": "crypto_erase"},
+    {"id": "F13", "dataset": "dba-old-san-disks", "classification": "Restricted", "action": "dispose", "method": "purge", "certificate": false},
+    {"id": "F14", "dataset": "project-plan", "classification": "Internal", "action": "transmit", "destination": "partner_email", "external": true, "encrypted": true},
+    {"id": "F15", "dataset": "board-pack-draft", "classification": "Confidential", "action": "print", "printer": "secure"}
+  ]
+}

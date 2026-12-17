@@ -1,0 +1,4 @@
+Security awareness note for staff (benign document).
+This week attackers used the lookalike domain invoice-update[.]example in phishing emails.
+Do not click links from it. Report suspicious emails with the Report button.
+See http://intranet.corp.example/security for more.

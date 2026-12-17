@@ -22,6 +22,10 @@ Platform activity (TryHackMe rooms, HTB modules, Sherlocks, blog posts) is track
 | 12 Soft skills | [ ] | n/a | n/a | n/a | [ ] | [ ] |
 | 13 Profile & portfolio | [ ] | n/a | n/a | [ ] | n/a | [ ] |
 | 14 Defending against AI-driven attacks | [ ] | [ ] | [ ] | [ ] | [ ] | [ ] |
+| 15 AI for security operations | [ ] | [ ] | [ ] | [ ] | [ ] | [ ] |
+| 16 AI-assisted security testing | [ ] | [ ] | [ ] | [ ] | [ ] | [ ] |
+| 17 Security program & policy | [ ] | [ ] | [ ] | [ ] | [ ] | [ ] |
+| 18 Incident forensics & regulatory compliance | [ ] | [ ] | [ ] | [ ] | [ ] | [ ] |
 
 ## Certifications
 

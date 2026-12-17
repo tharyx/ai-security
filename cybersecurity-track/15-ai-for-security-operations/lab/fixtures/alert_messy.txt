@@ -1,0 +1,16 @@
+=== FAKE SIEM ALERT EXPORT (TRAINING DATA, every value is invented) ===
+Alert ID: SOC-2026-11-4471   Rule: Suspicious download by Office child process   Host: WS-FIN-07 (10.20.30.40)
+User: CORP\priya.n   Logon from 192.168.1.15 via dc01.corp.example
+14:02:11 winword.exe -> powershell.exe -nop -w hidden -enc SQBFAFgA... (truncated)
+14:02:13 powershell.exe connected to hxxp://203.0.113.45:8080/stage2.txt
+14:02:14 DNS query: cdn.files-share[.]example -> 203.0.113.45
+14:02:20 File written: C:\Users\priya.n\AppData\Local\Temp\invoice_0925.pdf.exe
+         MD5 784613b0661892044422e50b9db7f80b  SHA256 7e267cc60c8f3eed31ee236679edcf1a62126b7a035d26d2ca671ff3a99ec0c9
+14:03:02 Outbound TLS to 198.51.100.23:443 (SNI: login-kyc-verify[.]example)
+14:03:02 Outbound TLS to 198.51.100.23:443 (SNI: LOGIN-KYC-VERIFY[.]EXAMPLE)   <-- duplicate, different case
+14:03:40 Proxy log: GET hxxps://login-kyc-verify[.]example/session?id=7781 (category: uncategorised)
+Analyst note (copied from ticket): user says she opened "invoice.pdf" from billing[@]invoice-update[.]example
+Old note: sensor version 10.0.19045.1 ; health probe to 127.0.0.1 ok ; bogus value 300.12.1.9 in a corrupted field
+Ref: our own vulnerability scanner 192.0.2.10 probed the host in the same minute (allowlisted)
+SHA1 of dropped file f63fa70355f9c74428fedbfd970e05578f704fe8
+Attachment scanner: zero-byte placeholder, MD5 d41d8cd98f00b204e9800998ecf8427e

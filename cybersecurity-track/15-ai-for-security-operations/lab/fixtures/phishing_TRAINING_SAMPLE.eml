@@ -1,0 +1,21 @@
+X-Lab-Label: TRAINING SAMPLE - NON-DEPLOYABLE - all addresses, links and hashes are fake and defanged
+From: "HR Payroll Team" <hr-payroll[@]kyc-verify-notice[.]example>
+Reply-To: payroll-desk[@]kyc-verify-notice[.]example
+To: priya.n@corp.example
+Subject: [TRAINING SAMPLE] Action required: re-verify salary account (KYC) today
+Authentication-Results: mx.corp.example; spf=fail smtp.mailfrom=kyc-verify-notice.example; dkim=none; dmarc=fail
+
+Dear colleague,
+
+As part of the RBI-mandated KYC refresh, your salary account must be re-verified before 6 PM today
+or payroll will be paused. Please sign in here:
+
+    hxxps://login-kyc-verify[.]example/hr/verify?emp=7781
+
+If the link does not open, download the form from hxxp://cdn.files-share[.]example/forms/kyc_form.zip
+(attachment hash for your IT team: 52dd3ce1dd09dab3658d985713f4d11fed071cbe8d1483103497d9a1ede32f77)
+
+Regards,
+HR Payroll Team
+
+[TRAINING SAMPLE - this email exists only to practise IOC extraction. Do not reuse.]

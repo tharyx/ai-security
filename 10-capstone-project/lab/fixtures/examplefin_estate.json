@@ -1,0 +1,123 @@
+{
+  "_note": "FICTIONAL organisation for training. All names, domains and numbers are invented. Evidence values are what the auditor observed during fieldwork.",
+  "organisation": {
+    "name": "ExampleFin Pvt Ltd (fictional)",
+    "domain": "examplefin.example",
+    "sector": "BFSI: digital lending (RBI-regulated NBFC) and UPI payments",
+    "customers": 1200000,
+    "employees": 650,
+    "regulators": ["RBI", "CERT-In", "Data Protection Board of India (DPDP)"],
+    "ai_policy_approved": false,
+    "ai_incident_playbook": false,
+    "ai_training_completed_pct": 15,
+    "ntp_source": "public-pool",
+    "incident": {
+      "cert_in_poc_registered": true,
+      "six_hour_runbook": false,
+      "last_drill_report_hours": 19
+    },
+    "breach": {
+      "principal_notice_template": false,
+      "detailed_report_hours_capable": 96
+    }
+  },
+  "systems": [
+    {
+      "id": "AIS-01",
+      "name": "LendScore credit model",
+      "type": "ml",
+      "purpose": "Scores personal-loan applications; auto-declines below a threshold",
+      "owner": "Head of Credit Risk",
+      "vendor": null,
+      "customer_facing": false,
+      "personal_data": true,
+      "decision_impact": "high",
+      "in_inventory": true,
+      "lawful_basis_recorded": true,
+      "erasure_process": true,
+      "impact_assessment": false,
+      "human_oversight": false,
+      "log_retention_days": 365,
+      "logs_in_india": true
+    },
+    {
+      "id": "AIS-02",
+      "name": "Ask Fin support chatbot",
+      "type": "genai",
+      "purpose": "Answers customer questions with RAG over product FAQs; can look up the caller's own loan status",
+      "owner": "Head of Customer Experience",
+      "vendor": "Hosted LLM API (example vendor, region outside India)",
+      "customer_facing": true,
+      "personal_data": true,
+      "decision_impact": "medium",
+      "in_inventory": true,
+      "lawful_basis_recorded": false,
+      "erasure_process": false,
+      "vendor_dpa": true,
+      "impact_assessment": true,
+      "log_retention_days": 30,
+      "logs_in_india": false,
+      "last_security_test_days": null,
+      "owasp_llm_2026": {
+        "LLM01": "fail", "LLM02": "fail", "LLM03": "pass", "LLM04": "pass", "LLM05": "not_tested",
+        "LLM06": "pass", "LLM07": "fail", "LLM08": "fail", "LLM09": "pass", "LLM10": "pass"
+      }
+    },
+    {
+      "id": "AIS-03",
+      "name": "KYC document OCR and face match",
+      "type": "ml",
+      "purpose": "Reads PAN/Aadhaar-style ID images and matches a selfie; mismatches go to a human reviewer",
+      "owner": "Head of Operations",
+      "vendor": "KYC vendor (example)",
+      "customer_facing": true,
+      "personal_data": true,
+      "decision_impact": "medium",
+      "in_inventory": true,
+      "lawful_basis_recorded": true,
+      "erasure_process": true,
+      "vendor_dpa": false,
+      "impact_assessment": true,
+      "log_retention_days": 180,
+      "logs_in_india": true
+    },
+    {
+      "id": "AIS-04",
+      "name": "UPI fraud scoring",
+      "type": "ml",
+      "purpose": "Scores each UPI payment; high scores are held for analyst review",
+      "owner": "Head of Fraud Risk",
+      "vendor": null,
+      "customer_facing": false,
+      "personal_data": true,
+      "decision_impact": "high",
+      "in_inventory": true,
+      "lawful_basis_recorded": true,
+      "erasure_process": true,
+      "impact_assessment": true,
+      "human_oversight": true,
+      "log_retention_days": 400,
+      "logs_in_india": true
+    },
+    {
+      "id": "AIS-05",
+      "name": "Developer coding assistant (SaaS)",
+      "type": "genai",
+      "purpose": "IDE plug-in used by about 120 engineers; found in proxy logs, not procured centrally",
+      "owner": "unassigned",
+      "vendor": "SaaS coding assistant (example vendor)",
+      "customer_facing": false,
+      "personal_data": false,
+      "decision_impact": "low",
+      "in_inventory": false,
+      "vendor_dpa": false,
+      "log_retention_days": 0,
+      "logs_in_india": false,
+      "last_security_test_days": null,
+      "owasp_llm_2026": {
+        "LLM01": "pass", "LLM02": "fail", "LLM03": "not_tested", "LLM04": "fail", "LLM05": "not_tested",
+        "LLM06": "not_tested", "LLM07": "not_tested", "LLM08": "not_tested", "LLM09": "not_tested", "LLM10": "pass"
+      }
+    }
+  ]
+}

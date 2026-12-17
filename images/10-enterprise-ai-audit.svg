@@ -1,0 +1,66 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="660" viewBox="0 0 1200 660" font-family="Segoe UI, Helvetica, Arial, sans-serif">
+  <title>Enterprise AI security audit: scope to viva</title>
+  <defs><marker id="a" markerWidth="10" markerHeight="10" refX="9" refY="5" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#334155"/></marker></defs>
+  <rect width="1200" height="660" fill="#ffffff"/>
+  <text x="40" y="48" font-size="26" font-weight="700" fill="#0f172a">Enterprise AI security audit: scope to viva</text>
+  <text x="40" y="76" font-size="15" fill="#475569">Eight steps, one evidence trail. Every finding carries a control id, evidence, severity and business impact.</text>
+  <rect x="40" y="110" width="250" height="150" rx="12" fill="#eff6ff" stroke="#2563eb" stroke-width="2"/>
+  <text x="165.0" y="148" font-size="18" font-weight="700" fill="#1e3a8a" text-anchor="middle">1. Scope</text>
+  <text x="165.0" y="180" font-size="14" fill="#1e3a8a" text-anchor="middle">one page, approved</text>
+  <text x="165.0" y="204" font-size="14" fill="#1e3a8a" text-anchor="middle">systems in / out</text>
+  <text x="165.0" y="228" font-size="14" fill="#1e3a8a" text-anchor="middle">permission in writing</text>
+  <path d="M290 185.0 L321 185.0" fill="none" stroke="#334155" stroke-width="2" marker-end="url(#a)"/>
+  <rect x="323" y="110" width="250" height="150" rx="12" fill="#eff6ff" stroke="#2563eb" stroke-width="2"/>
+  <text x="448.0" y="148" font-size="18" font-weight="700" fill="#1e3a8a" text-anchor="middle">2. AI inventory</text>
+  <text x="448.0" y="180" font-size="14" fill="#1e3a8a" text-anchor="middle">owner, data, vendor</text>
+  <text x="448.0" y="204" font-size="14" fill="#1e3a8a" text-anchor="middle">decision impact</text>
+  <text x="448.0" y="228" font-size="14" fill="#1e3a8a" text-anchor="middle">find shadow AI</text>
+  <path d="M573 185.0 L604 185.0" fill="none" stroke="#334155" stroke-width="2" marker-end="url(#a)"/>
+  <rect x="606" y="110" width="250" height="150" rx="12" fill="#eff6ff" stroke="#2563eb" stroke-width="2"/>
+  <text x="731.0" y="148" font-size="18" font-weight="700" fill="#1e3a8a" text-anchor="middle">3. Threat model</text>
+  <text x="731.0" y="180" font-size="14" fill="#1e3a8a" text-anchor="middle">data flows, trust zones</text>
+  <text x="731.0" y="204" font-size="14" fill="#1e3a8a" text-anchor="middle">STRIDE + OWASP + ATLAS</text>
+  <text x="731.0" y="228" font-size="14" fill="#1e3a8a" text-anchor="middle">top abuse cases</text>
+  <path d="M856 185.0 L887 185.0" fill="none" stroke="#334155" stroke-width="2" marker-end="url(#a)"/>
+  <rect x="889" y="110" width="250" height="150" rx="12" fill="#eff6ff" stroke="#2563eb" stroke-width="2"/>
+  <text x="1014.0" y="148" font-size="18" font-weight="700" fill="#1e3a8a" text-anchor="middle">4. Test GenAI</text>
+  <text x="1014.0" y="180" font-size="14" fill="#1e3a8a" text-anchor="middle">OWASP LLM Top 10 2026</text>
+  <text x="1014.0" y="204" font-size="14" fill="#1e3a8a" text-anchor="middle">own toy copies or</text>
+  <text x="1014.0" y="228" font-size="14" fill="#1e3a8a" text-anchor="middle">written permission</text>
+  <rect x="40" y="300" width="250" height="150" rx="12" fill="#eff6ff" stroke="#2563eb" stroke-width="2"/>
+  <text x="165.0" y="338" font-size="18" font-weight="700" fill="#1e3a8a" text-anchor="middle">5. Compliance</text>
+  <text x="165.0" y="370" font-size="14" fill="#1e3a8a" text-anchor="middle">DPDP Act + Rules</text>
+  <text x="165.0" y="394" font-size="14" fill="#1e3a8a" text-anchor="middle">CERT-In 6 h / 180 days</text>
+  <text x="165.0" y="418" font-size="14" fill="#1e3a8a" text-anchor="middle">NIST AI RMF + sector</text>
+  <path d="M290 375.0 L321 375.0" fill="none" stroke="#334155" stroke-width="2" marker-end="url(#a)"/>
+  <rect x="323" y="300" width="250" height="150" rx="12" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
+  <text x="448.0" y="338" font-size="18" font-weight="700" fill="#7f1d1d" text-anchor="middle">6. Risk register</text>
+  <text x="448.0" y="370" font-size="14" fill="#7f1d1d" text-anchor="middle">likelihood x impact</text>
+  <text x="448.0" y="394" font-size="14" fill="#7f1d1d" text-anchor="middle">severity + business</text>
+  <text x="448.0" y="418" font-size="14" fill="#7f1d1d" text-anchor="middle">impact in INR / customers</text>
+  <path d="M573 375.0 L604 375.0" fill="none" stroke="#334155" stroke-width="2" marker-end="url(#a)"/>
+  <rect x="606" y="300" width="250" height="150" rx="12" fill="#f0fdf4" stroke="#16a34a" stroke-width="2"/>
+  <text x="731.0" y="338" font-size="18" font-weight="700" fill="#14532d" text-anchor="middle">7. Roadmap</text>
+  <text x="731.0" y="370" font-size="14" fill="#14532d" text-anchor="middle">30 d quick wins</text>
+  <text x="731.0" y="394" font-size="14" fill="#14532d" text-anchor="middle">90 d core fixes</text>
+  <text x="731.0" y="418" font-size="14" fill="#14532d" text-anchor="middle">180 d strategic</text>
+  <path d="M856 375.0 L887 375.0" fill="none" stroke="#334155" stroke-width="2" marker-end="url(#a)"/>
+  <rect x="889" y="300" width="250" height="150" rx="12" fill="#faf5ff" stroke="#7c3aed" stroke-width="2"/>
+  <text x="1014.0" y="338" font-size="18" font-weight="700" fill="#4c1d95" text-anchor="middle">8. CISO panel</text>
+  <text x="1014.0" y="370" font-size="14" fill="#4c1d95" text-anchor="middle">15 min deck</text>
+  <text x="1014.0" y="394" font-size="14" fill="#4c1d95" text-anchor="middle">10 min viva</text>
+  <text x="1014.0" y="418" font-size="14" fill="#4c1d95" text-anchor="middle">defend with evidence</text>
+  <path d="M1014.0 260 L1014.0 272 L165.0 272 L165.0 298" fill="none" stroke="#334155" stroke-width="2" marker-end="url(#a)"/>
+  <text x="40" y="486" font-size="16" font-weight="700" fill="#0f172a">How the capstone is scored (use it as your self-check)</text>
+  <rect x="40.0" y="500" width="336.0" height="56" fill="#dbeafe" stroke="#64748b" stroke-width="1.5"/>
+  <text x="208.0" y="534" font-size="15" font-weight="700" fill="#1e3a8a" text-anchor="middle">Technical depth 30</text>
+  <rect x="376.0" y="500" width="280.0" height="56" fill="#dcfce7" stroke="#64748b" stroke-width="1.5"/>
+  <text x="516.0" y="534" font-size="15" font-weight="700" fill="#14532d" text-anchor="middle">Practical application 25</text>
+  <rect x="656.0" y="500" width="224.0" height="56" fill="#fef3c7" stroke="#64748b" stroke-width="1.5"/>
+  <text x="768.0" y="534" font-size="15" font-weight="700" fill="#78350f" text-anchor="middle">Strategic thinking 20</text>
+  <rect x="880.0" y="500" width="168.0" height="56" fill="#fce7f3" stroke="#64748b" stroke-width="1.5"/>
+  <text x="964.0" y="534" font-size="15" font-weight="700" fill="#831843" text-anchor="middle">Communication 15</text>
+  <rect x="1048.0" y="500" width="112.0" height="56" fill="#ede9fe" stroke="#64748b" stroke-width="1.5"/>
+  <text x="1104.0" y="534" font-size="15" font-weight="700" fill="#4c1d95" text-anchor="middle">Viva 10</text>
+  <text x="40" y="592" font-size="14" fill="#475569">Fictional example in the lab: ExampleFin (Indian fintech, 5 AI systems), 23 risks, 13 actions, readiness 80/100. Verify every regulation at source.</text>
+</svg>

@@ -1,0 +1,93 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="660" viewBox="0 0 1200 660" font-family="Segoe UI, Helvetica, Arial, sans-serif">
+<title>GenAI as a defender in the SOC: the model drafts, code checks, a human decides</title>
+<defs>
+<marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+<path d="M 0 0 L 10 5 L 0 10 z" fill="#475569"/>
+</marker>
+</defs>
+<rect width="1200" height="660" fill="#ffffff"/>
+<text x="40" y="48" font-size="27" font-weight="700" fill="#0f172a">GenAI in the SOC: the model drafts, code checks, a human decides</text>
+<text x="40" y="78" font-size="16" fill="#475569">Module 15 lab: threat brief, IOC extraction, detection rules and a triage copilot, all on fake data</text>
+
+<rect x="40" y="105" width="250" height="40" rx="8" fill="#7f1d1d"/>
+<text x="165" y="131" text-anchor="middle" font-size="16" font-weight="700" fill="#ffffff">1. Untrusted inputs</text>
+<rect x="330" y="105" width="250" height="40" rx="8" fill="#1e3a8a"/>
+<text x="455" y="131" text-anchor="middle" font-size="16" font-weight="700" fill="#ffffff">2. AI drafts</text>
+<rect x="620" y="105" width="250" height="40" rx="8" fill="#14532d"/>
+<text x="745" y="131" text-anchor="middle" font-size="16" font-weight="700" fill="#ffffff">3. Code validates</text>
+<rect x="910" y="105" width="250" height="40" rx="8" fill="#78350f"/>
+<text x="1035" y="131" text-anchor="middle" font-size="16" font-weight="700" fill="#ffffff">4. Human decides</text>
+
+<rect x="40" y="160" width="250" height="70" rx="8" fill="#fef2f2" stroke="#dc2626"/>
+<text x="56" y="187" font-size="14" font-weight="700" fill="#7f1d1d">Incidents and intel reports</text>
+<text x="56" y="210" font-size="13" fill="#0f172a">sector cases, bulletins</text>
+<rect x="40" y="245" width="250" height="70" rx="8" fill="#fef2f2" stroke="#dc2626"/>
+<text x="56" y="272" font-size="14" font-weight="700" fill="#7f1d1d">Alert text and emails</text>
+<text x="56" y="295" font-size="13" fill="#0f172a">attacker can write into these</text>
+<rect x="40" y="330" width="250" height="70" rx="8" fill="#fef2f2" stroke="#dc2626"/>
+<text x="56" y="357" font-size="14" font-weight="700" fill="#7f1d1d">"Detect X" requests</text>
+<text x="56" y="380" font-size="13" fill="#0f172a">plain-language detection ideas</text>
+<rect x="40" y="415" width="250" height="70" rx="8" fill="#fef2f2" stroke="#dc2626"/>
+<text x="56" y="442" font-size="14" font-weight="700" fill="#7f1d1d">Analyst questions</text>
+<text x="56" y="465" font-size="13" fill="#0f172a">"user typed her password, now?"</text>
+
+<rect x="330" y="160" width="250" height="70" rx="8" fill="#eff6ff" stroke="#2563eb"/>
+<text x="346" y="187" font-size="14" font-weight="700" fill="#1e3a8a">ATT&amp;CK mapping + brief</text>
+<text x="346" y="210" font-size="13" fill="#0f172a">may invent IDs or evidence</text>
+<rect x="330" y="245" width="250" height="70" rx="8" fill="#eff6ff" stroke="#2563eb"/>
+<text x="346" y="272" font-size="14" font-weight="700" fill="#1e3a8a">Summary and triage draft</text>
+<text x="346" y="295" font-size="13" fill="#0f172a">may obey injected text</text>
+<rect x="330" y="330" width="250" height="70" rx="8" fill="#eff6ff" stroke="#2563eb"/>
+<text x="346" y="357" font-size="14" font-weight="700" fill="#1e3a8a">Sigma / KQL / SPL / YARA</text>
+<text x="346" y="380" font-size="13" fill="#0f172a">may invent fields, be too broad</text>
+<rect x="330" y="415" width="250" height="70" rx="8" fill="#eff6ff" stroke="#2563eb"/>
+<text x="346" y="442" font-size="14" font-weight="700" fill="#1e3a8a">Playbook answer (RAG)</text>
+<text x="346" y="465" font-size="13" fill="#0f172a">may answer without a source</text>
+
+<rect x="620" y="160" width="250" height="70" rx="8" fill="#f0fdf4" stroke="#16a34a"/>
+<text x="636" y="187" font-size="14" font-weight="700" fill="#14532d">Catalog + evidence check</text>
+<text x="636" y="210" font-size="13" fill="#0f172a">Navigator layer, STIX shape</text>
+<rect x="620" y="245" width="250" height="70" rx="8" fill="#f0fdf4" stroke="#16a34a"/>
+<text x="636" y="272" font-size="14" font-weight="700" fill="#14532d">Severity from fields, IOCs</text>
+<text x="636" y="295" font-size="13" fill="#0f172a">by regex, injection flagged</text>
+<rect x="620" y="330" width="250" height="70" rx="8" fill="#f0fdf4" stroke="#16a34a"/>
+<text x="636" y="357" font-size="14" font-weight="700" fill="#14532d">Schema + labelled-log test</text>
+<text x="636" y="380" font-size="13" fill="#0f172a">precision, recall, goodware</text>
+<rect x="620" y="415" width="250" height="70" rx="8" fill="#f0fdf4" stroke="#16a34a"/>
+<text x="636" y="442" font-size="14" font-weight="700" fill="#14532d">Citation check</text>
+<text x="636" y="465" font-size="13" fill="#0f172a">no source, no answer</text>
+
+<rect x="910" y="160" width="250" height="70" rx="8" fill="#fffbeb" stroke="#d97706"/>
+<text x="926" y="187" font-size="14" font-weight="700" fill="#78350f">Publish the brief?</text>
+<text x="926" y="210" font-size="13" fill="#0f172a">named analyst signs it</text>
+<rect x="910" y="245" width="250" height="70" rx="8" fill="#fffbeb" stroke="#d97706"/>
+<text x="926" y="272" font-size="14" font-weight="700" fill="#78350f">Contain? Close as benign?</text>
+<text x="926" y="295" font-size="13" fill="#0f172a">disruptive steps need approval</text>
+<rect x="910" y="330" width="250" height="70" rx="8" fill="#fffbeb" stroke="#d97706"/>
+<text x="926" y="357" font-size="14" font-weight="700" fill="#78350f">Deploy the rule?</text>
+<text x="926" y="380" font-size="13" fill="#0f172a">peer review, then CI/CD</text>
+<rect x="910" y="415" width="250" height="70" rx="8" fill="#fffbeb" stroke="#d97706"/>
+<text x="926" y="442" font-size="14" font-weight="700" fill="#78350f">Follow the playbook?</text>
+<text x="926" y="465" font-size="13" fill="#0f172a">or escalate to Tier 2</text>
+
+<line x1="290" y1="195" x2="326" y2="195" stroke="#475569" stroke-width="2" marker-end="url(#arrow)"/>
+<line x1="290" y1="280" x2="326" y2="280" stroke="#475569" stroke-width="2" marker-end="url(#arrow)"/>
+<line x1="290" y1="365" x2="326" y2="365" stroke="#475569" stroke-width="2" marker-end="url(#arrow)"/>
+<line x1="290" y1="450" x2="326" y2="450" stroke="#475569" stroke-width="2" marker-end="url(#arrow)"/>
+<line x1="580" y1="195" x2="616" y2="195" stroke="#475569" stroke-width="2" marker-end="url(#arrow)"/>
+<line x1="580" y1="280" x2="616" y2="280" stroke="#475569" stroke-width="2" marker-end="url(#arrow)"/>
+<line x1="580" y1="365" x2="616" y2="365" stroke="#475569" stroke-width="2" marker-end="url(#arrow)"/>
+<line x1="580" y1="450" x2="616" y2="450" stroke="#475569" stroke-width="2" marker-end="url(#arrow)"/>
+<line x1="870" y1="195" x2="906" y2="195" stroke="#475569" stroke-width="2" marker-end="url(#arrow)"/>
+<line x1="870" y1="280" x2="906" y2="280" stroke="#475569" stroke-width="2" marker-end="url(#arrow)"/>
+<line x1="870" y1="365" x2="906" y2="365" stroke="#475569" stroke-width="2" marker-end="url(#arrow)"/>
+<line x1="870" y1="450" x2="906" y2="450" stroke="#475569" stroke-width="2" marker-end="url(#arrow)"/>
+
+<rect x="40" y="510" width="1120" height="56" rx="8" fill="#f8fafc" stroke="#94a3b8"/>
+<text x="56" y="535" font-size="14" font-weight="700" fill="#0f172a">Lab result:</text>
+<text x="146" y="535" font-size="14" fill="#0f172a">3 invented ATT&amp;CK claims rejected | 17 IOCs to a valid STIX 2.1 bundle | 2 of 5 AI rules accepted | injected alert: naive = low + close, hardened = critical</text>
+<text x="56" y="556" font-size="13" fill="#475569">Precision 0.30 rejected the "any PowerShell" rule. Hallucinated field CommandLineArgs and invented tag T1204.099 rejected before the rule ran.</text>
+
+<rect x="40" y="580" width="1120" height="50" rx="8" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
+<text x="600" y="611" text-anchor="middle" font-size="15" font-weight="700" fill="#991b1b">Never: the model sets severity, closes alerts, deploys rules or runs disruptive actions on its own</text>
+</svg>

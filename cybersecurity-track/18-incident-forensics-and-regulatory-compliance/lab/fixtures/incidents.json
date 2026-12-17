@@ -1,0 +1,99 @@
+{
+  "_note": "FAKE incidents for the breach_clock lab. All times are UTC. Organisations are fictional (.example). Counts are affected people by jurisdiction code: IN, EU, UK, CA (Canada) and US-XX (US state).",
+  "incidents": [
+    {
+      "id": "INC-2026-1204",
+      "title": "Fintech ledger API abused; customer KYC records copied (ransomware crew, data-theft extortion)",
+      "org": "PayLedger Fintech Pvt Ltd (payledger.example)",
+      "sector": "fintech",
+      "detected_at": "2026-12-04T22:00:00",
+      "materiality_determined_at": "2026-12-10T15:00:00",
+      "now": "2026-12-08T09:00:00",
+      "data_types": ["name", "email", "financial_account", "government_id"],
+      "encrypted": false,
+      "risk_to_individuals": "high",
+      "affected": {"IN": 12000, "EU": 3400, "UK": 420, "CA": 75, "US-NY": 800, "US-CA": 650, "US-TX": 260, "US-FL": 120},
+      "flags": {
+        "certin_reportable": true,
+        "sec_registrant": true,
+        "material": true,
+        "nydfs_covered": true,
+        "hipaa_covered_entity": false,
+        "glba_ftc": false,
+        "nis2_entity": false
+      },
+      "ransom_paid_at": "2026-12-06T10:00:00",
+      "sent": {
+        "CERT-In:initial": "2026-12-05T03:30:00",
+        "NYDFS:incident": "2026-12-07T20:00:00",
+        "NYDFS:ransom-24h": "2026-12-07T12:00:00"
+      }
+    },
+    {
+      "id": "INC-2026-1211",
+      "title": "Hospital imaging server exposed; patient records accessed",
+      "org": "Lakeside Health Clinic (lakeside-health.example)",
+      "sector": "health",
+      "detected_at": "2026-12-04T22:00:00",
+      "now": "2026-12-05T09:00:00",
+      "data_types": ["name", "health", "date_of_birth"],
+      "encrypted": false,
+      "risk_to_individuals": "high",
+      "affected": {"US-TX": 900, "US-FL": 350},
+      "flags": {"hipaa_covered_entity": true}
+    },
+    {
+      "id": "INC-2026-1215",
+      "title": "Small clinic: misdirected email with patient lab results",
+      "org": "Small Family Clinic (smallclinic.example)",
+      "sector": "health",
+      "detected_at": "2026-12-15T08:00:00",
+      "now": "2026-12-15T09:00:00",
+      "data_types": ["name", "health"],
+      "encrypted": false,
+      "risk_to_individuals": "risk",
+      "affected": {"US-TX": 430},
+      "flags": {"hipaa_covered_entity": true}
+    },
+    {
+      "id": "INC-2026-1222",
+      "title": "Listed retailer: encrypted laptop stolen; separately, ransomware on warehouse systems judged material",
+      "org": "ShopRight Inc (shopright.example)",
+      "sector": "retail",
+      "detected_at": "2026-12-18T14:00:00",
+      "materiality_determined_at": "2026-12-22T16:00:00",
+      "now": "2026-12-22T17:00:00",
+      "data_types": ["name", "financial_account"],
+      "encrypted": true,
+      "risk_to_individuals": "none",
+      "affected": {"US-CA": 2000, "US-NY": 900},
+      "flags": {"sec_registrant": true, "material": true, "glba_ftc": false}
+    },
+    {
+      "id": "INC-2026-1230",
+      "title": "Auto lender (FTC-regulated non-bank) loses an unencrypted customer export",
+      "org": "QuickAuto Finance LLC (quickauto.example)",
+      "sector": "nonbank-finance",
+      "detected_at": "2026-12-04T22:00:00",
+      "now": "2026-12-20T09:00:00",
+      "data_types": ["name", "ssn", "financial_account"],
+      "encrypted": false,
+      "risk_to_individuals": "high",
+      "affected": {"US-TX": 700},
+      "flags": {"glba_ftc": true}
+    },
+    {
+      "id": "INC-2027-0601",
+      "title": "Indian e-commerce marketplace: credential-stuffing exposes buyer accounts; EU operator under NIS2 shares the platform",
+      "org": "BazaarKart Pvt Ltd (bazaarkart.example)",
+      "sector": "ecommerce",
+      "detected_at": "2027-06-01T10:00:00",
+      "now": "2027-06-01T12:00:00",
+      "data_types": ["name", "email", "credentials"],
+      "encrypted": false,
+      "risk_to_individuals": "risk",
+      "affected": {"IN": 45000, "EU": 1200},
+      "flags": {"certin_reportable": true, "nis2_entity": true}
+    }
+  ]
+}

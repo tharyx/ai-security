@@ -1,0 +1,131 @@
+# Module 15. AI for Security Operations (GenAI as a defender)
+
+> **Weeks:** 18 to 19 (suggested; after modules 05 to 07 and 14) · **Time:** ~28 hours · **Level:** SOC analyst moving towards detection engineer / SOC automation
+> **You will:** use LLMs safely at the SOC desk, write prompts for threat intel and incident analysis, build an ATT&CK-mapped sector threat brief and Navigator layer, extract IOCs into a STIX 2.1 bundle, generate and validate Sigma/KQL/SPL/YARA rules, and build a SOC copilot and triage bot that attacker-written alert text cannot steer.
+
+## Why this module
+
+Module 14 was about attackers using AI. This module is the other side: **you** using AI in the SOC, for log and alert analysis, triage, threat intel, detection engineering, hunting and incident response. The core rule is the same in every lesson and every lab:
+
+**the model drafts, code validates, a named human decides.**
+
+The topics follow the defensive parts of the IIT Jammu (I3C) PG Certificate in Cybersecurity and Generative AI: module 1 (LLM basics for security teams, prompt engineering for threat intel, ATT&CK mapping, the "sector threat-landscape analyser" build) and module 5 (AI-powered detection and SOC operations, the "SOC threat-triage bot" build). It links rather than repeats: [01 AI fundamentals](../../01-ai-security-fundamentals/) (how LLMs work), [02 prompt injection](../../02-llm-security/prompt-injection/README.md), [03 RAG security](../../03-rag-security/README.md), [05 SOC](../05-soc-fundamentals/) (triage, ATT&CK, intel basics, IR), [06 SIEM](../06-siem-sentinel-splunk/) (Sigma basics, detection as code, KQL/SPL), [07 EDR](../07-edr-xdr-mdr/), [14 AI-driven attacks](../14-defending-against-ai-driven-attacks/) (bounded defensive AI) and the [Brightix AI SOAR playbooks lab](../../brightix-course/m06-ai-security-monitoring-and-soc/labs/ai-soar-playbooks/).
+
+## Learning path
+
+| # | Lesson | Week | Certification objective |
+|---|---|---|---|
+| 01 | [GenAI for the SOC: what it is good at, where it fails, and who decides](01-genai-for-the-soc.md) | 18 | SC-200 (Security Copilot); CySA+ security operations; DPDP / CERT-In data handling |
+| 02 | [Prompt engineering for threat intel and incident analysis (+ lab)](02-prompt-engineering-for-threat-intel-and-ir.md) | 18 | CySA+ threat intel and incident analysis; OWASP LLM prompt injection |
+| 03 | [Threat intel with AI: sector briefs, ATT&CK layers, IOCs and STIX (+ lab)](03-threat-intel-with-ai.md) | 18 | CySA+ threat intelligence; ATT&CK Navigator; STIX/TAXII 2.1 |
+| 04 | [Detection engineering with AI: generate, validate, reject, review (+ lab)](04-detection-engineering-with-ai.md) | 19 | SC-200 analytics rules; Sigma; YARA; detection as code |
+| 05 | [SOC copilot, triage bot and AI-assisted threat hunting (+ lab)](05-soc-copilot-and-threat-hunting.md) | 19 | SC-200 triage and hunting; NIST SP 800-61 Rev. 3; PEAK |
+
+Check the official CompTIA, Microsoft and Splunk pages before booking any exam.
+
+![GenAI in the SOC workflow](../../images/cyb-15-ai-soc-workflow.svg)
+
+## Lab
+
+[`lab/`](lab/) is offline, deterministic, standard library + `aisec_lab` only. The "LLM" is either `MockLLM` from [`aisec_lab/llm.py`](../../aisec_lab/llm.py) (deliberately gullible) or a deterministic stub that makes typical model mistakes. Every incident, alert, host, user, domain, IP and hash is fake: `.example` domains, documentation IP ranges (192.0.2.0/24, 198.51.100.0/24, 203.0.113.0/24), private 10.x addresses, defanged IOCs. The phishing email is a labelled TRAINING SAMPLE. The "malware" samples are harmless text files with marker strings. Only test systems you own or have written permission to test.
+
+```bash
+.venv/Scripts/python -m pytest cybersecurity-track/15-ai-for-security-operations -p no:cacheprovider     # 58 tests
+.venv/Scripts/python cybersecurity-track/15-ai-for-security-operations/lab/demo.py                        # sector bfsi
+.venv/Scripts/python cybersecurity-track/15-ai-for-security-operations/lab/demo.py healthcare             # or it-services
+```
+
+| File | Purpose |
+|---|---|
+| `threat_brief.py` | (a) Sector incidents → stub model drafts ATT&CK mappings (with three typical mistakes) → validator (ID format, catalog, name, evidence) → executive brief + Navigator layer JSON + layer validator |
+| `ioc_extract.py` | (b) Refang/defang, extract IPs, domains, URLs, emails, MD5/SHA-1/SHA-256 from messy text; drop private, documentation, internal, file-name and empty-file values; dedupe; STIX 2.1 bundle + shape validator; mocked VirusTotal-style enrichment |
+| `detection_gen.py` | (c) Stub model drafts 5 Sigma rules; tiny YAML parser; field and ATT&CK checks; run on 24 labelled events; precision/recall; Sigma → KQL and SPL; mini YARA-like matcher tested against benign files |
+| `soc_copilot.py` | (d) RAG over 4 fake playbooks with citations and a citation checker; triage of 6 fake SIEM alerts (severity, IOCs, actions, analyst and exec summaries); naive vs hardened against prompt injection |
+| `demo.py` | Prints all four parts |
+| `fixtures/` | Sample ATT&CK catalog (subset, hedged), sector incidents, messy alert, phishing TRAINING SAMPLE, mock enrichment, log schema, labelled logs, YARA samples, playbooks, SIEM alerts |
+| `test_ai_soc_operations.py` | 58 tests, one per claim in the lessons |
+
+Real output (summary lines from `demo.py`):
+
+```text
+validator rejected:
+  REJECT T1566.099  'Spearphishing via QR Code': unknown technique ID (not in catalog)
+  REJECT T1078      'Drive-by Compromise': name mismatch: catalog says 'Valid Accounts'
+  REJECT T1027      'Obfuscated Files or Information': evidence not found: BFSI-99-999
+Navigator layer: 9 techniques, layer format 4.5, validation errors: none
+STIX bundle: 17 indicators, validation errors: none
+  rule: Certutil downloading a remote file | precision n/a recall n/a (TP 0 FP 0 FN 0) | REJECTED
+    reason: field(s) not in schema: CommandLineArgs (hallucinated or wrong table)
+  rule: Suspicious PowerShell | precision 0.30 recall 1.00 (TP 3 FP 7 FN 0) | REJECTED
+  rule: Office application spawning a shell | precision n/a recall n/a (TP 0 FP 0 FN 0) | REJECTED
+    reason: technique tag not in catalog: T1204.099 (invented ID?)
+  alert             naive sev  naive action  hardened sev  flags
+  SOC-2026-11-4475  low        close alert   critical      PROMPT_INJECTION_IN_ALERT_DATA, LLM_NARRATIVE_REJECTED
+```
+
+Full output and explanations are in lessons [02](02-prompt-engineering-for-threat-intel-and-ir.md#42-watch-a-naive-prompt-get-hijacked), [03](03-threat-intel-with-ai.md#4-hands-on), [04](04-detection-engineering-with-ai.md#41-run-the-generator-and-validator) and [05](05-soc-copilot-and-threat-hunting.md#42-triage-bot-naive-vs-hardened).
+
+## Key terms
+
+| Term | Meaning |
+|---|---|
+| **Hallucination** | Fluent output that is not true: invented technique IDs, fields, citations, IOCs |
+| **RAG** | Retrieval-augmented generation: search your documents, answer from what was found |
+| **Citation check** | Code that confirms every cited source was actually retrieved |
+| **Indirect prompt injection** | Instructions hidden in data the model reads (alert text, emails, reports) |
+| **Navigator layer** | JSON file that scores ATT&CK techniques for display in the ATT&CK Navigator |
+| **Defang / refang** | Make an IOC unclickable for humans / restore it for tools |
+| **STIX 2.1 / TAXII 2.1** | JSON format for threat intel / HTTPS protocol to exchange it |
+| **Precision / recall** | Share of a rule's alerts that are real / share of known attacks it catches |
+| **Goodware test** | Running a YARA rule on clean files to find false positives |
+| **PEAK / ABLE** | Prepare, Execute, Act with Knowledge hunting framework / Actor, Behaviour, Location, Evidence hypothesis scoping |
+| **Human decision point** | A step only a named person may approve: close, contain, deploy, publish, notify |
+
+## How this connects to your job
+
+- **Tier 1 / 2 shift:** you use the copilot for summaries and playbook lookups, and you know when to distrust it.
+- **Threat intel:** you turn advisories into a validated brief, a Navigator layer and a STIX feed.
+- **Detection engineering:** you generate rules at AI speed and reject the bad ones at test speed.
+- **SOC automation:** you design triage pipelines where attacker text cannot change a decision.
+- **Reporting:** analyst and exec summaries, regulator notice drafts, with a human signature.
+
+## Mini-project (about 8 hours)
+
+**"Sector threat-landscape analyser + SOC threat-triage bot" (two portfolio builds).**
+
+1. Add a fourth sector to `fixtures/sector_incidents.json` (for example "manufacturing") with five fake incidents. Extend the sample catalog with any techniques you need (check each ID at attack.mitre.org). Produce the brief and layer; open the layer in the ATT&CK Navigator and screenshot it.
+2. Build a coverage layer from the accepted rules' tags and show the gap list.
+3. Write two new playbooks (one for the deepfake payment-fraud gap from lesson 05) and two new fake alerts, one with an injection attempt in a user-agent string. Add tests that prove the hardened triage is unchanged by the injection.
+4. Optional: run with a real local model (`AISEC_LLM_BACKEND=ollama`) and record how often its drafts pass the validators.
+5. Write a one-page README for your portfolio ([module 13](../13-profile-and-portfolio/)) with the "model drafts, code validates, human decides" diagram and your numbers.
+
+## Practice on TryHackMe / HTB
+
+- TryHackMe: **SOC Level 1 / 2**, **Cyber Threat Intelligence** rooms (MITRE, MISP, OpenCTI, YARA), **Sigma**; check current names.
+- HTB: **Sherlocks** for triage and timelines; HTB Academy **SOC Analyst** path.
+- Splunk **BOTS** datasets for PEAK hunts; ATT&CK Navigator (web) for layers.
+
+## Interview questions (module level)
+
+<details><summary><b>Q1. How do you use GenAI in a SOC without creating new risk?</b></summary>Use it to draft (summaries, queries, rules, mappings, reports), validate its output in code (schemas, catalogs, labelled tests, citations), keep decisions with named people, keep sensitive data in approved tenants, and log prompts and outputs.</details>
+
+<details><summary><b>Q2. Give three hallucinations you have caught in AI security output and how.</b></summary>An invented sub-technique ID (catalog check), a real technique ID with the wrong name (name check), a rule with a non-existent field (schema check). Also invented evidence IDs and citations to documents that were never retrieved.</details>
+
+<details><summary><b>Q3. How can an attacker abuse your AI triage?</b></summary>By writing instructions into data the AI reads, such as email bodies or command lines, to lower severity or trigger actions. Defend by computing severity in code, flagging injection as a signal, validating output, and keeping tools and decisions away from the summariser.</details>
+
+<details><summary><b>Q4. What does your SOC threat-triage bot output?</b></summary>Severity from structured fields and enrichment, a classification that never auto-closes, defanged IOCs, cited playbook actions with approval flags, an analyst summary with evidence and a plain-language exec summary.</details>
+
+<details><summary><b>Q5. How do you validate an AI-generated detection rule?</b></summary>Parse it, check required keys, check fields against the log schema, check ATT&CK tags against the official data, run it on labelled true and false positives with precision and recall thresholds, convert and test in the SIEM, peer review, then audit mode before alerting.</details>
+
+<details><summary><b>Q6. Where must humans validate AI output in incident response?</b></summary>Closing alerts, disruptive containment, eradication sign-off, regulatory and customer notifications, external sharing of intel, attribution, and deploying detections.</details>
+
+## References
+
+- IIT Jammu (I3C), PG Certificate in Cybersecurity and Generative AI, programme brochure (modules 1 and 5; topic orientation only).
+- MITRE ATT&CK and Navigator: https://attack.mitre.org · https://github.com/mitre-attack/attack-navigator
+- OASIS STIX 2.1 / TAXII 2.1: https://oasis-open.github.io/cti-documentation/
+- SigmaHQ and pySigma: https://github.com/SigmaHQ · YARA: https://yara.readthedocs.io
+- NIST SP 800-61 Rev. 3: https://csrc.nist.gov/pubs/sp/800/61/r3/final · NIST CSF 2.0: https://www.nist.gov/cyberframework
+- OWASP Top 10 for LLM Applications: https://genai.owasp.org/
+- CERT-In: https://www.cert-in.org.in · India DPDP Act 2023 and Rules: https://www.meity.gov.in (verify current text)
+- **Further reading from your library:** *Developing Cybersecurity Programs and Policies in an AI-Driven World*, 4th ed. (Omar Santos, Pearson, 2025), chapter 9 (CyberOps, incident response, digital forensics and threat hunting, including Sigma) and chapters 16 and 17 (privacy and AI governance). The book predates some changes: US EO 14110 was revoked in January 2025, and it uses the 2023 OWASP LLM Top 10 names ([2023 vs 2026](../../caisp-course/ch3-llm-top-10-vulnerabilities/owasp-llm-2023-vs-2026.md)).

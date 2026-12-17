@@ -1,0 +1,32 @@
+{
+  "_note": "FAKE DATA. Every incident, organisation and bulletin here is invented for the lab. No real company, CERT-In advisory or ISAC report is quoted.",
+  "sectors": {
+    "bfsi": {
+      "label": "Banking, financial services and insurance (India)",
+      "incidents": [
+        {"id": "BFSI-26-001", "date": "2026-09-04", "source": "fake internal case", "summary": "Fluent Hindi/English spearphishing link to a fake KYC-update page harvested branch staff credentials; attacker signed in from a new device.", "techniques": ["T1566.002", "T1078"]},
+        {"id": "BFSI-26-002", "date": "2026-09-18", "source": "fake sector bulletin", "summary": "Caller using a cloned voice of a regional head asked treasury to change a vendor's bank details; caught by call-back check.", "techniques": ["T1566.004", "T1657"]},
+        {"id": "BFSI-26-003", "date": "2026-10-02", "source": "fake internal case", "summary": "Password spray against the internet banking admin portal from rotating cloud IPs, followed by MFA push bombing on two accounts.", "techniques": ["T1110.003", "T1621"]},
+        {"id": "BFSI-26-004", "date": "2026-10-21", "source": "fake sector bulletin", "summary": "Unpatched VPN appliance exploited; operator used RDP to reach a reconciliation server and dumped LSASS.", "techniques": ["T1190", "T1021.001", "T1003.001"]},
+        {"id": "BFSI-26-005", "date": "2026-11-09", "source": "fake internal case", "summary": "Second KYC-themed phishing wave with a link; two more staff accounts used from new devices before reset.", "techniques": ["T1566.002", "T1078"]}
+      ]
+    },
+    "healthcare": {
+      "label": "Hospitals and diagnostics (India)",
+      "incidents": [
+        {"id": "HC-26-001", "date": "2026-08-12", "source": "fake internal case", "summary": "Invoice-themed attachment opened by billing staff; macro launched an encoded PowerShell download.", "techniques": ["T1566.001", "T1204.002", "T1059.001"]},
+        {"id": "HC-26-002", "date": "2026-09-30", "source": "fake sector bulletin", "summary": "Ransomware affiliate deleted shadow copies and encrypted the PACS imaging file share.", "techniques": ["T1490", "T1486"]},
+        {"id": "HC-26-003", "date": "2026-10-15", "source": "fake internal case", "summary": "Lab-report archive copied to an unsanctioned cloud storage account by a compromised account.", "techniques": ["T1078", "T1567.002"]},
+        {"id": "HC-26-004", "date": "2026-11-20", "source": "fake sector bulletin", "summary": "EDR agents disabled on three nursing-station PCs before encryption attempt.", "techniques": ["T1562.001", "T1486"]}
+      ]
+    },
+    "it-services": {
+      "label": "IT services and SaaS providers (India)",
+      "incidents": [
+        {"id": "ITS-26-001", "date": "2026-07-22", "source": "fake internal case", "summary": "Session cookie stolen by an infostealer on a contractor laptop and replayed against the support portal.", "techniques": ["T1539", "T1078"]},
+        {"id": "ITS-26-002", "date": "2026-09-05", "source": "fake sector bulletin", "summary": "Attacker added a new secret to a multi-tenant app registration and read customer mailboxes.", "techniques": ["T1098", "T1114.002"]},
+        {"id": "ITS-26-003", "date": "2026-10-28", "source": "fake internal case", "summary": "Misconfigured storage bucket with build artefacts read in bulk from an unknown IP.", "techniques": ["T1530"]}
+      ]
+    }
+  }
+}

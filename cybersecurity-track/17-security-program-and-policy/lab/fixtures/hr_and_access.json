@@ -1,0 +1,67 @@
+{
+  "_note": "FAKE HR events and access grants for the module 17 lab. People and systems are fictional.",
+  "as_of": "2026-12-17",
+  "sla_days": {"privileged": 0, "standard": 1},
+  "mover_grace_days": 30,
+  "training_max_age_days": 365,
+  "new_joiner_training_days": 30,
+  "roles": {
+    "dba": ["db-prod-admin", "oracle-oem", "vpn", "email"],
+    "cloud-sec": ["aws-security-audit", "siem-reader", "vpn", "email"],
+    "soc-analyst": ["siem-reader", "edr-console", "vpn", "email"],
+    "sales": ["crm", "email"],
+    "finance": ["erp-finance", "vpn", "email"]
+  },
+  "birthright": ["email"],
+  "privileged": ["db-prod-admin", "oracle-oem", "edr-console", "aws-security-audit"],
+  "people": [
+    {"id": "E100", "name": "A. Rao (fictional)", "status": "active", "role": "cloud-sec", "start": "2019-01-07",
+     "moves": [{"date": "2026-09-01", "from": "dba", "to": "cloud-sec"}],
+     "nda": "2019-01-02", "aup": "2026-01-10", "ai_aup": "2026-02-01", "training": "2026-05-01"},
+    {"id": "E101", "name": "B. Iyer (fictional)", "status": "left", "role": "finance", "start": "2022-06-01", "end": "2026-12-10",
+     "nda": "2022-05-25", "aup": "2026-01-10", "ai_aup": "2026-02-01", "training": "2026-03-01"},
+    {"id": "E102", "name": "C. Das (fictional)", "status": "left", "role": "dba", "start": "2020-02-03", "end": "2026-12-15",
+     "nda": "2020-01-30", "aup": "2026-01-10", "ai_aup": "2026-02-01", "training": "2026-04-01"},
+    {"id": "E103", "name": "D. Khan (fictional)", "status": "active", "role": "soc-analyst", "start": "2026-12-01",
+     "nda": "2026-12-03", "aup": "2026-12-01", "ai_aup": "", "training": ""},
+    {"id": "E104", "name": "E. Singh (fictional)", "status": "active", "role": "sales", "start": "2023-08-14",
+     "nda": "2023-08-10", "aup": "2026-01-10", "ai_aup": "2026-02-01", "training": "2025-06-01"},
+    {"id": "E105", "name": "F. Mehta (fictional)", "status": "active", "role": "finance", "start": "2024-03-01",
+     "nda": "2024-02-26", "aup": "2026-01-10", "ai_aup": "2026-02-01", "training": "2026-08-20"},
+    {"id": "E106", "name": "G. Nair (fictional)", "status": "left", "role": "sales", "start": "2021-05-10", "end": "2026-11-30",
+     "nda": "2021-05-05", "aup": "2026-01-10", "ai_aup": "2026-02-01", "training": "2026-02-15"}
+  ],
+  "grants": [
+    {"user": "E100", "entitlement": "db-prod-admin", "granted": "2019-01-08", "revoked": "", "last_used": "2026-11-28"},
+    {"user": "E100", "entitlement": "oracle-oem", "granted": "2019-01-08", "revoked": "", "last_used": "2026-07-15"},
+    {"user": "E100", "entitlement": "aws-security-audit", "granted": "2026-09-01", "revoked": "", "last_used": "2026-12-16"},
+    {"user": "E100", "entitlement": "siem-reader", "granted": "2026-09-01", "revoked": "", "last_used": "2026-12-16"},
+    {"user": "E100", "entitlement": "vpn", "granted": "2019-01-08", "revoked": "", "last_used": "2026-12-16"},
+    {"user": "E100", "entitlement": "email", "granted": "2019-01-07", "revoked": "", "last_used": "2026-12-17"},
+
+    {"user": "E101", "entitlement": "email", "granted": "2022-06-01", "revoked": "2026-12-10", "last_used": "2026-12-10"},
+    {"user": "E101", "entitlement": "erp-finance", "granted": "2022-06-01", "revoked": "2026-12-11", "last_used": "2026-12-09"},
+    {"user": "E101", "entitlement": "vpn", "granted": "2022-06-01", "revoked": "", "last_used": "2026-12-12"},
+
+    {"user": "E102", "entitlement": "db-prod-admin", "granted": "2020-02-03", "revoked": "2026-12-16", "last_used": "2026-12-14"},
+    {"user": "E102", "entitlement": "oracle-oem", "granted": "2020-02-03", "revoked": "2026-12-15", "last_used": "2026-12-12"},
+    {"user": "E102", "entitlement": "vpn", "granted": "2020-02-03", "revoked": "2026-12-16", "last_used": "2026-12-15"},
+    {"user": "E102", "entitlement": "email", "granted": "2020-02-03", "revoked": "2026-12-15", "last_used": "2026-12-15"},
+
+    {"user": "E103", "entitlement": "siem-reader", "granted": "2026-12-04", "revoked": "", "last_used": "2026-12-16"},
+    {"user": "E103", "entitlement": "edr-console", "granted": "2026-12-01", "revoked": "", "last_used": "2026-12-16"},
+    {"user": "E103", "entitlement": "email", "granted": "2026-12-01", "revoked": "", "last_used": "2026-12-17"},
+
+    {"user": "E104", "entitlement": "crm", "granted": "2023-08-14", "revoked": "", "last_used": "2026-12-17"},
+    {"user": "E104", "entitlement": "email", "granted": "2023-08-14", "revoked": "", "last_used": "2026-12-17"},
+
+    {"user": "E105", "entitlement": "erp-finance", "granted": "2024-03-01", "revoked": "", "last_used": "2026-12-16"},
+    {"user": "E105", "entitlement": "vpn", "granted": "2024-03-01", "revoked": "", "last_used": "2026-12-15"},
+    {"user": "E105", "entitlement": "email", "granted": "2024-03-01", "revoked": "", "last_used": "2026-12-17"},
+
+    {"user": "E106", "entitlement": "crm", "granted": "2021-05-10", "revoked": "2026-11-30", "last_used": "2026-11-30"},
+    {"user": "E106", "entitlement": "email", "granted": "2021-05-10", "revoked": "2026-11-30", "last_used": "2026-11-30"},
+
+    {"user": "E099", "entitlement": "db-prod-admin", "granted": "2017-03-01", "revoked": "", "last_used": "2026-10-02"}
+  ]
+}

@@ -19,6 +19,7 @@ You will design it (week 33), build a secure vertical slice (34), attack and ope
 | 03 | [Red team and incident exercise](03-red-team-and-incident-exercise.md) | 35 | Run a goal-based red team, write detections, run an incident drill |
 | 04 | [Architecture defense and interview](04-architecture-defense-and-interview.md) | 36 | Deliver a 20-minute defense, answer 30 panel questions, polish your portfolio |
 | 05 | [Optional: AI-assisted SOC triage and monitoring](05-ai-soc-monitoring-extension.md) | 35 (optional) | Detect on facts, correlate, let an AI explain but not decide, and resist log injection |
+| 06 | [Enterprise AI security audit, roadmap and CISO viva](06-enterprise-ai-security-audit-and-viva.md) | 36 (audit track) | Design AI security for BFSI, healthcare and SaaS; audit against OWASP LLM, DPDP, CERT-In and NIST AI RMF; build a 30/90/180-day roadmap; defend it in a 15-minute deck and 10-minute viva |
 | — | [Portfolio projects](portfolio-projects.md) | built alongside, polished in 36 | Turn the labs into the roadmap's six portfolio repositories with demos and interview stories |
 | Lab | [`lab/`](lab/): reference vertical slice + attack suite | 33–36 | Compare your build against a working, tested reference |
 
@@ -58,6 +59,7 @@ For a product-style view of a secure RAG system with a privacy proxy and MCP con
 - **Lesson 02** schedules the work: design → build → attack → govern, each with a gate.
 - **Lesson 03** attacks the result and practices the operational side.
 - **Lesson 04** turns the evidence into a story you can defend.
+- **Lesson 06** is the audit track: the same governance skills applied to a whole organisation (scope, audit, risk register, roadmap, CISO viva).
 - Earlier modules feed each milestone: [01](../01-ai-security-fundamentals/) and [09](../09-enterprise-architecture/) (design), [02](../02-llm-security/)–[05](../05-agent-security/) (build), [06](../06-ai-devsecops/) (operate), [07](../07-ai-governance/)–[08](../08-ai-compliance/) (govern).
 
 ![Capstone milestones](../images/10-capstone-milestones.svg)
@@ -75,14 +77,19 @@ lab/
 ├── test_acceptance.py       # 37 tests: attacks are real, AT01..AT15 hold with soft layers off, benign paths work
 ├── soc_triage.py            # optional (lesson 05): rules -> correlate -> AI analyst (advisory) -> deterministic policy
 ├── soc_demo.py              # triage demo, including log injection against the AI analyst and a tampered log
-└── test_soc_triage.py       # 12 tests
+├── test_soc_triage.py       # 12 tests
+├── audit_toolkit.py         # lesson 06: compliance checker, risk register, 30/90/180 roadmap, rubric self-assessment
+├── audit_demo.py            # audit of the fictional fintech "ExampleFin" (5 AI systems)
+├── fixtures/                # ExampleFin estate, sample controls (CERT-In, DPDP, NIST AI RMF), actions, self-assessment
+└── test_enterprise_audit.py # 17 tests
 ```
 
 ```powershell
 python 10-capstone-project/lab/demo.py
 python 10-capstone-project/lab/drill.py
 python 10-capstone-project/lab/soc_demo.py      # optional extension (lesson 05)
-python -m pytest 10-capstone-project             # 49 tests
+python 10-capstone-project/lab/audit_demo.py    # enterprise AI audit (lesson 06)
+python -m pytest 10-capstone-project             # 66 tests
 ```
 
 ![AI-assisted SOC triage pipeline](../images/10-ai-soc-triage-pipeline.svg)
@@ -240,6 +247,7 @@ The roadmap's specialization order is: **primary** LLM + RAG security; **second*
 | SecOps, monitoring, anomaly detection | [Lesson 05](05-ai-soc-monitoring-extension.md) + `lab/soc_triage.py`; [Module 09 lesson 08](../09-enterprise-architecture/08-continuous-assessment-and-ai-secops.md) |
 | Specialization strategy and target roles | "Career" section above |
 | OWASP LLM 2026, Agentic and MCP mappings | [Lesson 01 abuse-case table](01-capstone-brief-and-requirements.md) |
+| Enterprise AI audit (BFSI, healthcare, SaaS; DPDP, CERT-In, NIST AI RMF), 30/90/180-day roadmap, CISO panel viva | [Lesson 06](06-enterprise-ai-security-audit-and-viva.md) + `lab/audit_toolkit.py` |
 
 ## Further reading from your library
 

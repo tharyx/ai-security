@@ -1,0 +1,147 @@
+{
+  "_note": "SAMPLE audit controls written for this lab. They paraphrase the intent of each source in one testable line; they are NOT the legal text. Verify every requirement at the source (CERT-In Directions of 28 Apr 2022, DPDP Act 2023 and DPDP Rules 2025, NIST AI RMF 1.0) before a real audit. Likelihood and impact are 1-5 base ratings; the toolkit adjusts them per system.",
+  "controls": [
+    {
+      "id": "CERTIN-01", "framework": "CERT-In", "scope": "org",
+      "title": "Specified incidents can be reported to CERT-In within 6 hours",
+      "conditions": [
+        {"field": "incident.six_hour_runbook", "op": "==", "value": true},
+        {"field": "incident.last_drill_report_hours", "op": "<=", "value": 6}
+      ],
+      "likelihood": 4, "impact": 5,
+      "business_impact": "Missed 6-hour window: non-compliance with CERT-In directions (IT Act s.70B) and a poor first impression with RBI during a live incident"
+    },
+    {
+      "id": "CERTIN-02", "framework": "CERT-In", "scope": "system",
+      "title": "ICT logs kept for 180 days within India",
+      "conditions": [
+        {"field": "log_retention_days", "op": ">=", "value": 180},
+        {"field": "logs_in_india", "op": "==", "value": true}
+      ],
+      "likelihood": 3, "impact": 3,
+      "business_impact": "Cannot reconstruct an AI incident or answer a CERT-In log request; investigations stall"
+    },
+    {
+      "id": "CERTIN-03", "framework": "CERT-In", "scope": "org",
+      "title": "System clocks synchronised to NIC or NPL NTP",
+      "conditions": [{"field": "ntp_source", "op": "in", "value": ["NIC", "NPL"]}],
+      "likelihood": 3, "impact": 2,
+      "business_impact": "Timelines across logs do not line up; evidence is weaker in a regulator or court review"
+    },
+    {
+      "id": "CERTIN-04", "framework": "CERT-In", "scope": "org",
+      "title": "Point of contact registered with CERT-In",
+      "conditions": [{"field": "incident.cert_in_poc_registered", "op": "==", "value": true}],
+      "likelihood": 2, "impact": 3,
+      "business_impact": "CERT-In cannot reach the right person during an incident"
+    },
+    {
+      "id": "DPDP-01", "framework": "DPDP", "scope": "system",
+      "applies_if": [{"field": "personal_data", "op": "==", "value": true}],
+      "title": "Consent or legitimate-use basis recorded for each purpose",
+      "conditions": [{"field": "lawful_basis_recorded", "op": "==", "value": true}],
+      "likelihood": 3, "impact": 4,
+      "business_impact": "Processing without a recorded basis; Board inquiry and penalty exposure; chat transcripts reused without consent"
+    },
+    {
+      "id": "DPDP-02", "framework": "DPDP", "scope": "org",
+      "title": "Breach clock: notify Board and affected people without delay; detailed report within 72 hours",
+      "conditions": [
+        {"field": "breach.principal_notice_template", "op": "==", "value": true},
+        {"field": "breach.detailed_report_hours_capable", "op": "<=", "value": 72}
+      ],
+      "likelihood": 3, "impact": 5,
+      "business_impact": "Late breach intimation; the Act's schedule lists penalties up to INR 200 crore for this failure (verify)"
+    },
+    {
+      "id": "DPDP-03", "framework": "DPDP", "scope": "system",
+      "applies_if": [{"field": "personal_data", "op": "==", "value": true}],
+      "title": "Personal data erased when the purpose is served or consent is withdrawn (including logs and vector stores)",
+      "conditions": [{"field": "erasure_process", "op": "==", "value": true}],
+      "likelihood": 3, "impact": 3,
+      "business_impact": "Data kept forever in transcripts, features and embeddings; larger breach blast radius"
+    },
+    {
+      "id": "DPDP-04", "framework": "DPDP", "scope": "system",
+      "applies_if": [{"field": "vendor", "op": "present"}],
+      "title": "AI vendor bound by a processing contract (purpose, security, deletion, sub-processors)",
+      "conditions": [{"field": "vendor_dpa", "op": "==", "value": true}],
+      "likelihood": 3, "impact": 4,
+      "business_impact": "Vendor may train on or retain ExampleFin data; ExampleFin stays accountable as fiduciary"
+    },
+    {
+      "id": "NIST-GOV-01", "framework": "NIST AI RMF", "scope": "system",
+      "title": "System listed in the AI inventory with an owner (GOVERN 1.6)",
+      "conditions": [{"field": "in_inventory", "op": "==", "value": true}],
+      "likelihood": 4, "impact": 3,
+      "business_impact": "Shadow AI: nobody owns its risks, contracts or incidents"
+    },
+    {
+      "id": "NIST-GOV-02", "framework": "NIST AI RMF", "scope": "org",
+      "title": "Board-approved AI policy (GOVERN 1.2)",
+      "conditions": [{"field": "ai_policy_approved", "op": "==", "value": true}],
+      "likelihood": 3, "impact": 3,
+      "business_impact": "No agreed rules for AI use; RBI FREE-AI report expects a board-approved AI policy (verify adoption)"
+    },
+    {
+      "id": "NIST-GOV-03", "framework": "NIST AI RMF", "scope": "org",
+      "title": "Staff trained on AI risk (GOVERN 2.2): at least 80% completion",
+      "conditions": [{"field": "ai_training_completed_pct", "op": ">=", "value": 80}],
+      "likelihood": 3, "impact": 3,
+      "business_impact": "Engineers paste secrets into AI tools; reviewers miss AI-specific risks"
+    },
+    {
+      "id": "NIST-MAP-01", "framework": "NIST AI RMF", "scope": "system",
+      "applies_if": [{"field": "decision_impact", "op": "in", "value": ["high", "medium"]}],
+      "title": "Intended use, affected people and impact documented (MAP 1.1, MAP 5.1)",
+      "conditions": [{"field": "impact_assessment", "op": "==", "value": true}],
+      "likelihood": 3, "impact": 3,
+      "business_impact": "Cannot show a regulator or customer why the model is fit for purpose; bias goes unnoticed"
+    },
+    {
+      "id": "NIST-MAN-01", "framework": "NIST AI RMF", "scope": "system",
+      "applies_if": [{"field": "decision_impact", "op": "==", "value": "high"}],
+      "title": "Human oversight of high-impact decisions (GOVERN 3.2)",
+      "conditions": [{"field": "human_oversight", "op": "==", "value": true}],
+      "likelihood": 4, "impact": 4,
+      "business_impact": "Customers declined by a model with no human review or appeal; fair-lending complaints and reputational damage"
+    },
+    {
+      "id": "NIST-MEA-01", "framework": "NIST AI RMF", "scope": "system",
+      "applies_if": [{"field": "type", "op": "==", "value": "genai"}],
+      "title": "Security tested (OWASP LLM Top 10) in the last 180 days (MEASURE 2.7)",
+      "conditions": [{"field": "last_security_test_days", "op": "<=", "value": 180}],
+      "likelihood": 4, "impact": 3,
+      "business_impact": "Prompt-injection and leakage bugs found by customers or attackers first"
+    },
+    {
+      "id": "NIST-MAN-02", "framework": "NIST AI RMF", "scope": "org",
+      "title": "AI incident response playbook exists and is exercised (MANAGE 4.3)",
+      "conditions": [{"field": "ai_incident_playbook", "op": "==", "value": true}],
+      "likelihood": 3, "impact": 4,
+      "business_impact": "Slow, improvised response to a model or chatbot incident; longer outage and more data exposed"
+    }
+  ],
+  "owasp_llm_2026": {
+    "LLM01": {"name": "Prompt Injection", "likelihood": 4, "impact": 4,
+              "business_impact": "Chatbot steered to reveal other customers' loan data or to make false promises"},
+    "LLM02": {"name": "Sensitive Information Disclosure", "likelihood": 3, "impact": 5,
+              "business_impact": "Personal data or secrets leave through model output or vendor prompts"},
+    "LLM03": {"name": "Excessive Agency", "likelihood": 3, "impact": 4,
+              "business_impact": "Model-triggered actions beyond what the user may do"},
+    "LLM04": {"name": "Supply Chain", "likelihood": 2, "impact": 4,
+              "business_impact": "Hallucinated or malicious packages suggested and installed into the codebase"},
+    "LLM05": {"name": "Data and Model Poisoning", "likelihood": 2, "impact": 4,
+              "business_impact": "Manipulated knowledge base or model changes answers"},
+    "LLM06": {"name": "Unbounded Consumption", "likelihood": 3, "impact": 2,
+              "business_impact": "Bill shock and service outage"},
+    "LLM07": {"name": "Misinformation", "likelihood": 3, "impact": 3,
+              "business_impact": "Wrong interest rates or fees quoted to customers; mis-selling complaints"},
+    "LLM08": {"name": "Hidden Context Exposure", "likelihood": 4, "impact": 2,
+              "business_impact": "System prompt and internal rules exposed, making other attacks easier"},
+    "LLM09": {"name": "Vector and Embedding Weaknesses", "likelihood": 3, "impact": 4,
+              "business_impact": "Retrieval returns documents the caller may not see"},
+    "LLM10": {"name": "Improper Output Handling", "likelihood": 3, "impact": 3,
+              "business_impact": "Model output executed or rendered unsafely downstream"}
+  }
+}

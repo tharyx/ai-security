@@ -1,0 +1,107 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="720" viewBox="0 0 1200 720" font-family="Segoe UI, Helvetica, Arial, sans-serif">
+<title>Breach notification clocks after one incident</title>
+<rect width="1200" height="720" fill="#ffffff"/>
+<text x="40" y="46" font-size="26" font-weight="700" fill="#0f172a">One incident, many clocks: who must be told, and by when</text>
+<text x="40" y="74" font-size="15" fill="#475569">Clock starts when you become aware (SEC: when you decide it is material). Columns are not to scale. Simplified; verify every rule.</text>
+<line x1="392" y1="126" x2="392" y2="610" stroke="#cbd5e1" stroke-dasharray="4 4"/>
+<text x="392" y="118" text-anchor="middle" font-size="14" font-weight="700" fill="#334155">0 (aware)</text>
+<line x1="498" y1="126" x2="498" y2="610" stroke="#cbd5e1" stroke-dasharray="4 4"/>
+<text x="498" y="118" text-anchor="middle" font-size="14" font-weight="700" fill="#334155">6 h</text>
+<line x1="600" y1="126" x2="600" y2="610" stroke="#cbd5e1" stroke-dasharray="4 4"/>
+<text x="600" y="118" text-anchor="middle" font-size="14" font-weight="700" fill="#334155">24 h</text>
+<line x1="710" y1="126" x2="710" y2="610" stroke="#cbd5e1" stroke-dasharray="4 4"/>
+<text x="710" y="118" text-anchor="middle" font-size="14" font-weight="700" fill="#334155">72 h</text>
+<line x1="820" y1="126" x2="820" y2="610" stroke="#cbd5e1" stroke-dasharray="4 4"/>
+<text x="820" y="118" text-anchor="middle" font-size="14" font-weight="700" fill="#334155">4 bus. days</text>
+<line x1="930" y1="126" x2="930" y2="610" stroke="#cbd5e1" stroke-dasharray="4 4"/>
+<text x="930" y="118" text-anchor="middle" font-size="14" font-weight="700" fill="#334155">30 days</text>
+<line x1="1040" y1="126" x2="1040" y2="610" stroke="#cbd5e1" stroke-dasharray="4 4"/>
+<text x="1040" y="118" text-anchor="middle" font-size="14" font-weight="700" fill="#334155">60 days</text>
+<line x1="1140" y1="126" x2="1140" y2="610" stroke="#cbd5e1" stroke-dasharray="4 4"/>
+<text x="1140" y="118" text-anchor="middle" font-size="14" font-weight="700" fill="#334155">later</text>
+<rect x="30" y="154" width="300" height="38" rx="6" fill="#f8fafc" stroke="#94a3b8"/>
+<text x="42" y="170" font-size="14" font-weight="700" fill="#0f172a">CERT-In Directions (India)</text>
+<text x="42" y="186" font-size="12" fill="#475569">specified incidents</text>
+<line x1="330" y1="173" x2="498" y2="173" stroke="#94a3b8" stroke-width="2"/>
+<rect x="448" y="159" width="100" height="28" rx="6" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
+<text x="498" y="178" text-anchor="middle" font-size="12" font-weight="700" fill="#991b1b">CERT-In</text>
+<rect x="30" y="200" width="300" height="38" rx="6" fill="#f8fafc" stroke="#94a3b8"/>
+<text x="42" y="216" font-size="14" font-weight="700" fill="#0f172a">DPDP Act + Rules (India)</text>
+<text x="42" y="232" font-size="12" fill="#475569">phased: ~May 2027, verify</text>
+<line x1="330" y1="219" x2="710" y2="219" stroke="#94a3b8" stroke-width="2"/>
+<rect x="342" y="205" width="100" height="28" rx="6" fill="#fffbeb" stroke="#d97706" stroke-width="2"/>
+<text x="392" y="224" text-anchor="middle" font-size="12" font-weight="700" fill="#92400e">Board+people</text>
+<rect x="660" y="205" width="100" height="28" rx="6" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
+<text x="710" y="224" text-anchor="middle" font-size="12" font-weight="700" fill="#991b1b">Board report</text>
+<rect x="30" y="246" width="300" height="38" rx="6" fill="#f8fafc" stroke="#94a3b8"/>
+<text x="42" y="262" font-size="14" font-weight="700" fill="#0f172a">NIS2 (EU entities)</text>
+<text x="42" y="278" font-size="12" fill="#475569">significant incidents</text>
+<line x1="330" y1="265" x2="930" y2="265" stroke="#94a3b8" stroke-width="2"/>
+<rect x="550" y="251" width="100" height="28" rx="6" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
+<text x="600" y="270" text-anchor="middle" font-size="12" font-weight="700" fill="#991b1b">early warning</text>
+<rect x="660" y="251" width="100" height="28" rx="6" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
+<text x="710" y="270" text-anchor="middle" font-size="12" font-weight="700" fill="#991b1b">notification</text>
+<rect x="880" y="251" width="100" height="28" rx="6" fill="#eff6ff" stroke="#2563eb" stroke-width="2"/>
+<text x="930" y="270" text-anchor="middle" font-size="12" font-weight="700" fill="#1e3a8a">final report</text>
+<rect x="30" y="292" width="300" height="38" rx="6" fill="#f8fafc" stroke="#94a3b8"/>
+<text x="42" y="308" font-size="14" font-weight="700" fill="#0f172a">GDPR / UK GDPR</text>
+<text x="42" y="324" font-size="12" fill="#475569">if risk; people if high</text>
+<line x1="330" y1="311" x2="710" y2="311" stroke="#94a3b8" stroke-width="2"/>
+<rect x="342" y="297" width="100" height="28" rx="6" fill="#fffbeb" stroke="#d97706" stroke-width="2"/>
+<text x="392" y="316" text-anchor="middle" font-size="12" font-weight="700" fill="#92400e">people (high)</text>
+<rect x="660" y="297" width="100" height="28" rx="6" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
+<text x="710" y="316" text-anchor="middle" font-size="12" font-weight="700" fill="#991b1b">authority/ICO</text>
+<rect x="30" y="338" width="300" height="38" rx="6" fill="#f8fafc" stroke="#94a3b8"/>
+<text x="42" y="354" font-size="14" font-weight="700" fill="#0f172a">NYDFS Part 500</text>
+<text x="42" y="370" font-size="12" fill="#475569">covered entities</text>
+<line x1="330" y1="357" x2="930" y2="357" stroke="#94a3b8" stroke-width="2"/>
+<rect x="550" y="343" width="100" height="28" rx="6" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
+<text x="600" y="362" text-anchor="middle" font-size="12" font-weight="700" fill="#991b1b">ransom paid</text>
+<rect x="660" y="343" width="100" height="28" rx="6" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
+<text x="710" y="362" text-anchor="middle" font-size="12" font-weight="700" fill="#991b1b">DFS notice</text>
+<rect x="880" y="343" width="100" height="28" rx="6" fill="#eff6ff" stroke="#2563eb" stroke-width="2"/>
+<text x="930" y="362" text-anchor="middle" font-size="12" font-weight="700" fill="#1e3a8a">ransom why</text>
+<rect x="30" y="384" width="300" height="38" rx="6" fill="#f8fafc" stroke="#94a3b8"/>
+<text x="42" y="400" font-size="14" font-weight="700" fill="#0f172a">SEC Form 8-K Item 1.05</text>
+<text x="42" y="416" font-size="12" fill="#475569">after materiality decision</text>
+<line x1="330" y1="403" x2="820" y2="403" stroke="#94a3b8" stroke-width="2"/>
+<rect x="770" y="389" width="100" height="28" rx="6" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
+<text x="820" y="408" text-anchor="middle" font-size="12" font-weight="700" fill="#991b1b">8-K filing</text>
+<rect x="30" y="430" width="300" height="38" rx="6" fill="#f8fafc" stroke="#94a3b8"/>
+<text x="42" y="446" font-size="14" font-weight="700" fill="#0f172a">GLBA Safeguards (FTC)</text>
+<text x="42" y="462" font-size="12" fill="#475569">500+ consumers</text>
+<line x1="330" y1="449" x2="930" y2="449" stroke="#94a3b8" stroke-width="2"/>
+<rect x="880" y="435" width="100" height="28" rx="6" fill="#eff6ff" stroke="#2563eb" stroke-width="2"/>
+<text x="930" y="454" text-anchor="middle" font-size="12" font-weight="700" fill="#1e3a8a">FTC form</text>
+<rect x="30" y="476" width="300" height="38" rx="6" fill="#f8fafc" stroke="#94a3b8"/>
+<text x="42" y="492" font-size="14" font-weight="700" fill="#0f172a">US state laws (examples)</text>
+<text x="42" y="508" font-size="12" fill="#475569">CA, FL, NY 30 d; TX 60 d</text>
+<line x1="330" y1="495" x2="1040" y2="495" stroke="#94a3b8" stroke-width="2"/>
+<rect x="880" y="481" width="100" height="28" rx="6" fill="#eff6ff" stroke="#2563eb" stroke-width="2"/>
+<text x="930" y="500" text-anchor="middle" font-size="12" font-weight="700" fill="#1e3a8a">residents+AG</text>
+<rect x="990" y="481" width="100" height="28" rx="6" fill="#eff6ff" stroke="#2563eb" stroke-width="2"/>
+<text x="1040" y="500" text-anchor="middle" font-size="12" font-weight="700" fill="#1e3a8a">TX residents</text>
+<rect x="30" y="522" width="300" height="38" rx="6" fill="#f8fafc" stroke="#94a3b8"/>
+<text x="42" y="538" font-size="14" font-weight="700" fill="#0f172a">HIPAA / HITECH</text>
+<text x="42" y="554" font-size="12" fill="#475569">unsecured PHI</text>
+<line x1="330" y1="541" x2="1140" y2="541" stroke="#94a3b8" stroke-width="2"/>
+<rect x="990" y="527" width="100" height="28" rx="6" fill="#eff6ff" stroke="#2563eb" stroke-width="2"/>
+<text x="1040" y="546" text-anchor="middle" font-size="12" font-weight="700" fill="#1e3a8a">people+HHS</text>
+<rect x="1090" y="527" width="100" height="28" rx="6" fill="#f1f5f9" stroke="#64748b" stroke-width="2"/>
+<text x="1140" y="546" text-anchor="middle" font-size="12" font-weight="700" fill="#334155">HHS log &lt;500</text>
+<rect x="30" y="568" width="300" height="38" rx="6" fill="#f8fafc" stroke="#94a3b8"/>
+<text x="42" y="584" font-size="14" font-weight="700" fill="#0f172a">PIPEDA (Canada)</text>
+<text x="42" y="600" font-size="12" fill="#475569">real risk of harm</text>
+<line x1="330" y1="587" x2="392" y2="587" stroke="#94a3b8" stroke-width="2"/>
+<rect x="342" y="573" width="100" height="28" rx="6" fill="#fffbeb" stroke="#d97706" stroke-width="2"/>
+<text x="392" y="592" text-anchor="middle" font-size="12" font-weight="700" fill="#92400e">OPC+people</text>
+<rect x="40" y="640" width="24" height="18" rx="4" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
+<text x="72" y="654" font-size="13" fill="#334155">hard hours/days deadline</text>
+<rect x="320" y="640" width="24" height="18" rx="4" fill="#fffbeb" stroke="#d97706" stroke-width="2"/>
+<text x="352" y="654" font-size="13" fill="#334155">without (undue) delay</text>
+<rect x="600" y="640" width="24" height="18" rx="4" fill="#eff6ff" stroke="#2563eb" stroke-width="2"/>
+<text x="632" y="654" font-size="13" fill="#334155">longer written deadline</text>
+<rect x="880" y="640" width="24" height="18" rx="4" fill="#f1f5f9" stroke="#64748b" stroke-width="2"/>
+<text x="912" y="654" font-size="13" fill="#334155">annual / later</text>
+<text x="40" y="692" font-size="13" fill="#475569">Lab: cybersecurity-track/18-incident-forensics-and-regulatory-compliance/lab/breach_clock.py computes these from an incident fixture. Educational, not legal advice.</text>
+</svg>

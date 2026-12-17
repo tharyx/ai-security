@@ -1,0 +1,4 @@
+HARMLESS TRAINING FILE - NOT MALWARE.
+Variant of the lab dropper without the main marker. It "contacts" invoice-update[.]example
+and carries a second-stage tag: LAB-STAGE-TWO
+Nothing in this file can run.

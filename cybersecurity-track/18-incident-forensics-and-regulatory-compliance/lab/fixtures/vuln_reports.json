@@ -1,0 +1,61 @@
+{
+  "_note": "FAKE product, reporters and CVE numbers (year 2099). For the psirt_intake lab only.",
+  "product": "Acme EdgeGW",
+  "releases": ["3.1.0", "3.1.1", "3.2.0", "3.2.1", "3.3.0"],
+  "scope": ["Acme EdgeGW firmware", "Acme EdgeGW web admin", "Acme EdgeGW update service"],
+  "policy": {
+    "ack_days": 3,
+    "disclosure_days": 90,
+    "fix_days": {"Critical": 30, "High": 60, "Medium": 90, "Low": 180},
+    "exploited_fix_days": 7
+  },
+  "reports": [
+    {
+      "id": "R-101", "reporter": "researcher-a (credited as 'A. Researcher')",
+      "received": "2026-10-01", "component": "Acme EdgeGW web admin",
+      "summary": "Authentication bypass in the web admin login handler",
+      "cvss": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:H/A:H",
+      "affected_from": "3.1.0", "affected_to": "3.2.0", "fixed_in": "3.2.1",
+      "exploited": false, "has_poc": true,
+      "workaround": "Restrict the admin interface to the management VLAN",
+      "cve": "CVE-2099-10001",
+      "events": {"acknowledged": "2026-10-02", "triaged": "2026-10-05", "fix_released": "2026-10-28"}
+    },
+    {
+      "id": "R-102", "reporter": "researcher-b",
+      "received": "2026-10-03", "component": "Acme EdgeGW web admin",
+      "summary": "Login bypass on the admin page",
+      "duplicate_of": "R-101",
+      "cvss": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:H/A:H",
+      "exploited": false, "has_poc": false
+    },
+    {
+      "id": "R-103", "reporter": "researcher-c",
+      "received": "2026-11-02", "component": "Acme EdgeGW web admin",
+      "summary": "Reflected XSS in the help page search parameter",
+      "cvss": "CVSS:3.1/AV:N/AC:L/PR:N/UI:R/S:C/C:L/I:L/A:N",
+      "affected_from": "3.1.0", "affected_to": "3.3.0", "fixed_in": "3.3.1",
+      "exploited": false, "has_poc": true,
+      "workaround": "Disable the online help page in Settings > System",
+      "cve": "CVE-2099-10002",
+      "events": {"acknowledged": "2026-11-04", "triaged": "2026-11-09"}
+    },
+    {
+      "id": "R-104", "reporter": "anonymous",
+      "received": "2026-11-10", "component": "marketing website",
+      "summary": "Missing DMARC record on the marketing domain",
+      "exploited": false, "has_poc": false
+    },
+    {
+      "id": "R-105", "reporter": "national CSIRT (coordinator)",
+      "received": "2026-11-20", "component": "Acme EdgeGW firmware",
+      "summary": "Local privilege escalation via the diagnostics helper, seen exploited",
+      "cvss": "CVSS:3.1/AV:L/AC:L/PR:L/UI:N/S:U/C:H/I:H/A:H",
+      "affected_from": "3.1.0", "affected_to": "3.2.1", "fixed_in": "3.3.0",
+      "exploited": true, "has_poc": true,
+      "workaround": "Disable the diagnostics helper service",
+      "cve": "CVE-2099-10003",
+      "events": {"acknowledged": "2026-11-20", "triaged": "2026-11-21", "fix_released": "2026-11-25"}
+    }
+  ]
+}
