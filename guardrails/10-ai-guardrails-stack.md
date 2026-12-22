@@ -1,6 +1,6 @@
 # 10 · The AI Guardrails Stack: 4 Layers, 16 Controls
 
-[← 09 Roles and RACI](09-roles-raci-and-operating-model.md) · [Handbook home](README.md)
+[← 09 Roles and RACI](09-roles-raci-and-operating-model.md) · [Handbook home](README.md) · [11 Agent autonomy levels →](11-agent-autonomy-levels.md)
 
 ## In one minute
 
@@ -121,4 +121,4 @@ Not on its own. It gives traces for debugging and evaluation. For audit you also
 - OWASP Top 10 for LLM Applications (2026 names in this repo; see [2023 ↔ 2026 mapping](../caisp-course/ch3-llm-top-10-vulnerabilities/owasp-llm-2023-vs-2026.md)) and the OWASP Top 10 for Agentic Applications
 - Product documentation for each tool named above (verify current features and names)
 
-[← 09 Roles and RACI](09-roles-raci-and-operating-model.md) · [Handbook home](README.md)
+[← 09 Roles and RACI](09-roles-raci-and-operating-model.md) · [Handbook home](README.md) · [11 Agent autonomy levels →](11-agent-autonomy-levels.md)

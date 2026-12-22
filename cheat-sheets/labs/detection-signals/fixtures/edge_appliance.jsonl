@@ -1,0 +1,151 @@
+{"id": "edge-00001", "ts": "2026-11-03T00:26:46Z", "device": "vpn-gw-01", "event_type": "ips_signature", "signature": "Generic path traversal probe", "severity": "medium", "action": "blocked", "src_ip": "192.0.2.208"}
+{"id": "edge-00002", "ts": "2026-11-03T01:43:37Z", "device": "vpn-gw-01", "event_type": "ips_signature", "signature": "Generic path traversal probe", "severity": "medium", "action": "blocked", "src_ip": "192.0.2.230"}
+{"id": "edge-00003", "ts": "2026-11-03T02:33:30Z", "device": "vpn-gw-01", "event_type": "ips_signature", "signature": "Generic path traversal probe", "severity": "medium", "action": "blocked", "src_ip": "192.0.2.209"}
+{"id": "edge-00004", "ts": "2026-11-03T02:55:49Z", "device": "vpn-gw-01", "event_type": "ips_signature", "signature": "Generic path traversal probe", "severity": "medium", "action": "blocked", "src_ip": "192.0.2.205"}
+{"id": "edge-00005", "ts": "2026-11-03T03:12:00Z", "device": "vpn-gw-01", "event_type": "ips_signature", "signature": "CVE-2099-0417 auth bypass attempt (fake CVE)", "severity": "critical", "action": "detected", "src_ip": "203.0.113.99"}
+{"id": "edge-00006", "ts": "2026-11-03T03:15:00Z", "device": "vpn-gw-01", "event_type": "admin_account_created", "actor": "system", "src_ip": "203.0.113.99", "new_account": "svc-support"}
+{"id": "edge-00007", "ts": "2026-11-03T03:16:00Z", "device": "vpn-gw-01", "event_type": "config_change", "actor": "svc-support", "src_ip": "203.0.113.99", "change": "allow SSH management from 203.0.113.99", "ticket": null}
+{"id": "edge-00008", "ts": "2026-11-03T03:18:00Z", "device": "vpn-gw-01", "event_type": "admin_login", "actor": "svc-support", "src_ip": "203.0.113.99", "result": "success"}
+{"id": "edge-00009", "ts": "2026-11-03T04:45:41Z", "device": "vpn-gw-01", "event_type": "ips_signature", "signature": "Generic path traversal probe", "severity": "medium", "action": "blocked", "src_ip": "192.0.2.219"}
+{"id": "edge-00010", "ts": "2026-11-03T05:40:20Z", "device": "vpn-gw-01", "event_type": "ips_signature", "signature": "Generic path traversal probe", "severity": "medium", "action": "blocked", "src_ip": "192.0.2.221"}
+{"id": "edge-00011", "ts": "2026-11-03T06:03:23Z", "device": "vpn-gw-01", "event_type": "vpn_session", "user": "hana@example.com", "src_ip": "198.51.100.30", "result": "success"}
+{"id": "edge-00012", "ts": "2026-11-03T06:04:04Z", "device": "vpn-gw-01", "event_type": "vpn_session", "user": "zane@example.com", "src_ip": "198.51.100.33", "result": "success"}
+{"id": "edge-00013", "ts": "2026-11-03T06:10:49Z", "device": "vpn-gw-01", "event_type": "vpn_session", "user": "zane@example.com", "src_ip": "198.51.100.25", "result": "success"}
+{"id": "edge-00014", "ts": "2026-11-03T06:13:54Z", "device": "vpn-gw-01", "event_type": "vpn_session", "user": "meera@example.com", "src_ip": "198.51.100.25", "result": "success"}
+{"id": "edge-00015", "ts": "2026-11-03T06:15:48Z", "device": "vpn-gw-01", "event_type": "vpn_session", "user": "sam@example.com", "src_ip": "198.51.100.37", "result": "success"}
+{"id": "edge-00016", "ts": "2026-11-03T06:18:08Z", "device": "vpn-gw-01", "event_type": "vpn_session", "user": "jo@example.com", "src_ip": "198.51.100.36", "result": "success"}
+{"id": "edge-00017", "ts": "2026-11-03T06:41:14Z", "device": "vpn-gw-01", "event_type": "vpn_session", "user": "wen@example.com", "src_ip": "198.51.100.33", "result": "success"}
+{"id": "edge-00018", "ts": "2026-11-03T06:43:11Z", "device": "vpn-gw-01", "event_type": "vpn_session", "user": "zane@example.com", "src_ip": "198.51.100.21", "result": "success"}
+{"id": "edge-00019", "ts": "2026-11-03T06:44:23Z", "device": "vpn-gw-01", "event_type": "vpn_session", "user": "uma@example.com", "src_ip": "198.51.100.21", "result": "success"}
+{"id": "edge-00020", "ts": "2026-11-03T06:47:57Z", "device": "vpn-gw-01", "event_type": "vpn_session", "user": "meera@example.com", "src_ip": "198.51.100.29", "result": "success"}
+{"id": "edge-00021", "ts": "2026-11-03T06:49:48Z", "device": "vpn-gw-01", "event_type": "vpn_session", "user": "olga@example.com", "src_ip": "198.51.100.33", "result": "success"}
+{"id": "edge-00022", "ts": "2026-11-03T06:50:44Z", "device": "vpn-gw-01", "event_type": "vpn_session", "user": "vik@example.com", "src_ip": "198.51.100.42", "result": "success"}
+{"id": "edge-00023", "ts": "2026-11-03T07:00:28Z", "device": "vpn-gw-01", "event_type": "vpn_session", "user": "nina@example.com", "src_ip": "198.51.100.25", "result": "success"}
+{"id": "edge-00024", "ts": "2026-11-03T07:04:23Z", "device": "vpn-gw-01", "event_type": "vpn_session", "user": "goran@example.com", "src_ip": "198.51.100.46", "result": "success"}
+{"id": "edge-00025", "ts": "2026-11-03T07:15:27Z", "device": "vpn-gw-01", "event_type": "vpn_session", "user": "fatima@example.com", "src_ip": "198.51.100.34", "result": "success"}
+{"id": "edge-00026", "ts": "2026-11-03T07:16:16Z", "device": "vpn-gw-01", "event_type": "ips_signature", "signature": "Generic path traversal probe", "severity": "medium", "action": "blocked", "src_ip": "192.0.2.218"}
+{"id": "edge-00027", "ts": "2026-11-03T07:30:36Z", "device": "vpn-gw-01", "event_type": "ips_signature", "signature": "Generic path traversal probe", "severity": "medium", "action": "blocked", "src_ip": "192.0.2.215"}
+{"id": "edge-00028", "ts": "2026-11-03T07:36:51Z", "device": "vpn-gw-01", "event_type": "vpn_session", "user": "ana@example.com", "src_ip": "198.51.100.28", "result": "success"}
+{"id": "edge-00029", "ts": "2026-11-03T07:37:39Z", "device": "vpn-gw-01", "event_type": "vpn_session", "user": "ben@example.com", "src_ip": "198.51.100.39", "result": "success"}
+{"id": "edge-00030", "ts": "2026-11-03T07:39:13Z", "device": "vpn-gw-01", "event_type": "vpn_session", "user": "olga@example.com", "src_ip": "198.51.100.35", "result": "success"}
+{"id": "edge-00031", "ts": "2026-11-03T07:55:54Z", "device": "vpn-gw-01", "event_type": "vpn_session", "user": "uma@example.com", "src_ip": "198.51.100.33", "result": "success"}
+{"id": "edge-00032", "ts": "2026-11-03T07:56:21Z", "device": "vpn-gw-01", "event_type": "vpn_session", "user": "omar@example.com", "src_ip": "198.51.100.23", "result": "success"}
+{"id": "edge-00033", "ts": "2026-11-03T08:04:38Z", "device": "vpn-gw-01", "event_type": "vpn_session", "user": "olga@example.com", "src_ip": "198.51.100.35", "result": "success"}
+{"id": "edge-00034", "ts": "2026-11-03T08:06:16Z", "device": "vpn-gw-01", "event_type": "vpn_session", "user": "sam@example.com", "src_ip": "198.51.100.38", "result": "success"}
+{"id": "edge-00035", "ts": "2026-11-03T08:19:33Z", "device": "vpn-gw-01", "event_type": "ips_signature", "signature": "Generic path traversal probe", "severity": "medium", "action": "blocked", "src_ip": "192.0.2.200"}
+{"id": "edge-00036", "ts": "2026-11-03T08:23:30Z", "device": "vpn-gw-01", "event_type": "vpn_session", "user": "ravi@example.com", "src_ip": "198.51.100.45", "result": "success"}
+{"id": "edge-00037", "ts": "2026-11-03T08:29:35Z", "device": "vpn-gw-01", "event_type": "vpn_session", "user": "goran@example.com", "src_ip": "198.51.100.33", "result": "success"}
+{"id": "edge-00038", "ts": "2026-11-03T08:34:06Z", "device": "vpn-gw-01", "event_type": "vpn_session", "user": "chen@example.com", "src_ip": "198.51.100.21", "result": "success"}
+{"id": "edge-00039", "ts": "2026-11-03T08:38:59Z", "device": "vpn-gw-01", "event_type": "vpn_session", "user": "ravi@example.com", "src_ip": "198.51.100.41", "result": "success"}
+{"id": "edge-00040", "ts": "2026-11-03T08:50:42Z", "device": "vpn-gw-01", "event_type": "vpn_session", "user": "li@example.com", "src_ip": "198.51.100.24", "result": "success"}
+{"id": "edge-00041", "ts": "2026-11-03T08:54:38Z", "device": "vpn-gw-01", "event_type": "vpn_session", "user": "li@example.com", "src_ip": "198.51.100.47", "result": "success"}
+{"id": "edge-00042", "ts": "2026-11-03T08:58:15Z", "device": "vpn-gw-01", "event_type": "vpn_session", "user": "chen@example.com", "src_ip": "198.51.100.49", "result": "success"}
+{"id": "edge-00043", "ts": "2026-11-03T09:05:10Z", "device": "vpn-gw-01", "event_type": "vpn_session", "user": "jo@example.com", "src_ip": "198.51.100.42", "result": "success"}
+{"id": "edge-00044", "ts": "2026-11-03T09:06:12Z", "device": "vpn-gw-01", "event_type": "ips_signature", "signature": "Generic path traversal probe", "severity": "medium", "action": "blocked", "src_ip": "192.0.2.208"}
+{"id": "edge-00045", "ts": "2026-11-03T09:07:40Z", "device": "vpn-gw-01", "event_type": "vpn_session", "user": "nina@example.com", "src_ip": "198.51.100.28", "result": "success"}
+{"id": "edge-00046", "ts": "2026-11-03T09:13:03Z", "device": "vpn-gw-01", "event_type": "vpn_session", "user": "kofi@example.com", "src_ip": "198.51.100.43", "result": "success"}
+{"id": "edge-00047", "ts": "2026-11-03T09:16:07Z", "device": "vpn-gw-01", "event_type": "vpn_session", "user": "rosa@example.com", "src_ip": "198.51.100.21", "result": "success"}
+{"id": "edge-00048", "ts": "2026-11-03T09:18:57Z", "device": "vpn-gw-01", "event_type": "vpn_session", "user": "yara@example.com", "src_ip": "198.51.100.49", "result": "success"}
+{"id": "edge-00049", "ts": "2026-11-03T09:19:27Z", "device": "vpn-gw-01", "event_type": "vpn_session", "user": "tomas@example.com", "src_ip": "198.51.100.43", "result": "success"}
+{"id": "edge-00050", "ts": "2026-11-03T09:23:44Z", "device": "vpn-gw-01", "event_type": "vpn_session", "user": "uma@example.com", "src_ip": "198.51.100.26", "result": "success"}
+{"id": "edge-00051", "ts": "2026-11-03T09:24:14Z", "device": "vpn-gw-01", "event_type": "vpn_session", "user": "olga@example.com", "src_ip": "198.51.100.45", "result": "success"}
+{"id": "edge-00052", "ts": "2026-11-03T09:28:00Z", "device": "vpn-gw-01", "event_type": "admin_login", "actor": "netadmin", "src_ip": "10.20.0.5", "result": "success"}
+{"id": "edge-00053", "ts": "2026-11-03T09:30:00Z", "device": "vpn-gw-01", "event_type": "config_change", "actor": "netadmin", "src_ip": "10.20.0.5", "change": "updated split-tunnel routes", "ticket": "CHG-1042"}
+{"id": "edge-00054", "ts": "2026-11-03T09:39:48Z", "device": "vpn-gw-01", "event_type": "vpn_session", "user": "dara@example.com", "src_ip": "198.51.100.22", "result": "success"}
+{"id": "edge-00055", "ts": "2026-11-03T09:52:57Z", "device": "vpn-gw-01", "event_type": "vpn_session", "user": "nina@example.com", "src_ip": "198.51.100.30", "result": "success"}
+{"id": "edge-00056", "ts": "2026-11-03T09:56:39Z", "device": "vpn-gw-01", "event_type": "vpn_session", "user": "rosa@example.com", "src_ip": "198.51.100.48", "result": "success"}
+{"id": "edge-00057", "ts": "2026-11-03T09:58:01Z", "device": "vpn-gw-01", "event_type": "vpn_session", "user": "ravi@example.com", "src_ip": "198.51.100.24", "result": "success"}
+{"id": "edge-00058", "ts": "2026-11-03T10:06:58Z", "device": "vpn-gw-01", "event_type": "vpn_session", "user": "eli@example.com", "src_ip": "198.51.100.37", "result": "success"}
+{"id": "edge-00059", "ts": "2026-11-03T10:24:14Z", "device": "vpn-gw-01", "event_type": "vpn_session", "user": "uma@example.com", "src_ip": "198.51.100.47", "result": "success"}
+{"id": "edge-00060", "ts": "2026-11-03T10:25:08Z", "device": "vpn-gw-01", "event_type": "vpn_session", "user": "eli@example.com", "src_ip": "198.51.100.35", "result": "success"}
+{"id": "edge-00061", "ts": "2026-11-03T10:25:16Z", "device": "vpn-gw-01", "event_type": "vpn_session", "user": "xavi@example.com", "src_ip": "198.51.100.25", "result": "success"}
+{"id": "edge-00062", "ts": "2026-11-03T10:37:42Z", "device": "vpn-gw-01", "event_type": "vpn_session", "user": "eli@example.com", "src_ip": "198.51.100.28", "result": "success"}
+{"id": "edge-00063", "ts": "2026-11-03T10:56:37Z", "device": "vpn-gw-01", "event_type": "vpn_session", "user": "uma@example.com", "src_ip": "198.51.100.40", "result": "success"}
+{"id": "edge-00064", "ts": "2026-11-03T11:07:02Z", "device": "vpn-gw-01", "event_type": "vpn_session", "user": "jo@example.com", "src_ip": "198.51.100.48", "result": "success"}
+{"id": "edge-00065", "ts": "2026-11-03T11:08:08Z", "device": "vpn-gw-01", "event_type": "vpn_session", "user": "goran@example.com", "src_ip": "198.51.100.35", "result": "success"}
+{"id": "edge-00066", "ts": "2026-11-03T11:12:33Z", "device": "vpn-gw-01", "event_type": "vpn_session", "user": "goran@example.com", "src_ip": "198.51.100.40", "result": "success"}
+{"id": "edge-00067", "ts": "2026-11-03T11:15:09Z", "device": "vpn-gw-01", "event_type": "vpn_session", "user": "zane@example.com", "src_ip": "198.51.100.34", "result": "success"}
+{"id": "edge-00068", "ts": "2026-11-03T11:27:54Z", "device": "vpn-gw-01", "event_type": "vpn_session", "user": "jo@example.com", "src_ip": "198.51.100.41", "result": "success"}
+{"id": "edge-00069", "ts": "2026-11-03T11:31:34Z", "device": "vpn-gw-01", "event_type": "vpn_session", "user": "sam@example.com", "src_ip": "198.51.100.48", "result": "success"}
+{"id": "edge-00070", "ts": "2026-11-03T11:34:49Z", "device": "vpn-gw-01", "event_type": "vpn_session", "user": "hana@example.com", "src_ip": "198.51.100.36", "result": "success"}
+{"id": "edge-00071", "ts": "2026-11-03T11:37:47Z", "device": "vpn-gw-01", "event_type": "vpn_session", "user": "lena@example.com", "src_ip": "198.51.100.25", "result": "success"}
+{"id": "edge-00072", "ts": "2026-11-03T11:43:50Z", "device": "vpn-gw-01", "event_type": "vpn_session", "user": "li@example.com", "src_ip": "198.51.100.42", "result": "success"}
+{"id": "edge-00073", "ts": "2026-11-03T11:45:19Z", "device": "vpn-gw-01", "event_type": "ips_signature", "signature": "Generic path traversal probe", "severity": "medium", "action": "blocked", "src_ip": "192.0.2.203"}
+{"id": "edge-00074", "ts": "2026-11-03T11:49:10Z", "device": "vpn-gw-01", "event_type": "vpn_session", "user": "meera@example.com", "src_ip": "198.51.100.25", "result": "success"}
+{"id": "edge-00075", "ts": "2026-11-03T11:55:52Z", "device": "vpn-gw-01", "event_type": "ips_signature", "signature": "Generic path traversal probe", "severity": "medium", "action": "blocked", "src_ip": "192.0.2.221"}
+{"id": "edge-00076", "ts": "2026-11-03T11:56:18Z", "device": "vpn-gw-01", "event_type": "vpn_session", "user": "tomas@example.com", "src_ip": "198.51.100.26", "result": "success"}
+{"id": "edge-00077", "ts": "2026-11-03T12:00:28Z", "device": "vpn-gw-01", "event_type": "vpn_session", "user": "sam@example.com", "src_ip": "198.51.100.37", "result": "success"}
+{"id": "edge-00078", "ts": "2026-11-03T12:02:39Z", "device": "vpn-gw-01", "event_type": "vpn_session", "user": "vik@example.com", "src_ip": "198.51.100.47", "result": "success"}
+{"id": "edge-00079", "ts": "2026-11-03T12:16:26Z", "device": "vpn-gw-01", "event_type": "vpn_session", "user": "tomas@example.com", "src_ip": "198.51.100.32", "result": "success"}
+{"id": "edge-00080", "ts": "2026-11-03T12:28:00Z", "device": "vpn-gw-01", "event_type": "vpn_session", "user": "uma@example.com", "src_ip": "198.51.100.44", "result": "success"}
+{"id": "edge-00081", "ts": "2026-11-03T12:32:02Z", "device": "vpn-gw-01", "event_type": "vpn_session", "user": "ivan@example.com", "src_ip": "198.51.100.27", "result": "success"}
+{"id": "edge-00082", "ts": "2026-11-03T12:34:57Z", "device": "vpn-gw-01", "event_type": "ips_signature", "signature": "Generic path traversal probe", "severity": "medium", "action": "blocked", "src_ip": "192.0.2.207"}
+{"id": "edge-00083", "ts": "2026-11-03T12:46:57Z", "device": "vpn-gw-01", "event_type": "vpn_session", "user": "kofi@example.com", "src_ip": "198.51.100.32", "result": "success"}
+{"id": "edge-00084", "ts": "2026-11-03T13:15:08Z", "device": "vpn-gw-01", "event_type": "vpn_session", "user": "rosa@example.com", "src_ip": "198.51.100.41", "result": "success"}
+{"id": "edge-00085", "ts": "2026-11-03T13:15:17Z", "device": "vpn-gw-01", "event_type": "vpn_session", "user": "eli@example.com", "src_ip": "198.51.100.49", "result": "success"}
+{"id": "edge-00086", "ts": "2026-11-03T13:20:58Z", "device": "vpn-gw-01", "event_type": "vpn_session", "user": "yara@example.com", "src_ip": "198.51.100.42", "result": "success"}
+{"id": "edge-00087", "ts": "2026-11-03T13:21:20Z", "device": "vpn-gw-01", "event_type": "vpn_session", "user": "chen@example.com", "src_ip": "198.51.100.49", "result": "success"}
+{"id": "edge-00088", "ts": "2026-11-03T13:23:00Z", "device": "vpn-gw-01", "event_type": "vpn_session", "user": "jo@example.com", "src_ip": "198.51.100.39", "result": "success"}
+{"id": "edge-00089", "ts": "2026-11-03T13:24:05Z", "device": "vpn-gw-01", "event_type": "vpn_session", "user": "ivan@example.com", "src_ip": "198.51.100.27", "result": "success"}
+{"id": "edge-00090", "ts": "2026-11-03T13:26:12Z", "device": "vpn-gw-01", "event_type": "vpn_session", "user": "eli@example.com", "src_ip": "198.51.100.39", "result": "success"}
+{"id": "edge-00091", "ts": "2026-11-03T13:27:34Z", "device": "vpn-gw-01", "event_type": "vpn_session", "user": "uma@example.com", "src_ip": "198.51.100.45", "result": "success"}
+{"id": "edge-00092", "ts": "2026-11-03T13:35:40Z", "device": "vpn-gw-01", "event_type": "vpn_session", "user": "xavi@example.com", "src_ip": "198.51.100.37", "result": "success"}
+{"id": "edge-00093", "ts": "2026-11-03T13:54:55Z", "device": "vpn-gw-01", "event_type": "ips_signature", "signature": "Generic path traversal probe", "severity": "medium", "action": "blocked", "src_ip": "192.0.2.220"}
+{"id": "edge-00094", "ts": "2026-11-03T14:19:52Z", "device": "vpn-gw-01", "event_type": "vpn_session", "user": "yara@example.com", "src_ip": "198.51.100.29", "result": "success"}
+{"id": "edge-00095", "ts": "2026-11-03T14:21:48Z", "device": "vpn-gw-01", "event_type": "vpn_session", "user": "nina@example.com", "src_ip": "198.51.100.24", "result": "success"}
+{"id": "edge-00096", "ts": "2026-11-03T14:36:53Z", "device": "vpn-gw-01", "event_type": "vpn_session", "user": "vik@example.com", "src_ip": "198.51.100.45", "result": "success"}
+{"id": "edge-00097", "ts": "2026-11-03T14:51:03Z", "device": "vpn-gw-01", "event_type": "ips_signature", "signature": "Generic path traversal probe", "severity": "medium", "action": "blocked", "src_ip": "192.0.2.209"}
+{"id": "edge-00098", "ts": "2026-11-03T14:51:06Z", "device": "vpn-gw-01", "event_type": "vpn_session", "user": "lena@example.com", "src_ip": "198.51.100.27", "result": "success"}
+{"id": "edge-00099", "ts": "2026-11-03T15:13:29Z", "device": "vpn-gw-01", "event_type": "vpn_session", "user": "meera@example.com", "src_ip": "198.51.100.40", "result": "success"}
+{"id": "edge-00100", "ts": "2026-11-03T15:15:10Z", "device": "vpn-gw-01", "event_type": "vpn_session", "user": "sam@example.com", "src_ip": "198.51.100.21", "result": "success"}
+{"id": "edge-00101", "ts": "2026-11-03T15:18:58Z", "device": "vpn-gw-01", "event_type": "vpn_session", "user": "goran@example.com", "src_ip": "198.51.100.32", "result": "success"}
+{"id": "edge-00102", "ts": "2026-11-03T15:23:32Z", "device": "vpn-gw-01", "event_type": "vpn_session", "user": "yara@example.com", "src_ip": "198.51.100.29", "result": "success"}
+{"id": "edge-00103", "ts": "2026-11-03T15:48:43Z", "device": "vpn-gw-01", "event_type": "ips_signature", "signature": "Generic path traversal probe", "severity": "medium", "action": "blocked", "src_ip": "192.0.2.201"}
+{"id": "edge-00104", "ts": "2026-11-03T16:01:18Z", "device": "vpn-gw-01", "event_type": "vpn_session", "user": "fatima@example.com", "src_ip": "198.51.100.22", "result": "success"}
+{"id": "edge-00105", "ts": "2026-11-03T16:04:01Z", "device": "vpn-gw-01", "event_type": "vpn_session", "user": "ivan@example.com", "src_ip": "198.51.100.24", "result": "success"}
+{"id": "edge-00106", "ts": "2026-11-03T16:13:29Z", "device": "vpn-gw-01", "event_type": "vpn_session", "user": "ana@example.com", "src_ip": "198.51.100.32", "result": "success"}
+{"id": "edge-00107", "ts": "2026-11-03T16:13:29Z", "device": "vpn-gw-01", "event_type": "vpn_session", "user": "yara@example.com", "src_ip": "198.51.100.46", "result": "success"}
+{"id": "edge-00108", "ts": "2026-11-03T16:14:54Z", "device": "vpn-gw-01", "event_type": "vpn_session", "user": "quinn@example.com", "src_ip": "198.51.100.38", "result": "success"}
+{"id": "edge-00109", "ts": "2026-11-03T16:15:28Z", "device": "vpn-gw-01", "event_type": "vpn_session", "user": "omar@example.com", "src_ip": "198.51.100.20", "result": "success"}
+{"id": "edge-00110", "ts": "2026-11-03T16:22:20Z", "device": "vpn-gw-01", "event_type": "vpn_session", "user": "olga@example.com", "src_ip": "198.51.100.20", "result": "success"}
+{"id": "edge-00111", "ts": "2026-11-03T16:23:28Z", "device": "vpn-gw-01", "event_type": "vpn_session", "user": "goran@example.com", "src_ip": "198.51.100.39", "result": "success"}
+{"id": "edge-00112", "ts": "2026-11-03T16:38:20Z", "device": "vpn-gw-01", "event_type": "vpn_session", "user": "ben@example.com", "src_ip": "198.51.100.31", "result": "success"}
+{"id": "edge-00113", "ts": "2026-11-03T16:41:41Z", "device": "vpn-gw-01", "event_type": "vpn_session", "user": "olga@example.com", "src_ip": "198.51.100.38", "result": "success"}
+{"id": "edge-00114", "ts": "2026-11-03T16:53:08Z", "device": "vpn-gw-01", "event_type": "vpn_session", "user": "priya@example.com", "src_ip": "198.51.100.47", "result": "success"}
+{"id": "edge-00115", "ts": "2026-11-03T17:23:55Z", "device": "vpn-gw-01", "event_type": "vpn_session", "user": "fatima@example.com", "src_ip": "198.51.100.34", "result": "success"}
+{"id": "edge-00116", "ts": "2026-11-03T17:24:47Z", "device": "vpn-gw-01", "event_type": "ips_signature", "signature": "Generic path traversal probe", "severity": "medium", "action": "blocked", "src_ip": "192.0.2.204"}
+{"id": "edge-00117", "ts": "2026-11-03T17:25:29Z", "device": "vpn-gw-01", "event_type": "vpn_session", "user": "rosa@example.com", "src_ip": "198.51.100.38", "result": "success"}
+{"id": "edge-00118", "ts": "2026-11-03T17:30:44Z", "device": "vpn-gw-01", "event_type": "vpn_session", "user": "xavi@example.com", "src_ip": "198.51.100.29", "result": "success"}
+{"id": "edge-00119", "ts": "2026-11-03T17:40:22Z", "device": "vpn-gw-01", "event_type": "vpn_session", "user": "eli@example.com", "src_ip": "198.51.100.42", "result": "success"}
+{"id": "edge-00120", "ts": "2026-11-03T17:54:49Z", "device": "vpn-gw-01", "event_type": "vpn_session", "user": "ivan@example.com", "src_ip": "198.51.100.37", "result": "success"}
+{"id": "edge-00121", "ts": "2026-11-03T17:55:24Z", "device": "vpn-gw-01", "event_type": "vpn_session", "user": "nina@example.com", "src_ip": "198.51.100.27", "result": "success"}
+{"id": "edge-00122", "ts": "2026-11-03T18:02:22Z", "device": "vpn-gw-01", "event_type": "vpn_session", "user": "tomas@example.com", "src_ip": "198.51.100.45", "result": "success"}
+{"id": "edge-00123", "ts": "2026-11-03T18:06:45Z", "device": "vpn-gw-01", "event_type": "vpn_session", "user": "li@example.com", "src_ip": "198.51.100.33", "result": "success"}
+{"id": "edge-00124", "ts": "2026-11-03T18:07:45Z", "device": "vpn-gw-01", "event_type": "vpn_session", "user": "nina@example.com", "src_ip": "198.51.100.46", "result": "success"}
+{"id": "edge-00125", "ts": "2026-11-03T18:16:17Z", "device": "vpn-gw-01", "event_type": "vpn_session", "user": "tomas@example.com", "src_ip": "198.51.100.47", "result": "success"}
+{"id": "edge-00126", "ts": "2026-11-03T18:21:44Z", "device": "vpn-gw-01", "event_type": "vpn_session", "user": "ivan@example.com", "src_ip": "198.51.100.37", "result": "success"}
+{"id": "edge-00127", "ts": "2026-11-03T18:22:22Z", "device": "vpn-gw-01", "event_type": "vpn_session", "user": "priya@example.com", "src_ip": "198.51.100.32", "result": "success"}
+{"id": "edge-00128", "ts": "2026-11-03T18:23:57Z", "device": "vpn-gw-01", "event_type": "vpn_session", "user": "ravi@example.com", "src_ip": "198.51.100.37", "result": "success"}
+{"id": "edge-00129", "ts": "2026-11-03T18:24:22Z", "device": "vpn-gw-01", "event_type": "vpn_session", "user": "ivan@example.com", "src_ip": "198.51.100.31", "result": "success"}
+{"id": "edge-00130", "ts": "2026-11-03T18:28:36Z", "device": "vpn-gw-01", "event_type": "vpn_session", "user": "priya@example.com", "src_ip": "198.51.100.30", "result": "success"}
+{"id": "edge-00131", "ts": "2026-11-03T18:35:34Z", "device": "vpn-gw-01", "event_type": "vpn_session", "user": "chen@example.com", "src_ip": "198.51.100.40", "result": "success"}
+{"id": "edge-00132", "ts": "2026-11-03T18:51:53Z", "device": "vpn-gw-01", "event_type": "vpn_session", "user": "xavi@example.com", "src_ip": "198.51.100.23", "result": "success"}
+{"id": "edge-00133", "ts": "2026-11-03T19:29:35Z", "device": "vpn-gw-01", "event_type": "vpn_session", "user": "rosa@example.com", "src_ip": "198.51.100.27", "result": "success"}
+{"id": "edge-00134", "ts": "2026-11-03T19:49:34Z", "device": "vpn-gw-01", "event_type": "vpn_session", "user": "sam@example.com", "src_ip": "198.51.100.27", "result": "success"}
+{"id": "edge-00135", "ts": "2026-11-03T19:50:11Z", "device": "vpn-gw-01", "event_type": "vpn_session", "user": "fatima@example.com", "src_ip": "198.51.100.30", "result": "success"}
+{"id": "edge-00136", "ts": "2026-11-03T19:52:17Z", "device": "vpn-gw-01", "event_type": "vpn_session", "user": "ravi@example.com", "src_ip": "198.51.100.39", "result": "success"}
+{"id": "edge-00137", "ts": "2026-11-03T19:54:31Z", "device": "vpn-gw-01", "event_type": "ips_signature", "signature": "Generic path traversal probe", "severity": "medium", "action": "blocked", "src_ip": "192.0.2.225"}
+{"id": "edge-00138", "ts": "2026-11-03T20:07:01Z", "device": "vpn-gw-01", "event_type": "vpn_session", "user": "chen@example.com", "src_ip": "198.51.100.22", "result": "success"}
+{"id": "edge-00139", "ts": "2026-11-03T20:08:42Z", "device": "vpn-gw-01", "event_type": "vpn_session", "user": "olga@example.com", "src_ip": "198.51.100.49", "result": "success"}
+{"id": "edge-00140", "ts": "2026-11-03T20:12:43Z", "device": "vpn-gw-01", "event_type": "ips_signature", "signature": "Generic path traversal probe", "severity": "medium", "action": "blocked", "src_ip": "192.0.2.220"}
+{"id": "edge-00141", "ts": "2026-11-03T20:47:25Z", "device": "vpn-gw-01", "event_type": "vpn_session", "user": "kofi@example.com", "src_ip": "198.51.100.44", "result": "success"}
+{"id": "edge-00142", "ts": "2026-11-03T20:55:01Z", "device": "vpn-gw-01", "event_type": "ips_signature", "signature": "Generic path traversal probe", "severity": "medium", "action": "blocked", "src_ip": "192.0.2.213"}
+{"id": "edge-00143", "ts": "2026-11-03T21:17:51Z", "device": "vpn-gw-01", "event_type": "vpn_session", "user": "omar@example.com", "src_ip": "198.51.100.35", "result": "success"}
+{"id": "edge-00144", "ts": "2026-11-03T21:18:43Z", "device": "vpn-gw-01", "event_type": "vpn_session", "user": "rosa@example.com", "src_ip": "198.51.100.39", "result": "success"}
+{"id": "edge-00145", "ts": "2026-11-03T21:19:14Z", "device": "vpn-gw-01", "event_type": "ips_signature", "signature": "Generic path traversal probe", "severity": "medium", "action": "blocked", "src_ip": "192.0.2.222"}
+{"id": "edge-00146", "ts": "2026-11-03T21:22:58Z", "device": "vpn-gw-01", "event_type": "ips_signature", "signature": "Generic path traversal probe", "severity": "medium", "action": "blocked", "src_ip": "192.0.2.208"}
+{"id": "edge-00147", "ts": "2026-11-03T21:28:28Z", "device": "vpn-gw-01", "event_type": "vpn_session", "user": "li@example.com", "src_ip": "198.51.100.20", "result": "success"}
+{"id": "edge-00148", "ts": "2026-11-03T21:49:22Z", "device": "vpn-gw-01", "event_type": "vpn_session", "user": "dara@example.com", "src_ip": "198.51.100.43", "result": "success"}
+{"id": "edge-00149", "ts": "2026-11-03T22:31:44Z", "device": "vpn-gw-01", "event_type": "ips_signature", "signature": "Generic path traversal probe", "severity": "medium", "action": "blocked", "src_ip": "192.0.2.213"}
+{"id": "edge-00150", "ts": "2026-11-03T23:42:06Z", "device": "vpn-gw-01", "event_type": "ips_signature", "signature": "Generic path traversal probe", "severity": "medium", "action": "blocked", "src_ip": "192.0.2.206"}
+{"id": "edge-00151", "ts": "2026-11-03T23:43:22Z", "device": "vpn-gw-01", "event_type": "ips_signature", "signature": "Generic path traversal probe", "severity": "medium", "action": "blocked", "src_ip": "192.0.2.203"}

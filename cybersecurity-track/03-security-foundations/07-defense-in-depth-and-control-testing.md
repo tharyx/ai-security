@@ -48,6 +48,28 @@ Across all five: **governance, monitoring, response and control testing** (secti
 >
 > When you say "SQL injection got past the app, but the app account had only `SELECT` on three views, so the attacker could not drop tables", you are explaining defense in depth. Module 11 shows the same idea as [Oracle defense in layers](../11-database-security/02-oracle-security-controls.md).
 
+> **The airport explanation (good for interviews and for non-technical people)**
+>
+> A traveller goes through many checks between the terminal door and the plane. No single check is trusted alone, and each one records what it saw.
+>
+> | At the airport | In security | What it stops or shows |
+> |---|---|---|
+> | Guard at the terminal entrance | **Perimeter firewall** | Who may enter at all |
+> | Giving your name at check-in | **Identification** | Claiming an identity |
+> | Agent matching your face to your ID | **Authentication** | Proving the claim |
+> | X-ray of your bag | **Malware scanning** | Known bad items |
+> | Banned items stopped at the checkpoint | **Intrusion prevention (IPS)** | Blocking before they get through |
+> | Locked staff-only doors | **Network segmentation** | A problem in one zone can't spread |
+> | CCTV between zones | **NDR** (network detection and response) | Unusual movement between zones |
+> | Officer taking one traveller aside | **EDR** | Isolating one suspicious device |
+> | The control room seeing every camera and checkpoint | **SIEM** | Alerts joined into one picture |
+> | Face scan again at the gate | **Re-authentication** (step-up MFA) | Proving it is still you before a sensitive step |
+> | Boarding pass for one flight only | **Authorisation** | Access to one resource, not all |
+> | Cabin yes, cockpit no | **Least privilege** | Only what the role needs |
+> | Scanner logging when and where you boarded | **Audit logging** | A trail if anything goes wrong |
+>
+> Where the analogy breaks: airports check people once per trip, but attackers are already inside after one stolen session token. That is why zero trust re-checks identity and device on every request (sections 2.8 and 2.9).
+
 ### 2.2 Layers must be independent
 
 Lesson 01 said it briefly ([defense in depth](01-core-concepts.md#24-defense-in-depth)): three firewalls from the same vendor with the same rules are one layer, not three. Here is the bigger version of that rule:

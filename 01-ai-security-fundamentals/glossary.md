@@ -36,6 +36,7 @@
 | **Hallucination (confabulation)** | Confident, plausible, false output. | Becomes a security issue when it drives actions or installs (see **slopsquatting**). |
 | **Non-determinism** | The same input can give different outputs. | One test run proves little; measure rates and log settings. |
 | **Drift** | Inputs, their meaning or the model's behavior change over time. | Slow, deliberate drift is a form of poisoning; behavioral drift follows provider updates. |
+| **Data drift vs concept drift** | Data drift: the inputs change (new products, new slang, new user groups). Concept drift: the right answer for the same input changes (a new policy, a new fraud pattern). | Both lower quality silently after launch; detect with PSI/KS on inputs, online evaluation and canary sets ([AI quality monitoring](../06-ai-devsecops/ai-quality-monitoring/README.md)). |
 | **Model collapse** | Quality loss when models are trained on other models' output. | Label and limit synthetic data; keep verified human data. |
 
 ## 2. How LLMs work inside
@@ -138,7 +139,8 @@
 | **Jailbreak** | Input that bypasses a model's safety training. | Related to injection but aims at the model's rules, not the app's. |
 | **Many-shot jailbreak** | Many fake example dialogues in a long context to shift behavior. | Long context windows make it practical. |
 | **Adversarial suffix** | An optimized, odd-looking string that unlocks unwanted behavior. | Found automatically; often transfers between models. |
-| **Adversarial example (evasion)** | Input changed slightly to make a model misclassify it. | Defeats ML-based detectors (malware, fraud, content filters). |
+| **Adversarial example (evasion attack)** | Input changed slightly at run time to make a model misclassify it. | Defeats ML-based detectors (malware, fraud, content filters). |
+| **Adversarial perturbation** | The small, deliberately engineered change (noise) added to an input to create an adversarial example, usually bounded by a size limit (epsilon) so a human can't notice it. | The budget epsilon is how robustness is measured and certified ([adversarial ML defenses](../02-llm-security/adversarial-ml-defenses/README.md)). |
 | **Hidden context exposure** | Extraction of system prompts, tool schemas, policy logic or workflow rules. | LLM08:2026 (was LLM07:2025 System Prompt Leakage). |
 | **Sensitive information disclosure** | The model or app reveals data it should not: personal data, secrets, other tenants' data, reasoning traces, logs. | LLM02:2026 (also LLM02:2025). |
 | **Improper output handling** | Model output used without validation by a browser, shell, database or API. | LLM10:2026 (was LLM05:2025); turns injection into XSS, SQLi, SSRF or RCE. |
@@ -182,6 +184,7 @@
 | Term | Meaning | Why security cares |
 |---|---|---|
 | **AI supply chain** | Everything you did not build: models, adapters, datasets, libraries, tools, MCP servers, providers. | LLM04:2026 Supply Chain (was LLM03:2025); ASI04 for agents. |
+| **AI supply chain compromise** | An attack through something you imported: a backdoored base model, a poisoned fine-tuning set, a malicious open-weight file, plugin, skill or MCP server. | You inherit the attacker's code or behavior with your own permissions; verify hashes and signatures, pin versions, keep an AI-BOM. |
 | **Model hub** | A public site for sharing models and datasets. | Anyone can upload; check publisher, format and scans. |
 | **Malicious model file** | A model file that runs code when loaded, usually through Python pickle. | A model file can be code; use safe formats. |
 | **safetensors** | A file format for weights that stores numbers only, without code. | Removes the "code on load" problem. |
@@ -200,6 +203,8 @@ The OWASP Top 10 for Agentic Applications (ASI01–ASI10, published December 202
 
 | Term | Meaning | Why security cares |
 |---|---|---|
+| **Agentic AI security** | Securing AI systems that act: their identities, tool permissions, memory, sandboxes, approvals, inter-agent messages and audit trails, not only their prompts. | The impact moves from wrong words to wrong actions; least agency is the core principle. |
+| **Agent autonomy level** | How much the AI decides by itself, from a chat assistant (you act) to an autonomous agent (sets its own sub-goals); see the [9-level ladder](../guardrails/11-agent-autonomy-levels.md). | Each level adds attack surface and required controls; judge the real level from the tools and loop, not the vendor label. |
 | **Agent goal hijack** | Injected content changes what the agent is trying to achieve. | ASI01. The agent keeps working, for the attacker. |
 | **Tool misuse** | An agent uses legitimate tools in harmful ways. | ASI02. Permissions are right, but the use is wrong. |
 | **Identity and privilege abuse** | An agent's credentials or delegated rights are misused or too broad. | ASI03. Agents need their own scoped, short-lived identities. |
@@ -236,8 +241,8 @@ The OWASP Top 10 for Agentic Applications (ASI01–ASI10, published December 202
 |---|---|---|
 | **Defence in depth** | Several independent layers so one failure is not enough. | Essential because model-level defenses are probabilistic. |
 | **Hard vs soft control** | Deterministic, testable code or config vs probabilistic measures (prompts, classifiers). | Hard controls hold the line; soft ones lower the odds. |
-| **Guardrails** | Checks around a model: input and output filters, moderation classifiers, policy engines. | Useful layers; can be bypassed; do not rely on one alone. |
-| **Input / output filtering** | Checking content before it reaches the model or after it leaves. | Output filtering is closer to impact; both are soft against novel attacks. |
+| **Guardrails (AI guardrails)** | Checks around a model: input and output filters, moderation classifiers, policy engines; see the [guardrails handbook](../guardrails/README.md). | Useful layers; can be bypassed; do not rely on one alone. |
+| **Input / output filtering (sanitization)** | Checking, cleaning or blocking content before it reaches the model (strip hidden characters, decode, redact PII) or after it leaves (redact, escape, validate the format). | Output filtering is closer to impact; both are soft against novel attacks. |
 | **Instruction hierarchy** | Training a model to rank instructions by source (system > user > tools and documents). | Lowers injection success; not a guarantee. |
 | **Spotlighting** | Marking untrusted text (delimiters, encoding) so the model treats it as data. | Soft; helps, does not stop determined attacks. |
 | **Injection-resistant design patterns** | Designs that limit what an injection can do: dual LLM, plan-then-execute, CaMeL-style capability tracking. | Deterministic protection that holds even when injection succeeds. |

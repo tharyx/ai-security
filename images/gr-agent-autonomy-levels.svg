@@ -1,0 +1,123 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1300 1016" width="1300" height="1016" font-family="Segoe UI, Helvetica, Arial, sans-serif">
+  <title>Nine levels of agent autonomy as a ladder, with the controls each level adds (cumulative), catalog rule IDs and the usual risk tier</title>
+  <defs><marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="9" markerHeight="9" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#2d3748"/></marker></defs>
+  <rect x="0" y="0" width="1300" height="1016" fill="#fbfbf8"/>
+  <text x="650.0" y="34" text-anchor="middle" font-size="20" font-weight="bold" fill="#1a202c">The agent autonomy ladder: each level up adds attack surface, so it adds controls</text>
+  <text x="650.0" y="57" text-anchor="middle" font-size="12.5" fill="#4a5568">Controls are cumulative (a level keeps everything below it) · rule IDs from guardrails/rules/catalog.json · tiers from guardrails/07 · judge the level by tools and loop config, not the label</text>
+  <text x="120" y="84" font-size="12" font-weight="bold" fill="#4a5568">LEVEL</text>
+  <text x="480" y="84" font-size="12" font-weight="bold" fill="#4a5568">WHO DECIDES</text>
+  <text x="770" y="84" font-size="12" font-weight="bold" fill="#4a5568">MINIMUM CONTROLS THIS LEVEL ADDS · catalog rule IDs</text>
+  <text x="1215" y="84" text-anchor="middle" font-size="12" font-weight="bold" fill="#4a5568">TIER</text>
+  <line x1="40" y1="916" x2="40" y2="100" stroke="#2d3748" stroke-width="3" marker-end="url(#arr)"/>
+  <text x="30" y="506.0" text-anchor="middle" font-size="13" font-weight="bold" fill="#2d3748" transform="rotate(-90 30 506.0)">more autonomy  =  more attack surface  =  more controls</text>
+  <rect x="110" y="96" width="1170" height="84" rx="9" fill="#f4cad6" stroke="#97266d" stroke-width="2"/>
+  <circle cx="140" cy="138.0" r="20" fill="#97266d"/>
+  <text x="140" y="144.0" text-anchor="middle" font-size="18" font-weight="bold" fill="#ffffff">9</text>
+  <text x="170" y="126" font-size="15" font-weight="bold" fill="#1a202c">Autonomous agent</text>
+  <text x="170" y="148" font-size="11.5" fill="#2d3748">sets its own sub-goals, memory, self-eval</text>
+  <text x="480" y="126" font-size="11.5" fill="#2d3748">AI: sub-goals</text>
+  <text x="480" y="146" font-size="11.5" fill="#2d3748">Human: mission + stop button</text>
+  <text x="770" y="118" font-size="11.5" fill="#1a202c">+ goal re-confirmation, full observability, kill switch, anomaly</text>
+  <text x="770" y="136" font-size="11.5" fill="#1a202c">detection, continuous red team</text>
+  <text x="770" y="164" font-size="10.5" font-family="Consolas, Menlo, monospace" fill="#4a5568">GR-OPS-005 · GR-OPS-004 · GR-OPS-001 · GR-PIPE-007</text>
+  <rect x="1165" y="124.0" width="100" height="28" rx="14" fill="#fed7d7" stroke="#97266d" stroke-width="1.2"/>
+  <text x="1215" y="143.0" text-anchor="middle" font-size="11.5" font-weight="bold" fill="#1a202c">Tier 3</text>
+  <rect x="104" y="188" width="1176" height="84" rx="9" fill="#f8d3d6" stroke="#b83254" stroke-width="2"/>
+  <circle cx="134" cy="230.0" r="20" fill="#b83254"/>
+  <text x="134" y="236.0" text-anchor="middle" font-size="18" font-weight="bold" fill="#ffffff">8</text>
+  <text x="164" y="218" font-size="15" font-weight="bold" fill="#1a202c">Multi-agent system</text>
+  <text x="164" y="240" font-size="11.5" fill="#2d3748">orchestrator + specialist agents</text>
+  <text x="480" y="218" font-size="11.5" fill="#2d3748">AI: splits work; agents call agents</text>
+  <text x="770" y="210" font-size="11.5" fill="#1a202c">+ per-agent identity, signed inter-agent messages, circuit breakers,</text>
+  <text x="770" y="228" font-size="11.5" fill="#1a202c">memory isolation</text>
+  <text x="770" y="256" font-size="10.5" font-family="Consolas, Menlo, monospace" fill="#4a5568">GR-AGT-004 · GR-AGT-008 · GR-OPS-005 · signing: no catalog rule</text>
+  <rect x="1165" y="216.0" width="100" height="28" rx="14" fill="#fed7d7" stroke="#b83254" stroke-width="1.2"/>
+  <text x="1215" y="235.0" text-anchor="middle" font-size="11.5" font-weight="bold" fill="#1a202c">Tier 3</text>
+  <rect x="98" y="280" width="1182" height="84" rx="9" fill="#fbdcd6" stroke="#c53030" stroke-width="2"/>
+  <circle cx="128" cy="322.0" r="20" fill="#c53030"/>
+  <text x="128" y="328.0" text-anchor="middle" font-size="18" font-weight="bold" fill="#ffffff">7</text>
+  <text x="158" y="310" font-size="15" font-weight="bold" fill="#1a202c">Supervised agent</text>
+  <text x="158" y="332" font-size="11.5" fill="#2d3748">acts alone, asks before risky moves</text>
+  <text x="480" y="310" font-size="11.5" fill="#2d3748">AI: low-risk actions</text>
+  <text x="480" y="330" font-size="11.5" fill="#2d3748">Human: approves risky</text>
+  <text x="770" y="302" font-size="11.5" fill="#1a202c">+ approval bound to the exact action, real action previews,</text>
+  <text x="770" y="320" font-size="11.5" fill="#1a202c">requester is not approver</text>
+  <text x="770" y="348" font-size="10.5" font-family="Consolas, Menlo, monospace" fill="#4a5568">GR-AGT-002 · GR-AGT-004 · GR-AGT-007</text>
+  <rect x="1165" y="308.0" width="100" height="28" rx="14" fill="#fed7d7" stroke="#c53030" stroke-width="1.2"/>
+  <text x="1215" y="327.0" text-anchor="middle" font-size="11.5" font-weight="bold" fill="#1a202c">Tier 3</text>
+  <rect x="92" y="372" width="1188" height="84" rx="9" fill="#fce6d6" stroke="#c05621" stroke-width="2"/>
+  <circle cx="122" cy="414.0" r="20" fill="#c05621"/>
+  <text x="122" y="420.0" text-anchor="middle" font-size="18" font-weight="bold" fill="#ffffff">6</text>
+  <text x="152" y="402" font-size="15" font-weight="bold" fill="#1a202c">Tool-calling agent</text>
+  <text x="152" y="424" font-size="11.5" fill="#2d3748">think &gt; act &gt; observe loop until done</text>
+  <text x="480" y="402" font-size="11.5" fill="#2d3748">AI: which tool, how often, when to stop</text>
+  <text x="770" y="394" font-size="11.5" fill="#1a202c">+ step / loop / budget limits, sandbox + egress allowlist, tool-</text>
+  <text x="770" y="412" font-size="11.5" fill="#1a202c">sequence monitoring</text>
+  <text x="770" y="440" font-size="10.5" font-family="Consolas, Menlo, monospace" fill="#4a5568">GR-AGT-006 · GR-AGT-005 · GR-OPS-003 · GR-OUT-005</text>
+  <rect x="1165" y="400.0" width="100" height="28" rx="14" fill="#feebc8" stroke="#c05621" stroke-width="1.2"/>
+  <text x="1215" y="419.0" text-anchor="middle" font-size="11.5" font-weight="bold" fill="#1a202c">Tier 2-3</text>
+  <rect x="86" y="464" width="1194" height="84" rx="9" fill="#fbf0d9" stroke="#c07a14" stroke-width="2"/>
+  <circle cx="116" cy="506.0" r="20" fill="#c07a14"/>
+  <text x="116" y="512.0" text-anchor="middle" font-size="18" font-weight="bold" fill="#ffffff">5</text>
+  <text x="146" y="494" font-size="15" font-weight="bold" fill="#1a202c">Router agent</text>
+  <text x="146" y="516" font-size="11.5" fill="#2d3748">AI picks the path (billing / tech / sales)</text>
+  <text x="480" y="494" font-size="11.5" fill="#2d3748">AI: which path</text>
+  <text x="480" y="514" font-size="11.5" fill="#2d3748">Code: the paths</text>
+  <text x="770" y="486" font-size="11.5" fill="#1a202c">+ closed route allowlist, safe default route, routing grants no</text>
+  <text x="770" y="504" font-size="11.5" fill="#1a202c">rights, route-mix alerts</text>
+  <text x="770" y="532" font-size="10.5" font-family="Consolas, Menlo, monospace" fill="#4a5568">GR-AGT-001 · GR-IN-001 · GR-OPS-004</text>
+  <rect x="1165" y="492.0" width="100" height="28" rx="14" fill="#fefcbf" stroke="#c07a14" stroke-width="1.2"/>
+  <text x="1215" y="511.0" text-anchor="middle" font-size="11.5" font-weight="bold" fill="#1a202c">= highest route</text>
+  <rect x="80" y="556" width="1200" height="84" rx="9" fill="#f7f5dc" stroke="#a0901f" stroke-width="2"/>
+  <circle cx="110" cy="598.0" r="20" fill="#a0901f"/>
+  <text x="110" y="604.0" text-anchor="middle" font-size="18" font-weight="bold" fill="#ffffff">4</text>
+  <text x="140" y="586" font-size="15" font-weight="bold" fill="#1a202c">AI workflow</text>
+  <text x="140" y="608" font-size="11.5" fill="#2d3748">fixed steps, AI fills the gaps</text>
+  <text x="480" y="586" font-size="11.5" fill="#2d3748">Code: the steps</text>
+  <text x="480" y="606" font-size="11.5" fill="#2d3748">AI: drafts, tags, fields</text>
+  <text x="770" y="578" font-size="11.5" fill="#1a202c">+ deterministic guards: schema / enum check on every AI field,</text>
+  <text x="770" y="596" font-size="11.5" fill="#1a202c">injection screening of inputs</text>
+  <text x="770" y="624" font-size="10.5" font-family="Consolas, Menlo, monospace" fill="#4a5568">GR-OUT-006 · GR-IN-007 · GR-AGT-007 · GR-OPS-002</text>
+  <rect x="1165" y="584.0" width="100" height="28" rx="14" fill="#fefcbf" stroke="#a0901f" stroke-width="1.2"/>
+  <text x="1215" y="603.0" text-anchor="middle" font-size="11.5" font-weight="bold" fill="#1a202c">Tier 2</text>
+  <rect x="74" y="648" width="1206" height="84" rx="9" fill="#f0f6df" stroke="#68a33a" stroke-width="2"/>
+  <circle cx="104" cy="690.0" r="20" fill="#68a33a"/>
+  <text x="104" y="696.0" text-anchor="middle" font-size="18" font-weight="bold" fill="#ffffff">3</text>
+  <text x="134" y="678" font-size="15" font-weight="bold" fill="#1a202c">Tool use</text>
+  <text x="134" y="700" font-size="11.5" fill="#2d3748">calls one tool when asked, then stops</text>
+  <text x="480" y="678" font-size="11.5" fill="#2d3748">AI: the tool arguments</text>
+  <text x="480" y="698" font-size="11.5" fill="#2d3748">You: when to call</text>
+  <text x="770" y="670" font-size="11.5" fill="#1a202c">+ tool allowlist, argument validation, scoped short-lived</text>
+  <text x="770" y="688" font-size="11.5" fill="#1a202c">credentials</text>
+  <text x="770" y="716" font-size="10.5" font-family="Consolas, Menlo, monospace" fill="#4a5568">GR-AGT-001 · GR-AGT-003 · GR-AGT-004 · GR-OUT-006</text>
+  <rect x="1165" y="676.0" width="100" height="28" rx="14" fill="#fefcbf" stroke="#68a33a" stroke-width="1.2"/>
+  <text x="1215" y="695.0" text-anchor="middle" font-size="11.5" font-weight="bold" fill="#1a202c">Tier 2</text>
+  <rect x="68" y="740" width="1212" height="84" rx="9" fill="#e9f5e3" stroke="#38a169" stroke-width="2"/>
+  <circle cx="98" cy="782.0" r="20" fill="#38a169"/>
+  <text x="98" y="788.0" text-anchor="middle" font-size="18" font-weight="bold" fill="#ffffff">2</text>
+  <text x="128" y="770" font-size="15" font-weight="bold" fill="#1a202c">Knowledge assistant</text>
+  <text x="128" y="792" font-size="11.5" fill="#2d3748">answers from your data (RAG + citations)</text>
+  <text x="480" y="770" font-size="11.5" fill="#2d3748">AI: which chunks to use and cite</text>
+  <text x="480" y="790" font-size="11.5" fill="#2d3748">You: check, act</text>
+  <text x="770" y="762" font-size="11.5" fill="#1a202c">+ ACL pre-filter on retrieval, ingestion gate, grounding + citation</text>
+  <text x="770" y="780" font-size="11.5" fill="#1a202c">check</text>
+  <text x="770" y="808" font-size="10.5" font-family="Consolas, Menlo, monospace" fill="#4a5568">GR-RAG-001 · GR-RAG-002 · GR-RAG-004 · GR-RAG-005</text>
+  <rect x="1165" y="768.0" width="100" height="28" rx="14" fill="#d9f2c4" stroke="#38a169" stroke-width="1.2"/>
+  <text x="1215" y="787.0" text-anchor="middle" font-size="11.5" font-weight="bold" fill="#1a202c">Tier 1-2</text>
+  <rect x="62" y="832" width="1218" height="84" rx="9" fill="#e6f4ea" stroke="#2f855a" stroke-width="2"/>
+  <circle cx="92" cy="874.0" r="20" fill="#2f855a"/>
+  <text x="92" y="880.0" text-anchor="middle" font-size="18" font-weight="bold" fill="#ffffff">1</text>
+  <text x="122" y="862" font-size="15" font-weight="bold" fill="#1a202c">Chat assistant</text>
+  <text x="122" y="884" font-size="11.5" fill="#2d3748">answers; you do the work</text>
+  <text x="480" y="862" font-size="11.5" fill="#2d3748">AI: the wording</text>
+  <text x="480" y="882" font-size="11.5" fill="#2d3748">You: everything else</text>
+  <text x="770" y="854" font-size="11.5" fill="#1a202c">Baseline: gateway auth + token limits, input DLP, output sanitising</text>
+  <text x="770" y="872" font-size="11.5" fill="#1a202c">+ safety filter, logging</text>
+  <text x="770" y="900" font-size="10.5" font-family="Consolas, Menlo, monospace" fill="#4a5568">GR-OPS-002 · GR-IN-003 · GR-OUT-004 · GR-OUT-003 · GR-OPS-001</text>
+  <rect x="1165" y="860.0" width="100" height="28" rx="14" fill="#c6f6d5" stroke="#2f855a" stroke-width="1.2"/>
+  <text x="1215" y="879.0" text-anchor="middle" font-size="11.5" font-weight="bold" fill="#1a202c">Tier 1</text>
+  <rect x="62" y="930" width="1218" height="74" rx="9" fill="#ffffff" stroke="#4a5568" stroke-width="1.5"/>
+  <text x="80" y="954" font-size="13" font-weight="bold" fill="#1a202c">Least autonomy principle: pick the LOWEST level that does the job, the same way you pick the smallest grant.</text>
+  <text x="80" y="976" font-size="11.5" fill="#2d3748">Actual level = the highest feature present: retrieval (2), any tool (3), code-defined steps (4), model picks a branch (5), loop with max_steps &gt; 1 (6),</text>
+  <text x="80" y="994" font-size="11.5" fill="#2d3748">approval gate on some tools (7), agents that call agents (8), self-created tasks, persistent memory or no human starting each run (9). A write tool with no gate is "acting alone".</text>
+</svg>

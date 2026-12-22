@@ -24,6 +24,7 @@ One place for the practical questions that come up in every AI and cloud securit
 | 08 | [Rules catalog](08-rules-catalog.md) | Every rule (GR-IN, GR-RAG, GR-OUT, GR-AGT, GR-CODE, GR-PIPE, GR-CLD, GR-DATA, GR-OPS) with mode per tier, owner and mappings |
 | 09 | [Roles, RACI and operating model](09-roles-raci-and-operating-model.md) | Who defines, implements, approves, operates and responds; exceptions; rollout from shadow to warn to block; metrics |
 | 10 | [The AI guardrails stack](10-ai-guardrails-stack.md) | The popular "4 layers, 16 controls" view (input, tool, output, policy), each control mapped to rule IDs, tools and labs, plus what that view leaves out |
+| 11 | [Agent autonomy levels](11-agent-autonomy-levels.md) | The 9-level autonomy ladder (chat assistant to autonomous agent): what the AI decides at each level, the attack surface and controls each level adds, declared vs actual autonomy, and the least autonomy principle |
 
 **In a hurry?** Read [07 Which guardrail when](07-which-guardrail-when.md) first, then look up the rule IDs it names in the [catalog](08-rules-catalog.md).
 
