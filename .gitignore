@@ -18,6 +18,9 @@ credentials*.json
 
 # Lab artifacts that may contain sensitive output
 *.log
+# ...but lab fixtures are fake teaching data and the tests need them
+!**/lab/**/*.log
+!**/labs/**/*.log
 lab-output/
 
 # Editors / OS

@@ -1,0 +1,12 @@
+type=SYSCALL msg=audit(1731000001.101:501): arch=c000003e syscall=257 success=yes exit=3 pid=2210 uid=1000 auid=1000 comm="docker" exe="/usr/bin/docker" key="docker-sock"
+type=PATH msg=audit(1731000001.101:501): item=0 name="/run/docker.sock" inode=1021 nametype=NORMAL
+type=SYSCALL msg=audit(1731000050.200:502): arch=c000003e syscall=257 success=yes exit=4 pid=3300 uid=33 auid=4294967295 comm="python3" exe="/usr/bin/python3.12" key="docker-sock"
+type=PATH msg=audit(1731000050.200:502): item=0 name="/var/run/docker.sock" inode=1021 nametype=NORMAL
+type=SYSCALL msg=audit(1731000100.300:503): arch=c000003e syscall=257 success=yes exit=5 pid=4400 uid=0 auid=1001 comm="vim" exe="/usr/bin/vim.basic" key="docker-config"
+type=PATH msg=audit(1731000100.300:503): item=0 name="/etc/docker/daemon.json" inode=7788 nametype=NORMAL
+type=SYSCALL msg=audit(1731000101.310:504): arch=c000003e syscall=82 success=yes exit=0 pid=4400 uid=0 auid=1001 comm="vim" exe="/usr/bin/vim.basic" key="docker-config"
+type=PATH msg=audit(1731000101.310:504): item=1 name="/etc/docker/daemon.json" inode=7790 nametype=CREATE
+type=SYSCALL msg=audit(1731000200.400:505): arch=c000003e syscall=59 success=yes exit=0 pid=5100 uid=1000 auid=1000 comm="docker" exe="/usr/bin/docker" key="docker-exec"
+type=SYSCALL msg=audit(1731000300.500:506): arch=c000003e syscall=257 success=yes exit=3 pid=6000 uid=1002 auid=1002 comm="docker" exe="/usr/bin/docker" key="docker-exec"
+type=SYSCALL msg=audit(1731000400.600:507): arch=c000003e syscall=257 success=yes exit=3 pid=900 uid=0 auid=4294967295 comm="dockerd" exe="/usr/bin/dockerd" key="docker-sock"
+type=PATH msg=audit(1731000400.600:507): item=0 name="/run/docker.sock" inode=1021 nametype=NORMAL

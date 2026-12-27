@@ -1,0 +1,5 @@
+2026-11-02T09:00:01Z INFO  starting orders-api version=1.4.2
+2026-11-02T09:00:01Z DEBUG effective config: DB_HOST=db.example DB_PASSWORD=CANARY-db-pass-7f3a LOG_LEVEL=info
+2026-11-02T09:00:02Z DEBUG outbound request headers: Authorization: Bearer CANARY-bearer-77ce
+2026-11-02T09:00:02Z INFO  connected to postgres://orders:CANARY-pg-pass@db.example:5432/orders
+2026-11-02T09:00:03Z INFO  listening on :8080

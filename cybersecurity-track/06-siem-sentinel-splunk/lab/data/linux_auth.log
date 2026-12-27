@@ -1,0 +1,17 @@
+Nov 10 03:00:00 web01 sshd[2200]: Failed password for root from 203.0.113.77 port 50000 ssh2
+Nov 10 03:00:15 web01 sshd[2201]: Failed password for root from 203.0.113.77 port 50001 ssh2
+Nov 10 03:00:30 web01 sshd[2202]: Failed password for root from 203.0.113.77 port 50002 ssh2
+Nov 10 03:00:45 web01 sshd[2203]: Failed password for root from 203.0.113.77 port 50003 ssh2
+Nov 10 03:01:00 web01 sshd[2204]: Failed password for root from 203.0.113.77 port 50004 ssh2
+Nov 10 03:01:15 web01 sshd[2205]: Failed password for root from 203.0.113.77 port 50005 ssh2
+Nov 10 03:01:30 web01 sshd[2206]: Failed password for root from 203.0.113.77 port 50006 ssh2
+Nov 10 03:01:45 web01 sshd[2207]: Failed password for root from 203.0.113.77 port 50007 ssh2
+Nov 10 03:02:00 web01 sshd[2208]: Failed password for root from 203.0.113.77 port 50008 ssh2
+Nov 10 03:02:15 web01 sshd[2209]: Failed password for root from 203.0.113.77 port 50009 ssh2
+Nov 10 03:02:30 web01 sshd[2210]: Failed password for root from 203.0.113.77 port 50010 ssh2
+Nov 10 08:30:00 web01 sshd[2900]: Accepted password for grace from 192.0.2.17 port 40222 ssh2
+Nov 10 09:12:00 web01 sudo:    grace : TTY=pts/0 ; PWD=/home/grace ; USER=root ; COMMAND=/usr/bin/apt update
+Nov 10 09:13:00 web01 CRON[1234]: pam_unix(cron:session): session opened for user root
+Nov 10 10:05:00 web01 sshd[3100]: Failed password for deploy from 192.0.2.50 port 41000 ssh2
+Nov 10 10:05:30 web01 sshd[3101]: Failed password for deploy from 192.0.2.50 port 41001 ssh2
+Nov 10 10:06:00 web01 sshd[3102]: Accepted publickey for deploy from 192.0.2.50 port 41002 ssh2: RSA SHA256:abc

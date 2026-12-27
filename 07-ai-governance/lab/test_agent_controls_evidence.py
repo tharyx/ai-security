@@ -185,7 +185,8 @@ def test_switching_off_integrity_lets_the_edited_record_pass():
 def test_editing_a_good_file_after_indexing_is_detected_and_crlf_is_not():
     with EvidenceCopy() as ev:
         traces = ev.dir / "traces_sample_2026-11.jsonl"
-        traces.write_bytes(traces.read_bytes().replace(b"\n", b"\r\n"))  # another OS's line endings
+        lf = traces.read_bytes().replace(b"\r\n", b"\n")  # the checkout may already be CRLF (Windows)
+        traces.write_bytes(lf.replace(b"\n", b"\r\n"))  # another OS's line endings
         assert status(assess(ev.dir), "AG-01", "AC-06", "trace_sample") == "OK"
         traces.write_text(traces.read_text(encoding="utf-8") + '{"forged": true}\n', encoding="utf-8")
         assert status(assess(ev.dir), "AG-01", "AC-06", "trace_sample") == "TAMPERED"
