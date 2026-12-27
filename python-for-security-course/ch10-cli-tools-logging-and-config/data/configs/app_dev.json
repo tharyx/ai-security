@@ -1,0 +1,8 @@
+{
+  "service": "payments-api-dev",
+  "debug": true,
+  "cors_origins": ["*"],
+  "api_key": "${INTEL_API_KEY}",
+  "database": {"host": "localhost", "password": "vault:secret/data/dev-db"},
+  "callback_url": "http://localhost:8080/hook"
+}

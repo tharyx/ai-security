@@ -1,0 +1,34 @@
+{
+  "account_id": "111122223333",
+  "region": "eu-west-1",
+  "s3_buckets": [
+    {"name": "acme-public-site", "public": true, "block_public_access": false, "encryption": "AES256",
+     "tags": {"data": "public", "security:accepted-risk": "CLD-001 static website, approved by CISO 2026-01"}},
+    {"name": "acme-hr-exports", "public": true, "block_public_access": false, "encryption": null,
+     "tags": {"data": "pii"}},
+    {"name": "acme-app-logs", "public": false, "block_public_access": true, "encryption": "aws:kms",
+     "tags": {"data": "internal"}}
+  ],
+  "security_groups": [
+    {"id": "sg-0db1521", "name": "db-sg", "attached_to": ["db-orders"],
+     "ingress": [{"port": 1521, "cidr": "0.0.0.0/0"}, {"port": 1521, "cidr": "10.0.0.0/16"}]},
+    {"id": "sg-0bastion", "name": "bastion-sg", "attached_to": ["i-bastion"],
+     "ingress": [{"port": 22, "cidr": "0.0.0.0/0"}]},
+    {"id": "sg-0web443", "name": "web-sg", "attached_to": ["alb-web"],
+     "ingress": [{"port": 443, "cidr": "0.0.0.0/0"}]}
+  ],
+  "iam_users": [
+    {"name": "oracle-ops", "mfa": false, "console_access": true, "policies": ["AdministratorAccess"],
+     "access_keys": [{"id": "key-ops-1", "age_days": 400}]},
+    {"name": "ci-deploy", "mfa": false, "console_access": false, "policies": ["DeployPolicy"],
+     "access_keys": [{"id": "key-ci-1", "age_days": 30}]},
+    {"name": "ann", "mfa": true, "console_access": true, "policies": ["ReadOnlyAccess"], "access_keys": []}
+  ],
+  "db_instances": [
+    {"id": "db-orders", "engine": "oracle-ee", "public": true, "encrypted": false, "backup_retention_days": 0,
+     "tags": {"data": "pii"}},
+    {"id": "db-reporting", "engine": "postgres", "public": false, "encrypted": true, "backup_retention_days": 7,
+     "tags": {"data": "internal"}}
+  ],
+  "cloudtrail": {"name": "org-trail", "enabled": true, "multi_region": false, "log_validation": false}
+}

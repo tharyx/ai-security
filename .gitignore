@@ -21,6 +21,7 @@ credentials*.json
 # ...but lab fixtures are fake teaching data and the tests need them
 !**/lab/**/*.log
 !**/labs/**/*.log
+!python-for-security-course/**/*.log
 lab-output/
 
 # Editors / OS

@@ -1,0 +1,8 @@
+{
+  "service": "payments-api",
+  "debug": false,
+  "server": {"bind": "0.0.0.0", "port": 8443},
+  "database": {"host": "db-01.example.com", "user": "app", "password": "Tiger"},
+  "http_client": {"verify_tls": false, "upstream": "http://partner.example.com/api"},
+  "cors_origins": ["https://shop.example.com"]
+}

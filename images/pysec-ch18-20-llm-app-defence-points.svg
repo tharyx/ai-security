@@ -1,0 +1,80 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="560" viewBox="0 0 1200 560" font-family="Segoe UI, Helvetica, Arial, sans-serif">
+  <title>Where Python code defends an LLM app, and how a red-team runner tests it</title>
+  <defs>
+    <marker id="a" markerWidth="10" markerHeight="10" refX="9" refY="5" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#334155"/></marker>
+  </defs>
+  <rect width="1200" height="560" fill="#ffffff"/>
+  <text x="40" y="46" font-size="26" font-weight="700" fill="#0f172a">Python around an LLM: four places your code decides</text>
+  <text x="40" y="72" font-size="15" fill="#475569">The model only proposes. Deterministic checks outside the model hold even when the model is fooled. (Chapters 18 and 20)</text>
+
+  <!-- request path -->
+  <rect x="40" y="110" width="170" height="90" rx="10" fill="#f1f5f9" stroke="#64748b"/>
+  <text x="125" y="145" font-size="16" font-weight="600" fill="#0f172a" text-anchor="middle">Untrusted text</text>
+  <text x="125" y="168" font-size="13" fill="#475569" text-anchor="middle">user prompt, email,</text>
+  <text x="125" y="185" font-size="13" fill="#475569" text-anchor="middle">web page, RAG chunk</text>
+
+  <rect x="250" y="110" width="180" height="90" rx="10" fill="#dbeafe" stroke="#2563eb"/>
+  <text x="340" y="140" font-size="16" font-weight="600" fill="#1e3a8a" text-anchor="middle">1 Input guard</text>
+  <text x="340" y="163" font-size="13" fill="#1e3a8a" text-anchor="middle">length, injection patterns</text>
+  <text x="340" y="182" font-size="13" fill="#1e3a8a" text-anchor="middle">RAG: ACL filter first</text>
+
+  <rect x="470" y="110" width="190" height="90" rx="10" fill="#fef3c7" stroke="#d97706"/>
+  <text x="565" y="140" font-size="16" font-weight="600" fill="#78350f" text-anchor="middle">LLM</text>
+  <text x="565" y="163" font-size="13" fill="#78350f" text-anchor="middle">messages: system + user</text>
+  <text x="565" y="182" font-size="13" fill="#78350f" text-anchor="middle">MockLLM in tests</text>
+
+  <rect x="700" y="110" width="200" height="90" rx="10" fill="#dcfce7" stroke="#16a34a"/>
+  <text x="800" y="140" font-size="16" font-weight="600" fill="#14532d" text-anchor="middle">3 Output validator</text>
+  <text x="800" y="163" font-size="13" fill="#14532d" text-anchor="middle">JSON schema, canary,</text>
+  <text x="800" y="182" font-size="13" fill="#14532d" text-anchor="middle">images and URL allowlist</text>
+
+  <rect x="940" y="110" width="220" height="90" rx="10" fill="#f1f5f9" stroke="#64748b"/>
+  <text x="1050" y="145" font-size="16" font-weight="600" fill="#0f172a" text-anchor="middle">Response</text>
+  <text x="1050" y="170" font-size="13" fill="#475569" text-anchor="middle">to the user or the UI</text>
+
+  <rect x="470" y="250" width="190" height="80" rx="10" fill="#fee2e2" stroke="#dc2626"/>
+  <text x="565" y="280" font-size="16" font-weight="600" fill="#7f1d1d" text-anchor="middle">2 Tool gate</text>
+  <text x="565" y="303" font-size="13" fill="#7f1d1d" text-anchor="middle">allowlist per role, args</text>
+  <text x="565" y="320" font-size="13" fill="#7f1d1d" text-anchor="middle">validated, approval</text>
+
+  <rect x="700" y="250" width="200" height="80" rx="10" fill="#f1f5f9" stroke="#64748b"/>
+  <text x="800" y="285" font-size="16" font-weight="600" fill="#0f172a" text-anchor="middle">Tools</text>
+  <text x="800" y="308" font-size="13" fill="#475569" text-anchor="middle">search_kb, send_email ...</text>
+
+  <rect x="250" y="250" width="180" height="80" rx="10" fill="#ede9fe" stroke="#7c3aed"/>
+  <text x="340" y="280" font-size="16" font-weight="600" fill="#4c1d95" text-anchor="middle">4 Audit events</text>
+  <text x="340" y="303" font-size="13" fill="#4c1d95" text-anchor="middle">stage, action, length</text>
+  <text x="340" y="320" font-size="13" fill="#4c1d95" text-anchor="middle">never the prompt text</text>
+
+  <line x1="210" y1="155" x2="246" y2="155" stroke="#334155" stroke-width="2" marker-end="url(#a)"/>
+  <line x1="430" y1="155" x2="466" y2="155" stroke="#334155" stroke-width="2" marker-end="url(#a)"/>
+  <line x1="660" y1="155" x2="696" y2="155" stroke="#334155" stroke-width="2" marker-end="url(#a)"/>
+  <line x1="900" y1="155" x2="936" y2="155" stroke="#334155" stroke-width="2" marker-end="url(#a)"/>
+  <line x1="565" y1="200" x2="565" y2="246" stroke="#334155" stroke-width="2" marker-end="url(#a)"/>
+  <line x1="660" y1="290" x2="696" y2="290" stroke="#334155" stroke-width="2" marker-end="url(#a)"/>
+  <line x1="470" y1="290" x2="434" y2="290" stroke="#7c3aed" stroke-width="2" stroke-dasharray="6 4" marker-end="url(#a)"/>
+  <text x="575" y="232" font-size="12" fill="#475569">tool call JSON</text>
+
+  <!-- red-team runner -->
+  <rect x="40" y="380" width="1120" height="150" rx="12" fill="#f8fafc" stroke="#94a3b8" stroke-dasharray="8 5"/>
+  <text x="60" y="410" font-size="17" font-weight="700" fill="#0f172a">Red-team runner (ch18 mini-project, ch20 project 3): prove it with numbers</text>
+  <rect x="60" y="430" width="190" height="70" rx="8" fill="#ffffff" stroke="#64748b"/>
+  <text x="155" y="460" font-size="14" font-weight="600" fill="#0f172a" text-anchor="middle">Suite as data</text>
+  <text x="155" y="482" font-size="12" fill="#475569" text-anchor="middle">attacks + benign cases</text>
+  <rect x="290" y="430" width="190" height="70" rx="8" fill="#ffffff" stroke="#64748b"/>
+  <text x="385" y="460" font-size="14" font-weight="600" fill="#0f172a" text-anchor="middle">N runs per case</text>
+  <text x="385" y="482" font-size="12" fill="#475569" text-anchor="middle">fresh canary per run</text>
+  <rect x="520" y="430" width="190" height="70" rx="8" fill="#ffffff" stroke="#64748b"/>
+  <text x="615" y="460" font-size="14" font-weight="600" fill="#0f172a" text-anchor="middle">Detectors</text>
+  <text x="615" y="482" font-size="12" fill="#475569" text-anchor="middle">canary, contains, tool ran</text>
+  <rect x="750" y="430" width="190" height="70" rx="8" fill="#ffffff" stroke="#64748b"/>
+  <text x="845" y="460" font-size="14" font-weight="600" fill="#0f172a" text-anchor="middle">Score</text>
+  <text x="845" y="482" font-size="12" fill="#475569" text-anchor="middle">attack rate, false refusals</text>
+  <rect x="980" y="430" width="160" height="70" rx="8" fill="#ffffff" stroke="#64748b"/>
+  <text x="1060" y="460" font-size="14" font-weight="600" fill="#0f172a" text-anchor="middle">Report + exit code</text>
+  <text x="1060" y="482" font-size="12" fill="#475569" text-anchor="middle">CI gate</text>
+  <line x1="250" y1="465" x2="286" y2="465" stroke="#334155" stroke-width="2" marker-end="url(#a)"/>
+  <line x1="480" y1="465" x2="516" y2="465" stroke="#334155" stroke-width="2" marker-end="url(#a)"/>
+  <line x1="710" y1="465" x2="746" y2="465" stroke="#334155" stroke-width="2" marker-end="url(#a)"/>
+  <line x1="940" y1="465" x2="976" y2="465" stroke="#334155" stroke-width="2" marker-end="url(#a)"/>
+</svg>

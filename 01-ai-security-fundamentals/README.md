@@ -10,15 +10,15 @@ Why start here? Because most AI security failures are not clever model attacks. 
 
 ![Module 01 overview](../images/01-module-overview.svg)
 
-## Optional pre-module: Python for security from zero
+## Optional pre-module: Python for Security
 
-New to Python? Every lab in this repo is Python. If you know SQL, PL/SQL and shell but not Python, start with **[Python for security from zero](00-python-for-security-from-zero/README.md)**: eight short lessons, each compared with what you already know (collections, `EXCEPTION WHEN`, bind variables, packages), nine exercises with tests, and a 30-day plan whose last nine days run and change real repo labs. It ends with calling `MockLLM` and spotting an injection in its output. Skip it if you can already explain every line of a lab's test file.
+New to Python? Every lab in this repo is Python. If you know SQL, PL/SQL and shell but not Python, start with the **[Python for Security](../python-for-security-course/README.md)** course. Its chapters 00–08 are this module's pre-module (about four weeks at 8–9 hours a week): setup, strings, loops, collections, functions, files/JSON/CSV, exceptions and `sqlite3` bind variables, regex/hashing/secrets, and pytest with `load_lab_module`, each compared with what you already know and each with a mini-project and tests. It ends with calling `MockLLM`, spotting an injection in its output and building your own small lab. Chapters 09–20 (classes, CLI tools, APIs, networking, detection scripts, databases, cloud checks, cryptography, Python for AI security, secure coding, capstone) can run alongside the rest of the plan. Skip it if you can already explain every line of a lab's test file.
 
 ## Learning path
 
 | # | Lesson | Weeks | You will be able to… | Lab |
 |---|---|---|---|---|
-| 00 (optional) | [Python for security from zero](00-python-for-security-from-zero/README.md) | "week 0" (30 days) | Read, run and change the repo's labs: strings, loops, collections, functions, files/JSON/CSV, exceptions and validation, `sqlite3` bind variables, regex, `hashlib`/`hmac`/`secrets`, pytest and `load_lab_module` | Nine TODO exercises (80 tests): log parsing, spray detection, config checker, SQL injection vs bind, secret scanner, vulnerable/secure pair, MockLLM injection spotting |
+| 00 (optional) | [Python for Security, chapters 00–08](../python-for-security-course/README.md) | "weeks −4 to 0" (about 36 hours) | Read, run and change the repo's labs: strings, loops, collections, functions, files/JSON/CSV, exceptions and validation, `sqlite3` bind variables, regex, `hashlib`/`hmac`/`secrets`, pytest and `load_lab_module` | Exercises plus a mini-project per chapter, with tests in each chapter folder: log pipeline, spray detection, privilege diff, rule engine, safe user API, secret scanner, vulnerable/secure pairs, MockLLM injection spotting |
 | 01 | [AI, ML and LLM basics for security engineers](01-ai-ml-llm-basics-for-security.md) | 1–2 | Explain the lifecycle, assets and actors; tokens, context windows, embeddings, transformers, fine-tuning vs RAG, tool calling and agents, each with its security implication | Tiny embeddings: similarity is not authorization; context window and cost |
 | 01b | [Inside the LLM: neural networks, transformers, inference and training](01b-inside-the-llm-transformers-inference-and-training.md) | 1–2 | Explain neural networks, attention, the inference lifecycle (prefill, decode, KV cache, sampling), and training vs fine-tuning (LoRA/QLoRA) vs deployment with the risks of each | Tiny attention: an injected token takes over; sampling rates; LoRA arithmetic |
 | 01c | [Inference and training at scale, through a security lens](01c-inference-and-training-at-scale.md) | 1–2 | Explain KV and prefix caches, continuous batching, paged and flash attention, speculative decoding, quantization, distillation and MoE, and data/tensor/pipeline parallelism, ZeRO/FSDP, mixed precision, checkpoints and NCCL fabrics, each with its security note; do GPU memory maths by hand | Scale calculator: weights, KV cache, ZeRO, checkpoint transfer time and cost |
@@ -33,7 +33,7 @@ Everything runs offline with no API keys. From the repository root:
 
 ```powershell
 python 01-ai-security-fundamentals/lab/demo.py                    # scorecard, parts A to E
-python -m pytest 01-ai-security-fundamentals -v                   # 207 tests: 127 in lab/ + 80 in the Python starter path
+python -m pytest 01-ai-security-fundamentals -v                   # 127 tests, all in lab/ (the Python course has its own: python-for-security-course/)
 python 01-ai-security-fundamentals/lab/threat_model.py 01-ai-security-fundamentals/lab/designs/vulnerable_design.yaml
 ```
 

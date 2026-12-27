@@ -1,0 +1,37 @@
+{
+  "description": "FAKE labels: the (rule_id, entity) pairs that are real attacks in this data set",
+  "malicious": [
+    {
+      "rule_id": "AUTH-BRUTE-001",
+      "entity": "203.0.113.50|oracle"
+    },
+    {
+      "rule_id": "AUTH-BRUTE-001",
+      "entity": "203.0.113.99|administrator"
+    },
+    {
+      "rule_id": "AUTH-BRUTE-001",
+      "entity": "192.0.2.77|svc_backup"
+    },
+    {
+      "rule_id": "AUTH-SPRAY-001",
+      "entity": "198.51.100.23"
+    },
+    {
+      "rule_id": "DB-BRUTE-001",
+      "entity": "db-jump-02|SYS"
+    },
+    {
+      "rule_id": "DB-PRIV-001",
+      "entity": "APP_ADMIN"
+    },
+    {
+      "rule_id": "CLOUD-TAMPER-001",
+      "entity": "temp-contractor"
+    },
+    {
+      "rule_id": "EDR-RARE-001",
+      "entity": "rclone.exe"
+    }
+  ]
+}

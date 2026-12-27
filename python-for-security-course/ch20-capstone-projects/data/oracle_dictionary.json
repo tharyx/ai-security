@@ -1,0 +1,50 @@
+{
+  "database": "ORCLPDB1 (FAKE lab data)",
+  "collected_at": "2026-03-01",
+  "dba_users": [
+    {"username": "SYS", "account_status": "OPEN", "profile": "DEFAULT", "oracle_maintained": "Y", "password_versions": "11G 12C", "last_login": "2026-02-28"},
+    {"username": "SYSTEM", "account_status": "OPEN", "profile": "DEFAULT", "oracle_maintained": "Y", "password_versions": "11G 12C", "last_login": "2026-02-20"},
+    {"username": "DBSNMP", "account_status": "EXPIRED & LOCKED", "profile": "DEFAULT", "oracle_maintained": "Y", "password_versions": "11G 12C", "last_login": null},
+    {"username": "SCOTT", "account_status": "OPEN", "profile": "DEFAULT", "oracle_maintained": "N", "password_versions": "10G 11G", "last_login": "2025-06-01"},
+    {"username": "APP_OWNER", "account_status": "OPEN", "profile": "APP_PROFILE", "oracle_maintained": "N", "password_versions": "12C", "last_login": "2026-02-27"},
+    {"username": "APP_USER", "account_status": "OPEN", "profile": "APP_PROFILE", "oracle_maintained": "N", "password_versions": "12C", "last_login": "2026-02-28"},
+    {"username": "REPORT_RO", "account_status": "OPEN", "profile": "DEFAULT", "oracle_maintained": "N", "password_versions": "11G 12C", "last_login": "2025-10-01"},
+    {"username": "OPS_ADMIN", "account_status": "OPEN", "profile": "DEFAULT", "oracle_maintained": "N", "password_versions": "12C", "last_login": "2026-02-25"},
+    {"username": "OLD_ETL", "account_status": "LOCKED", "profile": "DEFAULT", "oracle_maintained": "N", "password_versions": "10G 11G", "last_login": "2023-01-15"}
+  ],
+  "users_with_defpwd": ["SCOTT", "DBSNMP"],
+  "roles": ["DBA", "CONNECT", "RESOURCE", "APP_SUPPORT_ROLE", "APP_READ_ROLE"],
+  "role_privs": [
+    {"grantee": "SYS", "granted_role": "DBA", "admin_option": "YES"},
+    {"grantee": "SYSTEM", "granted_role": "DBA", "admin_option": "YES"},
+    {"grantee": "OPS_ADMIN", "granted_role": "DBA", "admin_option": "NO"},
+    {"grantee": "APP_SUPPORT_ROLE", "granted_role": "DBA", "admin_option": "NO"},
+    {"grantee": "APP_READ_ROLE", "granted_role": "APP_SUPPORT_ROLE", "admin_option": "NO"},
+    {"grantee": "REPORT_RO", "granted_role": "APP_READ_ROLE", "admin_option": "NO"},
+    {"grantee": "APP_USER", "granted_role": "CONNECT", "admin_option": "NO"},
+    {"grantee": "APP_OWNER", "granted_role": "RESOURCE", "admin_option": "NO"}
+  ],
+  "sys_privs": [
+    {"grantee": "APP_USER", "privilege": "CREATE SESSION", "admin_option": "NO"},
+    {"grantee": "APP_USER", "privilege": "SELECT ANY TABLE", "admin_option": "NO"},
+    {"grantee": "APP_OWNER", "privilege": "CREATE ANY PROCEDURE", "admin_option": "NO"},
+    {"grantee": "OPS_ADMIN", "privilege": "GRANT ANY PRIVILEGE", "admin_option": "YES"},
+    {"grantee": "SYSTEM", "privilege": "UNLIMITED TABLESPACE", "admin_option": "YES"}
+  ],
+  "tab_privs": [
+    {"grantee": "PUBLIC", "owner": "SYS", "table_name": "UTL_FILE", "privilege": "EXECUTE"},
+    {"grantee": "PUBLIC", "owner": "SYS", "table_name": "UTL_HTTP", "privilege": "EXECUTE"},
+    {"grantee": "PUBLIC", "owner": "SYS", "table_name": "DBMS_OUTPUT", "privilege": "EXECUTE"},
+    {"grantee": "APP_USER", "owner": "APP_OWNER", "table_name": "ORDERS", "privilege": "SELECT"}
+  ],
+  "profiles": [
+    {"profile": "DEFAULT", "resource_name": "FAILED_LOGIN_ATTEMPTS", "limit": "UNLIMITED"},
+    {"profile": "DEFAULT", "resource_name": "PASSWORD_LOCK_TIME", "limit": "1"},
+    {"profile": "DEFAULT", "resource_name": "PASSWORD_VERIFY_FUNCTION", "limit": "NULL"},
+    {"profile": "APP_PROFILE", "resource_name": "FAILED_LOGIN_ATTEMPTS", "limit": "5"},
+    {"profile": "APP_PROFILE", "resource_name": "PASSWORD_LOCK_TIME", "limit": "1"},
+    {"profile": "APP_PROFILE", "resource_name": "PASSWORD_VERIFY_FUNCTION", "limit": "ORA12C_STRONG_VERIFY_FUNCTION"}
+  ],
+  "parameters": {"audit_trail": "NONE", "remote_login_passwordfile": "EXCLUSIVE", "sec_max_failed_login_attempts": "3"},
+  "unified_audit_policies_enabled": ["ORA_SECURECONFIG"]
+}

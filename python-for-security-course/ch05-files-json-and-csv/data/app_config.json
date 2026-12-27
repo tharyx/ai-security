@@ -1,0 +1,10 @@
+{
+  "app": "helpdesk-bot",
+  "environment": "staging",
+  "debug": true,
+  "tls": {"enabled": false, "min_version": "1.0"},
+  "admin_user": "system",
+  "admin_password": "manager",
+  "cors_origins": ["https://helpdesk.example.com", "*"],
+  "max_tokens": 4000
+}

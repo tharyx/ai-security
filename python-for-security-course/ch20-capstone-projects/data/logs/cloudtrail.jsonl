@@ -1,0 +1,8 @@
+{"eventTime": "2026-03-03T10:10:00Z", "eventName": "ConsoleLogin", "sourceIPAddress": "203.0.113.50", "userIdentity": {"type": "IAMUser", "userName": "oracle-ops"}, "additionalEventData": {"MFAUsed": "No"}, "responseElements": {"ConsoleLogin": "Success"}}
+{"eventTime": "2026-03-03T10:11:00Z", "eventName": "AttachUserPolicy", "sourceIPAddress": "203.0.113.50", "userIdentity": {"type": "IAMUser", "userName": "oracle-ops"}, "requestParameters": {"userName": "oracle-ops", "policyArn": "arn:aws:iam::aws:policy/AdministratorAccess"}}
+{"eventTime": "2026-03-03T10:11:30Z", "eventName": "CreateAccessKey", "sourceIPAddress": "203.0.113.50", "userIdentity": {"type": "IAMUser", "userName": "oracle-ops"}, "requestParameters": {"userName": "backup-svc"}}
+{"eventTime": "2026-03-03T10:12:00Z", "eventName": "StopLogging", "sourceIPAddress": "203.0.113.50", "userIdentity": {"type": "IAMUser", "userName": "oracle-ops"}, "requestParameters": {"name": "org-trail"}}
+{"eventTime": "2026-03-03T10:15:00Z", "eventName": "ConsoleLogin", "sourceIPAddress": "198.51.100.7", "userIdentity": {"type": "IAMUser", "userName": "ann"}, "additionalEventData": {"MFAUsed": "Yes"}, "responseElements": {"ConsoleLogin": "Success"}}
+{"eventTime": "2026-03-03T10:16:00Z", "eventName": "DescribeInstances", "sourceIPAddress": "198.51.100.7", "userIdentity": {"type": "IAMUser", "userName": "ann"}}
+{"eventTime": "2026-03-03T10:17:00Z", "eventName": "CreateAccessKey", "sourceIPAddress": "198.51.100.7", "userIdentity": {"type": "IAMUser", "userName": "ann"}, "requestParameters": {"userName": "ann"}}
+not json at all

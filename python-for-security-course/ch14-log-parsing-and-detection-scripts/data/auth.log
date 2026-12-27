@@ -1,0 +1,37 @@
+Dec  1 10:00:30 web-01 sshd[1201]: Accepted publickey for alice from 192.0.2.10 port 50000 ssh2
+Dec  1 10:01:00 web-01 sshd[1202]: Failed password for bob from 192.0.2.11 port 50001 ssh2
+Dec  1 10:01:20 web-01 sshd[1202]: Accepted password for bob from 192.0.2.11 port 50001 ssh2
+Dec  1 10:05:00 db-01 sshd[1300]: Failed password for oracle from 203.0.113.50 port 52300 ssh2
+Dec  1 10:05:15 db-01 sshd[1301]: Failed password for oracle from 203.0.113.50 port 52301 ssh2
+Dec  1 10:03:00 web-01 sudo:    alice : TTY=pts/0 ; PWD=/home/alice ; USER=root ; COMMAND=/usr/bin/systemctl restart nginx
+Dec  1 10:05:30 db-01 sshd[1302]: Failed password for oracle from 203.0.113.50 port 52302 ssh2
+Dec  1 10:05:45 db-01 sshd[1303]: Failed password for oracle from 203.0.113.50 port 52303 ssh2
+Dec  1 10:06:00 db-01 sshd[1304]: Failed password for oracle from 203.0.113.50 port 52304 ssh2
+Dec  1 10:04:00 web-01 CRON[999]: (root) CMD (/usr/local/bin/backup.sh)
+Dec  1 10:06:15 db-01 sshd[1305]: Failed password for oracle from 203.0.113.50 port 52305 ssh2
+Dec  1 10:06:30 db-01 sshd[1306]: Failed password for oracle from 203.0.113.50 port 52306 ssh2
+garbage line that is not syslog
+Dec  1 10:06:45 db-01 sshd[1307]: Failed password for oracle from 203.0.113.50 port 52307 ssh2
+Dec  1 10:07:00 db-01 sshd[1308]: Failed password for oracle from 203.0.113.50 port 52308 ssh2
+Dec  1 10:07:15 db-01 sshd[1309]: Failed password for oracle from 203.0.113.50 port 52309 ssh2
+Dec  1 10:07:30 db-01 sshd[1310]: Failed password for oracle from 203.0.113.50 port 52310 ssh2
+Dec  1 10:07:45 db-01 sshd[1311]: Failed password for oracle from 203.0.113.50 port 52311 ssh2
+Dec  1 10:20:00 web-01 sshd[1400]: Failed password for alice from 198.51.100.23 port 41000 ssh2
+Dec  1 10:20:20 web-01 sshd[1401]: Failed password for bob from 198.51.100.23 port 41001 ssh2
+Dec  1 10:20:40 web-01 sshd[1402]: Failed password for carol from 198.51.100.23 port 41002 ssh2
+Dec  1 10:21:00 web-01 sshd[1403]: Failed password for dave from 198.51.100.23 port 41003 ssh2
+Dec  1 10:21:20 web-01 sshd[1404]: Failed password for erin from 198.51.100.23 port 41004 ssh2
+Dec  1 10:21:40 web-01 sshd[1405]: Failed password for invalid user frank from 198.51.100.23 port 41005 ssh2
+Dec  1 10:22:00 web-01 sshd[1406]: Failed password for invalid user grace from 198.51.100.23 port 41006 ssh2
+Dec  1 10:22:20 web-01 sshd[1407]: Failed password for heidi from 198.51.100.23 port 41007 ssh2
+Dec  1 10:23:00 web-01 sshd[1420]: Accepted password for heidi from 198.51.100.23 port 41100 ssh2
+Dec  1 10:30:00 backup-01 sshd[1500]: Failed password for svc_backup from 192.0.2.77 port 43000 ssh2
+Dec  1 10:35:00 backup-01 sshd[1501]: Failed password for svc_backup from 192.0.2.77 port 43001 ssh2
+Dec  1 10:40:00 backup-01 sshd[1502]: Failed password for svc_backup from 192.0.2.77 port 43002 ssh2
+Dec  1 10:45:00 backup-01 sshd[1503]: Failed password for svc_backup from 192.0.2.77 port 43003 ssh2
+Dec  1 10:50:00 backup-01 sshd[1504]: Failed password for svc_backup from 192.0.2.77 port 43004 ssh2
+Dec  1 10:55:00 backup-01 sshd[1505]: Failed password for svc_backup from 192.0.2.77 port 43005 ssh2
+Dec  1 11:00:00 backup-01 sshd[1506]: Failed password for svc_backup from 192.0.2.77 port 43006 ssh2
+Dec  1 11:05:00 backup-01 sshd[1507]: Failed password for svc_backup from 192.0.2.77 port 43007 ssh2
+Dec  1 11:10:00 backup-01 sshd[1508]: Failed password for svc_backup from 192.0.2.77 port 43008 ssh2
+Dec 32 25:61:00 web-01 sshd[1]: Failed password for nobody from 192.0.2.1 port 1 ssh2

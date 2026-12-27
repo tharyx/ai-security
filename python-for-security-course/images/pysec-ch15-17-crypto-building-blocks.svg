@@ -1,0 +1,51 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 430" width="900" height="430" font-family="Segoe UI, Arial, sans-serif">
+  <title>Which crypto building block? Encoding, hash, HMAC, encryption, signature, password hash</title>
+  <rect x="0" y="0" width="900" height="430" fill="#ffffff"/>
+  <text x="450" y="34" text-anchor="middle" font-size="20" font-weight="bold" fill="#1f2937">Which building block do I need?</text>
+  <text x="450" y="56" text-anchor="middle" font-size="13" fill="#4b5563">Chapter 17 - pick by the problem, never by the name of the library</text>
+
+  <g font-size="13" fill="#111827">
+    <rect x="30" y="80" width="260" height="140" rx="10" fill="#f3f4f6" stroke="#9ca3af"/>
+    <text x="160" y="106" text-anchor="middle" font-weight="bold" font-size="15">Encoding (base64, hex)</text>
+    <text x="45" y="132">Need: bytes as text</text>
+    <text x="45" y="154">Key: none - anyone reverses it</text>
+    <text x="45" y="176">Python: base64, bytes.hex()</text>
+    <text x="45" y="202" fill="#b91c1c" font-weight="bold">Not security</text>
+
+    <rect x="320" y="80" width="260" height="140" rx="10" fill="#eff6ff" stroke="#3b82f6"/>
+    <text x="450" y="106" text-anchor="middle" font-weight="bold" font-size="15">Hash (SHA-256)</text>
+    <text x="335" y="132">Need: integrity fingerprint</text>
+    <text x="335" y="154">Key: none - anyone recomputes it</text>
+    <text x="335" y="176">Python: hashlib.sha256</text>
+    <text x="335" y="202" fill="#b91c1c">Never MD5 / SHA-1 for security</text>
+
+    <rect x="610" y="80" width="260" height="140" rx="10" fill="#ecfdf5" stroke="#10b981"/>
+    <text x="740" y="106" text-anchor="middle" font-weight="bold" font-size="15">HMAC</text>
+    <text x="625" y="132">Need: integrity + who sent it</text>
+    <text x="625" y="154">Key: one shared secret</text>
+    <text x="625" y="176">Python: hmac.new(key, msg, sha256)</text>
+    <text x="625" y="202">Compare: hmac.compare_digest</text>
+
+    <rect x="30" y="250" width="260" height="140" rx="10" fill="#fef3c7" stroke="#f59e0b"/>
+    <text x="160" y="276" text-anchor="middle" font-weight="bold" font-size="15">Password hash</text>
+    <text x="45" y="302">Need: store passwords</text>
+    <text x="45" y="324">Slow + salted: scrypt, PBKDF2,</text>
+    <text x="45" y="346">Argon2id / bcrypt (libraries)</text>
+    <text x="45" y="372">Upgrade old hashes on login</text>
+
+    <rect x="320" y="250" width="260" height="140" rx="10" fill="#f5f3ff" stroke="#8b5cf6"/>
+    <text x="450" y="276" text-anchor="middle" font-weight="bold" font-size="15">Encryption (AEAD)</text>
+    <text x="335" y="302">Need: secrecy + integrity</text>
+    <text x="335" y="324">Key: secret, kept in KMS / vault</text>
+    <text x="335" y="346">Python: cryptography (Fernet,</text>
+    <text x="335" y="368">AES-GCM) - stdlib has no AES</text>
+
+    <rect x="610" y="250" width="260" height="140" rx="10" fill="#fdf2f8" stroke="#ec4899"/>
+    <text x="740" y="276" text-anchor="middle" font-weight="bold" font-size="15">Signature</text>
+    <text x="625" y="302">Need: proof anyone can check</text>
+    <text x="625" y="324">Key: private signs, public verifies</text>
+    <text x="625" y="346">Python: cryptography (Ed25519)</text>
+    <text x="625" y="368">Never trust alg from the message</text>
+  </g>
+  <text x="450" y="418" text-anchor="middle" font-size="12" fill="#4b5563">Randomness for keys and tokens: secrets / os.urandom, never random. TLS: ssl.create_default_context(), never CERT_NONE.</text>
+</svg>

@@ -53,6 +53,7 @@ ai-security/
 ├── brightix-course/              companion for the Brightix 45-day LLM, AI & MCP Security program (8 modules mapped to the repo + gap labs)
 ├── cheat-sheets/                 one-page revision maps (six types of AI security, LLM red teaming) linked to lessons + gap labs
 ├── guardrails/                   handbook: which guardrail when, rules catalog, roles/RACI, templates + labs
+├── python-for-security-course/   Python from zero to security tools: 21 chapters (ch00–ch20) with exercises, tests and 4 capstone projects
 ├── csse-course/                  companion for the Software Supply Chain Security course (7 chapters, every syllabus line mapped)
 ├── caase-course/                 companion for the CAASE AI agent security course (7 chapters, every syllabus line mapped)
 ├── cmcpse-course/                companion for the Certified MCP Security Expert course (6 chapters, every syllabus line mapped)
@@ -94,6 +95,7 @@ ai-security/
 | **[Brightix 45-day program companion](brightix-course/)** | LLM, AI & MCP Security: all 47 syllabus topics mapped to existing lessons and labs, a 45-day plan, and new labs for the gaps (model inversion, garak/PyRIT-style scanning, NeMo/Llama-Guard-style rails, AI SOAR playbooks, multi-agent RAG + MCP capstone) ([syllabus map](brightix-course/SYLLABUS-MAP.md)) | Alongside the program |
 | **[Cheat sheets](cheat-sheets/)** | One-page revision maps: the six types of AI security and an LLM red-teaming quick guide, every item linked to a lesson and lab, plus new labs for training-data hygiene, evasion/adversarial training and a red-team scorecard | Revision, before interviews |
 | **[Guardrails handbook](guardrails/)** | Which guardrail to use when (AI input/retrieval/output, agents, coding assistants, pipelines, cloud, data), a machine-readable rules catalog, roles and RACI, exception and rollout process, templates and two labs | When designing or reviewing any AI system |
+| **[Python for Security course](python-for-security-course/)** | From zero Python (SQL/PL-SQL comparisons) to real security tools: CLI tools, APIs, sockets, log detections, Oracle-style audits, cloud misconfiguration scanners, crypto, LLM security harnesses and secure coding, with exercises, tests and 4 capstone projects | Before or alongside everything else; start here if Python is new |
 | **AI security roadmap** (modules 01–10) | AI Security Engineer / Architect specialization | After the cybersecurity track's foundations (modules 01–06), or in parallel |
 
 ## Get started (10 minutes)

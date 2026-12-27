@@ -6,3 +6,4 @@
 # Labs hash or compare their files byte-for-byte: keep LF line endings on every OS
 **/lab/** text=auto eol=lf
 **/labs/** text=auto eol=lf
+python-for-security-course/** text=auto eol=lf
