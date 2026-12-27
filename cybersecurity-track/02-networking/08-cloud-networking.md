@@ -2,7 +2,7 @@
 
 > **Module:** 02 Networking · **Week:** 4 · **Time:** ~4 hours
 > **You will:** read a cloud network diagram, explain subnets, route tables, gateways and security groups, and spot the usual misconfigurations.
-> **Maps to:** CompTIA Network+ N10-009 domain 1 (cloud concepts) · Security+ SY0-701/801 (cloud security) · AZ-500 (network security) / AWS Security Specialty (VPC security)
+> **Maps to:** CompTIA Network+ N10-009 domain 1 (cloud concepts) · Security+ SY0-701/801 (cloud security) · SC-500 (network security) / AWS Security Specialty (VPC security)
 
 *Service names change. Check the official AWS and Azure documentation for current limits and defaults.*
 
@@ -91,7 +91,7 @@ Good practice:
 
 - **TryHackMe:** search for cloud security rooms (AWS and Azure introductions). The *Cyber Security 101* path gives the networking base first.
 - **HTB Academy:** search for cloud security modules and the "Introduction to Azure/AWS" style content (check the catalogue).
-- **Provider training:** AWS Skill Builder (Security learning plan), Microsoft Learn (AZ-500 and SC-900 paths). Free.
+- **Provider training:** AWS Skill Builder (Security learning plan), Microsoft Learn (SC-500 and SC-900 paths). Free.
 
 ## 6. Three realistic scenarios
 

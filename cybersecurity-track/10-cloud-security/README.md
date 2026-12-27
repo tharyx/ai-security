@@ -7,7 +7,7 @@
 |---|---|
 | **Prerequisites** | [Module 03](../03-security-foundations/) basics (CIA, least privilege, MFA); basic Linux and JSON |
 | **Lab** | [`lab/`](lab/): offline Python. Detects 5 attack patterns in CloudTrail-style JSON and analyzes IAM policies |
-| **Maps to** | Security+ SY0-701/801 (cloud and architecture topics) · AWS Certified Security Specialty · Microsoft SC-900, SC-300, AZ-500, SC-200 · ISC2 CCSP (later) · MITRE ATT&CK Cloud matrix · CIS Foundations Benchmarks. Exam codes change, so check each vendor page before booking |
+| **Maps to** | Security+ SY0-701/801 (cloud and architecture topics) · AWS Certified Security Specialty · Microsoft SC-900, SC-300, SC-500, SC-200 · ISC2 CCSP (later) · MITRE ATT&CK Cloud matrix · CIS Foundations Benchmarks. Exam codes change, so check each vendor page before booking |
 
 ![Shared responsibility](../../images/cyb-10-shared-responsibility.svg)
 

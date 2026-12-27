@@ -1,7 +1,7 @@
 # Lesson 6: Firewalls, NAT, VPN, Proxies and IDS/IPS
 
-> **Module:** 02 Networking · **Week:** 4 · **Time:** ~5 hours
-> **You will:** explain the main network security devices, and use a firewall-log analyzer to find port scans, denied-traffic spikes and traffic to rare ports.
+> **Module:** 02 Networking · **Week:** 4 · **Time:** ~6 hours
+> **You will:** explain the main network security devices (including firewall vs NGFW vs WAF and where each sits in the cloud), and use a firewall-log analyzer to find port scans, denied-traffic spikes and traffic to rare ports.
 > **Maps to:** CompTIA Network+ N10-009 domain 4 (network security) · Security+ SY0-701/801 (network security appliances) · SC-200 and Splunk (firewall log detections)
 
 ---
@@ -30,6 +30,86 @@ Firewall and proxy logs are the largest log source in many SOCs. Typical first a
 - A rule is: source, destination, port/protocol, action (allow/deny), logging on or off.
 - Log **denies** and also **allows** on sensitive zones. Review old rules (rule bloat is a risk).
 - A **DMZ** holds public-facing servers, separated from the internal network.
+
+#### 2.1.1 Firewall vs NGFW vs WAF
+
+Interviewers ask this a lot. The simple test is: **what can the device see, and what can it decide on?**
+
+**Traditional firewall (OSI layers 3-4).**
+
+- Filters on **source and destination IP, port and protocol**. Rules are ACLs: allow or deny, first match wins.
+- **Segments** the network: between VLANs, between VRFs (separate routing tables on the same router), between zones such as user, server and DMZ. See [lesson 5](05-routing-switching-vlans.md).
+- **Stateless** filters check each packet on its own (router ACLs, AWS NACLs). **Stateful** firewalls remember connections and allow the replies (most firewalls, security groups, NSGs).
+- **Blind spot:** it cannot tell *what* runs on a port. "Allow TCP 443" allows a browser, a VPN tunnel and malware C2, because they all look the same to it.
+
+**Next-generation firewall, NGFW (layers 3-7).** Everything above, plus:
+
+- **Application awareness:** it identifies the application from the traffic itself, not from the port. So it can allow "Microsoft 365" and block "personal file sharing", even though both use 443.
+- **Built-in IPS:** it can block known attack patterns in line (see [2.5](#25-ids-and-ips)).
+- **URL filtering and malware control:** it blocks by web category or reputation, scans files, and with some vendors sends unknown files to a sandbox (verify per product).
+- **User and application identity:** it links to the directory (Active Directory, Entra ID) so a rule can say "Finance group may use the payroll app", not just "10.20.0.0/24 may use port 443".
+- **TLS inspection:** to see inside encrypted traffic it must decrypt it, using a company CA certificate trusted by endpoints. That needs legal and privacy approval and an exclusion list (banking, health). Without it, an NGFW sees only metadata such as SNI, certificate and volume.
+
+**Web application firewall, WAF (layer 7, HTTP/HTTPS only).**
+
+- Sits **in front of web apps and APIs**, usually as a reverse proxy, CDN edge or load balancer feature. It terminates TLS so it can read the request.
+- Inspects the **HTTP request**: method, URL, query string, headers, cookies, body. It blocks **SQL injection, cross-site scripting (XSS)**, path traversal, known exploit strings, bad bots, and floods (rate limiting).
+- Uses **managed rules and signatures** (the **OWASP Core Rule Set, CRS**, is the best-known open rule set; many WAFs use it or build on it), **anomaly scoring** (many small signs add up to a block), and **behaviour or bot detection**.
+- Has two modes: **detection** (log only) and **prevention** (block). New WAFs start in detection to find false positives, then move to prevention.
+- Cloud examples (verify features and names at source): **AWS WAF** (on CloudFront, Application Load Balancer, API Gateway), **Azure WAF** on **Application Gateway** or **Front Door**, **Cloudflare WAF**, and **Google Cloud Armor**.
+- **Blind spot:** it protects only HTTP/S. It does nothing for SSH, RDP or database ports, and it does not fix insecure code. It only makes the bug harder to reach.
+
+| | Traditional firewall | NGFW | WAF |
+|---|---|---|---|
+| **OSI layers** | 3-4 | 3-7 | 7 (HTTP/S) |
+| **Decides on** | IP, port, protocol, connection state | The above + application, user, URL category, file, IPS signature | HTTP method, path, headers, body, rate, bot score |
+| **Protects** | Networks and segments | Users and networks (outbound and between zones) | Web apps and APIs (inbound) |
+| **Typical place** | Network edge, between VLANs/VRFs, host firewall | Internet edge, data-centre core, cloud hub network | In front of the web tier: CDN, reverse proxy, app gateway |
+| **Cloud examples** | Security groups, NSGs, NACLs | Azure Firewall Premium, AWS Network Firewall (closest built-in services), Palo Alto VM-Series, FortiGate-VM | AWS WAF, Azure WAF (App Gateway / Front Door), Cloudflare, Cloud Armor |
+| **Blind spot** | What app runs on an allowed port | Encrypted traffic without TLS inspection | Everything that is not HTTP; logic bugs in the app |
+| **Log the analyst reads** | Allow/deny with 5-tuple (the lab format) | App, user, URL category, threat name | Rule ID, matched field, client IP, action (log/block) |
+
+**DBA analogy.** A traditional firewall is `TCP.INVITED_NODES`: *which host* may connect. An NGFW also knows *which program and which OS user* is connecting, like checking `PROGRAM` and `OSUSER` in `V$SESSION`. A WAF reads *the statement itself*, like a database firewall (for example Oracle Database Firewall) that blocks a dangerous SQL text.
+
+**Where each sits in a cloud architecture.**
+
+```text
+Internet
+   |
+[WAF]  AWS WAF on CloudFront/ALB  |  Azure WAF on Front Door/App Gateway  |  Cloudflare
+   |
+[L7 load balancer] --> web subnet  (security group / NSG: 443 from the WAF only)
+                          |
+                       app subnet  (SG / NSG: app port from the web subnet only)
+                          |
+                       DB subnet   (SG / NSG: 1521 or 1433 from the app subnet only)
+
+Outbound from all subnets --> hub network --> [central firewall: Azure Firewall Premium
+                                               or AWS Network Firewall] --> Internet
+                                               (egress allow-list, FQDN/URL filtering, IDPS,
+                                                TLS inspection where licensed and approved)
+```
+
+| Cloud control | Layer | Job | AWS | Azure |
+|---|---|---|---|---|
+| Security group / NSG | 3-4, stateful | Micro-segmentation per instance, NIC or subnet | Security group | Network security group (NSG), application security group |
+| Subnet ACL | 3-4, stateless | Coarse subnet guardrail | Network ACL | (NSG on the subnet does this job) |
+| Central network firewall | 3-7 | Egress control, east-west inspection, IDPS | AWS Network Firewall (stateful, Suricata-compatible rules, domain lists) | Azure Firewall; the **Premium** SKU adds IDPS, TLS inspection, URL filtering and web categories (verify SKU features) |
+| WAF | 7 | Protect public web apps and APIs | AWS WAF | Azure WAF on Application Gateway or Front Door |
+
+See [cloud networking](08-cloud-networking.md#22-security-group-and-nsg-rules) for SG/NSG rules and [module 10 lesson 04](../10-cloud-security/04-network-and-data-protection.md) for private endpoints.
+
+**They are not alternatives: you layer them.** A request to a public app passes the **WAF** (bad HTTP), then the **security group/NSG** (wrong source or port), and the server's outbound traffic passes the **central firewall/NGFW** (C2 and exfiltration). Each one stops what the others cannot see. This is defence in depth: see [network security as a layer](../03-security-foundations/07-defense-in-depth-and-control-testing.md#27-layer-4-network-security).
+
+**Common mistakes with these three:**
+
+- **WAF in detection-only mode forever.** It was meant to be for two weeks of tuning, and two years later it still blocks nothing. Set a date to switch to prevention, review the false positives, and add narrow exclusions (one rule, one parameter, one path), not "disable the rule set".
+- **Any/any rules.** "Allow any source, any port" to fix an urgent outage, never removed. Every rule needs an owner, a reason and a review date.
+- **TLS not inspected.** An NGFW without decryption sees only metadata, and a WAF that does not terminate TLS sees nothing. Decide where inspection happens, and document the exclusions.
+- **WAF bypass through the origin.** The app server also accepts traffic directly from the internet, so attackers skip the WAF. Allow inbound to the origin only from the WAF or CDN (service tags, managed prefix lists, or a secret header check).
+- **WAF logs not in the SIEM.** Blocks and matches are good detection data. Send them to Sentinel or Splunk ([module 06](../06-siem-sentinel-splunk/README.md)).
+
+**Mini scenario.** The WAF (detection mode) logs 300 SQL injection rule matches on `/api/login` from `203.0.113.50` in ten minutes, and the app answered most with HTTP 200. *Investigate:* were any responses unusually large or slow (possible data returned)? Check the database audit log for errors or odd queries at those times, and whether the IP touched other paths. *Do:* block the IP or rate-limit the path, ask the app team to check that the login query is parameterised, and put that rule group into prevention mode after a short false-positive check.
 
 ### 2.2 NAT (Network Address Translation)
 
@@ -210,9 +290,22 @@ Block everything except what is explicitly allowed. It is the safest base for fi
 Compare to the baseline for that hour, check sources and targets (one target or many), look for a new misconfigured app or scanner, and check whether anything was allowed. Document the reasoning either way.
 </details>
 
+<details><summary><b>Q13. Firewall vs NGFW vs WAF: what is the difference?</b></summary>
+A traditional firewall works at layers 3-4: IP, port, protocol and connection state. An NGFW adds layer 7 awareness for users and networks: which application, which user (directory integration), URL categories, malware control and IPS, and it can see inside TLS only if it decrypts. A WAF works only on HTTP/S in front of web apps and APIs. It reads the request and blocks SQL injection, XSS and bots, often with the OWASP Core Rule Set. You use them together, not instead of each other.
+</details>
+
+<details><summary><b>Q14. Our Azure app already has NSGs. Do we still need a WAF?</b></summary>
+Yes, if the app is public. An NSG allows or denies port 443, but it cannot see that a request on 443 contains SQL injection. The WAF (Application Gateway or Front Door WAF) inspects the HTTP request. The NSG should then allow 443 to the app only from the WAF, so nobody can bypass it. For outbound control add a central firewall such as Azure Firewall.
+</details>
+
+<details><summary><b>Q15. The WAF has been in detection mode for a year. What do you do?</b></summary>
+Pull the last 30 days of WAF logs and group matches by rule and path. Separate real attacks from false positives, then fix each false positive with a narrow exclusion (one rule, one field, one path). Agree a date with the app owner, switch to prevention (in stages if needed: highest-confidence rules first), and watch errors and blocks closely for the first days. Record the owner and a review date so it does not drift back.
+</details>
+
 ## 9. Checklist
 
 - [ ] I can compare packet filter, stateful, NGFW and WAF.
+- [ ] I can say which OSI layers a firewall, an NGFW and a WAF see, and where each sits in a cloud design (SG/NSG, central firewall, WAF).
 - [ ] I can explain NAT types and why NAT is not security.
 - [ ] I ran the firewall analyzer and explained each alert, including why the `rare_port` line matters most.
 - [ ] I did one "break it yourself" change with a test.
@@ -224,4 +317,7 @@ Compare to the baseline for that hour, check sources and targets (one target or 
 - NSA/CISA *Network Infrastructure Security Guidance*
 - CompTIA Network+ objectives: https://www.comptia.org/certifications/network
 - Suricata and Zeek documentation: https://docs.suricata.io, https://docs.zeek.org
+- OWASP Core Rule Set (CRS): https://coreruleset.org
+- AWS WAF and AWS Network Firewall: https://docs.aws.amazon.com/waf/ , https://docs.aws.amazon.com/network-firewall/
+- Azure Web Application Firewall and Azure Firewall Premium features: https://learn.microsoft.com/azure/web-application-firewall/ , https://learn.microsoft.com/azure/firewall/premium-features
 - Next: [Wireless basics](07-wireless-basics.md)

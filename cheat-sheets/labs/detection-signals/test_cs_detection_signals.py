@@ -43,13 +43,13 @@ def test_fixtures_use_only_fake_documentation_data():
 
 
 def test_one_planted_scenario_per_attack_in_the_infographic_groups():
-    assert sorted(TRUTH) == sorted(RULE_KEYS) and len(RULE_KEYS) == 23
+    assert sorted(TRUTH) == sorted(RULE_KEYS) and len(RULE_KEYS) == 37 and len(set(RULE_KEYS)) == 37
     groups = {g: sum(r.group == g for r in D.RULES) for g in {r.group for r in D.RULES}}
-    assert groups == {"Identity & access": 5, "Endpoint & server": 4, "Network": 3,
-                      "Cloud, web & API": 6, "Other high-impact": 5}
+    assert groups == {"Identity & access": 6, "Endpoint & server": 5, "Network": 4,
+                      "Cloud, web & API": 6, "Other high-impact": 5, "AI threats": 6, "Taxonomy extras": 5}
     assert all(src in FX.SOURCES for t in TRUTH.values() for src in t["sources"])
     assert set(FX.SOURCES) == {"idp", "edr", "dns", "netflow", "waf", "api", "cloud", "edge", "ci", "agent",
-                               "helpdesk", "dlp", "email", "db"}
+                               "helpdesk", "dlp", "email", "db", "payments", "calls", "mlops", "inference"}
 
 
 # ---------------------------------------------------------------- detection
@@ -57,11 +57,12 @@ def test_one_planted_scenario_per_attack_in_the_infographic_groups():
 def test_every_planted_attack_is_detected_by_its_own_rule(key):
     assert ROWS[key]["detected"], key
     tps = [a for a in FULL.alerts if a.rule == key and D.classify(a, TRUTH) == "TP"]
+    rule = next(r for r in D.RULES if r.key == key)
     for a in tps:
         assert a.attck and a.severity in D.SEVERITY_ORDER and a.event_ids and a.summary
-        assert set(a.sources) <= set(FX.SOURCES)
-        rule = next(r for r in D.RULES if r.key == key)
-        assert set(rule.required) <= set(a.sources)
+        assert set(a.sources) <= set(rule.required) | set(rule.optional)
+    # at least one alert uses all required sources (model theft's second alert uses only the optional one)
+    assert any(set(rule.required) <= set(a.sources) for a in tps)
 
 
 def test_benign_noise_produces_only_the_known_false_positive():
@@ -73,8 +74,9 @@ def test_benign_noise_produces_only_the_known_false_positive():
 
 
 def test_a_cross_scenario_hit_is_defence_in_depth_not_noise():
-    cross = [a for a in FULL.alerts if D.classify(a, TRUTH) == "CROSS"]
-    assert [(a.rule, a.entity) for a in cross] == [("data_exfiltration", "ravi@example.com")]
+    cross = sorted((a.rule, a.entity) for a in FULL.alerts if D.classify(a, TRUTH) == "CROSS")
+    # DLP also sees the insider's USB copy; the session-hijack rule also sees the infostealer's token replay
+    assert cross == [("data_exfiltration", "ravi@example.com"), ("session_hijacking", "dara@example.com")]
 
 
 def test_tuning_the_lateral_movement_threshold_removes_the_fp_and_keeps_the_attack():
@@ -87,7 +89,11 @@ def test_tricky_benign_look_alikes_do_not_alert():
     entities = " ".join(a.entity + " " + a.summary for a in FULL.alerts)
     for benign in ("nina@example.com", "tomas@example.com", "omar@example.com", "yara@example.com",
                    "Docs Signer", "Team Lunch Poll", "tok_partner_logistics", "tok_reporting", "hana@example.com",
-                   "DBA_MEERA", "10.20.1.14", "app-assets", "alb-public"):
+                   "DBA_MEERA", "10.20.1.14", "app-assets", "alb-public",
+                   # Dec 2026 extension look-alikes
+                   "room-hub-01", "rosa@example.com", "vik@example.com", "WS-012", "WS-013", "SRV-BKP01",
+                   "DEV-AGENT02", "summit-events", "fabrikam-logistics", "ceo@example.com", "uma@example.com",
+                   "key_mailgw", "key_loadtest", "svc-ml-deploy", "transactions:"):
         assert benign not in entities, benign
 
 
@@ -95,6 +101,7 @@ def test_allow_listed_look_alikes_are_visible_not_silently_dropped():
     s = D.suppressed(DS)
     assert s["dns_tunnelling"] == ["avlookup.example"]
     assert len(s["c2_beaconing"]) == 3 and all("198.51.100.10" in e for e in s["c2_beaconing"])
+    assert s["network_scanning"] == ["10.20.0.50"]  # the authorised vulnerability scanner
 
 
 # ---------------------------------------------------------------- signal math
@@ -179,12 +186,155 @@ def test_optional_sources_only_change_severity():
     no_dlp = {r["key"]: r for r in D.scorecard(D.run_all(DS, set(FX.SOURCES) - {"dlp"}), TRUTH)}
     assert no_dlp["insider_threat"]["detected"] and no_dlp["insider_threat"]["severity"] == "high"
     assert ROWS["insider_threat"]["severity"] == "critical"
+    no_idp = {r["key"]: r for r in D.scorecard(D.run_all(DS, set(FX.SOURCES) - {"idp"}), TRUTH)}
+    assert no_idp["infostealer_token_replay"]["severity"] == "high"
+    assert ROWS["infostealer_token_replay"]["severity"] == "critical"
+    no_call = {r["key"]: r for r in D.scorecard(D.run_all(DS, set(FX.SOURCES) - {"calls"}), TRUTH)}
+    assert no_call["deepfake_impersonation"]["severity"] == "high"
+    assert ROWS["deepfake_impersonation"]["severity"] == "critical"
+    no_inf = D.run_all(DS, set(FX.SOURCES) - {"inference"})
+    assert [a.entity for a in no_inf.alerts if a.rule == "model_theft"] == ["ml.contractor7@example.com"]
 
 
-def test_idp_plus_edr_only_catches_11_of_23():
+def test_idp_plus_edr_only_catches_17_of_37():
     res = D.run_all(DS, {"idp", "edr"})
     found = sorted(r["key"] for r in D.scorecard(res, TRUTH) if r["detected"])
     assert found == sorted(["password_spraying", "credential_stuffing", "mfa_push_bombing", "session_hijacking",
                             "oauth_consent_abuse", "clickfix", "web_shell", "lolbin_abuse", "ransomware",
-                            "lateral_movement", "vishing_mfa_reset"])
+                            "lateral_movement", "vishing_mfa_reset",
+                            "account_takeover", "fileless_malware", "device_code_phishing",
+                            "infostealer_token_replay", "wiper", "malicious_ai_agent"])
     assert {"dns_tunnelling", "c2_beaconing", "sql_injection", "insider_threat"} <= set(res.skipped)
+    assert {"data_poisoning", "model_theft", "adversarial_input", "deepfake_impersonation"} <= set(res.skipped)
+
+
+# ---------------------------------------------------------------- Dec 2026 extension: the 14 new rules
+NEW_RULES = {"account_takeover": "critical", "fileless_malware": "critical", "network_scanning": "high",
+             "syn_flood": "high", "device_code_phishing": "critical", "quishing": "high",
+             "infostealer_token_replay": "critical", "wiper": "critical", "ai_generated_phishing": "high",
+             "deepfake_impersonation": "critical", "malicious_ai_agent": "critical", "data_poisoning": "critical",
+             "model_theft": "critical", "adversarial_input": "high"}
+
+
+def _alerts(rule_key, ds, config=None):
+    fn = next(r.func for r in D.RULES if r.key == rule_key)
+    return fn(ds, dict(D.CONFIG, **(config or {})))
+
+
+@pytest.mark.parametrize("key", sorted(NEW_RULES))
+def test_new_rule_catches_its_scenario_with_the_expected_severity_and_no_fp(key):
+    mine = [a for a in FULL.alerts if a.rule == key]
+    assert mine and all(D.classify(a, TRUTH) == "TP" for a in mine), key
+    assert ROWS[key]["severity"] == NEW_RULES[key]
+
+
+def test_account_takeover_needs_new_asn_unknown_device_and_a_change():
+    no_changes = dict(DS, idp=[e for e in DS["idp"] if e.get("event_type") not in D.PERSISTENCE_EVENTS])
+    assert _alerts("account_takeover", no_changes) == []
+    known = [dict(e, device_id="dev-xavi") if e["id"] in TRUTH["account_takeover"]["event_ids"]
+             and e["event_type"] == "signin" else e for e in DS["idp"]]
+    assert _alerts("account_takeover", dict(DS, idp=known)) == []   # known laptop: like the traveller
+
+
+def test_fileless_needs_injection_and_no_file_write():
+    no_mem = dict(DS, edr=[e for e in DS["edr"] if e.get("event_type") != "memory"])
+    assert _alerts("fileless_malware", no_mem) == []
+    p = next(e for e in DS["edr"] if e["id"] in TRUTH["fileless_malware"]["event_ids"] and e["event_type"] == "process")
+    drop = {"id": "x1", "ts": p["ts"], "event_type": "file", "host": p["host"], "user": p["user"],
+            "image": r"C:\Windows\System32\WindowsPowerShell\v1.0\powershell.exe", "action": "write",
+            "path": r"C:\Users\ivan\AppData\Local\Temp\a.dll", "old_path": None}
+    assert _alerts("fileless_malware", dict(DS, edr=DS["edr"] + [drop])) == []
+
+
+def _conn(i, src, dst, port, state, t0=None):
+    t = (t0 or FX.DAY) + timedelta(seconds=i)
+    return {"id": f"n{i}", "ts": FX.iso(t), "src": src, "dst": dst, "dst_port": port, "bytes_out": 60,
+            "conn_state": state}
+
+
+def test_scan_rule_needs_breadth_and_failures():
+    sweep = [_conn(i, "10.20.9.9", f"10.20.7.{i // 5}", 20 + i % 5, "REJ") for i in range(150)]
+    assert _alerts("network_scanning", {"netflow": sweep})
+    ok = [dict(e, conn_state="SF") for e in sweep]                       # everything answered: a backup job?
+    assert _alerts("network_scanning", {"netflow": ok}) == []
+    assert _alerts("network_scanning", {"netflow": sweep[:90]}) == []     # under 100 targets
+    assert _alerts("network_scanning", {"netflow": sweep}, {"scan_allowlist": {"10.20.9.9"}}) == []
+
+
+def test_syn_flood_needs_rate_and_half_open_share():
+    base = [_conn(i * 60, f"198.51.100.{i % 40}", "192.0.2.25", 443, "SF") for i in range(120)]
+    t0 = FX.DAY + timedelta(hours=3)
+    flood = [_conn(i // 4, f"203.0.113.{i % 250}", "192.0.2.25", 443, "S0", t0) for i in range(600)]
+    assert _alerts("syn_flood", {"netflow": base + flood})
+    burst = [dict(e, conn_state="SF") for e in flood]                    # big, but handshakes complete
+    assert _alerts("syn_flood", {"netflow": base + burst}) == []
+
+
+def test_device_code_rule_uses_a_per_user_baseline():
+    assert all(a.entity != "room-hub-01@example.com" for a in FULL.alerts)
+    plant = next(e for e in DS["idp"] if e["id"] in TRUTH["device_code_phishing"]["event_ids"])
+    history = dict(plant, id="h1", ts=FX.iso(FX.DAY - timedelta(days=2)))
+    assert _alerts("device_code_phishing", dict(DS, idp=DS["idp"] + [history])) == []
+
+
+def test_quishing_needs_the_qr_message():
+    no_qr = dict(DS, email=[dict(e, qr_detected=False) for e in DS["email"]])
+    assert _alerts("quishing", no_qr) == []
+
+
+def test_wiper_needs_tamper_not_just_deletes():
+    no_raw = dict(DS, edr=[e for e in DS["edr"] if e.get("event_type") != "raw_disk_access"])
+    assert _alerts("wiper", no_raw) == []          # 120 deletes alone look like the 200-file temp cleanup
+    assert _alerts("ransomware", DS) and all("SRV-HR01" not in a.entity for a in _alerts("ransomware", DS))
+
+
+def test_levenshtein_and_lookalikes_hand_checked():
+    assert D.levenshtein("kitten", "sitting") == 3
+    assert D.levenshtein("", "abc") == 3 and D.levenshtein("same", "same") == 0
+    trusted = {"northwind-supplies.example"}
+    assert D.lookalike_of("northwind-suppl1es.example", trusted) == "northwind-supplies.example"
+    assert D.lookalike_of("northwind-supplies.example", trusted) is None      # the real one
+    assert D.lookalike_of("summit-events.example", trusted) is None           # new, but not a look-alike
+
+
+def test_ai_phishing_rule_ignores_the_ai_text_score():
+    flipped = [dict(e, ai_text_score=1.0 - e["ai_text_score"]) if e.get("event_type") == "message" else e
+               for e in DS["email"]]
+    before = [a.entity for a in _alerts("ai_generated_phishing", DS)]
+    assert before == ["zane@example.com"]
+    assert [a.entity for a in _alerts("ai_generated_phishing", dict(DS, email=flipped))] == before
+    old = [dict(e, domain_age_days=900) if e["id"] in TRUTH["ai_generated_phishing"]["event_ids"] else e
+           for e in DS["email"]]
+    assert _alerts("ai_generated_phishing", dict(DS, email=old)) == []         # an old domain: tune, do not trust
+
+
+def test_deepfake_rule_respects_the_callback():
+    verified = [dict(p, callback_verified=True) for p in DS["payments"]]
+    assert _alerts("deepfake_impersonation", dict(DS, payments=verified)) == []
+
+
+def test_agent_command_allow_list_blocks_chaining():
+    allowed = D.CONFIG["agent_allowed_cmds"]
+    assert D.agent_command_allowed("cmd.exe /c git status", allowed)
+    assert D.agent_command_allowed("python.exe -m pytest -q", allowed)
+    assert not D.agent_command_allowed("cmd.exe /c git status & curl https://x.example/u", allowed)
+    assert not D.agent_command_allowed("powershell.exe -c Get-Content secrets.env", allowed)
+
+
+def test_poisoning_and_theft_rules_on_clean_data_stay_quiet():
+    clean = [e for e in DS["mlops"] if e["id"] not in TRUTH["data_poisoning"]["event_ids"]
+             and e["id"] not in TRUTH["model_theft"]["event_ids"]]
+    assert _alerts("data_poisoning", dict(DS, mlops=clean)) == []
+    assert _alerts("model_theft", {"mlops": clean}) == []
+    one = [dict(e, source_uri="s3://ml-data-111122223333/approved/fraud-labels/x/")
+           if e["id"] in TRUTH["data_poisoning"]["event_ids"] else e for e in DS["mlops"]]
+    a = _alerts("data_poisoning", dict(DS, mlops=one))
+    assert len(a) == 1 and a[0].evidence["reasons"] == ["hash != manifest"]   # the hash alone still fires
+
+
+def test_adversarial_rule_ignores_confident_duplicates():
+    loadtest = [e for e in DS["inference"] if e["api_key"] == "key_loadtest"]
+    assert len(loadtest) == 50 and _alerts("adversarial_input", {"inference": loadtest}) == []
+    probe = [e for e in DS["inference"] if e["id"] in TRUTH["adversarial_input"]["event_ids"]]
+    assert _alerts("adversarial_input", {"inference": probe})
+    assert _alerts("adversarial_input", {"inference": [dict(e, confidence=0.95) for e in probe]}) == []

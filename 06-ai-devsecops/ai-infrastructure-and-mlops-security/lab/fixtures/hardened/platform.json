@@ -1,0 +1,20 @@
+{
+  "_about": "FAKE hardened lane-5 object: the golden path ships every security default switched on.",
+  "resources": [
+    {
+      "kind": "GoldenPathTemplate",
+      "name": "llm-service-template",
+      "_fix": "all six security defaults on; teams opt out only through a recorded, expiring waiver",
+      "spec": {
+        "defaults": {
+          "auth": true,
+          "rate_limit": true,
+          "signed_model": true,
+          "security_evals": true,
+          "redacted_telemetry": true,
+          "behind_gateway": true
+        }
+      }
+    }
+  ]
+}

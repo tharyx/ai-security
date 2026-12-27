@@ -1,0 +1,63 @@
+{
+  "_about": "FAKE, simplified lane-4 objects: a GPU node pool, the NVIDIA GPU Operator install, a Kueue-style ClusterQueue and an RDMA / InfiniBand secondary network. Field names are illustrative; verify real schemas at source.",
+  "resources": [
+    {
+      "kind": "GPUNodePool",
+      "name": "gpu-shared",
+      "_vuln": ["AIINF-030", "AIINF-031"],
+      "spec": {
+        "sharing": "time-slicing",
+        "replicas_per_gpu": 4,
+        "tenants": [
+          {"name": "support", "trust": "internal"},
+          {"name": "acme", "trust": "external"},
+          {"name": "globex", "trust": "external"}
+        ],
+        "workloads": ["production-inference", "notebook", "third-party-model-eval"],
+        "taint": null
+      }
+    },
+    {
+      "kind": "GPUOperator",
+      "name": "gpu-operator",
+      "_vuln": ["AIINF-032"],
+      "spec": {
+        "namespace": "gpu-operator",
+        "tenant_workloads_in_operator_namespace": true,
+        "tenant_rbac_on_operator_namespace": true,
+        "toolkit_patch_age_days": 140
+      }
+    },
+    {
+      "kind": "ClusterQueue",
+      "name": "team-research",
+      "_vuln": ["AIINF-033"],
+      "spec": {
+        "cohort": "all-gpus",
+        "fleet_gpus": 64,
+        "resourceGroups": [
+          {"coveredResources": ["cpu", "memory", "nvidia.com/gpu"],
+           "flavors": [{"name": "a100-80gb", "resources": [
+             {"name": "cpu", "nominalQuota": 64},
+             {"name": "memory", "nominalQuota": "256Gi"},
+             {"name": "nvidia.com/gpu", "nominalQuota": 64}
+           ]}]}
+        ]
+      }
+    },
+    {
+      "kind": "RDMANetwork",
+      "name": "ib-fabric",
+      "_vuln": ["AIINF-034"],
+      "spec": {
+        "fabric": "infiniband",
+        "attachment": "secondary network (Multus / SR-IOV style)",
+        "tenants": [
+          {"name": "research", "trust": "internal"},
+          {"name": "acme", "trust": "external"}
+        ],
+        "isolation": {}
+      }
+    }
+  ]
+}

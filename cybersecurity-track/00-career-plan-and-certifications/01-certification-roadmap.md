@@ -12,7 +12,7 @@
 You are an experienced Oracle DBA and DevOps engineer. Your job just changed to cloud security and SOC. Three things are true:
 
 1. You need **real skill** for the job, first.
-2. Recruiters and HR filters look for **keywords**: Security+, SC-200, Splunk, CySA+, AZ-500.
+2. Recruiters and HR filters look for **keywords**: Security+, SC-200, Splunk, CySA+, SC-500.
 3. Exams are **a way to organise learning**, not the goal. You may study a topic and skip the exam.
 
 The order below follows your list, but every step has a "do I need the exam?" answer.
@@ -30,7 +30,7 @@ The order below follows your list, but every step has a "do I need the exam?" an
 | 5a | **SC-200** (Microsoft Security Operations Analyst) | Yes (weeks 9-14) | **Yes, high priority** if your SOC uses Defender/Sentinel | Direct match for the job |
 | 5b | **Splunk** certificate | Yes (week 12) | If your SOC uses Splunk | Skills + keyword |
 | 5c | **CySA+** (CompTIA Cybersecurity Analyst) | After the above | Later | Broad SOC analyst credential. Verify the current exam code (it was CS0-003; a newer version may exist) |
-| 5d | **AZ-500** *or* **AWS Certified Security - Specialty** | Weeks 15-17 | Pick **one**, matching your employer's cloud | Cloud security job proof |
+| 5d | **SC-500** *or* **AWS Certified Security - Specialty** | Weeks 15-17 | Pick **one**, matching your employer's cloud | Cloud security job proof |
 
 **A practical tweak:** if your team is already asking for SC-200 skills, do the SC-200 exam *before* ISC2 CC. The job gain is bigger. The 24-week plan keeps your listed order but puts SOC/SIEM learning early, so the skills come before the exams anyway.
 
@@ -101,10 +101,10 @@ The order below follows your list, but every step has a "do I need the exam?" an
 - **Verify the exam code** before booking (CS0-003 was the version in recent years; CompTIA may have a newer one). Cost about US$425 (verify).
 - **Time:** 6-8 weeks. Best after Security+ and some real SOC time. **Take it if** a job description or promotion asks for it. Otherwise HTB CDSA or TryHackMe SAL1/SAL2 are practical alternatives that train hands-on skills (see section 9).
 
-### 7.4 Cloud security: AZ-500 or AWS Certified Security - Specialty
+### 7.4 Cloud security: SC-500 or AWS Certified Security - Specialty
 
 - **Pick one** based on your company's main cloud.
-- **AZ-500** (Azure Security Engineer): identity, platform protection, data and applications, security operations (verify the exam page; Microsoft updates the skills outline often). About US$165 (verify). Do AZ-900 content first if you are new to Azure.
+- **SC-500** (Cloud and AI Security Engineer; replaced AZ-500, which retired 31 Aug 2026): identity, platform protection, data and applications, security operations (verify the exam page; Microsoft updates the skills outline often). About US$165 (verify). Do AZ-900 content first if you are new to Azure.
 - **AWS Certified Security - Specialty:** IAM, logging and monitoring, infrastructure security, data protection, incident response. About US$300 (verify). AWS suggests prior experience, and you have DevOps experience.
 - **Time:** 6-8 weeks each, with free-tier hands-on. Module 10 is your core.
 
@@ -129,7 +129,7 @@ The order below follows your list, but every step has a "do I need the exam?" an
 | SC-200 | 05 SOC, 06 SIEM, 07 EDR/XDR | Sentinel, KQL, Defender, incidents, hunting |
 | Splunk | 06 SIEM (Splunk part) | SPL, dashboards, alerts |
 | CySA+ | 05, 06, 07, 08 | Analyst skills, vulnerability management, IR |
-| AZ-500 | 10 Cloud security, 11 Database security | Azure identity, network, data protection, Defender for Cloud |
+| SC-500 | 10 Cloud security, 11 Database security | Azure identity, network, data protection, Defender for Cloud |
 | AWS Security Specialty | 10 Cloud security | IAM, logging, VPC security, KMS |
 
 **Practice platform alignment (verified Nov 2026):**
@@ -144,7 +144,7 @@ The order below follows your list, but every step has a "do I need the exam?" an
 |---|---|---|
 | Security+ exam | ~425 | High |
 | SC-200 exam | ~165 | High |
-| AZ-500 or AWS Security Specialty | ~165 / ~300 | Medium-high |
+| SC-500 or AWS Security Specialty | ~165 / ~300 | Medium-high |
 | Network+ | ~390 | Medium (optional) |
 | ISC2 CC | ~199 + annual fee | Low-medium (optional) |
 | A+ (two exams) | ~500 | Low (skip) |
@@ -186,7 +186,7 @@ A fixed weekly plan of 10-12 hours, objectives as a checklist, labs for each top
 </details>
 
 <details><summary><b>Q4. Which certificate would you take after Security+ and why?</b></summary>
-It depends on the job. For a Sentinel SOC: SC-200. For Splunk: the Splunk certificate. For cloud security: AZ-500 or AWS Security Specialty.
+It depends on the job. For a Sentinel SOC: SC-200. For Splunk: the Splunk certificate. For cloud security: SC-500 or AWS Security Specialty.
 </details>
 
 <details><summary><b>Q5. What is the difference between Security+ and CySA+?</b></summary>
@@ -217,7 +217,7 @@ Consistent 80-85% on full timed practice exams from different sources, and green
 
 - CompTIA certifications and exam objectives: https://www.comptia.org/certifications
 - ISC2 Certified in Cybersecurity: https://www.isc2.org/certifications/cc
-- Microsoft Learn: SC-200, AZ-500 exam pages and free learning paths: https://learn.microsoft.com/credentials/
+- Microsoft Learn: SC-200, SC-500 exam pages and free learning paths: https://learn.microsoft.com/credentials/
 - AWS Certified Security - Specialty: https://aws.amazon.com/certification/
 - Splunk training and certification: https://www.splunk.com/en_us/training.html
 - HTB Academy and CDSA: https://academy.hackthebox.com · TryHackMe SOC Level 1 / 2: https://tryhackme.com

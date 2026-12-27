@@ -25,8 +25,9 @@ Every lesson follows the same pattern: **insecure configuration → a Python pol
 | 5 | [AI runtime security](runtime-security/) | 24 | A vulnerable vs secure model-serving gateway (auth, model access, limits, vault, redacted logs, spans), a runtime monitor and an AI vulnerability register | L1–L8 + RT-001 … 007 |
 | 6 | [AI-assisted remediation in the PR loop (Checkov + Kiro)](ai-assisted-remediation/) | 24 | A Checkov-like scanner with SARIF, a plan simulator, a PR simulator, unsafe vs guarded AI fixers, and FixGuard: the gate that only lets real AI fixes merge | AIFIX-001 … 008 (8) |
 | 7 | [AI quality monitoring: hallucination, bias and drift after launch](ai-quality-monitoring/) | 24 | A groundedness scorer and an LLM judge calibrated against human labels (kappa), sliced evals with Wilson intervals and fairness metrics plus a reweighting fix, PSI/KS/embedding drift, a 10% online eval with a hysteresis alert, a refreshed and contamination-checked golden set, and a canary set for silent model updates | AIQ-001 (quality), AIQ-003 (upstream change) |
+| 8 | [AI infrastructure and MLOps security: five lanes on one DevOps foundation](ai-infrastructure-and-mlops-security/) | 22–24 | A config checker over FAKE KServe, vLLM, Triton, MLflow, notebook, pipeline, feature-store, GPU pool, GPU Operator, Kueue and RDMA configs; a canary/shadow gate that blocks a faster model failing its security eval; a GPU autoscaling cost simulation of a token flood with and without per-tenant quotas | AIINF-001 … 042 (27) + ROLL-001 … 010 |
 
-Week mapping from the [36-week plan](../00-program/36-week-plan.md): week 21 = secure AI SDLC and design-time gates (this page + Terraform); week 22 = model/dataset provenance and artifacts (Terraform artifact storage, the AI-BOM in [CI/CD](cicd/), model files in [Docker](docker/)); week 23 = containers, Kubernetes, secrets, network and workload identity; week 24 = CI/CD, adversarial testing gates, deployment approvals, then [runtime security](runtime-security/): secrets, model access control, gateway limits, telemetry, vulnerability management and incident response (Phase 6 gate). [AI-assisted remediation](ai-assisted-remediation/) extends weeks 21–24: what changes when an AI agent fixes the scanner findings on your pull requests. [AI quality monitoring](ai-quality-monitoring/) completes week 24's *Operate* stage: after launch, watch for hallucination, bias and drift, not only for attacks.
+Week mapping from the [36-week plan](../00-program/36-week-plan.md): week 21 = secure AI SDLC and design-time gates (this page + Terraform); week 22 = model/dataset provenance and artifacts (Terraform artifact storage, the AI-BOM in [CI/CD](cicd/), model files in [Docker](docker/)); week 23 = containers, Kubernetes, secrets, network and workload identity; week 24 = CI/CD, adversarial testing gates, deployment approvals, then [runtime security](runtime-security/): secrets, model access control, gateway limits, telemetry, vulnerability management and incident response (Phase 6 gate). [AI-assisted remediation](ai-assisted-remediation/) extends weeks 21–24: what changes when an AI agent fixes the scanner findings on your pull requests. [AI quality monitoring](ai-quality-monitoring/) completes week 24's *Operate* stage: after launch, watch for hallucination, bias and drift, not only for attacks. [AI infrastructure and MLOps security](ai-infrastructure-and-mlops-security/) revisits weeks 22–24 from the platform side: the five ways DevOps engineers specialise in AI infrastructure (model deployment, serving, MLOps, GPU clusters, platform engineering) and the attack surface each one adds.
 
 Run every lab test in the module:
 
@@ -34,7 +35,7 @@ Run every lab test in the module:
 python -m pytest 06-ai-devsecops
 ```
 
-Expected: `232 passed`.
+Expected: `272 passed`.
 
 ## Module architecture
 
@@ -46,10 +47,10 @@ Six things move to production, and each has its own gate:
 |---|---|---|---|
 | **Code** | Leaked secrets, malicious PRs, hijacked actions, script injection | Secret scan, SAST, dependency audit, pinned actions, least-privilege tokens | [CI/CD](cicd/) |
 | **Data** | Poisoning, unlicensed data, PII | Provenance, license, PII-scrub record, dataset hash in the AI-BOM | [CI/CD](cicd/) |
-| **Model** | Pickle code execution, swapped weights, untested upgrades | safetensors only, model scan, AI eval bound to the digest, signature | [Docker](docker/), [CI/CD](cicd/) |
+| **Model** | Pickle code execution, swapped weights, untested upgrades | safetensors only, model scan, AI eval bound to the digest, signature, registry promotion RBAC, rollout gate on security evals | [Docker](docker/), [CI/CD](cicd/), [AI infrastructure](ai-infrastructure-and-mlops-security/) |
 | **Image** | Secrets in layers, root, big attack surface, CVEs | Multi-stage distroless, non-root, digest-pinned, SBOM, signed | [Docker](docker/) |
 | **Deploy** | Public endpoints, static keys, wildcard IAM, privileged pods | Policy as code on plans and manifests, OIDC, private endpoints, admission control | [Terraform](terraform/), [Kubernetes](kubernetes/) |
-| **Runtime** | Stolen keys, prompt injection with an exit path, exfiltration, GPU/cost abuse, unpatched runtimes | Gateway auth and model entitlements, quotas and limits, vault-managed keys, default-deny egress, security telemetry and detection, vulnerability SLAs, incident playbooks | [Runtime security](runtime-security/), [Kubernetes](kubernetes/), this page |
+| **Runtime** | Stolen keys, prompt injection with an exit path, exfiltration, GPU/cost abuse, unpatched runtimes | Gateway auth and model entitlements, quotas and limits, vault-managed keys, default-deny egress, security telemetry and detection, vulnerability SLAs, incident playbooks | [Runtime security](runtime-security/), [Kubernetes](kubernetes/), [AI infrastructure](ai-infrastructure-and-mlops-security/) (engines, GPU sharing, cost-DoS), this page |
 
 The enterprise view of the same ideas, used again in the capstone:
 
@@ -143,7 +144,7 @@ Use the [AI incident playbook template](../00-program/templates/ai-incident-play
 
 ## How the lessons connect
 
-All seven labs use the same fictional team, *support-llm*, so the pieces fit together:
+All eight labs use the same fictional team, *support-llm*, so the pieces fit together:
 
 1. **Terraform** builds the private platform: model bucket (CMEK, versioning), private model endpoint, private vector DB, and a CI role trusted through OIDC for *one* repo and environment (TF-AI-042).
 2. **Docker** builds the model-server image that runs there. It only accepts safetensors weights (DF-011, `pickle_scan.py`) and runs non-root on a distroless base.
@@ -152,6 +153,7 @@ All seven labs use the same fictional team, *support-llm*, so the pieces fit tog
 5. **Runtime security** runs in front of the deployed model: a gateway that authenticates each team's key, allows only entitled deployments, enforces token limits, reads the provider key from a vault at call time, and emits redacted spans that a monitor turns into alerts. Advisories for the components in the AI-BOM land in a vulnerability register with SLAs.
 6. **AI-assisted remediation** closes the loop on the pull request: when CI's Checkov findings on the team's Terraform are handed to an AI agent (Kiro, Copilot, Amazon Q), FixGuard, a plan check and CODEOWNERS make sure the agent fixed them rather than suppressing them, deleting resources, widening IAM (TF-AI-040 again) or replacing the live database.
 7. **AI quality monitoring** watches the same deployed assistant for failures that need no attacker: it samples 10% of conversations (redacted, like the runtime spans), grades them with a judge calibrated against humans, slices quality by user group, measures input drift, and runs a canary set against the provider. Its refreshed golden set is the eval evidence the CI/CD release gate checks before the fix ships, and a silent upstream model change becomes a recorded change in the AI-BOM.
+8. **AI infrastructure and MLOps security** looks at the platform under all of this, lane by lane: the model in the registry is signed, pinned and promoted by a second person; the vLLM and Triton engines sit behind the runtime-security gateway with per-tenant token quotas and a bounded autoscaler, one engine per external customer; MLflow, notebooks and the fine-tuning pipeline get SSO and one identity per step; the GPU pools, Kueue quotas and RDMA fabric are split by trust domain; and the canary gate re-uses the CI/CD eval evidence (bound to the digest) to block a faster model that fails the security eval. The golden-path template makes all of it the default for the next team.
 
 The same rule shows up at several layers on purpose: "no static cloud keys" is TF-AI-041, K8S-010 and GHA-005. Defense in depth means a mistake that slips past one checker is caught by the next.
 
@@ -309,10 +311,11 @@ How the roadmap's Phase 6 topics (and the related capstone layers) map to this m
 | Model and dataset supply chain | [CI/CD §2.3–2.4](cicd/) (AI-BOM), [Docker](docker/) (model files) |
 | Artifact integrity and provenance | [CI/CD](cicd/) GATE-001/007, SLSA, cosign; [Docker](docker/) digests |
 | AI CI/CD security | [CI/CD](cicd/) GHA-001 … 011, release gate; AI agents fixing findings in the PR loop: [AI-assisted remediation](ai-assisted-remediation/) AIFIX-001 … 008 |
-| Container and K8s security for AI | [Docker](docker/), [Kubernetes](kubernetes/) |
+| Container and K8s security for AI | [Docker](docker/), [Kubernetes](kubernetes/); serving engines, MLOps tools, GPU sharing, Kueue and RDMA: [AI infrastructure and MLOps security](ai-infrastructure-and-mlops-security/) |
 | Secrets management | [Runtime security §2.2](runtime-security/) (vault, rotation, never in prompts or logs); GHA-005, DF-004, K8S-009/010, TF-AI-041 |
 | API gateway and rate limiting | [Runtime security §2.4](runtime-security/); full LLM gateway architecture in [Module 09](../09-enterprise-architecture/) |
-| Model access control | [Runtime security §2.3](runtime-security/) (deployment entitlements, team quotas) |
+| Model access control | [Runtime security §2.3](runtime-security/) (deployment entitlements, team quotas); model registry promotion RBAC: [AI infrastructure](ai-infrastructure-and-mlops-security/) AIINF-004 |
+| Progressive delivery of models (canary, shadow) | [AI infrastructure and MLOps security](ai-infrastructure-and-mlops-security/) `rollout_gate.py` (security evals and shadow privacy, ROLL-001 … 010) |
 | AI runtime monitoring | [Runtime security §2.5](runtime-security/) (telemetry, spans, RT-001 … 007); [Operate](#operate-telemetry-and-incident-response-week-24) below; model quality after launch (hallucination, bias, drift, online eval, canary set): [AI quality monitoring](ai-quality-monitoring/) |
 | AI red teaming and adversarial testing | [02 security testing](../02-llm-security/security-testing/) (harness, N runs, CI gate), wired in by [CI/CD](cicd/) stage 5 and GATE-009 |
 | AI vulnerability management | [Runtime security §2.6](runtime-security/) (`vuln_register.py`, SLAs, risk acceptance) |

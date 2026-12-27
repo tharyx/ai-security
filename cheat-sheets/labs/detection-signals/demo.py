@@ -1,4 +1,4 @@
-"""Demo: run one detection rule per attack over 14 fake log sources, then score coverage.
+"""Demo: run one detection rule per attack (37) over 18 fake log sources, then score coverage.
 
 Run from the repo root:
     .venv/Scripts/python cheat-sheets/labs/detection-signals/demo.py
@@ -15,7 +15,8 @@ FX = D.FX
 
 SHORT = {"idp": "IdP", "edr": "EDR", "dns": "DNS", "netflow": "NDR/flow", "waf": "WAF", "api": "API gw",
          "cloud": "Cloud audit", "edge": "Edge appl.", "ci": "CI", "agent": "Agent logs", "helpdesk": "Help desk",
-         "dlp": "DLP", "email": "Email clicks", "db": "DB audit"}
+         "dlp": "DLP", "email": "Email", "db": "DB audit", "payments": "Payments", "calls": "Calls",
+         "mlops": "MLOps", "inference": "Inference"}
 
 
 def src_names(keys) -> str:
@@ -26,7 +27,7 @@ def main() -> None:
     ds, truth = D.load_datasets(), D.load_truth()
     planted = Counter(i.split("-")[0] for t in truth.values() for i in t["event_ids"])
 
-    print("== 1. Fourteen fake log sources (one day, 2026-11-03 UTC; some with history days) ==")
+    print("== 1. Eighteen fake log sources (one day, 2026-11-03 UTC; some with history days) ==")
     print(f"  {'source':<13}{'file':<22}{'events':>7}{'planted':>9}  real-world example")
     for k, (fname, desc) in FX.SOURCES.items():
         print(f"  {SHORT[k]:<13}{fname:<22}{len(ds[k]):>7}{planted[k]:>9}  {desc.split('(')[1].rstrip(')')}")
@@ -67,7 +68,12 @@ def main() -> None:
     print("    w3wp->csc.exe, backup agent writing 150 files, chat keep-alive (CV ~0.4), flash sale (no 5xx),")
     print("    O'Brien / 'select a plan' / 'union station' searches, partner API IP change at normal rate,")
     print("    month-end report surge from a known IP, 1.5 GB video to SharePoint, verified MFA reset,")
-    print("    org-only bucket policy, 0.0.0.0/0 on 443, routine VPN config change, nightly expdp job, daytime 150k-row query")
+    print("    org-only bucket policy, 0.0.0.0/0 on 443, routine VPN config change, nightly expdp job, daytime 150k-row query,")
+    print("    room device's daily device-code sign-in, traveller's inbox rule on his known laptop, office MFA registration,")
+    print("    QR parking pass + phone sign-in from home, SCCM encoded PowerShell, screen-reader hooks, browser reading its")
+    print("    own cookies, 200-file temp cleanup, disk imager raw READ, marketing burst (handshakes complete), AI-written")
+    print("    newsletter (AI score 0.97), real vendor's bank change, verified CEO payment, coding agent's git/pytest,")
+    print("    reviewed training data, daily model deploy download, load test (identical, confident)")
 
     print("\n== 5. Which log source would have caught it ==")
     print(f"  {'attack':<27}{'this lab needs':<22}{'optional':<12}also visible in (real life)")
@@ -102,7 +108,8 @@ def main() -> None:
             missing = [s for s in r.required if s not in ("idp", "edr")]
             print(f"    MISSED  {r.attack:<27} needs {src_names(missing)}")
     print("  Note: a real EDR also records DNS queries and network connections (Sysmon 22/3, DeviceNetworkEvents),")
-    print("  so in real life IdP + EDR partly covers DNS tunnelling and beaconing. This lab keeps those in their own sources.")
+    print("  so in real life IdP + EDR partly covers DNS tunnelling, beaconing, scanning and floods. This lab keeps those")
+    print("  in their own sources. The AI-era rules mostly need NEW sources (MLOps, inference, payments): plan for them.")
 
 
 if __name__ == "__main__":

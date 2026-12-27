@@ -1,0 +1,39 @@
+{
+  "_about": "FAKE, simplified lane-1 objects (KServe-style InferenceService, a model registry). Field names are illustrative; verify real schemas at source. '_vuln' lists the rules each object must trigger.",
+  "resources": [
+    {
+      "kind": "InferenceService",
+      "name": "support-llm",
+      "_vuln": ["AIINF-001", "AIINF-002", "AIINF-003", "AIINF-005", "AIINF-015", "AIINF-016", "AIINF-040", "AIINF-042"],
+      "spec": {
+        "namespace": "ml-serving",
+        "visibility": "external",
+        "endpoint": "https://203.0.113.10/v1",
+        "auth": {"enabled": false},
+        "model": {
+          "uri": "s3://models.example.com/support-llm/latest/",
+          "format": "pt",
+          "verify_signature": false
+        },
+        "runtime_image": "registry.example.com/serving/vllm-runtime:latest",
+        "autoscaling": {"min_replicas": 1, "max_replicas": null, "metric": "queue_depth"},
+        "rate_limit": null,
+        "ingress_from": ["*"],
+        "platform": {}
+      }
+    },
+    {
+      "kind": "ModelRegistry",
+      "name": "ml-registry",
+      "_vuln": ["AIINF-004", "AIINF-026"],
+      "spec": {
+        "promote_to_production": ["*"],
+        "require_approval": false,
+        "models": [
+          {"name": "support-llm", "version": 7, "stage": "Production",
+           "training_run_id": null, "dataset_digest": null, "code_commit": null}
+        ]
+      }
+    }
+  ]
+}

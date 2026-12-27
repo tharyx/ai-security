@@ -1,0 +1,61 @@
+{
+  "_about": "FAKE, simplified lane-3 objects: an MLflow-style tracking server, a notebook, a Kubeflow-style pipeline and a feature store. All values are fake (example.com, documentation IPs, obviously fake tokens).",
+  "resources": [
+    {
+      "kind": "MLflowServer",
+      "name": "mlflow",
+      "_vuln": ["AIINF-020", "AIINF-021"],
+      "spec": {
+        "host": "0.0.0.0",
+        "endpoint": "http://198.51.100.20:5000",
+        "auth": "none",
+        "exposure": "public",
+        "artifact_store": {
+          "uri": "s3://mlflow-artifacts.example.com",
+          "public_read": true,
+          "write_principals": ["*"]
+        }
+      }
+    },
+    {
+      "kind": "Notebook",
+      "name": "research-nb",
+      "_vuln": ["AIINF-022"],
+      "spec": {
+        "endpoint": "http://198.51.100.21:8888",
+        "token_auth": false,
+        "exposure": "public",
+        "node_pool": "gpu-shared"
+      }
+    },
+    {
+      "kind": "Pipeline",
+      "name": "fine-tune-support-llm",
+      "_vuln": ["AIINF-023", "AIINF-024"],
+      "spec": {
+        "steps": [
+          {"name": "download-base-model", "service_account": "kfp-runner", "untrusted_input": true,
+           "env": {"HF_TOKEN": "hf_FAKE_TOKEN_FOR_THE_LAB_ONLY"}},
+          {"name": "fine-tune", "service_account": "kfp-runner"},
+          {"name": "register-and-deploy", "service_account": "kfp-runner",
+           "can_write_registry": true, "can_deploy": true,
+           "env": {"REGISTRY_PASSWORD": {"secretRef": {"name": "registry", "key": "password"}}}}
+        ]
+      }
+    },
+    {
+      "kind": "FeatureStore",
+      "name": "customer-features",
+      "_vuln": ["AIINF-025"],
+      "spec": {
+        "features": [
+          {"name": "monthly_spend", "sensitive": true},
+          {"name": "home_pincode", "sensitive": true},
+          {"name": "tickets_last_30d", "sensitive": false}
+        ],
+        "access_policy": null,
+        "online_store": {"endpoint": "redis://198.51.100.22:6379", "exposure": "public"}
+      }
+    }
+  ]
+}

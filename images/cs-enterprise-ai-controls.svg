@@ -1,0 +1,115 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 760" width="1200" height="760" font-family="Segoe UI, Arial, sans-serif">
+<rect width="1200" height="760" fill="#ffffff"/>
+<defs><marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#4b5563"/></marker></defs>
+<text x="600" y="38" text-anchor="middle" font-size="25" font-weight="bold" fill="#111827">Securing enterprise AI: 14 controls, 5 stages, one ecosystem</text>
+<text x="600" y="62" text-anchor="middle" font-size="14" fill="#4b5563">every model call and agent action passes a gate, is guarded on the way, tested before and after launch, and governed end to end</text>
+<rect x="20" y="84" width="220" height="400" rx="12" fill="#f9fafb" stroke="#0f766e" stroke-width="2"/>
+<rect x="20" y="84" width="220" height="40" rx="12" fill="#0f766e"/>
+<rect x="20" y="110" width="220" height="14" fill="#0f766e"/>
+<text x="130.0" y="111" text-anchor="middle" font-size="18" font-weight="bold" fill="#ffffff">BUILD</text>
+<rect x="30" y="136" width="200" height="58" rx="8" fill="#ffffff" stroke="#0f766e" stroke-width="1.2"/>
+<text x="40" y="160" font-size="14" font-weight="bold" fill="#0f766e">C01 Data sources</text>
+<text x="40" y="180" font-size="12" fill="#111827">permission-aware connectors</text>
+<rect x="30" y="202" width="200" height="58" rx="8" fill="#ffffff" stroke="#0f766e" stroke-width="1.2"/>
+<text x="40" y="226" font-size="14" font-weight="bold" fill="#0f766e">C02 AI builders</text>
+<text x="40" y="246" font-size="12" fill="#111827">approved platforms + policy</text>
+<line x1="241" y1="104" x2="254" y2="104" stroke="#4b5563" stroke-width="2" marker-end="url(#arr)"/>
+<rect x="255" y="84" width="220" height="400" rx="12" fill="#f9fafb" stroke="#2563eb" stroke-width="2"/>
+<rect x="255" y="84" width="220" height="40" rx="12" fill="#2563eb"/>
+<rect x="255" y="110" width="220" height="14" fill="#2563eb"/>
+<text x="365.0" y="111" text-anchor="middle" font-size="18" font-weight="bold" fill="#ffffff">GATE</text>
+<rect x="265" y="136" width="200" height="58" rx="8" fill="#ffffff" stroke="#2563eb" stroke-width="1.2"/>
+<text x="275" y="160" font-size="14" font-weight="bold" fill="#2563eb">C03 AI gateway</text>
+<text x="275" y="180" font-size="12" fill="#111827">auth, quotas, routing, logs</text>
+<rect x="265" y="202" width="200" height="58" rx="8" fill="#ffffff" stroke="#2563eb" stroke-width="1.2"/>
+<text x="275" y="226" font-size="14" font-weight="bold" fill="#2563eb">C04 MCP gateway</text>
+<text x="275" y="246" font-size="12" fill="#111827">tool allowlist, pinning</text>
+<line x1="476" y1="104" x2="489" y2="104" stroke="#4b5563" stroke-width="2" marker-end="url(#arr)"/>
+<rect x="490" y="84" width="220" height="400" rx="12" fill="#f9fafb" stroke="#db2777" stroke-width="2"/>
+<rect x="490" y="84" width="220" height="40" rx="12" fill="#db2777"/>
+<rect x="490" y="110" width="220" height="14" fill="#db2777"/>
+<text x="600.0" y="111" text-anchor="middle" font-size="18" font-weight="bold" fill="#ffffff">GUARD</text>
+<rect x="500" y="136" width="200" height="58" rx="8" fill="#ffffff" stroke="#db2777" stroke-width="1.2"/>
+<text x="510" y="160" font-size="14" font-weight="bold" fill="#db2777">C05 Agent permissions</text>
+<text x="510" y="180" font-size="12" fill="#111827">per-agent identity, least privilege</text>
+<rect x="500" y="202" width="200" height="58" rx="8" fill="#ffffff" stroke="#db2777" stroke-width="1.2"/>
+<text x="510" y="226" font-size="14" font-weight="bold" fill="#db2777">C06 Prompt injection</text>
+<text x="510" y="246" font-size="12" fill="#111827">direct + indirect screening</text>
+<rect x="500" y="268" width="200" height="58" rx="8" fill="#ffffff" stroke="#db2777" stroke-width="1.2"/>
+<text x="510" y="292" font-size="14" font-weight="bold" fill="#db2777">C07 PII redaction</text>
+<text x="510" y="312" font-size="12" fill="#111827">mask before model and logs</text>
+<rect x="500" y="334" width="200" height="58" rx="8" fill="#ffffff" stroke="#db2777" stroke-width="1.2"/>
+<text x="510" y="358" font-size="14" font-weight="bold" fill="#db2777">C08 DSPM</text>
+<text x="510" y="378" font-size="12" fill="#111827">find sensitive data AI can reach</text>
+<rect x="500" y="400" width="200" height="58" rx="8" fill="#ffffff" stroke="#db2777" stroke-width="1.2"/>
+<text x="510" y="424" font-size="14" font-weight="bold" fill="#db2777">C09 AI usage &amp; endpoint</text>
+<text x="510" y="444" font-size="12" fill="#111827">shadow AI, DLP on devices</text>
+<line x1="711" y1="104" x2="724" y2="104" stroke="#4b5563" stroke-width="2" marker-end="url(#arr)"/>
+<rect x="725" y="84" width="220" height="400" rx="12" fill="#f9fafb" stroke="#7c3aed" stroke-width="2"/>
+<rect x="725" y="84" width="220" height="40" rx="12" fill="#7c3aed"/>
+<rect x="725" y="110" width="220" height="14" fill="#7c3aed"/>
+<text x="835.0" y="111" text-anchor="middle" font-size="18" font-weight="bold" fill="#ffffff">ASSURE</text>
+<rect x="735" y="136" width="200" height="58" rx="8" fill="#ffffff" stroke="#7c3aed" stroke-width="1.2"/>
+<text x="745" y="160" font-size="14" font-weight="bold" fill="#7c3aed">C10 AI observability</text>
+<text x="745" y="180" font-size="12" fill="#111827">traces, cost, drift</text>
+<rect x="735" y="202" width="200" height="58" rx="8" fill="#ffffff" stroke="#7c3aed" stroke-width="1.2"/>
+<text x="745" y="226" font-size="14" font-weight="bold" fill="#7c3aed">C11 Responsible AI</text>
+<text x="745" y="246" font-size="12" fill="#111827">harm, groundedness, fairness</text>
+<rect x="735" y="268" width="200" height="58" rx="8" fill="#ffffff" stroke="#7c3aed" stroke-width="1.2"/>
+<text x="745" y="292" font-size="14" font-weight="bold" fill="#7c3aed">C12 Red teaming</text>
+<text x="745" y="312" font-size="12" fill="#111827">attack it before attackers do</text>
+<rect x="735" y="334" width="200" height="58" rx="8" fill="#ffffff" stroke="#7c3aed" stroke-width="1.2"/>
+<text x="745" y="358" font-size="14" font-weight="bold" fill="#7c3aed">C13 Model scanning</text>
+<text x="745" y="378" font-size="12" fill="#111827">malicious model files</text>
+<line x1="946" y1="104" x2="959" y2="104" stroke="#4b5563" stroke-width="2" marker-end="url(#arr)"/>
+<rect x="960" y="84" width="220" height="400" rx="12" fill="#f9fafb" stroke="#b45309" stroke-width="2"/>
+<rect x="960" y="84" width="220" height="40" rx="12" fill="#b45309"/>
+<rect x="960" y="110" width="220" height="14" fill="#b45309"/>
+<text x="1070.0" y="111" text-anchor="middle" font-size="18" font-weight="bold" fill="#ffffff">GOVERN</text>
+<rect x="970" y="136" width="200" height="58" rx="8" fill="#ffffff" stroke="#b45309" stroke-width="1.2"/>
+<text x="980" y="160" font-size="14" font-weight="bold" fill="#b45309">C14 AI governance</text>
+<text x="980" y="180" font-size="12" fill="#111827">register, tiers, approvals, evidence</text>
+<text x="40" y="294" font-size="12" font-weight="bold" fill="#374151">Examples (verify at source):</text>
+<text x="40" y="314" font-size="12" fill="#374151">SharePoint, Snowflake, Neo4j,</text>
+<text x="40" y="334" font-size="12" fill="#374151">Jira; Copilot Studio,</text>
+<text x="40" y="354" font-size="12" fill="#374151">Container Apps, AKS</text>
+<text x="40" y="394" font-size="12" fill="#374151">Secure the data the AI reads and</text>
+<text x="40" y="414" font-size="12" fill="#374151">the platform it is built on.</text>
+<text x="275" y="294" font-size="12" font-weight="bold" fill="#374151">Examples (verify at source):</text>
+<text x="275" y="314" font-size="12" fill="#374151">Azure API Management, Kong,</text>
+<text x="275" y="334" font-size="12" fill="#374151">LiteLLM; Docker MCP Gateway,</text>
+<text x="275" y="354" font-size="12" fill="#374151">agentgateway</text>
+<text x="275" y="394" font-size="12" fill="#374151">One choke point for every model</text>
+<text x="275" y="414" font-size="12" fill="#374151">call and every tool call.</text>
+<text x="980" y="224" font-size="13" font-weight="bold" fill="#111827">Frameworks it maps to:</text>
+<text x="980" y="246" font-size="12.5" fill="#111827">NIST AI RMF</text>
+<text x="980" y="268" font-size="12.5" fill="#111827">ISO/IEC 42001</text>
+<text x="980" y="290" font-size="12.5" fill="#111827">OWASP LLM + Agentic Top 10</text>
+<text x="980" y="312" font-size="12.5" fill="#111827">MITRE ATLAS</text>
+<text x="980" y="334" font-size="12.5" fill="#111827">EU AI Act (regulation)</text>
+<text x="980" y="384" font-size="12" fill="#4b5563">Required set per app comes</text>
+<text x="980" y="402" font-size="12" fill="#4b5563">from its risk tier (1 to 3)</text>
+<text x="600" y="510" text-anchor="middle" font-size="17" font-weight="bold" fill="#111827">Three moments to catch an AI failure</text>
+<rect x="30" y="524" width="360" height="112" rx="12" fill="#f9fafb" stroke="#db2777" stroke-width="2"/>
+<text x="46" y="552" font-size="17" font-weight="bold" fill="#db2777">Guardrails</text>
+<text x="374" y="552" text-anchor="end" font-size="13" font-style="italic" fill="#4b5563">on every call</text>
+<text x="46" y="582" font-size="13" fill="#111827">catch: injection, PII leaks, risky tool calls</text>
+<text x="46" y="606" font-size="13" fill="#111827">cost: latency on the hot path</text>
+<rect x="435" y="524" width="360" height="112" rx="12" fill="#f9fafb" stroke="#7c3aed" stroke-width="2"/>
+<text x="451" y="552" font-size="17" font-weight="bold" fill="#7c3aed">Evals</text>
+<text x="779" y="552" text-anchor="end" font-size="13" font-style="italic" fill="#4b5563">before you ship</text>
+<text x="451" y="582" font-size="13" fill="#111827">golden set from prod traces, red team, v1 vs v2</text>
+<text x="451" y="606" font-size="13" fill="#111827">ship gate, e.g. pass rate at or above 90%</text>
+<rect x="840" y="524" width="360" height="112" rx="12" fill="#f9fafb" stroke="#0f766e" stroke-width="2"/>
+<text x="856" y="552" font-size="17" font-weight="bold" fill="#0f766e">Observability</text>
+<text x="1184" y="552" text-anchor="end" font-size="13" font-style="italic" fill="#4b5563">after, in production</text>
+<text x="856" y="582" font-size="13" fill="#111827">traces, cost spikes, slow tools, silent failures</text>
+<text x="856" y="606" font-size="13" fill="#111827">alerts on drift; incidents feed new evals</text>
+<path d="M1020.0,636 L1020.0,660 L623.0,660 L623.0,640" fill="none" stroke="#4b5563" stroke-width="2" marker-end="url(#arr)"/>
+<path d="M607.0,636 L607.0,660 L210.0,660 L210.0,640" fill="none" stroke="#4b5563" stroke-width="2" marker-end="url(#arr)"/>
+<rect x="707.5" y="649" width="220" height="22" fill="#ffffff"/>
+<text x="817.5" y="665" text-anchor="middle" font-size="12.5" fill="#111827">incidents become eval cases</text>
+<rect x="292.5" y="649" width="240" height="22" fill="#ffffff"/>
+<text x="412.5" y="665" text-anchor="middle" font-size="12.5" fill="#111827">failures tune guardrail rules</text>
+<text x="600" y="742" text-anchor="middle" font-size="12.5" fill="#4b5563">Product names in the cheat sheet are examples, not endorsements. Preview vs GA status changes fast: verify at source.</text>
+</svg>

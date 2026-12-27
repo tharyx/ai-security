@@ -2,7 +2,7 @@
 
 > **Module:** 11 · Database Security · **Week:** 14 · **Time:** about 5 hours
 > **You will:** compare AWS RDS/Aurora, Azure SQL and Oracle Cloud Autonomous Database, name the security features of each, and say exactly what stays your job.
-> **Maps to:** Security+ (cloud models, data protection) · AWS Security Specialty (data protection) · AZ-500 (data and storage security) · CCSP domain on cloud data security · [Module 10 lessons 01 and 04](../10-cloud-security/)
+> **Maps to:** Security+ (cloud models, data protection) · AWS Security Specialty (data protection) · SC-500 (data and storage security) · CCSP domain on cloud data security · [Module 10 lessons 01 and 04](../10-cloud-security/)
 
 > **Version note.** Cloud services change often. Treat each feature list as a map of *what to look for*, and confirm details on the provider's current documentation page.
 

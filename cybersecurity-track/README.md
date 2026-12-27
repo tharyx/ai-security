@@ -21,7 +21,7 @@ Everything for this track lives in this one folder. The [AI security roadmap](..
 | 07 | [EDR / XDR / MDR](07-edr-xdr-mdr/) | 9–11 | SC-200 · CySA+ | Process-tree detections |
 | 08 | [Vulnerability management](08-vulnerability-management/) | 11–13 | CySA+ · Security+ | CVSS + EPSS + KEV prioritizer |
 | 09 | [Pentesting fundamentals](09-pentesting-fundamentals/) | 13–15 | Security+ · PenTest+ (idea) | SQL injection vs fix, report generator |
-| 10 | [Cloud security](10-cloud-security/) | 6–12 (in parallel) | AZ-500 · AWS Security | CloudTrail detections, IAM analyzer |
+| 10 | [Cloud security](10-cloud-security/) | 6–12 (in parallel) | SC-500 · AWS Security | CloudTrail detections, IAM analyzer |
 | 11 | [Database security](11-database-security/) | 12–14 | Your DBA strength | Oracle audit-log detections |
 | 12 | [Soft skills](12-soft-skills/) | Ongoing | Interviews | Report and handover templates |
 | 13 | [Profile & portfolio](13-profile-and-portfolio/) | Ongoing | TryHackMe · HTB · blog | Trackers and templates |
@@ -30,6 +30,7 @@ Everything for this track lives in this one folder. The [AI security roadmap](..
 | 16 | [AI-assisted security testing](16-ai-assisted-security-testing/) | 20–21 (after 08, 09, 15) | PenTest+ (idea) · CySA+ | In-scope recon pipeline, attack-path chaining, hallucinated-finding validator, phishing triage, report |
 | 17 | [Security program & policy](17-security-program-and-policy/) | 8–12 (in parallel, after 03–04) | Security+ · ISC2 CC · ISO 27001 | Policy linter, handling matrix, joiner-mover-leaver checks, PQC roadmap |
 | 18 | [Incident forensics & regulatory compliance](18-incident-forensics-and-regulatory-compliance/) | 14–17 (in parallel, after 05–07) | CySA+ · SC-200 · privacy (CIPP idea) | Breach-notification clocks, chain of custody, PSIRT intake, privacy-law comparison, PAN/Luhn |
+| 19 | [GRC & audit](19-grc-and-audit/) | 12–15 (in parallel, after 04 and 17) | CISA · CRISC · ISO 27001 LA (verify) | User access review with SoD and evidence pack, ITGC tests with seeded sampling, five-part findings, risk/issue/incident/event registers |
 
 Full week-by-week plan: [00-career-plan-and-certifications/04-24-week-plan.md](00-career-plan-and-certifications/04-24-week-plan.md) · Progress: [PROGRESS.md](PROGRESS.md)
 
@@ -47,7 +48,7 @@ Your **job** needs SOC, SIEM and cloud security now, so modules 05, 06 and 10 st
 | CompTIA Security+ | **SY0-801 launched 17 Nov 2026**; SY0-701 available until about mid-2027 | Core cert for SOC jobs |
 | Microsoft SC-200 | Current | Best match for a Sentinel / Defender SOC job |
 | Splunk Core Certified User / Power User | Verify current names | If your SOC uses Splunk |
-| CySA+ / AZ-500 / AWS Security Specialty | Verify current versions | Next step after Security+ |
+| CySA+ / SC-500 / AWS Security Specialty | Verify current versions | Next step after Security+ |
 
 ## How every module works
 

@@ -1,0 +1,84 @@
+{
+  "_about": "FAKE hardened lane-4 objects.",
+  "resources": [
+    {
+      "kind": "GPUNodePool",
+      "name": "gpu-prod-inference",
+      "_fix": "production inference only, internal teams only, MIG partitions, tainted",
+      "spec": {
+        "sharing": "mig",
+        "tenants": [
+          {"name": "support", "trust": "internal"},
+          {"name": "sales", "trust": "internal"}
+        ],
+        "workloads": ["production-inference"],
+        "taint": "nvidia.com/gpu=prod-inference:NoSchedule"
+      }
+    },
+    {
+      "kind": "GPUNodePool",
+      "name": "gpu-acme",
+      "_fix": "whole GPUs on dedicated nodes for the external customer",
+      "spec": {
+        "sharing": "exclusive",
+        "tenants": [{"name": "acme", "trust": "external"}],
+        "workloads": ["production-inference"],
+        "taint": "nvidia.com/gpu=tenant-acme:NoSchedule"
+      }
+    },
+    {
+      "kind": "GPUNodePool",
+      "name": "gpu-research",
+      "_fix": "time-slicing is acceptable here: one internal trust domain, no production workloads",
+      "spec": {
+        "sharing": "time-slicing",
+        "replicas_per_gpu": 4,
+        "tenants": [{"name": "research", "trust": "internal"}],
+        "workloads": ["notebook", "research", "third-party-model-eval"],
+        "taint": "nvidia.com/gpu=research:NoSchedule"
+      }
+    },
+    {
+      "kind": "GPUOperator",
+      "name": "gpu-operator",
+      "_fix": "operator namespace is platform-only (no tenant pods, no tenant RBAC); toolkit inside the patch SLA",
+      "spec": {
+        "namespace": "gpu-operator",
+        "tenant_workloads_in_operator_namespace": false,
+        "tenant_rbac_on_operator_namespace": false,
+        "toolkit_patch_age_days": 12
+      }
+    },
+    {
+      "kind": "ClusterQueue",
+      "name": "team-research",
+      "_fix": "a nominal GPU quota and a borrowing limit inside the shared cohort",
+      "spec": {
+        "cohort": "all-gpus",
+        "fleet_gpus": 64,
+        "resourceGroups": [
+          {"coveredResources": ["cpu", "memory", "nvidia.com/gpu"],
+           "flavors": [{"name": "a100-80gb", "resources": [
+             {"name": "cpu", "nominalQuota": 64},
+             {"name": "memory", "nominalQuota": "256Gi"},
+             {"name": "nvidia.com/gpu", "nominalQuota": 8, "borrowingLimit": 4}
+           ]}]}
+        ]
+      }
+    },
+    {
+      "kind": "RDMANetwork",
+      "name": "ib-fabric",
+      "_fix": "one InfiniBand partition key (P_Key) per tenant",
+      "spec": {
+        "fabric": "infiniband",
+        "attachment": "secondary network (Multus / SR-IOV style)",
+        "tenants": [
+          {"name": "research", "trust": "internal"},
+          {"name": "acme", "trust": "external"}
+        ],
+        "isolation": {"pkey_per_tenant": true}
+      }
+    }
+  ]
+}

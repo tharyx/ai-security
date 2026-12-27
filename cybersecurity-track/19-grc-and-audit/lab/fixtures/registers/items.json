@@ -1,0 +1,36 @@
+{
+  "_note": "FAKE. A stream of things that reached the GRC team in December 2026. happened = it has occurred (not a possibility); adverse = it harmed or threatened confidentiality, integrity or availability, or broke policy; standing = a condition that exists now and needs fixing (a gap), not a one-off occurrence.",
+  "as_of": "2026-12-20",
+  "items": [
+    {"id": "R-01",   "date": "2026-09-30", "happened": false, "adverse": false, "standing": false, "area": "access",
+     "text": "Customer data could be copied through a leaver's local database account that is never disabled"},
+    {"id": "EV-01",  "date": "2026-12-05", "happened": true,  "adverse": false, "standing": false, "area": "access",
+     "text": "Successful login to PAYDB as ASHAH from 198.51.100.23"},
+    {"id": "INC-01", "date": "2026-12-06", "happened": true,  "adverse": true,  "standing": false, "area": "access",
+     "text": "ASHAH belongs to a developer who left on 2026-11-28; 1,200 customer rows were queried"},
+    {"id": "ISS-01", "date": "2026-12-08", "happened": true,  "adverse": false, "standing": true,  "area": "access",
+     "text": "No control removes Oracle local accounts when HR records a leaver"},
+    {"id": "R-02",   "date": "2026-06-30", "happened": false, "adverse": false, "standing": false, "area": "resilience",
+     "text": "Ransomware encrypts PAYDB and the backups cannot be restored within the 4-hour RTO"},
+    {"id": "EV-02",  "date": "2026-11-23", "happened": true,  "adverse": false, "standing": false, "area": "resilience",
+     "text": "PAYDB nightly backup job failed"},
+    {"id": "ISS-02", "date": "2026-12-20", "happened": true,  "adverse": false, "standing": true,  "area": "resilience",
+     "text": "PAYDB restore not tested for 159 days (audit finding IA-2026-H2-ITGC-06)"},
+    {"id": "EV-03",  "date": "2026-12-11", "happened": true,  "adverse": false, "standing": false, "area": "email",
+     "text": "Mail gateway blocked 40 phishing emails imitating PayHub"},
+    {"id": "INC-02", "date": "2026-12-12", "happened": true,  "adverse": true,  "standing": false, "area": "email",
+     "text": "An AP clerk entered credentials on a phishing page; sign-in from 203.0.113.50 was blocked by MFA"},
+    {"id": "EV-04",  "date": "2026-12-14", "happened": true,  "adverse": false, "standing": false, "area": "network",
+     "text": "Port scan from 192.0.2.77 against the VPN gateway"}
+  ],
+  "links": [
+    {"from": "R-01",   "to": "EV-01",  "why": "the risk materialised"},
+    {"from": "EV-01",  "to": "INC-01", "why": "triage confirmed harm"},
+    {"from": "INC-01", "to": "ISS-01", "why": "post-incident review found the control gap"},
+    {"from": "ISS-01", "to": "R-01",   "why": "re-rate the risk now that it has happened"},
+    {"from": "R-02",   "to": "EV-02",  "why": "an early sign of the risk"},
+    {"from": "EV-02",  "to": "ISS-02", "why": "follow-up found a standing gap (no event became an incident)"},
+    {"from": "EV-03",  "to": "INC-02", "why": "one email in the campaign got through"},
+    {"from": "R-02",   "to": "INC-02", "why": "mistaken link: a risk cannot jump straight to an incident, and this is a different risk"}
+  ]
+}

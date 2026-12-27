@@ -1,0 +1,59 @@
+{
+  "_about": "FAKE hardened lane-3 objects.",
+  "resources": [
+    {
+      "kind": "MLflowServer",
+      "name": "mlflow",
+      "_fix": "SSO in front (OIDC proxy), private endpoint only, private artifact store written only by the training pipeline",
+      "spec": {
+        "host": "127.0.0.1",
+        "auth": "oidc-proxy",
+        "exposure": "private",
+        "artifact_store": {
+          "uri": "s3://mlflow-artifacts.example.com",
+          "public_read": false,
+          "write_principals": ["sa:training-pipeline"]
+        }
+      }
+    },
+    {
+      "kind": "Notebook",
+      "name": "research-nb",
+      "_fix": "SSO and token, private only, on the research GPU pool (not production)",
+      "spec": {
+        "token_auth": true,
+        "exposure": "private",
+        "node_pool": "gpu-research"
+      }
+    },
+    {
+      "kind": "Pipeline",
+      "name": "fine-tune-support-llm",
+      "_fix": "one service account per step; the step that touches third-party files has no registry or deploy rights; secrets by reference",
+      "spec": {
+        "steps": [
+          {"name": "download-base-model", "service_account": "sa-fetch", "untrusted_input": true,
+           "env": {"HF_TOKEN": {"secretRef": {"name": "hf-read-only", "key": "token"}}}},
+          {"name": "scan-and-convert", "service_account": "sa-scan", "untrusted_input": true},
+          {"name": "fine-tune", "service_account": "sa-train"},
+          {"name": "register", "service_account": "sa-release", "can_write_registry": true,
+           "env": {"REGISTRY_PASSWORD": {"secretRef": {"name": "registry", "key": "password"}}}}
+        ]
+      }
+    },
+    {
+      "kind": "FeatureStore",
+      "name": "customer-features",
+      "_fix": "read access only for the serving identity; private online store",
+      "spec": {
+        "features": [
+          {"name": "monthly_spend", "sensitive": true},
+          {"name": "home_pincode", "sensitive": true},
+          {"name": "tickets_last_30d", "sensitive": false}
+        ],
+        "access_policy": {"read": ["sa:support-llm-serving"], "write": ["sa:feature-pipeline"]},
+        "online_store": {"exposure": "private"}
+      }
+    }
+  ]
+}

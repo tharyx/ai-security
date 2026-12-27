@@ -1,0 +1,20 @@
+{
+  "_about": "FAKE lane-5 object: the internal developer platform's golden-path template for a new LLM service.",
+  "resources": [
+    {
+      "kind": "GoldenPathTemplate",
+      "name": "llm-service-template",
+      "_vuln": ["AIINF-041"],
+      "spec": {
+        "defaults": {
+          "auth": true,
+          "rate_limit": false,
+          "signed_model": false,
+          "security_evals": false,
+          "redacted_telemetry": false,
+          "behind_gateway": false
+        }
+      }
+    }
+  ]
+}

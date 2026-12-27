@@ -1,0 +1,33 @@
+{
+  "_note": "FAKE. Last user access review decisions, exported from the review tool.",
+  "campaigns": [
+    {"id": "C-2026-ANNUAL", "scope": "all accounts (people only)", "completed": "2026-03-31"},
+    {"id": "C-2026-Q3-PRIV", "scope": "privileged accounts (people only)", "completed": "2026-09-30"}
+  ],
+  "sessions": [
+    {"campaign": "C-2026-Q3-PRIV", "reviewer": "E1011", "seconds": 12},
+    {"campaign": "C-2026-Q3-PRIV", "reviewer": "E1012", "seconds": 540},
+    {"campaign": "C-2026-Q3-PRIV", "reviewer": "E1013", "seconds": 95}
+  ],
+  "decisions": [
+    {"campaign": "C-2026-ANNUAL", "system": "DIR", "account": "asha.rao",        "reviewer": "E1003", "decision": "keep"},
+    {"campaign": "C-2026-ANNUAL", "system": "DIR", "account": "vikram.nair",     "reviewer": "E1003", "decision": "keep"},
+    {"campaign": "C-2026-ANNUAL", "system": "DIR", "account": "meera.iyer",      "reviewer": "E1011", "decision": "keep"},
+    {"campaign": "C-2026-ANNUAL", "system": "DIR", "account": "karan.singh",     "reviewer": "E1012", "decision": "keep"},
+    {"campaign": "C-2026-ANNUAL", "system": "DIR", "account": "anita.desai",     "reviewer": "E1013", "decision": "keep"},
+    {"campaign": "C-2026-ANNUAL", "system": "DIR", "account": "sanjay.bose",     "reviewer": "E1013", "decision": "keep"},
+    {"campaign": "C-2026-ANNUAL", "system": "DIR", "account": "lakshmi.raman",   "reviewer": "E1012", "decision": "keep"},
+    {"campaign": "C-2026-ANNUAL", "system": "ORA", "account": "MIYER",           "reviewer": "E1011", "decision": "keep"},
+    {"campaign": "C-2026-ANNUAL", "system": "ORA", "account": "KSINGH",          "reviewer": "E1012", "decision": "keep"},
+    {"campaign": "C-2026-ANNUAL", "system": "SAAS", "account": "asha.rao@kestrel.example",    "reviewer": "E1003", "decision": "keep"},
+    {"campaign": "C-2026-ANNUAL", "system": "SAAS", "account": "vikram.nair@kestrel.example", "reviewer": "E1003", "decision": "keep"},
+    {"campaign": "C-2026-ANNUAL", "system": "SAAS", "account": "lakshmi.raman@kestrel.example","reviewer": "E1011", "decision": "keep"},
+    {"campaign": "C-2026-Q3-PRIV", "system": "DIR", "account": "rahul.kumar",     "reviewer": "E1012", "decision": "keep"},
+    {"campaign": "C-2026-Q3-PRIV", "system": "DIR", "account": "priya.menon",     "reviewer": "E1012", "decision": "keep"},
+    {"campaign": "C-2026-Q3-PRIV", "system": "DIR", "account": "adm.sanjay.bose", "reviewer": "E1012", "decision": "keep"},
+    {"campaign": "C-2026-Q3-PRIV", "system": "ORA", "account": "RKUMAR",          "reviewer": "E1011", "decision": "keep"},
+    {"campaign": "C-2026-Q3-PRIV", "system": "ORA", "account": "PMENON",          "reviewer": "E1011", "decision": "keep"},
+    {"campaign": "C-2026-Q3-PRIV", "system": "SAAS", "account": "meera.iyer@kestrel.example",  "reviewer": "E1011", "decision": "keep"},
+    {"campaign": "C-2026-Q3-PRIV", "system": "SAAS", "account": "anita.desai@kestrel.example", "reviewer": "E1013", "decision": "keep"}
+  ]
+}

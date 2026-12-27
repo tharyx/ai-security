@@ -2,7 +2,7 @@
 
 > **Module:** 01 IT Fundamentals · **Week:** 2 · **Time:** ~4 hours
 > **You will:** tell VMs, containers and cloud services apart, and say who is responsible for which security task.
-> **Maps to:** CompTIA A+ Core 1 (220-1201) virtualization and cloud concepts · Security+ SY0-701/801 cloud and virtualization · AZ-500 / AWS Security Specialty (shared responsibility)
+> **Maps to:** CompTIA A+ Core 1 (220-1201) virtualization and cloud concepts · Security+ SY0-701/801 cloud and virtualization · SC-500 / AWS Security Specialty (shared responsibility)
 
 ---
 

@@ -1,0 +1,32 @@
+{
+  "name": "FAKE-Northwind Insurance",
+  "size": "enterprise",
+  "clouds": ["azure"],
+  "buys_vendors": true,
+  "prefer": ["native", "oss", "vendor"],
+  "note": "FAKE company. Azure-heavy; many new features switched on in monitor-only mode or still in preview.",
+  "apps": [
+    {"id": "staff-copilot", "name": "General staff chat assistant", "tier": 1, "cloud": "azure", "has_tools": false, "self_hosted_models": false},
+    {"id": "hr-helpdesk", "name": "Copilot Studio HR agent with read-only tools", "tier": 2, "cloud": "azure", "has_tools": true, "self_hosted_models": false},
+    {"id": "claims-agent", "name": "Claims agent on AKS that writes claims and starts payments", "tier": 3, "cloud": "azure", "has_tools": true, "self_hosted_models": false},
+    {"id": "fraud-model", "name": "Fine-tuned open-weight fraud triage model on AKS", "tier": 3, "cloud": "azure", "has_tools": false, "self_hosted_models": true}
+  ],
+  "tools": [
+    {"name": "SharePoint permissions + Purview labels", "kind": "native", "capabilities": ["C01"], "scope": "all", "mode": "enforce", "status": "ga"},
+    {"name": "Azure Policy on Copilot Studio and AKS", "kind": "native", "capabilities": ["C02"], "scope": "all", "mode": "enforce", "status": "ga"},
+    {"name": "APIM AI gateway", "kind": "native", "capabilities": ["C03"], "scope": "all", "mode": "enforce", "status": "ga"},
+    {"name": "APIM MCP gateway", "kind": "native", "capabilities": ["C04"], "scope": ["claims-agent"], "mode": "enforce", "status": "preview"},
+    {"name": "Entra Agent ID + Conditional Access", "kind": "native", "capabilities": ["C05"], "scope": ["hr-helpdesk", "claims-agent"], "mode": "enforce", "status": "preview"},
+    {"name": "Prompt Shields", "kind": "native", "capabilities": ["C06"], "scope": ["claims-agent"], "mode": "enforce", "status": "ga"},
+    {"name": "Prompt Shields spotlighting", "kind": "native", "capabilities": ["C06"], "scope": ["hr-helpdesk", "claims-agent"], "mode": "monitor", "status": "preview"},
+    {"name": "Content Safety PII detection", "kind": "native", "capabilities": ["C07"], "scope": "all", "mode": "monitor", "status": "preview"},
+    {"name": "Purview DSPM for AI", "kind": "native", "capabilities": ["C08"], "scope": "all", "mode": "monitor", "status": "ga"},
+    {"name": "Purview Endpoint DLP + Defender for Cloud Apps", "kind": "native", "capabilities": ["C09"], "scope": "all", "mode": "monitor", "status": "ga",
+     "notes": "audit-only policies since a false-positive storm"},
+    {"name": "Log Analytics + Foundry tracing", "kind": "native", "capabilities": ["C10"], "scope": "all", "mode": "monitor", "status": "ga"},
+    {"name": "Content Safety harm filters + groundedness", "kind": "native", "capabilities": ["C11"], "scope": "all", "mode": "enforce", "status": "ga"},
+    {"name": "Foundry AI Red Teaming Agent", "kind": "native", "capabilities": ["C12"], "scope": ["claims-agent"], "mode": "manual", "status": "preview",
+     "notes": "run by hand before the first launch only"},
+    {"name": "Agent 365 registry", "kind": "native", "capabilities": ["C14"], "scope": "all", "mode": "monitor", "status": "preview"}
+  ]
+}

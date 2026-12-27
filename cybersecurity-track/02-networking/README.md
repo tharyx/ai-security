@@ -8,13 +8,13 @@
 | # | Lesson | Week | Certification objective |
 |---|---|---|---|
 | 1 | [OSI and TCP/IP](01-osi-and-tcp-ip.md) | 2 | Network+ N10-009 domain 1 |
-| 2 | [IP addressing and subnetting](02-ip-addressing-and-subnetting.md) | 3 | Network+ domain 1; AZ-500/AWS VPC design |
+| 2 | [IP addressing and subnetting](02-ip-addressing-and-subnetting.md) | 3 | Network+ domain 1; SC-500/AWS VPC design |
 | 3 | [Ports and protocols](03-ports-and-protocols.md) | 3 | Network+ domain 1; Security+ secure protocols |
 | 4 | [DNS, DHCP, HTTP/HTTPS, TLS](04-dns-dhcp-http-tls.md) | 3-4 | Network+ domains 1 and 4; Security+ crypto basics |
 | 5 | [Routing, switching and VLANs](05-routing-switching-vlans.md) | 4 | Network+ domain 2; Security+ segmentation |
 | 6 | [Firewalls, NAT, VPN, proxies, IDS/IPS](06-firewalls-nat-vpn-proxies-ids-ips.md) | 4 | Network+ domain 4; Security+ network appliances |
 | 7 | [Wireless basics](07-wireless-basics.md) | 4 | Network+ domains 2 and 4 |
-| 8 | [Cloud networking](08-cloud-networking.md) | 4 | Network+ domain 1; AZ-500; AWS Security Specialty |
+| 8 | [Cloud networking](08-cloud-networking.md) | 4 | Network+ domain 1; SC-500; AWS Security Specialty |
 | 9 | [Packet analysis (Wireshark/tshark)](09-packet-analysis-wireshark-tshark.md) | 4 | Network+ domain 5; SOC skills |
 | Lab | [`lab/`](lab/) subnet trainer, firewall and DNS analyzers | 3-4 | Hands-on for lessons 2, 4, 6 |
 

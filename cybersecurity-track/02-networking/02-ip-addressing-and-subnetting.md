@@ -2,7 +2,7 @@
 
 > **Module:** 02 Networking · **Week:** 3 · **Time:** ~6 hours
 > **You will:** read a CIDR block, find its network, broadcast and usable range, plan subnets, and recognise private, public and special addresses.
-> **Maps to:** CompTIA Network+ N10-009 domain 1 (IP addressing, subnetting) · Security+ SY0-701/801 (segmentation) · AZ-500 / AWS Security Specialty (VPC/VNet design)
+> **Maps to:** CompTIA Network+ N10-009 domain 1 (IP addressing, subnetting) · Security+ SY0-701/801 (segmentation) · SC-500 / AWS Security Specialty (VPC/VNet design)
 
 ---
 

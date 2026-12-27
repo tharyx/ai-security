@@ -1,0 +1,58 @@
+{
+  "_about": "FAKE, simplified lane-2 objects: a vLLM-style OpenAI-compatible server and a Triton-style server. Flags are illustrative (for example vLLM's --api-key and --enable-prefix-caching, Triton's --model-control-mode); verify names and defaults for your version.",
+  "resources": [
+    {
+      "kind": "LLMServer",
+      "name": "vllm-shared",
+      "_vuln": ["AIINF-001", "AIINF-002", "AIINF-010", "AIINF-011", "AIINF-012", "AIINF-013", "AIINF-014", "AIINF-015", "AIINF-016", "AIINF-040", "AIINF-042"],
+      "spec": {
+        "engine": "vllm",
+        "host": "0.0.0.0",
+        "auth": "none",
+        "ports": [
+          {"role": "api", "port": 8000, "path": "/v1", "exposure": "all-namespaces"},
+          {"role": "metrics", "port": 8000, "path": "/metrics", "exposure": "public"}
+        ],
+        "model": {"uri": "hf://example-org/support-llm-8b", "format": "safetensors", "verify_signature": false},
+        "limits": {"max_model_len": 131072},
+        "enable_prefix_caching": true,
+        "cache_isolation": "none",
+        "tenants": [
+          {"name": "support", "trust": "internal"},
+          {"name": "sales", "trust": "internal"},
+          {"name": "acme", "trust": "external"},
+          {"name": "globex", "trust": "external"}
+        ],
+        "autoscaling": {"min_replicas": 1, "max_replicas": 0, "metric": "num_requests_waiting"},
+        "rate_limit": {"per_tenant_requests_per_min": 600},
+        "ingress_from": null,
+        "platform": {"eval_suite": "llm-sec-v3", "telemetry_redaction": false}
+      }
+    },
+    {
+      "kind": "TritonServer",
+      "name": "triton-vision",
+      "_vuln": ["AIINF-010", "AIINF-011", "AIINF-014", "AIINF-040"],
+      "spec": {
+        "auth": "none",
+        "ports": [
+          {"role": "api", "port": 8000, "exposure": "all-namespaces"},
+          {"role": "grpc", "port": 8001, "exposure": "all-namespaces"},
+          {"role": "metrics", "port": 8002, "exposure": "public"}
+        ],
+        "model_control_mode": "explicit",
+        "restricted_apis": [],
+        "model": {
+          "uri": "oci://registry.example.com/models/vision-classifier@sha256:4c1e9a7b2d6f8e0a3b5c7d9e1f2a4b6c8d0e2f4a6b8c0d2e4f6a8b0c2d4e6f8a",
+          "format": "onnx",
+          "verify_signature": true
+        },
+        "tenants": [
+          {"name": "support", "trust": "internal"},
+          {"name": "acme", "trust": "external"}
+        ],
+        "ingress_from": ["*"]
+      }
+    }
+  ]
+}

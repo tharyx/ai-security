@@ -1,0 +1,40 @@
+{
+  "_about": "FAKE hardened lane-1 objects. '_fix' says what changed compared with fixtures/vulnerable.",
+  "resources": [
+    {
+      "kind": "InferenceService",
+      "name": "support-llm",
+      "_fix": "cluster-local + auth; model pinned by digest, signed, safetensors; bounded autoscaling; per-tenant limits at the gateway; gateway-only ingress; evals and redacted telemetry registered",
+      "spec": {
+        "namespace": "ml-serving",
+        "visibility": "cluster-local",
+        "auth": {"enabled": true, "mode": "mesh mTLS + gateway-issued token"},
+        "model": {
+          "uri": "oci://registry.example.com/models/support-llm@sha256:9d2f4b6a8c0e1d3f5a7b9c1e3d5f7a9b1c3e5d7f9a1b3c5e7d9f1a3b5c7e9d1f",
+          "format": "safetensors",
+          "verify_signature": true
+        },
+        "runtime_image": "registry.example.com/serving/vllm-runtime@sha256:1a3c5e7d9f1b3d5f7a9c1e3b5d7f9a1c3e5b7d9f1a3c5e7b9d1f3a5c7e9b1d3f",
+        "autoscaling": {"min_replicas": 2, "max_replicas": 8, "metric": "queue_depth"},
+        "rate_limit": {"enforced_at": "ai-gateway", "per_tenant_requests_per_min": 600, "per_tenant_tokens_per_min": 300000},
+        "ingress_from": ["ai-gateway"],
+        "platform": {"eval_suite": "llm-sec-v3", "telemetry_redaction": true}
+      }
+    },
+    {
+      "kind": "ModelRegistry",
+      "name": "ml-registry",
+      "_fix": "only release managers promote, with a second-person approval; every version has lineage",
+      "spec": {
+        "promote_to_production": ["group:ml-release-managers"],
+        "require_approval": true,
+        "approver_can_be_author": false,
+        "models": [
+          {"name": "support-llm", "version": 8, "stage": "Production",
+           "training_run_id": "run-2026-12-01-0042", "dataset_digest": "sha256:5e7a9c1b3d5f7e9a1c3b5d7f9e1a3c5b7d9f1e3a5c7b9d1f3e5a7c9b1d3f5e7a",
+           "code_commit": "0123456789abcdef0123456789abcdef01234567"}
+        ]
+      }
+    }
+  ]
+}

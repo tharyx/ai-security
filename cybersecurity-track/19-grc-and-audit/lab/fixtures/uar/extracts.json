@@ -1,0 +1,11 @@
+{
+  "_note": "FAKE. How each population was produced (information produced by the entity, IPE). An auditor checks this before trusting any count.",
+  "DIR":  {"file": "directory_accounts.csv",  "extracted_at": "2026-12-20T06:00", "extracted_by": "karan.singh",
+           "method": "Directory export job, all user objects including disabled; no filter"},
+  "ORA":  {"file": "oracle_paydb_users.csv",  "extracted_at": "2026-12-20T06:05", "extracted_by": "karan.singh",
+           "method": "SELECT username, account_status, created, last_login FROM dba_users, joined to dba_role_privs; run by audit with a read-only account"},
+  "SAAS": {"file": "payhub_saas_users.csv",   "extracted_at": "2026-12-20T06:10", "extracted_by": "karan.singh",
+           "method": "PayHub admin console user export (all statuses)"},
+  "HR":   {"file": "hr_roster.csv",           "extracted_at": "2026-12-20T05:55", "extracted_by": "hr.reports",
+           "method": "HRIS report: all workers active or terminated in the last 24 months"}
+}

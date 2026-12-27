@@ -1,0 +1,128 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="900" viewBox="0 0 1200 900" font-family="Segoe UI, Helvetica, Arial, sans-serif">
+<title>GRC and cybersecurity: who owns what in seven shared areas, how they work together, and how a risk becomes an event, an incident and an issue</title>
+<defs><marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#334155"/></marker></defs>
+<rect width="1200" height="900" fill="#ffffff"/>
+<text x="40" y="46" font-size="27" font-weight="700" fill="#0f172a">GRC and cybersecurity: different jobs, one goal (resilience)</text>
+<text x="40" y="74" font-size="15" fill="#475569">GRC decides, requires and assures. Cybersecurity protects, detects and responds. Every shared area needs both.</text>
+<rect x="40" y="92" width="400" height="34" rx="6" fill="#5b21b6"/>
+<text x="240.0" y="115" text-anchor="middle" font-size="15" font-weight="700" fill="#ffffff">GRC oversight (decide, require, assure)</text>
+<rect x="450" y="92" width="300" height="34" rx="6" fill="#1e3a8a"/>
+<text x="600.0" y="115" text-anchor="middle" font-size="15" font-weight="700" fill="#ffffff">Shared area</text>
+<rect x="760" y="92" width="400" height="34" rx="6" fill="#0f766e"/>
+<text x="960.0" y="115" text-anchor="middle" font-size="15" font-weight="700" fill="#ffffff">Cybersecurity execution (do, run, prove)</text>
+<rect x="40" y="134" width="400" height="40" rx="6" fill="#f5f3ff" stroke="#7c3aed"/>
+<text x="56" y="160" font-size="15" fill="#0f172a">Set objectives and risk appetite</text>
+<rect x="450" y="134" width="300" height="40" rx="6" fill="#dbeafe" stroke="#1d4ed8" stroke-width="2"/>
+<text x="600" y="160" text-anchor="middle" font-size="16" font-weight="700" fill="#0f172a">Governance</text>
+<rect x="760" y="134" width="400" height="40" rx="6" fill="#f0fdfa" stroke="#0d9488"/>
+<text x="776" y="160" font-size="15" fill="#0f172a">Turn business goals into security priorities</text>
+<rect x="40" y="180" width="400" height="40" rx="6" fill="#f5f3ff" stroke="#7c3aed"/>
+<text x="56" y="206" font-size="15" fill="#0f172a">Rate enterprise risk; name risk owners</text>
+<rect x="450" y="180" width="300" height="40" rx="6" fill="#dbeafe" stroke="#1d4ed8" stroke-width="2"/>
+<text x="600" y="206" text-anchor="middle" font-size="16" font-weight="700" fill="#0f172a">Risk</text>
+<rect x="760" y="180" width="400" height="40" rx="6" fill="#f0fdfa" stroke="#0d9488"/>
+<text x="776" y="206" font-size="15" fill="#0f172a">Assess threats and vulnerabilities on assets</text>
+<rect x="40" y="226" width="400" height="40" rx="6" fill="#f5f3ff" stroke="#7c3aed"/>
+<text x="56" y="252" font-size="15" fill="#0f172a">Define policies and legal obligations</text>
+<rect x="450" y="226" width="300" height="40" rx="6" fill="#dbeafe" stroke="#1d4ed8" stroke-width="2"/>
+<text x="600" y="252" text-anchor="middle" font-size="16" font-weight="700" fill="#0f172a">Policy</text>
+<rect x="760" y="226" width="400" height="40" rx="6" fill="#f0fdfa" stroke="#0d9488"/>
+<text x="776" y="252" font-size="15" fill="#0f172a">Enforce requirements in config and code</text>
+<rect x="40" y="272" width="400" height="40" rx="6" fill="#f5f3ff" stroke="#7c3aed"/>
+<text x="56" y="298" font-size="15" fill="#0f172a">Specify control objectives</text>
+<rect x="450" y="272" width="300" height="40" rx="6" fill="#dbeafe" stroke="#1d4ed8" stroke-width="2"/>
+<text x="600" y="298" text-anchor="middle" font-size="16" font-weight="700" fill="#0f172a">Controls</text>
+<rect x="760" y="272" width="400" height="40" rx="6" fill="#f0fdfa" stroke="#0d9488"/>
+<text x="776" y="298" font-size="15" fill="#0f172a">Build and run technical safeguards</text>
+<rect x="40" y="318" width="400" height="40" rx="6" fill="#f5f3ff" stroke="#7c3aed"/>
+<text x="56" y="344" font-size="15" fill="#0f172a">Assess suppliers and contract terms</text>
+<rect x="450" y="318" width="300" height="40" rx="6" fill="#dbeafe" stroke="#1d4ed8" stroke-width="2"/>
+<text x="600" y="344" text-anchor="middle" font-size="16" font-weight="700" fill="#0f172a">Third parties</text>
+<rect x="760" y="318" width="400" height="40" rx="6" fill="#f0fdfa" stroke="#0d9488"/>
+<text x="776" y="344" font-size="15" fill="#0f172a">Validate vendor security and access</text>
+<rect x="40" y="364" width="400" height="40" rx="6" fill="#f5f3ff" stroke="#7c3aed"/>
+<text x="56" y="390" font-size="15" fill="#0f172a">Own escalation and regulator reporting</text>
+<rect x="450" y="364" width="300" height="40" rx="6" fill="#dbeafe" stroke="#1d4ed8" stroke-width="2"/>
+<text x="600" y="390" text-anchor="middle" font-size="16" font-weight="700" fill="#0f172a">Incidents</text>
+<rect x="760" y="364" width="400" height="40" rx="6" fill="#f0fdfa" stroke="#0d9488"/>
+<text x="776" y="390" font-size="15" fill="#0f172a">Detect, contain, recover</text>
+<rect x="40" y="410" width="400" height="40" rx="6" fill="#f5f3ff" stroke="#7c3aed"/>
+<text x="56" y="436" font-size="15" fill="#0f172a">Audit controls and compliance</text>
+<rect x="450" y="410" width="300" height="40" rx="6" fill="#dbeafe" stroke="#1d4ed8" stroke-width="2"/>
+<text x="600" y="436" text-anchor="middle" font-size="16" font-weight="700" fill="#0f172a">Assurance</text>
+<rect x="760" y="410" width="400" height="40" rx="6" fill="#f0fdfa" stroke="#0d9488"/>
+<text x="776" y="436" font-size="15" fill="#0f172a">Monitor, test and prove controls work</text>
+<text x="40" y="488" font-size="19" font-weight="700" fill="#0f172a">How they work together</text>
+<rect x="40" y="504" width="122" height="96" rx="8" fill="#f8fafc" stroke="#475569" stroke-width="1.5"/>
+<text x="101" y="532" text-anchor="middle" font-size="17" font-weight="700" fill="#1e3a8a">Govern</text>
+<text x="101" y="560" text-anchor="middle" font-size="12.5" fill="#334155">GRC sets direction,</text>
+<text x="101" y="578" text-anchor="middle" font-size="12.5" fill="#334155">appetite, policy</text>
+<path d="M 164 552 L 180 552" stroke="#334155" stroke-width="2" marker-end="url(#arr)"/>
+<rect x="184" y="504" width="122" height="96" rx="8" fill="#f8fafc" stroke="#475569" stroke-width="1.5"/>
+<text x="245" y="532" text-anchor="middle" font-size="17" font-weight="700" fill="#1e3a8a">Assess</text>
+<text x="245" y="560" text-anchor="middle" font-size="12.5" fill="#334155">both rate risk;</text>
+<text x="245" y="578" text-anchor="middle" font-size="12.5" fill="#334155">owners named</text>
+<path d="M 308 552 L 324 552" stroke="#334155" stroke-width="2" marker-end="url(#arr)"/>
+<rect x="328" y="504" width="122" height="96" rx="8" fill="#f8fafc" stroke="#475569" stroke-width="1.5"/>
+<text x="389" y="532" text-anchor="middle" font-size="17" font-weight="700" fill="#1e3a8a">Protect</text>
+<text x="389" y="560" text-anchor="middle" font-size="12.5" fill="#334155">security builds and</text>
+<text x="389" y="578" text-anchor="middle" font-size="12.5" fill="#334155">runs the controls</text>
+<path d="M 452 552 L 468 552" stroke="#334155" stroke-width="2" marker-end="url(#arr)"/>
+<rect x="472" y="504" width="122" height="96" rx="8" fill="#f8fafc" stroke="#475569" stroke-width="1.5"/>
+<text x="533" y="532" text-anchor="middle" font-size="17" font-weight="700" fill="#1e3a8a">Assure</text>
+<text x="533" y="560" text-anchor="middle" font-size="12.5" fill="#334155">audit tests; findings</text>
+<text x="533" y="578" text-anchor="middle" font-size="12.5" fill="#334155">fixed and retested</text>
+<path d="M 527 602 C 527 632, 101 632, 101 604" fill="none" stroke="#334155" stroke-width="1.5" stroke-dasharray="5 4" marker-end="url(#arr)"/>
+<rect x="200" y="616" width="190" height="24" rx="5" fill="#ffffff"/>
+<text x="295" y="633" text-anchor="middle" font-size="12.5" fill="#475569">findings feed the next cycle</text>
+<text x="640" y="488" font-size="19" font-weight="700" fill="#0f172a">Risk, event, incident, issue (a chain, not always)</text>
+<rect x="640" y="504" width="118" height="120" rx="8" fill="#fef3c7" stroke="#b45309" stroke-width="2"/>
+<text x="699" y="530" text-anchor="middle" font-size="17" font-weight="700" fill="#0f172a">Risk</text>
+<text x="699" y="552" text-anchor="middle" font-size="12" fill="#334155">might happen</text>
+<text x="699" y="580" text-anchor="middle" font-size="12" font-weight="700" fill="#0f172a">risk register</text>
+<text x="699" y="604" text-anchor="middle" font-size="12" fill="#334155">risk owner</text>
+<path d="M 760 564 L 776 564" stroke="#334155" stroke-width="2" marker-end="url(#arr)"/>
+<rect x="780" y="504" width="118" height="120" rx="8" fill="#e0f2fe" stroke="#0369a1" stroke-width="2"/>
+<text x="839" y="530" text-anchor="middle" font-size="17" font-weight="700" fill="#0f172a">Event</text>
+<text x="839" y="552" text-anchor="middle" font-size="12" fill="#334155">it happened</text>
+<text x="839" y="580" text-anchor="middle" font-size="12" font-weight="700" fill="#0f172a">event log / SIEM</text>
+<text x="839" y="604" text-anchor="middle" font-size="12" fill="#334155">system owner, SOC</text>
+<path d="M 900 564 L 916 564" stroke="#334155" stroke-width="2" marker-end="url(#arr)"/>
+<rect x="920" y="504" width="118" height="120" rx="8" fill="#fee2e2" stroke="#b91c1c" stroke-width="2"/>
+<text x="979" y="530" text-anchor="middle" font-size="17" font-weight="700" fill="#0f172a">Incident</text>
+<text x="979" y="552" text-anchor="middle" font-size="12" fill="#334155">harm or breach</text>
+<text x="979" y="580" text-anchor="middle" font-size="12" font-weight="700" fill="#0f172a">incident register</text>
+<text x="979" y="604" text-anchor="middle" font-size="12" fill="#334155">incident manager</text>
+<path d="M 1040 564 L 1056 564" stroke="#334155" stroke-width="2" marker-end="url(#arr)"/>
+<rect x="1060" y="504" width="118" height="120" rx="8" fill="#dcfce7" stroke="#15803d" stroke-width="2"/>
+<text x="1119" y="530" text-anchor="middle" font-size="17" font-weight="700" fill="#0f172a">Issue</text>
+<text x="1119" y="552" text-anchor="middle" font-size="12" fill="#334155">a gap exists now</text>
+<text x="1119" y="580" text-anchor="middle" font-size="12" font-weight="700" fill="#0f172a">issue log</text>
+<text x="1119" y="604" text-anchor="middle" font-size="12" fill="#334155">control owner</text>
+<path d="M 1119 626 C 1119 656, 699 656, 699 628" fill="none" stroke="#334155" stroke-width="1.5" stroke-dasharray="5 4" marker-end="url(#arr)"/>
+<rect x="830" y="640" width="160" height="24" rx="5" fill="#ffffff"/>
+<text x="910" y="657" text-anchor="middle" font-size="12.5" fill="#475569">re-rate the risk</text>
+<text x="40" y="712" font-size="19" font-weight="700" fill="#0f172a">Five audit types (they overlap; IT audit tests the IT general controls)</text>
+<rect x="40" y="728" width="212" height="88" rx="8" fill="#f8fafc" stroke="#94a3b8" stroke-width="1"/>
+<text x="146" y="754" text-anchor="middle" font-size="16" font-weight="700" fill="#0f172a">Financial</text>
+<text x="146" y="778" text-anchor="middle" font-size="12.5" fill="#334155">balances, receivables,</text>
+<text x="146" y="798" text-anchor="middle" font-size="12.5" fill="#334155">inventory, leases</text>
+<rect x="266" y="728" width="212" height="88" rx="8" fill="#f8fafc" stroke="#94a3b8" stroke-width="1"/>
+<text x="372" y="754" text-anchor="middle" font-size="16" font-weight="700" fill="#0f172a">Operational</text>
+<text x="372" y="778" text-anchor="middle" font-size="12.5" fill="#334155">backlogs, wait times,</text>
+<text x="372" y="798" text-anchor="middle" font-size="12.5" fill="#334155">error rates, overtime</text>
+<rect x="492" y="728" width="212" height="88" rx="8" fill="#dbeafe" stroke="#1d4ed8" stroke-width="2"/>
+<text x="598" y="754" text-anchor="middle" font-size="16" font-weight="700" fill="#0f172a">IT</text>
+<text x="598" y="778" text-anchor="middle" font-size="12.5" fill="#334155">user access, changes,</text>
+<text x="598" y="798" text-anchor="middle" font-size="12.5" fill="#334155">backups, patching</text>
+<rect x="718" y="728" width="212" height="88" rx="8" fill="#f8fafc" stroke="#94a3b8" stroke-width="1"/>
+<text x="824" y="754" text-anchor="middle" font-size="16" font-weight="700" fill="#0f172a">Compliance</text>
+<text x="824" y="778" text-anchor="middle" font-size="12.5" fill="#334155">laws, contracts,</text>
+<text x="824" y="798" text-anchor="middle" font-size="12.5" fill="#334155">grants, deadlines</text>
+<rect x="944" y="728" width="212" height="88" rx="8" fill="#f8fafc" stroke="#94a3b8" stroke-width="1"/>
+<text x="1050" y="754" text-anchor="middle" font-size="16" font-weight="700" fill="#0f172a">Culture</text>
+<text x="1050" y="778" text-anchor="middle" font-size="12.5" fill="#334155">leadership, incentives,</text>
+<text x="1050" y="798" text-anchor="middle" font-size="12.5" fill="#334155">speaking up, retaliation</text>
+<text x="40" y="852" font-size="13" fill="#475569">Every finding: condition, criteria, cause, effect, recommendation. It closes only after an independent retest passes with evidence.</text>
+<text x="40" y="874" font-size="13" fill="#475569">Lab: user access review, ITGC tests with sampling, registers and the finding life cycle (fictional company, fake data).</text>
+</svg>

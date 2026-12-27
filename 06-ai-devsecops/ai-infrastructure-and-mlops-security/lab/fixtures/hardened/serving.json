@@ -1,0 +1,75 @@
+{
+  "_about": "FAKE hardened lane-2 objects: one engine per trust domain, auth on every API, metrics only for monitoring, limits, bounded autoscaling.",
+  "resources": [
+    {
+      "kind": "LLMServer",
+      "name": "vllm-internal",
+      "_fix": "internal teams only; API key from a vault plus gateway-only ingress; metrics for the monitoring namespace; all limits; per-tenant cache salt",
+      "spec": {
+        "engine": "vllm",
+        "host": "0.0.0.0",
+        "auth": "api-key-from-vault",
+        "ports": [
+          {"role": "api", "port": 8000, "path": "/v1", "exposure": "ai-gateway-only"},
+          {"role": "metrics", "port": 8000, "path": "/metrics", "exposure": "monitoring-only"}
+        ],
+        "model": {"uri": "hf://example-org/support-llm-8b?revision=89abcdef0123456789abcdef0123456789abcdef", "format": "safetensors", "verify_signature": true},
+        "limits": {"max_model_len": 16384, "max_output_tokens": 1024, "max_num_seqs": 64, "max_request_bytes": 262144},
+        "enable_prefix_caching": true,
+        "cache_isolation": "per_tenant",
+        "tenants": [
+          {"name": "support", "trust": "internal"},
+          {"name": "sales", "trust": "internal"}
+        ],
+        "autoscaling": {"min_replicas": 2, "max_replicas": 8, "metric": "num_requests_waiting"},
+        "rate_limit": {"enforced_at": "ai-gateway", "per_tenant_requests_per_min": 600, "per_tenant_tokens_per_min": 300000},
+        "ingress_from": ["ai-gateway"],
+        "platform": {"eval_suite": "llm-sec-v3", "telemetry_redaction": true}
+      }
+    },
+    {
+      "kind": "LLMServer",
+      "name": "vllm-acme",
+      "_fix": "a dedicated engine for one external customer, so batches, caches and logs never mix with other tenants",
+      "spec": {
+        "engine": "vllm",
+        "auth": "api-key-from-vault",
+        "ports": [
+          {"role": "api", "port": 8000, "path": "/v1", "exposure": "ai-gateway-only"},
+          {"role": "metrics", "port": 8000, "path": "/metrics", "exposure": "monitoring-only"}
+        ],
+        "model": {"uri": "hf://example-org/support-llm-8b?revision=89abcdef0123456789abcdef0123456789abcdef", "format": "safetensors", "verify_signature": true},
+        "limits": {"max_model_len": 16384, "max_output_tokens": 1024, "max_num_seqs": 32, "max_request_bytes": 262144},
+        "enable_prefix_caching": true,
+        "cache_isolation": "per_tenant",
+        "tenants": [{"name": "acme", "trust": "external"}],
+        "autoscaling": {"min_replicas": 1, "max_replicas": 4, "metric": "num_requests_waiting"},
+        "rate_limit": {"enforced_at": "ai-gateway", "per_tenant_requests_per_min": 300, "per_tenant_tokens_per_min": 150000},
+        "ingress_from": ["ai-gateway"],
+        "platform": {"eval_suite": "llm-sec-v3", "telemetry_redaction": true}
+      }
+    },
+    {
+      "kind": "TritonServer",
+      "name": "triton-vision",
+      "_fix": "mTLS; model control 'none' (models change only through the pipeline); metrics for monitoring; one trust domain; gateway-only ingress",
+      "spec": {
+        "auth": "mtls",
+        "ports": [
+          {"role": "api", "port": 8000, "exposure": "ai-gateway-only"},
+          {"role": "grpc", "port": 8001, "exposure": "ai-gateway-only"},
+          {"role": "metrics", "port": 8002, "exposure": "monitoring-only"}
+        ],
+        "model_control_mode": "none",
+        "restricted_apis": ["model-repository"],
+        "model": {
+          "uri": "oci://registry.example.com/models/vision-classifier@sha256:4c1e9a7b2d6f8e0a3b5c7d9e1f2a4b6c8d0e2f4a6b8c0d2e4f6a8b0c2d4e6f8a",
+          "format": "onnx",
+          "verify_signature": true
+        },
+        "tenants": [{"name": "support", "trust": "internal"}],
+        "ingress_from": ["ai-gateway"]
+      }
+    }
+  ]
+}

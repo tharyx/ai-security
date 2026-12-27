@@ -1,0 +1,16 @@
+account,employee_id,enabled,groups,last_sign_in,created
+asha.rao,E1001,true,All Staff;Finance Users;VPN Users,2026-12-18,2022-04-01
+vikram.nair,E1002,true,All Staff;Finance Users;VPN Users,2026-12-19,2023-01-09
+meera.iyer,E1003,true,All Staff;Finance Users;VPN Users,2026-12-19,2021-06-14
+rahul.kumar,E1004,true,All Staff;IT Ops;VPN Users;Server Admins,2026-12-19,2020-02-03
+priya.menon,E1005,true,All Staff;VPN Users;SOC Analysts;Server Admins,2026-12-18,2019-08-19
+arjun.shah,E1006,false,All Staff;VPN Users,2026-11-27,2024-05-06
+neha.gupta,E1007,false,All Staff;Finance Users;VPN Users,2026-10-30,2023-07-17
+karan.singh,E1008,true,All Staff;SOC Analysts;VPN Users,2026-12-19,2024-09-02
+divya.pillai,E1009,true,All Staff;IT Ops,2026-12-19,2026-10-01
+anita.desai,E1011,true,All Staff;Finance Users,2026-12-19,2019-04-01
+sanjay.bose,E1012,true,All Staff;IT Ops,2026-12-19,2018-03-12
+adm.sanjay.bose,E1012,true,Domain Admins,2026-06-02,2018-03-12
+lakshmi.raman,E1013,true,All Staff,2026-12-17,2017-01-02
+svc-backup,,true,Server Admins,2026-12-20,2021-01-15
+ext.audit.temp,,true,All Staff;VPN Users,2026-08-14,2026-07-01

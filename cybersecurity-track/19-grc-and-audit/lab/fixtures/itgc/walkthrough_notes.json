@@ -1,0 +1,10 @@
+{
+  "_note": "FAKE. Root causes agreed with control owners in walkthroughs and interviews. PAT-01 has no agreed root cause yet, so its finding stays DRAFT.",
+  "CHG-01": "The pipeline does not check the ticket; approval depends on people remembering. Two developers deployed during a release crunch.",
+  "CHG-02": "The ITSM tool lets the assignee approve when the CAB chair is absent; no deputy approver is named.",
+  "CHG-03": "No one owns post-implementation reviews and the tool sends no reminder.",
+  "CHG-04": "The change template makes test evidence optional.",
+  "BKP-01": "Failure alerts go to a shared mailbox that nobody reads at weekends.",
+  "BKP-02": "The restore-test calendar was owned by the DBA who moved to cloud security in July; it was never reassigned.",
+  "JOB-01": "The control was never formally designed; job monitoring is done informally by whoever is on shift."
+}

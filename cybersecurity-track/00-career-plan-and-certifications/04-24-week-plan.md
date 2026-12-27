@@ -38,7 +38,7 @@ Hours: A job-relevant 4, B certificate 3, C practice platform 3, D review 1.
 | 14 | SC-200 review and mock exams (**buffer: weeks 15-16 if needed**) | Review gaps | HTB Academy module | **SC-200 exam** (aim week 14, latest week 16) |
 | 15 | **10** cloud security basics: shared responsibility, IAM, key services | Review your cloud IAM roles, one subscription/account | THM cloud rooms | Cloud account map |
 | 16 | **10** cloud networking security, logging (CloudTrail/Activity Log, flow logs), storage security | Check security groups and public exposure; send findings to the owner | HTB Academy cloud module | Misconfiguration checklist |
-| 17 | **10** posture management and detection: Defender for Cloud, GuardDuty/Security Hub; incident response in the cloud | Triage a posture finding end to end | HTB *Sherlocks* (cloud or log-based) | Choose **AZ-500 or AWS Security Specialty** and book a date (after week 24) |
+| 17 | **10** posture management and detection: Defender for Cloud, GuardDuty/Security Hub; incident response in the cloud | Triage a posture finding end to end | HTB *Sherlocks* (cloud or log-based) | Choose **SC-500 or AWS Security Specialty** and book a date (after week 24) |
 | 18 | **08** vulnerability management: scanning, CVSS v4.0, EPSS, CISA KEV, prioritisation (lighter week) | Rank your last scan's top 10 findings with context | THM vulnerability rooms | Prioritisation sheet |
 | 19 | **04** risk management and ISO/IEC 27001; compliance, audits | Join one audit evidence request | THM GRC rooms (if any) | Risk register of 10 items |
 | 20 | **03** Security+ review: weak objectives, SY0-701/801 differences | Apply weak topics to work | Practice-exam work | 2 full practice exams |
@@ -58,7 +58,7 @@ Hours: A job-relevant 4, B certificate 3, C practice platform 3, D review 1.
 | ISC2 CC | Optional | Week 8 |
 | **SC-200** | **High priority** | Week 14 (buffer to 16) |
 | **Security+** | **Yes** | Week 21 |
-| AZ-500 or AWS Security Specialty | Yes, one | Weeks 25-30 (study started in weeks 15-17) |
+| SC-500 or AWS Security Specialty | Yes, one | Weeks 25-30 (study started in weeks 15-17) |
 | Splunk certificate | If your SOC uses Splunk | After week 12 |
 | CySA+ | Later | Months 8-12 |
 
@@ -128,3 +128,4 @@ Labs with tests (log and network analyzers), KQL/SPL query packs, an incident wr
 - Module README links: [01](../01-it-fundamentals/README.md), [02](../02-networking/README.md), and the other track modules at the [track README](../README.md)
 - Official exam pages (verify codes and dates): https://www.comptia.org/certifications, https://learn.microsoft.com/credentials/
 - Progress tracker: [`../PROGRESS.md`](../PROGRESS.md)
+- Next lesson: [05 Cloud security roles, tools and the Azure path](05-cloud-security-roles-tools-and-azure-path.md)

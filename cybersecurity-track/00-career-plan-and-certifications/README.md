@@ -1,16 +1,17 @@
 # Module 00: Career Plan and Certifications
 
-> **Week:** 1 (read now, revisit monthly) · **Time:** ~7 hours to read and set up · **Lab:** none. This module has templates and checklists instead.
-> **You will:** have a clear certificate order, a map from your Oracle DBA and DevOps skills to security work, a weekly study routine and a 24-week plan.
+> **Week:** 1 (read now, revisit monthly) · **Time:** ~9 hours to read and set up · **Lab:** none. This module has templates and checklists instead.
+> **You will:** have a clear certificate order, a map from your Oracle DBA and DevOps skills to security work, a weekly study routine, a 24-week plan, and a clear picture of the three cloud security roles and the current Azure exam path.
 
 ## Learning path
 
 | # | Document | What you get | Time |
 |---|---|---|---|
-| 1 | [Certification roadmap](01-certification-roadmap.md) | Order: A+ topics, Network+, ISC2 CC, Security+, then SC-200, Splunk, CySA+, AZ-500 or AWS Security Specialty. Cost and time estimates (all "verify"), study methods, mapping to track modules | 2 h |
+| 1 | [Certification roadmap](01-certification-roadmap.md) | Order: A+ topics, Network+, ISC2 CC, Security+, then SC-200, Splunk, CySA+, one cloud exam (SC-500 is now SC-500, see lesson 5) or AWS Security Specialty. Cost and time estimates (all "verify"), study methods, mapping to track modules | 2 h |
 | 2 | [From DBA to security](02-from-dba-to-security.md) | What transfers, the real gaps, your interview story | 2 h |
 | 3 | [Weekly study system](03-weekly-study-system.md) | An 11-hour week: job-relevant, certificate, practice platform, review | 1 h + weekly |
 | 4 | [24-week plan](04-24-week-plan.md) | Week-by-week plan across all track modules | 2 h |
+| 5 | [Cloud security roles, tools and the Azure path](05-cloud-security-roles-tools-and-azure-path.md) | Analyst vs engineer vs architect: daily tasks, tools, interview topics, 90-day plans; Azure path AZ-900 to SC-100 checked Dec 2026 (AZ-500 retired, SC-500 replaces it); AWS/GCP equivalents; self-assessment | 2 h |
 
 ![Certification roadmap](../../images/cyb-00-cert-roadmap.svg)
 
@@ -25,6 +26,7 @@
 | CompTIA A+ / Network+ / Security+ | Foundation certificates for IT, networking, security |
 | ISC2 CC | Entry-level security certificate (now a paid exam) |
 | SC-200 | Microsoft Security Operations Analyst (Defender XDR, Sentinel, KQL) |
+| SC-500 | Microsoft Cloud and AI Security Engineer Associate; replaced AZ-500 (retired 31 Aug 2026) |
 | KQL / SPL | Query languages of Sentinel / Splunk |
 | SAL1 / SAL2 | TryHackMe SOC Level 1 / 2 certificates |
 | CDSA | HTB Certified Defensive Security Analyst |
@@ -48,7 +50,7 @@ Your role changed to **cloud security and SOC**. This module answers three quest
 | ISC2 CC | CC | 8 | | | | | |
 | SC-200 | SC-200 | 14 | | | | | |
 | Security+ | SY0-701 or SY0-801 | 21 | | | | | |
-| Cloud (AZ-500 / AWS SCS) | | 25+ | | | | | |
+| Cloud (SC-500 / AWS SCS-C03) | | 25+ | | | | | |
 
 ### Monthly review checklist
 
@@ -80,7 +82,7 @@ Give your honest reason. A strong version: the data I protected is the main targ
 </details>
 
 <details><summary><b>Q2. Which certificates do you have or plan?</b></summary>
-Security+ for foundations, SC-200 for SOC tools, one cloud security certificate (AZ-500 or AWS Security Specialty). I studied A+ and Network+ topics for the base.
+Security+ for foundations, SC-200 for SOC tools, one cloud security certificate (SC-500, which replaced AZ-500 in 2026, or AWS Security Specialty). I studied A+ and Network+ topics for the base.
 </details>
 
 <details><summary><b>Q3. How do you learn security hands-on?</b></summary>

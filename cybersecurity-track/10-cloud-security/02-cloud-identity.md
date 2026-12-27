@@ -2,7 +2,7 @@
 
 > **Module:** 10 · Cloud Security · **Weeks:** 7 to 8 · **Time:** about 9 hours
 > **You will:** explain AWS IAM and Azure/Entra access control, read a policy, spot the common mistakes and privilege escalation paths, and run an analyzer that finds them.
-> **Maps to:** Security+ (IAM, MFA, least privilege) · AWS Security Specialty (IAM) · SC-300 · AZ-500 · SC-900 · MITRE ATT&CK T1078.004 (Cloud Accounts), TA0004 (Privilege Escalation)
+> **Maps to:** Security+ (IAM, MFA, least privilege) · AWS Security Specialty (IAM) · SC-300 · SC-500 · SC-900 · MITRE ATT&CK T1078.004 (Cloud Accounts), TA0004 (Privilege Escalation)
 
 ## 1. Why it matters in a cloud-security / SOC job
 

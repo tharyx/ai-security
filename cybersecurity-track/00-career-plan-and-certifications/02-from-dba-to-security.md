@@ -59,7 +59,7 @@ index=wineventlog EventCode=4625 earliest=-1h | stats count by TargetUserName
 | **Windows and Active Directory** | Most attacks happen there; DBAs often live on Linux/Unix | Module 01 Windows lesson; AD basics in module 03 | 01, 03 |
 | **Networking beyond ports** | Packet reading, DNS, VLANs, firewalls | Module 02 | 02 |
 | **SIEM/EDR tools** | Daily work in the SOC | Sentinel trial, Splunk Free, Defender | 06, 07 |
-| **Cloud IAM and posture management** | Cloud incidents are mostly identity and configuration | AZ-500/AWS paths, free tier labs | 10 |
+| **Cloud IAM and posture management** | Cloud incidents are mostly identity and configuration | SC-500/AWS paths, free tier labs | 10 |
 | **Malware and phishing basics** | Common alert types | Phishing analysis, sandbox basics | 05 |
 | **Triage speed and judgement** | SOC means many alerts and few minutes each | Practice rooms, Sherlocks, timed drills | 05, 12 |
 | **Communication and reporting** | Tickets, shift handover, executive summaries | Soft skills module | 12 |

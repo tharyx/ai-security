@@ -1,4 +1,5 @@
-"""One detection rule per attack on the "23 cyberattacks and detection signals" infographic.
+"""One detection rule per attack: the 23 of the "23 cyberattacks and detection signals" infographic,
+plus 14 added in Dec 2026 (AI-era threats and thin spots of the "types of cyber attacks" taxonomy).
 
 Each rule reads one or more log sources (see make_fixtures.SOURCES), implements the
 infographic's "what to watch for" signal, and returns Alert objects with an ATT&CK tag,
@@ -20,6 +21,7 @@ import statistics
 from collections import Counter, defaultdict
 from dataclasses import dataclass, field
 from datetime import datetime, timedelta
+from difflib import SequenceMatcher
 from functools import lru_cache
 from pathlib import Path
 from typing import Callable
@@ -48,6 +50,24 @@ CONFIG = {
     "ddos_factor": 10, "ddos_min_rpm": 50, "ddos_min_minutes": 3, "ddos_min_5xx": 0.2,
     "phish_window_min": 30, "vish_reset_window_min": 60, "vish_signin_window_min": 120,
     "insider_min_rows": 100_000, "insider_dlp_window_min": 120,
+    # Dec 2026 extension
+    "ato_window_min": 60, "fileless_window_s": 300,
+    "scan_window_min": 5, "scan_min_targets": 100, "scan_min_failed_share": 0.5, "scan_allowlist": {"10.20.0.50"},
+    "syn_factor": 10, "syn_min_cpm": 100, "syn_min_half_open": 0.5, "syn_min_minutes": 2,
+    "quish_window_min": 120, "stealer_replay_window_h": 24, "wiper_window_s": 60, "wiper_min_destructive": 50,
+    "trusted_vendor_domains": {"northwind-supplies.example", "fabrikam-logistics.example"},
+    "lookalike_max_distance": 2, "new_domain_max_age_days": 30,
+    "bec_intents": {"payment_change", "urgent_wire", "gift_cards"},
+    "exec_identities": {"ceo@example.com", "cfo@example.com", "coo@example.com"}, "deepfake_call_window_min": 60,
+    "agent_runtimes": {"ai-agent-runner.exe", "mcp-host.exe"},
+    "agent_allowed_cmds": ("git status", "git diff", "-m pytest", "npm test"),
+    "agent_egress_allowlist": {"api.model-provider.example", "packages.example.org"},
+    "ml_approved_sources": ("s3://ml-data-111122223333/approved/",),
+    "theft_factor": 10, "theft_min_bytes": 2 * 1024 ** 3,
+    "extract_window_min": 60, "extract_factor": 20, "extract_min_calls": 300,
+    "extract_min_scores_share": 0.9, "extract_min_unique_share": 0.9,
+    "adv_window_min": 10, "adv_min_requests": 20, "adv_min_similarity": 0.85, "adv_min_dup_share": 0.8,
+    "adv_max_mean_conf": 0.65,
 }
 
 
@@ -406,7 +426,8 @@ def suppressed(ds, c=CONFIG) -> dict[str, list[str]]:
     dns = [a.entity for a in r_dns(ds, dict(c, dns_allowlist=set())) if a.entity in c["dns_allowlist"]]
     beacon = [a.entity for a in r_beacon(ds, c, allowlist=set())
               if a.entity.split(" -> ")[1].split(":")[0] in c["beacon_allowlist"]]
-    return {"dns_tunnelling": dns, "c2_beaconing": beacon}
+    scan = [a.entity for a in r_scan(ds, c, allowlist=set()) if a.entity in c["scan_allowlist"]]
+    return {"dns_tunnelling": dns, "c2_beaconing": beacon, "network_scanning": scan}
 
 
 @rule("c2_beaconing", "C2 beaconing", "Network",
@@ -583,6 +604,8 @@ def r_phish(ds, c):
     known = first_seen_history(ds["idp"])
     out = []
     for click in ds["email"]:
+        if click.get("event_type", "click") != "click":  # message verdicts (QR, BEC) feed other rules
+            continue
         for s in ds["idp"]:
             if (s.get("event_type") == "signin" and s.get("result") == "success" and s.get("user") == click["user"]
                     and "password" in s.get("auth", "")
@@ -689,6 +712,462 @@ def r_insider(ds, c):
                           f"{evs[0]['ts'][11:16]} UTC (baseline hours {min(hours[user])}-{max(hours[user])})"
                           + (f"; then {dlp[0]['action']} to {dlp[0]['destination']}" if dlp else ""),
                           evs + dlp, srcs, baseline_hours=sorted(hours[user])))
+    return out
+
+
+# ================================================================== Dec 2026 extension
+# 14 more rules: AI-era threats from the "30 critical cyberattacks in the AI era" infographic and
+# thin spots from the "types of cyber attacks" taxonomy. Same contract as above: required sources,
+# optional sources only add context, thresholds in CONFIG.
+def known_devices(idp: list[dict]) -> Callable[[str, datetime], set]:
+    """Device IDs a user had successful sign-ins from, before a given time."""
+    hist = defaultdict(list)
+    for e in idp:
+        if e.get("event_type") == "signin" and e.get("result") == "success" and e.get("device_id"):
+            hist[e["user"]].append((T(e), e["device_id"]))
+
+    def known(user: str, before: datetime) -> set:
+        return {d for t, d in hist[user] if t < before}
+    return known
+
+
+def _risky_signins(idp: list[dict], need_password: bool = True):
+    """Today's successful sign-ins from an ASN never seen for the user AND a device never seen for the user."""
+    asns, devs = first_seen_history(idp), known_devices(idp)
+    for s in idp:
+        if s.get("event_type") != "signin" or s.get("result") != "success" or T(s) < FX.DAY:
+            continue
+        if need_password and "password" not in s.get("auth", ""):
+            continue
+        hist = asns(s["user"], T(s))
+        if hist and s["asn"] not in hist and s.get("device_id") not in devs(s["user"], T(s)):
+            yield s
+
+
+PERSISTENCE_EVENTS = {"mfa_method_registered", "inbox_rule_created", "profile_change"}
+
+
+@rule("account_takeover", "Account takeover", "Identity & access",
+      "Sign-in from a new ASN on an unknown device, then MFA-method, mailbox-rule or profile changes within an hour",
+      ["idp"], ["T1078.004", "T1098.005", "T1114.003", "T1564.008"],
+      "M365 unified audit (New-InboxRule, Set-Mailbox), IdP risk detections, CASB")
+def r_ato(ds, c):
+    out = []
+    for s in _risky_signins(ds["idp"]):
+        changes = [e for e in ds["idp"] if e.get("user") == s["user"] and e.get("event_type") in PERSISTENCE_EVENTS
+                   and timedelta(0) <= T(e) - T(s) <= timedelta(minutes=c["ato_window_min"])]
+        if not changes:
+            continue
+        kinds = sorted({e["event_type"] for e in changes})
+        fwd = [e["forward_to"] for e in changes if e.get("forward_to")]
+        out.append(_alert("account_takeover", "critical" if len(kinds) >= 2 else "high", s["user"],
+                          f"sign-in from {s['src_ip']} (AS{s['asn']}, new) on unknown device {s.get('device_id')}, "
+                          f"then {', '.join(kinds)}" + (f" (forwards to {fwd[0]})" if fwd else ""),
+                          [s] + changes, ["idp"], changes=kinds))
+    return out
+
+
+SCRIPT_HOSTS = {"powershell.exe", "pwsh.exe", "wscript.exe", "cscript.exe", "mshta.exe"}
+OBFUSCATION_RE = re.compile(r"frombase64string|\[reflection\.assembly\]::load|-encodedcommand", re.I)
+OFFICE_OR_WMI = {"winword.exe", "excel.exe", "powerpnt.exe", "outlook.exe", "wmiprvse.exe", "mshta.exe"}
+
+
+@rule("fileless_malware", "Fileless malware", "Endpoint & server",
+      "A script host runs an encoded/obfuscated command AND injects into memory, with no file written",
+      ["edr"], ["T1059.001", "T1027", "T1055", "T1620"],
+      "PowerShell 4104 script-block logs, AMSI events, Sysmon 8/10 (remote thread, process access)")
+def r_fileless(ds, c):
+    edr = ds["edr"]
+    win = timedelta(seconds=c["fileless_window_s"])
+    mem = [e for e in edr if e.get("event_type") == "memory"]
+    out = []
+    for p in edr:
+        if p.get("event_type") != "process" or p["image"].lower() not in SCRIPT_HOSTS:
+            continue
+        if not (ENCODED_RE.search(p["command_line"]) or OBFUSCATION_RE.search(p["command_line"])):
+            continue
+        inj = [m for m in mem if m["host"] == p["host"] and m["image"].lower() == p["image"].lower()
+               and timedelta(0) <= T(m) - T(p) <= win]
+        if not inj:
+            continue
+        wrote = [f for f in edr if f.get("event_type") == "file" and f["host"] == p["host"]
+                 and f["image"].lower().endswith(p["image"].lower()) and f["action"] in ("write", "create")
+                 and abs(T(f) - T(p)) <= win]
+        if wrote:  # it dropped a file: not fileless (the file-based rules cover it)
+            continue
+        sev = "critical" if p["parent_image"].lower() in OFFICE_OR_WMI else "high"
+        out.append(_alert("fileless_malware", sev, p["host"], f"{p['parent_image']} -> {p['image']} with an encoded "
+                          f"command, then {', '.join(m['action'] for m in inj)} "
+                          f"(into {', '.join(sorted({m['target_image'] for m in inj}))}); no file written",
+                          [p] + inj, ["edr"], actions=[m["action"] for m in inj]))
+    return out
+
+
+FAILED_STATES = {"REJ", "S0", "RSTO", "RSTR", "RSTOS0", "OTH"}  # Zeek conn_state values for "no real session"
+
+
+@rule("network_scanning", "Network scanning", "Network",
+      "One source touches many host:port pairs in a few minutes, and most connections are rejected or unanswered",
+      ["netflow"], ["T1046", "T1595.001"], "Firewall deny logs, IDS scan signatures, EDR network events")
+def r_scan(ds, c, *, allowlist=None):
+    allow = c["scan_allowlist"] if allowlist is None else allowlist
+    out = []
+    for src, evs in by(ds["netflow"], "src").items():
+        if src in allow or len(evs) < c["scan_min_targets"]:
+            continue
+        best, best_n = None, 0
+        for w in windows(evs, c["scan_window_min"]):
+            if len(w) < c["scan_min_targets"]:
+                continue
+            n = len({(e["dst"], e["dst_port"]) for e in w})
+            if n > best_n:
+                best, best_n = w, n
+        if best is None or best_n < c["scan_min_targets"]:
+            continue
+        failed = sum(e.get("conn_state", "SF") in FAILED_STATES for e in best) / len(best)
+        if failed >= c["scan_min_failed_share"]:
+            mins = (T(best[-1]) - T(best[0])).total_seconds() / 60
+            out.append(_alert("network_scanning", "high", src, f"{src} touched {best_n} host:port pairs "
+                              f"({len({e['dst'] for e in best})} hosts, {len({e['dst_port'] for e in best})} ports) "
+                              f"in {mins:.0f} min, {failed:.0%} rejected/unanswered", best, ["netflow"],
+                              targets=best_n, failed_share=round(failed, 2)))
+    return out
+
+
+@rule("syn_flood", "SYN flood", "Taxonomy extras",
+      "Connection attempts to one service far above baseline AND mostly half-open (SYN, no handshake)",
+      ["netflow"], ["T1498.001", "T1499.001"], "Load-balancer SYN/backlog metrics, upstream DDoS provider alerts")
+def r_syn(ds, c):
+    per = defaultdict(lambda: defaultdict(list))
+    for e in ds["netflow"]:
+        per[(e["dst"], e["dst_port"])][T(e).replace(second=0)].append(e)
+    out = []
+    for (dst, port), mins in per.items():
+        base = statistics.median(len(v) for v in mins.values())
+        hot = sorted(m for m, v in mins.items() if len(v) >= max(c["syn_factor"] * base, c["syn_min_cpm"])
+                     and sum(e.get("conn_state") == "S0" for e in v) / len(v) >= c["syn_min_half_open"])
+        run: list = []
+        for m in hot + [None]:
+            if run and (m is None or m - run[-1] != timedelta(minutes=1)):
+                if len(run) >= c["syn_min_minutes"]:
+                    evs = [e for k in run for e in mins[k]]
+                    half = sum(e.get("conn_state") == "S0" for e in evs) / len(evs)
+                    out.append(_alert("syn_flood", "high", f"{dst}:{port}", f"{len(run)} minutes at up to "
+                                      f"{max(len(mins[k]) for k in run)} connection attempts/min (baseline {base:.0f}), "
+                                      f"{half:.0%} half-open, {len({e['src'] for e in evs})} sources", evs,
+                                      ["netflow"], half_open=round(half, 2)))
+                run = []
+            if m is not None:
+                run.append(m)
+    return out
+
+
+@rule("device_code_phishing", "Device code phishing", "Taxonomy extras",
+      "A device-code-flow sign-in for a user with no device-code history (critical from a new ASN)",
+      ["idp"], ["T1566.002", "T1528"], "Entra SigninLogs AuthenticationProtocol=deviceCode, Teams/chat lure messages")
+def r_devcode(ds, c):
+    idp = ds["idp"]
+    asns = first_seen_history(idp)
+    dc = [e for e in idp if e.get("event_type") == "signin" and e.get("result") == "success"
+          and e.get("auth") == "device_code"]
+    out = []
+    for e in dc:
+        if T(e) < FX.DAY or any(x["user"] == e["user"] and T(x) < FX.DAY for x in dc):
+            continue
+        new_asn = e["asn"] not in asns(e["user"], T(e))
+        out.append(_alert("device_code_phishing", "critical" if new_asn else "high", e["user"],
+                          f"device-code sign-in to {e['app']} from {e['src_ip']} (AS{e['asn']}"
+                          f"{', new' if new_asn else ''}); no device-code use in the history",
+                          [e], ["idp"], new_asn=new_asn))
+    return out
+
+
+MOBILE_RE = re.compile(r"iphone|android|mobile", re.I)
+
+
+@rule("quishing", "Quishing (QR phishing)", "Taxonomy extras",
+      "An email with a QR code, then a mobile sign-in from a new ASN on an unknown device within 2 hours",
+      ["email", "idp"], ["T1566.001", "T1557"], "Mobile threat defence / MDM logs, proxy logs on the phone (if managed)")
+def r_quish(ds, c):
+    risky = [s for s in _risky_signins(ds["idp"]) if MOBILE_RE.search(s.get("user_agent", ""))]
+    out = []
+    for m in ds["email"]:
+        if m.get("event_type") != "message" or not m.get("qr_detected"):
+            continue
+        for s in risky:
+            if s["user"] == m["user"] and timedelta(0) <= T(s) - T(m) <= timedelta(minutes=c["quish_window_min"]):
+                out.append(_alert("quishing", "high", s["user"], f"QR code in mail from {m['sender_domain']} "
+                                  f"({m['domain_age_days']} days old), then mobile sign-in to {s['app']} from "
+                                  f"{s['src_ip']} (AS{s['asn']}, new) {int((T(s) - T(m)).total_seconds() // 60)} min later",
+                                  [m, s], ["email", "idp"], qr_url=m.get("qr_url")))
+    return out
+
+
+BROWSER_STORE_RE = re.compile(r"\\(login data|cookies|web data|local state)$|(key4\.db|logins\.json|cookies\.sqlite)$",
+                              re.I)
+BROWSERS = {"chrome.exe", "msedge.exe", "firefox.exe", "brave.exe", "opera.exe"}
+
+
+def _exe(image: str) -> str:
+    return image.rsplit("\\", 1)[-1]
+
+
+@rule("infostealer_token_replay", "Infostealer token replay", "Taxonomy extras",
+      "A non-browser process reads browser credential/cookie stores; the IdP then sees that user's token from a new ASN",
+      ["edr"], ["T1555.003", "T1539", "T1550.004"], "Proxy (the upload), IdP token-replay detections, dark-web log alerts",
+      optional=["idp"])
+def r_stealer(ds, c):
+    edr, idp = ds["edr"], ds.get("idp")
+    hits = [e for e in edr if (e.get("event_type") == "file" and e["action"] == "read"
+                               and BROWSER_STORE_RE.search(e["path"]) and _exe(e["image"]).lower() not in BROWSERS)
+            or (e.get("event_type") == "threat_detection" and "stealer" in e.get("threat_name", "").lower())]
+    asns = first_seen_history(idp) if idp is not None else None
+    out = []
+    for host, evs in by(hits, "host").items():
+        user, t0 = evs[0]["user"], T(evs[0])
+        replay = [] if idp is None else [
+            s for s in idp if s.get("event_type") == "signin" and s.get("result") == "success"
+            and s.get("user", "").split("@")[0] == user and s.get("auth") == "token"
+            and timedelta(0) <= T(s) - t0 <= timedelta(hours=c["stealer_replay_window_h"])
+            and s["asn"] not in asns(s["user"], T(s))]
+        stores = sorted({e["path"].rsplit("\\", 2)[-1] for e in evs if e.get("event_type") == "file"})
+        out.append(_alert("infostealer_token_replay", "critical" if replay else "high", f"{host} ({user})",
+                          f"{_exe(evs[0]['image'])} read browser stores {stores}"
+                          + (f"; {replay[0]['user']}'s token replayed from {replay[0]['src_ip']} (AS{replay[0]['asn']}) "
+                             f"{(T(replay[0]) - t0).total_seconds() / 3600:.1f} h later" if replay else ""),
+                          evs + replay, ["edr", "idp"] if replay else ["edr"], replayed=bool(replay)))
+    return out
+
+
+RAW_DISK_RE = re.compile(r"physicaldrive\d+|\\\\\.\\[a-z]:$|harddisk\d+", re.I)
+
+
+@rule("wiper", "Wiper", "Taxonomy extras",
+      "One process deletes/overwrites many files in a minute AND writes to the raw disk (MBR) or deletes shadow copies",
+      ["edr"], ["T1485", "T1561.002", "T1490"], "Backup alerts, file-server audit (4663), boot failures in monitoring")
+def r_wiper(ds, c):
+    edr = ds["edr"]
+    destructive = [e for e in edr if e.get("event_type") == "file" and e["action"] in ("delete", "overwrite")]
+    raw = [e for e in edr if e.get("event_type") == "raw_disk_access" and e["action"] == "write"
+           and RAW_DISK_RE.search(e["target"])]
+    out = []
+    for (host, image), evs in by(destructive, "host", "image").items():
+        best = max(windows(evs, c["wiper_window_s"] / 60), key=len)
+        if len(best) < c["wiper_min_destructive"]:
+            continue
+        tamper = [x for x in raw if x["host"] == host and abs(T(x) - T(best[0])) <= timedelta(minutes=30)]
+        vss = [p for p in edr if p.get("event_type") == "process" and p["host"] == host
+               and "shadows" in p["command_line"].lower() and "delete" in p["command_line"].lower()]
+        if not (tamper or vss):
+            continue
+        notes = [f for f in edr if f.get("event_type") == "file" and f["host"] == host and f["action"] == "write"
+                 and re.search(r"readme|recover|decrypt", f["path"], re.I)]
+        out.append(_alert("wiper", "critical", host, f"{_exe(image)} deleted/overwrote {len(evs)} files"
+                          + (f", wrote to {tamper[0]['target']} (boot record)" if tamper else "")
+                          + (f", dropped '{_exe(notes[0]['path'])}' (looks like ransomware, but nothing was "
+                             "renamed or encrypted)" if notes else ""),
+                          tamper + vss + evs + notes, ["edr"], destructive=len(evs)))
+    return out
+
+
+def levenshtein(a: str, b: str) -> int:
+    """Edit distance (insertions, deletions, substitutions). 'kitten' -> 'sitting' = 3."""
+    prev = list(range(len(b) + 1))
+    for i, ca in enumerate(a, 1):
+        cur = [i]
+        for j, cb in enumerate(b, 1):
+            cur.append(min(prev[j] + 1, cur[j - 1] + 1, prev[j - 1] + (ca != cb)))
+        prev = cur
+    return prev[-1]
+
+
+def lookalike_of(domain: str, trusted, max_distance: int = 2) -> str | None:
+    """The trusted domain this one imitates (close but not equal), or None."""
+    for t in sorted(trusted):
+        if domain != t and levenshtein(domain, t) <= max_distance:
+            return t
+    return None
+
+
+@rule("ai_generated_phishing", "AI-generated phishing", "AI threats",
+      "Behaviour, not authorship: a young look-alike sender domain AND a payment-change / urgent-money intent",
+      ["email"], ["T1566.002", "T1583.001", "ATLAS AML.T0052"],
+      "Mailbox audit (replies, forwarding), ERP vendor-master changes, domain-registration threat intel")
+def r_aiphish(ds, c):
+    out = []
+    for m in ds["email"]:
+        if m.get("event_type") != "message" or m["sender_domain"] in c["trusted_vendor_domains"]:
+            continue
+        target = lookalike_of(m["sender_domain"], c["trusted_vendor_domains"], c["lookalike_max_distance"])
+        if target and m.get("domain_age_days", 10 ** 6) <= c["new_domain_max_age_days"] \
+                and m.get("intent") in c["bec_intents"]:
+            out.append(_alert("ai_generated_phishing", "high", m["user"], f"{m['sender_domain']} imitates {target} "
+                              f"(edit distance {levenshtein(m['sender_domain'], target)}, {m['domain_age_days']} days "
+                              f"old), intent '{m['intent']}'; AI-text score {m.get('ai_text_score')} was NOT used",
+                              [m], ["email"], imitates=target))
+    return out
+
+
+@rule("deepfake_impersonation", "Deepfake impersonation", "AI threats",
+      "An executive's 'call' leads to an urgent payment / new beneficiary with no callback verification",
+      ["payments"], ["T1656", "T1566.004", "ATLAS AML.T0088", "AML.T0052.001"],
+      "Finance mailboxes, bank fraud alerts, meeting-platform external-access logs", optional=["calls"])
+def r_deepfake(ds, c):
+    calls = ds.get("calls")
+    out = []
+    for p in ds["payments"]:
+        if (p["event_type"] not in ("payment_request", "vendor_bank_change")
+                or p.get("requested_via") not in ("call", "video_call", "voice_message")
+                or p.get("claimed_requester") not in c["exec_identities"] or p.get("callback_verified")
+                or not (p.get("urgent") or p.get("beneficiary_new"))):
+            continue
+        ctx = [] if calls is None else [
+            k for k in calls if k["callee"] == p["entered_by"] and k.get("claimed_identity") == p["claimed_requester"]
+            and (k.get("external") or not k.get("caller_in_directory"))
+            and timedelta(0) <= T(p) - T(k) <= timedelta(minutes=c["deepfake_call_window_min"])]
+        amount = f"{p['amount']:,} {p['currency']}" if p.get("amount") else "bank-detail change"
+        out.append(_alert("deepfake_impersonation", "critical" if ctx else "high", p["entered_by"],
+                          f"{amount} to {p['beneficiary']}{' (new)' if p.get('beneficiary_new') else ''} requested by "
+                          f"'{p['claimed_requester']}' via {p['requested_via']}, no callback"
+                          + (f"; call {ctx[0]['call_id']} came from external {ctx[0]['caller']}" if ctx else ""),
+                          ctx + [p], ["calls", "payments"] if ctx else ["payments"]))
+    return out
+
+
+_WRAPPER_RE = re.compile(r"^(cmd(\.exe)?\s+/c|powershell(\.exe)?\s+(-c|-command)|pwsh(\.exe)?\s+-c|/bin/(ba)?sh\s+-c|"
+                         r"python(\.exe)?)\s+", re.I)
+
+
+def agent_command_allowed(cmd: str, allowed) -> bool:
+    """True only for an allow-listed command with no chaining (; & | ` $( ))."""
+    inner = _WRAPPER_RE.sub("", cmd.strip()).strip().lower()
+    return not re.search(r"[;&|`]|\$\(", inner) and inner.startswith(tuple(a.lower() for a in allowed))
+
+
+@rule("malicious_ai_agent", "Malicious AI agent", "AI threats",
+      "An agent runtime spawns shells outside its command allow-list, or its process tree talks to unknown domains",
+      ["edr"], ["T1059", "T1567", "ATLAS AML.T0053", "AML.T0086"],
+      "Agent / MCP gateway tool-call logs, egress proxy, DNS")
+def r_agent(ds, c):
+    edr = ds["edr"]
+    runtimes = {x.lower() for x in c["agent_runtimes"]}
+    agent_hosts = {e["host"] for e in edr if e.get("event_type") in ("process", "network")
+                   and (e.get("parent_image", "").lower() in runtimes or e.get("image", "").lower() in runtimes)}
+    out = []
+    for host in sorted(agent_hosts):
+        evs = [e for e in edr if e.get("host") == host]
+        shells = [e for e in evs if e.get("event_type") == "process" and e["parent_image"].lower() in runtimes
+                  and not agent_command_allowed(e["command_line"], c["agent_allowed_cmds"])]
+        egress = [e for e in evs if e.get("event_type") == "network"
+                  and e["remote_domain"] not in c["agent_egress_allowlist"]]
+        if shells or egress:
+            out.append(_alert("malicious_ai_agent", "critical" if shells and egress else "high", host,
+                              f"agent runtime spawned {len(shells)} off-list shell command(s)"
+                              + (f" ({shells[0]['command_line'][:55]}...)" if shells else "")
+                              + (f"; egress to unknown {sorted({e['remote_domain'] for e in egress})}" if egress else ""),
+                              shells + egress, ["edr"]))
+    return out
+
+
+@rule("data_poisoning", "Data poisoning", "AI threats",
+      "Training data ingested from an unapproved source or with a hash that differs from the manifest",
+      ["mlops"], ["ATLAS AML.T0020"], "Object-storage audit (who wrote the file), CI for pipeline-config changes")
+def r_poison(ds, c):
+    ml = ds["mlops"]
+    rates = defaultdict(list)
+    for e in ml:
+        if e["event_type"] == "dataset_ingest" and T(e) < FX.DAY:
+            rates[e["dataset"]].append(e["label_positive_rate"])
+    out = []
+    for e in ml:
+        if e["event_type"] != "dataset_ingest" or T(e) < FX.DAY:
+            continue
+        why = [w for w, bad in (("unapproved source", not e["source_uri"].startswith(tuple(c["ml_approved_sources"]))),
+                                ("hash != manifest", e["computed_sha256"] != e["manifest_sha256"])) if bad]
+        if not why:
+            continue
+        ref = f"{e['dataset']}:{e['version']}"
+        train = [t for t in ml if t["event_type"] == "train_start" and ref in t["datasets"] and T(t) >= T(e)
+                 and not t.get("review_approved")]
+        base = statistics.median(rates[e["dataset"]]) if rates[e["dataset"]] else None
+        out.append(_alert("data_poisoning", "critical" if train else "high", ref, f"{'; '.join(why)} "
+                          f"({e['source_uri']}); label rate {e['label_positive_rate']} vs usual {base}"
+                          + (f"; used by {train[0]['job']} without review" if train else ""),
+                          [e] + train, ["mlops"], reasons=why))
+    return out
+
+
+@rule("model_theft", "Model theft", "AI threats",
+      "Bulk model-weight downloads far above the identity's baseline; with inference logs, extraction-style querying",
+      ["mlops"], ["ATLAS AML.T0025", "AML.T0024.002"], "Cloud storage data events, egress bytes, DLP on model files",
+      optional=["inference"])
+def r_model_theft(ds, c):
+    out = []
+    dls = [e for e in ds["mlops"] if e["event_type"] == "artifact_download"]
+    for actor, evs in by(dls, "actor").items():
+        daily = Counter()
+        for e in evs:
+            if T(e) < FX.DAY:
+                daily[T(e).date()] += e["bytes"]
+        base = statistics.median(daily.values()) if daily else 0
+        today = [e for e in evs if T(e) >= FX.DAY and e["artifact_type"] == "model_weights"]
+        total = sum(e["bytes"] for e in today)
+        if today and total >= max(c["theft_factor"] * base, c["theft_min_bytes"]):
+            new_ip = sorted({e["src_ip"] for e in today} - {e["src_ip"] for e in evs if T(e) < FX.DAY})
+            out.append(_alert("model_theft", "critical" if new_ip else "high", actor,
+                              f"{total / 1024 ** 3:.0f} GB of {today[0]['model']} weights in {len(today)} downloads "
+                              f"vs a daily median of {base / 1024 ** 2:.0f} MB"
+                              + (f", from new IP {new_ip[0]}" if new_ip else ""),
+                              today, ["mlops"], gb=round(total / 1024 ** 3, 1)))
+    if "inference" not in ds:  # optional source: the extraction branch needs it
+        return out
+    for key, evs in by(ds["inference"], "api_key").items():
+        hourly = Counter(T(e).replace(minute=0, second=0) for e in evs if T(e) < FX.DAY)
+        base = statistics.median(hourly.values()) if hourly else 0
+        today = [e for e in evs if T(e) >= FX.DAY]
+        if len(today) < c["extract_min_calls"]:
+            continue
+        best = max(windows(today, c["extract_window_min"]), key=len)
+        if len(best) < max(c["extract_factor"] * base, c["extract_min_calls"]):
+            continue
+        scores = sum(bool(e.get("return_scores")) for e in best) / len(best)
+        unique = len({e["input_text"] for e in best}) / len(best)
+        if scores >= c["extract_min_scores_share"] and unique >= c["extract_min_unique_share"]:
+            out.append(_alert("model_theft", "high", key, f"{len(best)} calls to {best[0]['model']} in "
+                              f"{c['extract_window_min']} min (baseline {base:.0f}/h) from {best[0]['client_ip']}, "
+                              f"{unique:.0%} unique inputs, {scores:.0%} asking for full scores (extraction pattern)",
+                              best, ["inference"], calls=len(best)))
+    return out
+
+
+@rule("adversarial_input", "Adversarial AI input", "AI threats",
+      "A burst of near-duplicate inputs with low confidence and label flips (probing the decision boundary)",
+      ["inference"], ["ATLAS AML.T0043", "AML.T0015"], "AI gateway / WAF in front of the model, model-monitoring alerts")
+def r_adversarial(ds, c):
+    out = []
+    today = [e for e in ds["inference"] if T(e) >= FX.DAY]
+    for (key, model), evs in by(today, "api_key", "model").items():
+        best = None  # the longest window that qualifies
+        for w in windows(evs, c["adv_window_min"]):
+            if len(w) < c["adv_min_requests"] or (best and len(w) <= len(best[0])):
+                continue
+            mean_conf = statistics.fmean(e["confidence"] for e in w)
+            flips = sum(a["prediction"] != b["prediction"] for a, b in zip(w, w[1:]))
+            if mean_conf > c["adv_max_mean_conf"] or not flips:  # cheap checks first
+                continue
+            ref = w[0]["input_text"]
+            dup = sum(SequenceMatcher(None, ref, e["input_text"]).ratio() >= c["adv_min_similarity"]
+                      for e in w) / len(w)
+            if dup >= c["adv_min_dup_share"]:
+                best = (w, mean_conf, flips, dup)
+        if best:
+            w, mean_conf, flips, dup = best
+            evaded = [e for e in w if e["prediction"] == "ham"]
+            mins = (T(w[-1]) - T(w[0])).total_seconds() / 60
+            out.append(_alert("adversarial_input", "high", f"{key} -> {model}", f"{len(w)} near-duplicate inputs "
+                              f"in {mins:.0f} min ({dup:.0%} similar), mean confidence {mean_conf:.2f}, "
+                              f"{flips} label flips; {len(evaded)} variants scored 'ham'",
+                              w, ["inference"], near_duplicate_share=round(dup, 2)))
     return out
 
 

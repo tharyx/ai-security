@@ -1,0 +1,41 @@
+{
+  "_note": "FAKE. Follow-up of findings from the previous audit (IA-2026-H1). Actions are replayed in order; refused actions are reported, not applied.",
+  "as_of": "2026-12-20",
+  "findings": [
+    {"id": "IA-2026-H1-01", "title": "Quarterly access review not performed for PayHub", "severity": "high", "risk_owner": "anita.desai"},
+    {"id": "IA-2026-H1-02", "title": "Oracle audit trail not sent to the SIEM", "severity": "high", "risk_owner": "sanjay.bose"},
+    {"id": "IA-2026-H1-03", "title": "Emergency changes not reviewed after implementation", "severity": "medium", "risk_owner": "sanjay.bose"},
+    {"id": "IA-2026-H1-04", "title": "DBAs can approve their own database changes", "severity": "medium", "risk_owner": "sanjay.bose"}
+  ],
+  "actions": [
+    {"f": "IA-2026-H1-01", "do": "issue", "date": "2026-07-31", "by": "ia.lead", "owner": "anita.desai", "due": "2026-10-31",
+     "response": "Agreed. Run a PayHub review every quarter from Q3."},
+    {"f": "IA-2026-H1-02", "do": "issue", "date": "2026-07-31", "by": "ia.lead", "owner": "rahul.kumar", "due": "2026-09-30",
+     "response": "Agreed. Forward unified audit records to the SIEM."},
+    {"f": "IA-2026-H1-03", "do": "issue", "date": "2026-07-31", "by": "ia.lead", "owner": "sanjay.bose", "due": "2026-11-30",
+     "response": "Agreed. CAB will review emergency changes weekly."},
+    {"f": "IA-2026-H1-04", "do": "issue", "date": "2026-07-31", "by": "ia.lead", "owner": "sanjay.bose", "due": "2026-10-31",
+     "response": "Partly agreed. Two DBAs only; a second approver is not always available."},
+
+    {"f": "IA-2026-H1-02", "do": "start", "date": "2026-08-10", "by": "rahul.kumar"},
+    {"f": "IA-2026-H1-02", "do": "submit", "date": "2026-09-20", "by": "rahul.kumar", "evidence": "SIEM-connector-config-2026-09-20.json"},
+    {"f": "IA-2026-H1-02", "do": "close", "date": "2026-09-21", "by": "rahul.kumar"},
+    {"f": "IA-2026-H1-02", "do": "retest", "date": "2026-10-05", "by": "ia.auditor", "result": "pass",
+     "evidence": "WP-H1-02-retest: 25 sampled audit records found in the SIEM within 5 minutes"},
+    {"f": "IA-2026-H1-02", "do": "close", "date": "2026-10-06", "by": "ia.lead"},
+
+    {"f": "IA-2026-H1-01", "do": "start", "date": "2026-08-01", "by": "anita.desai"},
+    {"f": "IA-2026-H1-01", "do": "submit", "date": "2026-09-30", "by": "anita.desai", "evidence": "C-2026-Q3-PRIV export"},
+    {"f": "IA-2026-H1-01", "do": "retest", "date": "2026-10-02", "by": "anita.desai", "result": "pass", "evidence": "self-check"},
+    {"f": "IA-2026-H1-01", "do": "retest", "date": "2026-10-12", "by": "ia.auditor", "result": "fail",
+     "evidence": "WP-H1-01-retest: review completed but 3 items approved in 12 seconds; mover kept DBA role"},
+    {"f": "IA-2026-H1-01", "do": "submit", "date": "2026-12-18", "by": "anita.desai", "evidence": "Re-run of Q3 review with comments"},
+
+    {"f": "IA-2026-H1-03", "do": "start", "date": "2026-09-01", "by": "sanjay.bose"},
+
+    {"f": "IA-2026-H1-04", "do": "accept_risk", "date": "2026-08-15", "by": "rahul.kumar", "expires": "2027-03-31",
+     "compensating": "weekly review of the DB change log"},
+    {"f": "IA-2026-H1-04", "do": "accept_risk", "date": "2026-08-20", "by": "sanjay.bose", "expires": "2027-03-31",
+     "compensating": "Head of IT reviews the database change log every week and signs it"}
+  ]
+}

@@ -2,7 +2,7 @@
 
 > **Module:** 10 · Cloud Security · **Week:** 11 · **Time:** about 6 hours
 > **You will:** explain the CSPM / CWPP / CIEM / CNAPP product categories, run or read a compliance scan, and scan Terraform before it reaches the cloud.
-> **Maps to:** Security+ (vulnerability and configuration management) · AWS Security Specialty (governance) · AZ-500 / SC-200 (Defender for Cloud) · CIS Benchmarks · NIST CSF 2.0 *Identify* and *Protect*
+> **Maps to:** Security+ (vulnerability and configuration management) · AWS Security Specialty (governance) · SC-500 / SC-200 (Defender for Cloud) · CIS Benchmarks · NIST CSF 2.0 *Identify* and *Protect*
 
 ## 1. Why it matters in a cloud-security / SOC job
 

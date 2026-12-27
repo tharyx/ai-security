@@ -1,0 +1,130 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="760" viewBox="0 0 1200 760" font-family="Segoe UI, Helvetica, Arial, sans-serif">
+  <title>Cloud security roles, their tools, and the Azure certification path</title>
+  <defs><marker id="ah" markerWidth="10" markerHeight="8" refX="9" refY="4" orient="auto" markerUnits="userSpaceOnUse"><path d="M0,0 L10,4 L0,8 Z" fill="#475569"/></marker><marker id="ahg" markerWidth="10" markerHeight="8" refX="9" refY="4" orient="auto" markerUnits="userSpaceOnUse"><path d="M0,0 L10,4 L0,8 Z" fill="#16a34a"/></marker></defs>
+  <rect width="1200" height="760" fill="#ffffff"/>
+  <text x="30" y="44" font-size="26" font-weight="bold" fill="#0f172a">Cloud security roles, tools and the Azure certification path</text>
+  <text x="30" y="70" font-size="14" fill="#475569">Same five tool groups per role; product names depend on the company's clouds, not the title. Exams checked on Microsoft Learn, 27 Dec 2026 (verify).</text>
+  <text x="30" y="104" text-anchor="start" font-size="16" font-weight="bold" fill="#0f172a">A. Tools commonly used by each role</text>
+  <rect x="30" y="118" width="196" height="56" rx="8" fill="#eff6ff" stroke="#2563eb" stroke-width="2"/>
+  <text x="128.0" y="142" text-anchor="middle" font-size="14" font-weight="bold" fill="#0f172a">Cloud Security Analyst</text>
+  <text x="128.0" y="162" text-anchor="middle" font-size="12" fill="#475569">detect, investigate, report</text>
+  <rect x="30" y="184" width="196" height="70" rx="8" fill="#f8fafc" stroke="#2563eb" stroke-width="1.5"/>
+  <text x="128.0" y="206" text-anchor="middle" font-size="12" font-weight="bold" fill="#0f172a">Threat detection</text>
+  <text x="128.0" y="225" text-anchor="middle" font-size="11" fill="#334155">GuardDuty · Defender for Cloud</text>
+  <text x="128.0" y="242" text-anchor="middle" font-size="11" fill="#334155">Google SCC</text>
+  <rect x="30" y="262" width="196" height="70" rx="8" fill="#f8fafc" stroke="#2563eb" stroke-width="1.5"/>
+  <text x="128.0" y="284" text-anchor="middle" font-size="12" font-weight="bold" fill="#0f172a">SIEM and log search</text>
+  <text x="128.0" y="303" text-anchor="middle" font-size="11" fill="#334155">Sentinel (KQL) · Splunk (SPL)</text>
+  <text x="128.0" y="320" text-anchor="middle" font-size="11" fill="#334155">Google SecOps</text>
+  <rect x="30" y="340" width="196" height="70" rx="8" fill="#f8fafc" stroke="#2563eb" stroke-width="1.5"/>
+  <text x="128.0" y="362" text-anchor="middle" font-size="12" font-weight="bold" fill="#0f172a">Cloud audit logs</text>
+  <text x="128.0" y="381" text-anchor="middle" font-size="11" fill="#334155">CloudTrail · Activity Log</text>
+  <text x="128.0" y="398" text-anchor="middle" font-size="11" fill="#334155">Entra sign-ins · GCP Audit</text>
+  <rect x="30" y="418" width="196" height="70" rx="8" fill="#f8fafc" stroke="#2563eb" stroke-width="1.5"/>
+  <text x="128.0" y="440" text-anchor="middle" font-size="12" font-weight="bold" fill="#0f172a">Posture and CNAPP</text>
+  <text x="128.0" y="459" text-anchor="middle" font-size="11" fill="#334155">Wiz · Security Hub CSPM</text>
+  <text x="128.0" y="476" text-anchor="middle" font-size="11" fill="#334155">Cortex Cloud</text>
+  <rect x="30" y="496" width="196" height="70" rx="8" fill="#f8fafc" stroke="#2563eb" stroke-width="1.5"/>
+  <text x="128.0" y="518" text-anchor="middle" font-size="12" font-weight="bold" fill="#0f172a">Ticketing and SOAR</text>
+  <text x="128.0" y="537" text-anchor="middle" font-size="11" fill="#334155">ServiceNow · Jira</text>
+  <text x="128.0" y="554" text-anchor="middle" font-size="11" fill="#334155">Sentinel playbooks · XSOAR</text>
+  <rect x="236" y="118" width="196" height="56" rx="8" fill="#f0fdf4" stroke="#16a34a" stroke-width="2"/>
+  <text x="334.0" y="142" text-anchor="middle" font-size="14" font-weight="bold" fill="#0f172a">Cloud Security Engineer</text>
+  <text x="334.0" y="162" text-anchor="middle" font-size="12" fill="#475569">build and automate controls</text>
+  <rect x="236" y="184" width="196" height="70" rx="8" fill="#f8fafc" stroke="#16a34a" stroke-width="1.5"/>
+  <text x="334.0" y="206" text-anchor="middle" font-size="12" font-weight="bold" fill="#0f172a">Infrastructure as code</text>
+  <text x="334.0" y="225" text-anchor="middle" font-size="11" fill="#334155">Terraform · CloudFormation</text>
+  <text x="334.0" y="242" text-anchor="middle" font-size="11" fill="#334155">Bicep · Checkov · Trivy</text>
+  <rect x="236" y="262" width="196" height="70" rx="8" fill="#f8fafc" stroke="#16a34a" stroke-width="1.5"/>
+  <text x="334.0" y="284" text-anchor="middle" font-size="12" font-weight="bold" fill="#0f172a">Identity and secrets</text>
+  <text x="334.0" y="303" text-anchor="middle" font-size="11" fill="#334155">Identity Center · Entra SSO</text>
+  <text x="334.0" y="320" text-anchor="middle" font-size="11" fill="#334155">KMS · Key Vault · Vault</text>
+  <rect x="236" y="340" width="196" height="70" rx="8" fill="#f8fafc" stroke="#16a34a" stroke-width="1.5"/>
+  <text x="334.0" y="362" text-anchor="middle" font-size="12" font-weight="bold" fill="#0f172a">Policy as code</text>
+  <text x="334.0" y="381" text-anchor="middle" font-size="11" fill="#334155">SCPs · Azure Policy</text>
+  <text x="334.0" y="398" text-anchor="middle" font-size="11" fill="#334155">OPA/Conftest · Kyverno</text>
+  <rect x="236" y="418" width="196" height="70" rx="8" fill="#f8fafc" stroke="#16a34a" stroke-width="1.5"/>
+  <text x="334.0" y="440" text-anchor="middle" font-size="12" font-weight="bold" fill="#0f172a">Pipelines and containers</text>
+  <text x="334.0" y="459" text-anchor="middle" font-size="11" fill="#334155">GitHub Actions · GitLab CI</text>
+  <text x="334.0" y="476" text-anchor="middle" font-size="11" fill="#334155">Trivy · Falco</text>
+  <rect x="236" y="496" width="196" height="70" rx="8" fill="#f8fafc" stroke="#16a34a" stroke-width="1.5"/>
+  <text x="334.0" y="518" text-anchor="middle" font-size="12" font-weight="bold" fill="#0f172a">Automation</text>
+  <text x="334.0" y="537" text-anchor="middle" font-size="11" fill="#334155">Python · Boto3 · Azure SDK</text>
+  <text x="334.0" y="554" text-anchor="middle" font-size="11" fill="#334155">EventBridge+Lambda · Functions</text>
+  <rect x="442" y="118" width="196" height="56" rx="8" fill="#fffbeb" stroke="#d97706" stroke-width="2"/>
+  <text x="540.0" y="142" text-anchor="middle" font-size="14" font-weight="bold" fill="#0f172a">Cloud Security Architect</text>
+  <text x="540.0" y="162" text-anchor="middle" font-size="12" fill="#475569">design the secure foundation</text>
+  <rect x="442" y="184" width="196" height="70" rx="8" fill="#f8fafc" stroke="#d97706" stroke-width="1.5"/>
+  <text x="540.0" y="206" text-anchor="middle" font-size="12" font-weight="bold" fill="#0f172a">Landing zones</text>
+  <text x="540.0" y="225" text-anchor="middle" font-size="11" fill="#334155">Control Tower</text>
+  <text x="540.0" y="242" text-anchor="middle" font-size="11" fill="#334155">Azure LZ · Cloud Foundation Kit</text>
+  <rect x="442" y="262" width="196" height="70" rx="8" fill="#f8fafc" stroke="#d97706" stroke-width="1.5"/>
+  <text x="540.0" y="284" text-anchor="middle" font-size="12" font-weight="bold" fill="#0f172a">Diagrams and docs</text>
+  <text x="540.0" y="303" text-anchor="middle" font-size="11" fill="#334155">draw.io · Lucidchart</text>
+  <text x="540.0" y="320" text-anchor="middle" font-size="11" fill="#334155">Confluence · ADR templates</text>
+  <rect x="442" y="340" width="196" height="70" rx="8" fill="#f8fafc" stroke="#d97706" stroke-width="1.5"/>
+  <text x="540.0" y="362" text-anchor="middle" font-size="12" font-weight="bold" fill="#0f172a">Threat modelling</text>
+  <text x="540.0" y="381" text-anchor="middle" font-size="11" fill="#334155">MS TMT (STRIDE)</text>
+  <text x="540.0" y="398" text-anchor="middle" font-size="11" fill="#334155">Threat Dragon · IriusRisk</text>
+  <rect x="442" y="418" width="196" height="70" rx="8" fill="#f8fafc" stroke="#d97706" stroke-width="1.5"/>
+  <text x="540.0" y="440" text-anchor="middle" font-size="12" font-weight="bold" fill="#0f172a">Frameworks, benchmarks</text>
+  <text x="540.0" y="459" text-anchor="middle" font-size="11" fill="#334155">AWS Well-Architected</text>
+  <text x="540.0" y="476" text-anchor="middle" font-size="11" fill="#334155">MCSB · CIS Benchmarks</text>
+  <rect x="442" y="496" width="196" height="70" rx="8" fill="#f8fafc" stroke="#d97706" stroke-width="1.5"/>
+  <text x="540.0" y="518" text-anchor="middle" font-size="12" font-weight="bold" fill="#0f172a">Posture and governance</text>
+  <text x="540.0" y="537" text-anchor="middle" font-size="11" fill="#334155">Defender CSPM attack paths</text>
+  <text x="540.0" y="554" text-anchor="middle" font-size="11" fill="#334155">Security Hub · Audit Manager</text>
+  <text x="30" y="594" text-anchor="start" font-size="12" fill="#475569">Analyst fixes the instance · engineer fixes the code and policy · architect fixes the baseline.</text>
+  <text x="670" y="104" text-anchor="start" font-size="16" font-weight="bold" fill="#0f172a">B. Azure certification path (common order)</text>
+  <rect x="670" y="118" width="500" height="44" rx="8" fill="#f8fafc" stroke="#64748b" stroke-width="2"/>
+  <text x="686" y="146" text-anchor="start" font-size="15" font-weight="bold" fill="#0f172a">AZ-900</text>
+  <text x="766" y="146" text-anchor="start" font-size="13" fill="#334155">Azure Fundamentals (optional)</text>
+  <rect x="670" y="176" width="500" height="44" rx="8" fill="#f8fafc" stroke="#64748b" stroke-width="2"/>
+  <text x="686" y="204" text-anchor="start" font-size="15" font-weight="bold" fill="#0f172a">SC-900</text>
+  <text x="766" y="204" text-anchor="start" font-size="13" fill="#334155">Security, Compliance, Identity Fundamentals (optional)</text>
+  <rect x="670" y="234" width="500" height="44" rx="8" fill="#eff6ff" stroke="#2563eb" stroke-width="2"/>
+  <text x="686" y="262" text-anchor="start" font-size="15" font-weight="bold" fill="#0f172a">AZ-104</text>
+  <text x="766" y="262" text-anchor="start" font-size="13" fill="#334155">Azure Administrator Associate (needed for AZ-305)</text>
+  <line x1="920" y1="162" x2="920" y2="174" stroke="#475569" stroke-width="2.5" marker-end="url(#ah)"/>
+  <line x1="920" y1="220" x2="920" y2="232" stroke="#475569" stroke-width="2.5" marker-end="url(#ah)"/>
+  <line x1="920" y1="278" x2="920" y2="290" stroke="#475569" stroke-width="2.5" marker-end="url(#ah)"/>
+  <rect x="670" y="292" width="500" height="56" rx="8" fill="#f0fdf4" stroke="#16a34a" stroke-width="3"/>
+  <text x="686" y="316" text-anchor="start" font-size="15" font-weight="bold" fill="#0f172a">SC-500</text>
+  <text x="766" y="316" text-anchor="start" font-size="13" font-weight="bold" fill="#0f172a">Cloud and AI Security Engineer Associate</text>
+  <text x="766" y="336" text-anchor="start" font-size="12" fill="#334155">Replaces AZ-500 (retired 31 Aug 2026). Adds AI workload security</text>
+  <line x1="920" y1="348" x2="920" y2="362" stroke="#475569" stroke-width="2.5"/>
+  <line x1="792" y1="362" x2="1047" y2="362" stroke="#475569" stroke-width="2.5"/>
+  <line x1="792" y1="362" x2="792" y2="374" stroke="#475569" stroke-width="2.5" marker-end="url(#ah)"/>
+  <line x1="1047" y1="362" x2="1047" y2="374" stroke="#475569" stroke-width="2.5" marker-end="url(#ah)"/>
+  <rect x="670" y="376" width="245" height="62" rx="8" fill="#f8fafc" stroke="#94a3b8" stroke-width="2" stroke-dasharray="6,4"/>
+  <text x="792.5" y="396" text-anchor="middle" font-size="14" font-weight="bold" fill="#0f172a">AZ-305</text>
+  <text x="792.5" y="413" text-anchor="middle" font-size="12" fill="#334155">Solutions Architect Expert</text>
+  <text x="792.5" y="430" text-anchor="middle" font-size="11" fill="#475569">needs AZ-104 · not an SC-100 prereq</text>
+  <rect x="925" y="376" width="245" height="62" rx="8" fill="#f8fafc" stroke="#94a3b8" stroke-width="2" stroke-dasharray="6,4"/>
+  <text x="1047.5" y="396" text-anchor="middle" font-size="14" font-weight="bold" fill="#0f172a">SC-401</text>
+  <text x="1047.5" y="413" text-anchor="middle" font-size="12" fill="#334155">Information Security Admin</text>
+  <text x="1047.5" y="430" text-anchor="middle" font-size="11" fill="#475569">replaced SC-400 · not an SC-100 prereq</text>
+  <rect x="670" y="448" width="245" height="62" rx="8" fill="#f0fdf4" stroke="#16a34a" stroke-width="2"/>
+  <text x="792.5" y="468" text-anchor="middle" font-size="14" font-weight="bold" fill="#0f172a">SC-300</text>
+  <text x="792.5" y="485" text-anchor="middle" font-size="12" fill="#334155">Identity and Access Admin</text>
+  <text x="792.5" y="502" text-anchor="middle" font-size="11" fill="#475569">counts toward SC-100</text>
+  <rect x="925" y="448" width="245" height="62" rx="8" fill="#f0fdf4" stroke="#16a34a" stroke-width="2"/>
+  <text x="1047.5" y="468" text-anchor="middle" font-size="14" font-weight="bold" fill="#0f172a">SC-200</text>
+  <text x="1047.5" y="485" text-anchor="middle" font-size="12" fill="#334155">Security Operations Analyst</text>
+  <text x="1047.5" y="502" text-anchor="middle" font-size="11" fill="#475569">counts toward SC-100 · YOU: first</text>
+  <line x1="792" y1="510" x2="792" y2="546" stroke="#16a34a" stroke-width="2.5" marker-end="url(#ahg)"/>
+  <line x1="1047" y1="510" x2="1047" y2="546" stroke="#16a34a" stroke-width="2.5" marker-end="url(#ahg)"/>
+  <rect x="670" y="548" width="500" height="56" rx="8" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
+  <text x="920" y="572" text-anchor="middle" font-size="15" font-weight="bold" fill="#0f172a">SC-100  Cybersecurity Architect Expert</text>
+  <text x="920" y="592" text-anchor="middle" font-size="12" fill="#334155">Prerequisite: one of SC-200, SC-300 or SC-500 (AZ-305 and SC-401 do not count)</text>
+  <rect x="30" y="618" width="20" height="14" rx="8" fill="#f0fdf4" stroke="#16a34a" stroke-width="2"/>
+  <text x="58" y="630" text-anchor="start" font-size="12" fill="#334155">green = counts toward the SC-100 prerequisite</text>
+  <rect x="330" y="618" width="20" height="14" rx="8" fill="#f8fafc" stroke="#94a3b8" stroke-width="2" stroke-dasharray="6,4"/>
+  <text x="358" y="630" text-anchor="start" font-size="12" fill="#334155">dashed = useful branch, not an SC-100 prerequisite</text>
+  <rect x="30" y="648" width="1140" height="92" rx="8" fill="#f8fafc" stroke="#64748b" stroke-width="2"/>
+  <text x="50" y="674" text-anchor="start" font-size="13" font-weight="bold" fill="#0f172a">Other clouds (verify):</text>
+  <text x="210" y="674" text-anchor="start" font-size="12" fill="#334155">AWS: Cloud Practitioner -&gt; CloudOps Engineer Assoc. -&gt; Security Specialty (SCS-C03) · Solutions Architect Assoc./Pro</text>
+  <text x="210" y="694" text-anchor="start" font-size="12" fill="#334155">GCP: Cloud Digital Leader -&gt; Associate Cloud Engineer -&gt; Professional Cloud Security Engineer · Professional Security Operations Engineer</text>
+  <text x="50" y="724" text-anchor="start" font-size="13" font-weight="bold" fill="#0f172a">Your path:</text>
+  <text x="210" y="724" text-anchor="start" font-size="12" fill="#334155">SC-200 (week 14) -&gt; Security+ (week 21) -&gt; SC-500 or AWS SCS-C03 (weeks 25-30) -&gt; SC-401 optional -&gt; SC-100 later</text>
+</svg>

@@ -1,0 +1,17 @@
+{
+  "name": "FAKE-Nimbus Labs",
+  "size": "startup",
+  "clouds": ["aws"],
+  "buys_vendors": false,
+  "prefer": ["oss", "native", "vendor"],
+  "note": "FAKE company. 40 staff, one AI gateway in front of every model call, nothing else yet.",
+  "apps": [
+    {"id": "docs-qa", "name": "Internal docs Q&A", "tier": 1, "cloud": "aws", "has_tools": false, "self_hosted_models": false},
+    {"id": "support-bot", "name": "Customer support chatbot (RAG over help centre and tickets)", "tier": 2, "cloud": "aws", "has_tools": false, "self_hosted_models": false},
+    {"id": "sales-agent", "name": "Sales agent that updates the CRM and sends email", "tier": 3, "cloud": "aws", "has_tools": true, "self_hosted_models": false}
+  ],
+  "tools": [
+    {"name": "LiteLLM proxy", "kind": "oss", "capabilities": ["C03"], "scope": "all", "mode": "enforce", "status": "ga",
+     "notes": "virtual keys, budgets, rate limits; no guardrail hooks configured yet"}
+  ]
+}

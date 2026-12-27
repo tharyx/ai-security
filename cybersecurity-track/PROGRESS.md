@@ -26,6 +26,7 @@ Platform activity (TryHackMe rooms, HTB modules, Sherlocks, blog posts) is track
 | 16 AI-assisted security testing | [ ] | [ ] | [ ] | [ ] | [ ] | [ ] |
 | 17 Security program & policy | [ ] | [ ] | [ ] | [ ] | [ ] | [ ] |
 | 18 Incident forensics & regulatory compliance | [ ] | [ ] | [ ] | [ ] | [ ] | [ ] |
+| 19 GRC & audit | [ ] | [ ] | [ ] | [ ] | [ ] | [ ] |
 
 ## Certifications
 
@@ -36,7 +37,7 @@ Platform activity (TryHackMe rooms, HTB modules, Sherlocks, blog posts) is track
 | CompTIA Security+ | | [ ] | [ ] | [ ] |
 | Microsoft SC-200 | | [ ] | [ ] | [ ] |
 | Splunk (Core User / Power User) | | [ ] | [ ] | [ ] |
-| Next: CySA+ / AZ-500 / AWS Security | | [ ] | [ ] | [ ] |
+| Next: CySA+ / SC-500 / AWS Security | | [ ] | [ ] | [ ] |
 
 ## Profile milestones
 

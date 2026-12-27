@@ -1,0 +1,43 @@
+{
+  "_note": "FAKE company (Kestrel Payments, fictional). Role model, SoD rules, exceptions and service accounts for the user access review lab.",
+  "as_of": "2026-12-20",
+  "systems": {
+    "DIR":  {"name": "Corporate directory (Entra ID-like)", "owner": "E1012", "privileged": ["Domain Admins", "Server Admins"], "birthright": ["All Staff"]},
+    "ORA":  {"name": "Oracle PAYDB (payments database)", "owner": "E1011", "privileged": ["SYSDBA", "DBA", "AUDIT_ADMIN"], "birthright": [],
+             "excluded_builtin": ["SYS", "SYSTEM"]},
+    "SAAS": {"name": "PayHub payments SaaS", "owner": "E1011", "privileged": ["approve_payment", "admin"], "birthright": []}
+  },
+  "roles": {
+    "AP Clerk":                {"DIR": ["All Staff", "Finance Users", "VPN Users"], "SAAS": ["viewer", "create_beneficiary", "initiate_payment"]},
+    "Finance Manager":         {"DIR": ["All Staff", "Finance Users", "VPN Users"], "SAAS": ["viewer", "approve_payment"]},
+    "Head of Finance":         {"DIR": ["All Staff", "Finance Users"], "SAAS": ["viewer", "approve_payment"]},
+    "DBA":                     {"DIR": ["All Staff", "IT Ops", "VPN Users", "Server Admins"], "ORA": ["DBA", "APP_READ"]},
+    "Developer":               {"DIR": ["All Staff", "VPN Users"], "ORA": ["APP_READ"]},
+    "SOC Analyst":             {"DIR": ["All Staff", "SOC Analysts", "VPN Users"], "ORA": ["AUDIT_VIEWER"]},
+    "Cloud Security Engineer": {"DIR": ["All Staff", "VPN Users", "SOC Analysts"], "ORA": ["AUDIT_VIEWER"]},
+    "IT Service Desk":         {"DIR": ["All Staff", "IT Ops"]},
+    "Head of IT":              {"DIR": ["All Staff", "IT Ops", "Domain Admins"]},
+    "CEO":                     {"DIR": ["All Staff"], "SAAS": ["viewer"]}
+  },
+  "sod_rules": [
+    {"id": "SOD-01", "a": ["SAAS", "create_beneficiary"], "b": ["SAAS", "approve_payment"],
+     "why": "could add a fake beneficiary and approve the payment to it"},
+    {"id": "SOD-02", "a": ["ORA", "DBA"], "b": ["ORA", "AUDIT_ADMIN"],
+     "why": "could change payment data, then purge the audit trail"},
+    {"id": "SOD-03", "a": ["ORA", "APP_WRITE"], "b": ["SAAS", "approve_payment"],
+     "why": "an approver who can write to the tables can alter approved payments"}
+  ],
+  "exceptions": [
+    {"id": "EX-07", "employee_id": "E1002", "system": "SAAS", "entitlement": "approve_payment",
+     "approved_by": "E1011", "reason": "cover while the Finance Manager is on leave", "expires": "2027-01-15"},
+    {"id": "EX-03", "employee_id": "E1005", "system": "DIR", "entitlement": "Server Admins",
+     "approved_by": "E1012", "reason": "handover of DB server patching after the move", "expires": "2026-11-30"}
+  ],
+  "service_accounts": [
+    {"system": "DIR", "account": "svc-backup", "owner": "E1012", "purpose": "nightly backup agent"},
+    {"system": "ORA", "account": "PAY_BATCH", "owner": "E1004", "purpose": "payments batch loader"}
+  ],
+  "review_frequency_days": {"privileged": 92, "standard": 366},
+  "dormant_privileged_days": 90,
+  "rubber_stamp_seconds_per_item": 10
+}

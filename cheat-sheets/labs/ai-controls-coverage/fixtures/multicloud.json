@@ -1,0 +1,31 @@
+{
+  "name": "FAKE-Orbit Retail",
+  "size": "enterprise",
+  "clouds": ["aws", "gcp"],
+  "buys_vendors": true,
+  "prefer": ["native", "vendor", "oss"],
+  "note": "FAKE company. Two clouds, three teams, each bought its own tools: lots of overlap, some holes.",
+  "apps": [
+    {"id": "shop-assistant", "name": "Vertex AI shopping assistant with read-only catalogue tools", "tier": 2, "cloud": "gcp", "has_tools": true, "self_hosted_models": false},
+    {"id": "returns-agent", "name": "Bedrock returns agent that issues refunds", "tier": 3, "cloud": "aws", "has_tools": true, "self_hosted_models": false},
+    {"id": "merch-forecast", "name": "Open-weight demand-forecast model on GKE", "tier": 2, "cloud": "gcp", "has_tools": false, "self_hosted_models": true}
+  ],
+  "tools": [
+    {"name": "Vertex AI Search ACL filters", "kind": "native", "cloud": "gcp", "capabilities": ["C01"], "scope": ["shop-assistant"], "mode": "enforce", "status": "ga"},
+    {"name": "Kong AI Gateway", "kind": "vendor", "capabilities": ["C03"], "scope": ["shop-assistant", "returns-agent"], "mode": "enforce", "status": "ga"},
+    {"name": "LiteLLM proxy", "kind": "oss", "capabilities": ["C03"], "scope": "all", "mode": "enforce", "status": "ga"},
+    {"name": "agentgateway", "kind": "oss", "capabilities": ["C04"], "scope": ["returns-agent"], "mode": "enforce", "status": "ga"},
+    {"name": "AgentCore Identity", "kind": "native", "capabilities": ["C05"], "scope": ["returns-agent"], "mode": "enforce", "status": "ga"},
+    {"name": "OpenFGA", "kind": "oss", "capabilities": ["C05"], "scope": ["shop-assistant"], "mode": "enforce", "status": "ga"},
+    {"name": "Bedrock Guardrails", "kind": "native", "capabilities": ["C06", "C07", "C11"], "scope": ["returns-agent"], "mode": "enforce", "status": "ga"},
+    {"name": "Model Armor", "kind": "native", "capabilities": ["C06", "C07", "C11"], "scope": ["shop-assistant", "returns-agent"], "mode": "enforce", "status": "ga"},
+    {"name": "Lakera Guard", "kind": "vendor", "capabilities": ["C06"], "scope": "all", "mode": "monitor", "status": "ga"},
+    {"name": "Presidio", "kind": "oss", "capabilities": ["C07"], "scope": "all", "mode": "enforce", "status": "ga"},
+    {"name": "Langfuse", "kind": "oss", "capabilities": ["C10"], "scope": "all", "mode": "monitor", "status": "ga"},
+    {"name": "LangSmith", "kind": "vendor", "capabilities": ["C10"], "scope": ["shop-assistant"], "mode": "monitor", "status": "ga"},
+    {"name": "Cloud Trace", "kind": "native", "capabilities": ["C10"], "scope": ["shop-assistant"], "mode": "monitor", "status": "ga"},
+    {"name": "promptfoo CI gate", "kind": "oss", "capabilities": ["C12"], "scope": ["shop-assistant", "returns-agent"], "mode": "enforce", "status": "ga"},
+    {"name": "ModelScan in CI", "kind": "oss", "capabilities": ["C13"], "scope": ["merch-forecast"], "mode": "enforce", "status": "ga"},
+    {"name": "AI register spreadsheet", "kind": "oss", "capabilities": ["C14"], "scope": "all", "mode": "manual", "status": "ga"}
+  ]
+}

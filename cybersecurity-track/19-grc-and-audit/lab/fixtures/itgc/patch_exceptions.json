@@ -1,0 +1,5 @@
+{
+  "_note": "FAKE. Approved, time-limited patch exceptions (risk acceptance with compensating controls).",
+  "EXC-PAT-12": {"approved_by": "sanjay.bose", "expires": "2027-01-31",
+                 "compensating": "host taken out of the load-balancer pool; WAF virtual patch rule enabled"}
+}

@@ -1,0 +1,8 @@
+email,roles,status,last_active,created
+asha.rao@kestrel.example,viewer;create_beneficiary;initiate_payment,active,2026-12-18,2022-04-04
+vikram.nair@kestrel.example,viewer;create_beneficiary;initiate_payment;approve_payment,active,2026-12-19,2023-01-10
+meera.iyer@kestrel.example,viewer;approve_payment,active,2026-12-19,2021-06-15
+anita.desai@kestrel.example,viewer;approve_payment,active,2026-12-16,2019-04-02
+neha.gupta@kestrel.example,viewer;create_beneficiary;initiate_payment,active,2026-10-30,2023-07-18
+lakshmi.raman@kestrel.example,viewer,active,2026-11-02,2019-04-02
+vendor.support@payhub-vendor.example,admin,active,2026-09-03,2024-02-20

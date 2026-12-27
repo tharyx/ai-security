@@ -2,7 +2,7 @@
 
 > **Module:** 10 · Cloud Security · **Week:** 10 · **Time:** about 6 hours
 > **You will:** design a safe VPC/VNet layout, write security group and NSG rules, explain private endpoints, encryption with KMS and Key Vault, and find public bucket or storage exposure.
-> **Maps to:** Security+ (network security, data protection, cryptography) · Network+ (subnets, firewalls) · AWS Security Specialty (infrastructure and data protection) · AZ-500 · MITRE ATT&CK T1530 (Data from Cloud Storage), T1190
+> **Maps to:** Security+ (network security, data protection, cryptography) · Network+ (subnets, firewalls) · AWS Security Specialty (infrastructure and data protection) · SC-500 · MITRE ATT&CK T1530 (Data from Cloud Storage), T1190
 
 ## 1. Why it matters in a cloud-security / SOC job
 

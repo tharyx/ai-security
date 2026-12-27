@@ -1,0 +1,13 @@
+employee_id,first_name,last_name,email,department,job_title,title_since,previous_title,manager_id,status,start_date,end_date
+E1001,Asha,Rao,asha.rao@kestrel.example,Finance,AP Clerk,2022-04-01,,E1003,active,2022-04-01,
+E1002,Vikram,Nair,vikram.nair@kestrel.example,Finance,AP Clerk,2023-01-09,,E1003,active,2023-01-09,
+E1003,Meera,Iyer,meera.iyer@kestrel.example,Finance,Finance Manager,2021-06-14,,E1011,active,2021-06-14,
+E1004,Rahul,Kumar,rahul.kumar@kestrel.example,IT,DBA,2020-02-03,,E1012,active,2020-02-03,
+E1005,Priya,Menon,priya.menon@kestrel.example,Security,Cloud Security Engineer,2026-07-01,DBA,E1012,active,2019-08-19,
+E1006,Arjun,Shah,arjun.shah@kestrel.example,IT,Developer,2024-05-06,,E1012,left,2024-05-06,2026-11-28
+E1007,Neha,Gupta,neha.gupta@kestrel.example,Finance,AP Clerk,2023-07-17,,E1003,left,2023-07-17,2026-10-31
+E1008,Karan,Singh,karan.singh@kestrel.example,Security,SOC Analyst,2024-09-02,,E1012,active,2024-09-02,
+E1009,Divya,Pillai,divya.pillai@kestrel.example,IT,IT Service Desk,2026-10-01,,E1012,active,2026-10-01,
+E1011,Anita,Desai,anita.desai@kestrel.example,Finance,Head of Finance,2019-04-01,,E1013,active,2019-04-01,
+E1012,Sanjay,Bose,sanjay.bose@kestrel.example,IT,Head of IT,2018-03-12,,E1013,active,2018-03-12,
+E1013,Lakshmi,Raman,lakshmi.raman@kestrel.example,Executive,CEO,2017-01-02,,,active,2017-01-02,

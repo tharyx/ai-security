@@ -1,0 +1,144 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="800" viewBox="0 0 1200 800" font-family="Segoe UI, Helvetica, Arial, sans-serif">
+  <title>Same DevOps foundation, five AI infrastructure lanes: the attack surface and controls of each</title>
+  <defs><marker id="up" markerWidth="10" markerHeight="10" refX="5" refY="5" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#334155"/></marker></defs>
+  <rect width="1200" height="800" fill="#ffffff"/>
+  <text x="30" y="46" font-size="26" font-weight="700" fill="#0f172a">AI infrastructure: one DevOps foundation, five lanes to secure</text>
+  <text x="30" y="74" font-size="15" fill="#475569">Each lane adds its own attack surface on top of the foundation. The lab rule IDs show where each control is tested.</text>
+  <rect x="30" y="100" width="220" height="430" rx="12" fill="#eff6ff" stroke="#2563eb" stroke-width="2"/>
+  <rect x="30" y="100" width="220" height="58" rx="12" fill="#2563eb"/>
+  <rect x="30" y="140" width="220" height="18" fill="#2563eb"/>
+  <text x="140.0" y="122" font-size="12" font-weight="700" fill="#ffffff" text-anchor="middle">LANE 1</text>
+  <text x="140.0" y="146" font-size="15" font-weight="700" fill="#ffffff" text-anchor="middle">Model deployment</text>
+  <text x="140.0" y="180" font-size="11.5" font-style="italic" fill="#1e3a8a" text-anchor="middle">KServe · NVIDIA Dynamo</text>
+  <text x="140.0" y="197" font-size="11.5" font-style="italic" fill="#1e3a8a" text-anchor="middle">canary and shadow rollouts</text>
+  <text x="42" y="230" font-size="13" font-weight="700" fill="#1e3a8a">Attack surface</text>
+  <text x="42" y="252" font-size="12" fill="#334155">• swapped or unsigned weights</text>
+  <text x="42" y="272" font-size="12" fill="#334155">• pickle model files run code</text>
+  <text x="42" y="292" font-size="12" fill="#334155">• public InferenceService</text>
+  <text x="42" y="312" font-size="12" fill="#334155">• shadow copies real user data</text>
+  <text x="42" y="332" font-size="12" fill="#334155">• canary gated on latency only</text>
+  <text x="42" y="365" font-size="13" font-weight="700" fill="#1e3a8a">Controls</text>
+  <text x="42" y="387" font-size="12" fill="#334155">✓ digest-pinned, signed weights</text>
+  <text x="42" y="407" font-size="12" fill="#334155">✓ safetensors only</text>
+  <text x="42" y="427" font-size="12" fill="#334155">✓ registry RBAC + 2nd approver</text>
+  <text x="42" y="447" font-size="12" fill="#334155">✓ gate on security evals too</text>
+  <text x="42" y="467" font-size="12" fill="#334155">✓ shadow: redacted or opt-in</text>
+  <rect x="40" y="492" width="200" height="28" rx="6" fill="#ffffff" stroke="#2563eb" stroke-width="1.5"/>
+  <text x="140.0" y="511" font-size="11.5" font-weight="700" fill="#1e3a8a" text-anchor="middle">AIINF-001…005 · rollout_gate</text>
+  <line x1="140.0" y1="600" x2="140.0" y2="538" stroke="#334155" stroke-width="2" marker-end="url(#up)"/>
+  <rect x="260" y="100" width="220" height="430" rx="12" fill="#f5f3ff" stroke="#7c3aed" stroke-width="2"/>
+  <rect x="260" y="100" width="220" height="58" rx="12" fill="#7c3aed"/>
+  <rect x="260" y="140" width="220" height="18" fill="#7c3aed"/>
+  <text x="370.0" y="122" font-size="12" font-weight="700" fill="#ffffff" text-anchor="middle">LANE 2</text>
+  <text x="370.0" y="146" font-size="15" font-weight="700" fill="#ffffff" text-anchor="middle">Serving and inference</text>
+  <text x="370.0" y="180" font-size="11.5" font-style="italic" fill="#4c1d95" text-anchor="middle">vLLM · Triton · NIM</text>
+  <text x="370.0" y="197" font-size="11.5" font-style="italic" fill="#4c1d95" text-anchor="middle">batching, KV cache, autoscaling</text>
+  <text x="272" y="230" font-size="13" font-weight="700" fill="#4c1d95">Attack surface</text>
+  <text x="272" y="252" font-size="12" fill="#334155">• OpenAI-style API with no auth</text>
+  <text x="272" y="272" font-size="12" fill="#334155">• open metrics, load/unload API</text>
+  <text x="272" y="292" font-size="12" fill="#334155">• shared prefix cache (timing)</text>
+  <text x="272" y="312" font-size="12" fill="#334155">• batches mix trust domains</text>
+  <text x="272" y="332" font-size="12" fill="#334155">• autoscaling = cost amplifier</text>
+  <text x="272" y="365" font-size="13" font-weight="700" fill="#4c1d95">Controls</text>
+  <text x="272" y="387" font-size="12" fill="#334155">✓ auth + gateway-only ingress</text>
+  <text x="272" y="407" font-size="12" fill="#334155">✓ restrict management APIs</text>
+  <text x="272" y="427" font-size="12" fill="#334155">✓ cache salt / engine per domain</text>
+  <text x="272" y="447" font-size="12" fill="#334155">✓ max tokens and request size</text>
+  <text x="272" y="467" font-size="12" fill="#334155">✓ max replicas + tenant quotas</text>
+  <rect x="270" y="492" width="200" height="28" rx="6" fill="#ffffff" stroke="#7c3aed" stroke-width="1.5"/>
+  <text x="370.0" y="511" font-size="11.5" font-weight="700" fill="#4c1d95" text-anchor="middle">AIINF-010…016 · cost_guard</text>
+  <line x1="370.0" y1="600" x2="370.0" y2="538" stroke="#334155" stroke-width="2" marker-end="url(#up)"/>
+  <rect x="490" y="100" width="220" height="430" rx="12" fill="#f0fdf4" stroke="#16a34a" stroke-width="2"/>
+  <rect x="490" y="100" width="220" height="58" rx="12" fill="#16a34a"/>
+  <rect x="490" y="140" width="220" height="18" fill="#16a34a"/>
+  <text x="600.0" y="122" font-size="12" font-weight="700" fill="#ffffff" text-anchor="middle">LANE 3</text>
+  <text x="600.0" y="146" font-size="15" font-weight="700" fill="#ffffff" text-anchor="middle">MLOps</text>
+  <text x="600.0" y="180" font-size="11.5" font-style="italic" fill="#14532d" text-anchor="middle">MLflow · feature stores</text>
+  <text x="600.0" y="197" font-size="11.5" font-style="italic" fill="#14532d" text-anchor="middle">Kubeflow Pipelines</text>
+  <text x="502" y="230" font-size="13" font-weight="700" fill="#14532d">Attack surface</text>
+  <text x="502" y="252" font-size="12" fill="#334155">• tracking server with no auth</text>
+  <text x="502" y="272" font-size="12" fill="#334155">• public or writable artifacts</text>
+  <text x="502" y="292" font-size="12" fill="#334155">• open notebook = remote shell</text>
+  <text x="502" y="312" font-size="12" fill="#334155">• secrets in pipeline specs</text>
+  <text x="502" y="332" font-size="12" fill="#334155">• one identity for every step</text>
+  <text x="502" y="365" font-size="13" font-weight="700" fill="#14532d">Controls</text>
+  <text x="502" y="387" font-size="12" fill="#334155">✓ SSO proxy in front of MLflow</text>
+  <text x="502" y="407" font-size="12" fill="#334155">✓ private, write-once artifacts</text>
+  <text x="502" y="427" font-size="12" fill="#334155">✓ notebooks private, with SSO</text>
+  <text x="502" y="447" font-size="12" fill="#334155">✓ secret refs, short-lived creds</text>
+  <text x="502" y="467" font-size="12" fill="#334155">✓ identity per step + lineage</text>
+  <rect x="500" y="492" width="200" height="28" rx="6" fill="#ffffff" stroke="#16a34a" stroke-width="1.5"/>
+  <text x="600.0" y="511" font-size="11.5" font-weight="700" fill="#14532d" text-anchor="middle">AIINF-020…026</text>
+  <line x1="600.0" y1="600" x2="600.0" y2="538" stroke="#334155" stroke-width="2" marker-end="url(#up)"/>
+  <rect x="720" y="100" width="220" height="430" rx="12" fill="#fffbeb" stroke="#d97706" stroke-width="2"/>
+  <rect x="720" y="100" width="220" height="58" rx="12" fill="#d97706"/>
+  <rect x="720" y="140" width="220" height="18" fill="#d97706"/>
+  <text x="830.0" y="122" font-size="12" font-weight="700" fill="#ffffff" text-anchor="middle">LANE 4</text>
+  <text x="830.0" y="146" font-size="15" font-weight="700" fill="#ffffff" text-anchor="middle">GPU and AI infrastructure</text>
+  <text x="830.0" y="180" font-size="11.5" font-style="italic" fill="#78350f" text-anchor="middle">NVIDIA GPU Operator · Kueue</text>
+  <text x="830.0" y="197" font-size="11.5" font-style="italic" fill="#78350f" text-anchor="middle">RDMA / InfiniBand</text>
+  <text x="732" y="230" font-size="13" font-weight="700" fill="#78350f">Attack surface</text>
+  <text x="732" y="252" font-size="12" fill="#334155">• privileged driver/toolkit pods</text>
+  <text x="732" y="272" font-size="12" fill="#334155">• time-slicing across tenants</text>
+  <text x="732" y="292" font-size="12" fill="#334155">• notebooks on prod GPU nodes</text>
+  <text x="732" y="312" font-size="12" fill="#334155">• queues that can take the fleet</text>
+  <text x="732" y="332" font-size="12" fill="#334155">• RDMA skips NetworkPolicy</text>
+  <text x="732" y="365" font-size="13" font-weight="700" fill="#78350f">Controls</text>
+  <text x="732" y="387" font-size="12" fill="#334155">✓ operator ns: platform only</text>
+  <text x="732" y="407" font-size="12" fill="#334155">✓ toolkit inside patch SLA</text>
+  <text x="732" y="427" font-size="12" fill="#334155">✓ MIG / whole GPU per domain</text>
+  <text x="732" y="447" font-size="12" fill="#334155">✓ Kueue quota + borrowingLimit</text>
+  <text x="732" y="467" font-size="12" fill="#334155">✓ P_Key / VLAN per tenant</text>
+  <rect x="730" y="492" width="200" height="28" rx="6" fill="#ffffff" stroke="#d97706" stroke-width="1.5"/>
+  <text x="830.0" y="511" font-size="11.5" font-weight="700" fill="#78350f" text-anchor="middle">AIINF-030…034</text>
+  <line x1="830.0" y1="600" x2="830.0" y2="538" stroke="#334155" stroke-width="2" marker-end="url(#up)"/>
+  <rect x="950" y="100" width="220" height="430" rx="12" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
+  <rect x="950" y="100" width="220" height="58" rx="12" fill="#dc2626"/>
+  <rect x="950" y="140" width="220" height="18" fill="#dc2626"/>
+  <text x="1060.0" y="122" font-size="12" font-weight="700" fill="#ffffff" text-anchor="middle">LANE 5</text>
+  <text x="1060.0" y="146" font-size="15" font-weight="700" fill="#ffffff" text-anchor="middle">Platform engineering</text>
+  <text x="1060.0" y="180" font-size="11.5" font-style="italic" fill="#7f1d1d" text-anchor="middle">internal developer platform</text>
+  <text x="1060.0" y="197" font-size="11.5" font-style="italic" fill="#7f1d1d" text-anchor="middle">gateway · evals · observability</text>
+  <text x="962" y="230" font-size="13" font-weight="700" fill="#7f1d1d">Attack surface</text>
+  <text x="962" y="252" font-size="12" fill="#334155">• templates with weak defaults</text>
+  <text x="962" y="272" font-size="12" fill="#334155">• teams skip the AI gateway</text>
+  <text x="962" y="292" font-size="12" fill="#334155">• no central safety evals</text>
+  <text x="962" y="312" font-size="12" fill="#334155">• unredacted telemetry</text>
+  <text x="962" y="332" font-size="12" fill="#334155">• each team rebuilds controls</text>
+  <text x="962" y="365" font-size="13" font-weight="700" fill="#7f1d1d">Controls</text>
+  <text x="962" y="387" font-size="12" fill="#334155">✓ secure-by-default templates</text>
+  <text x="962" y="407" font-size="12" fill="#334155">✓ one AI gateway, no bypass</text>
+  <text x="962" y="427" font-size="12" fill="#334155">✓ central evals gate rollouts</text>
+  <text x="962" y="447" font-size="12" fill="#334155">✓ redacted traces to the SIEM</text>
+  <text x="962" y="467" font-size="12" fill="#334155">✓ waivers with owner + expiry</text>
+  <rect x="960" y="492" width="200" height="28" rx="6" fill="#ffffff" stroke="#dc2626" stroke-width="1.5"/>
+  <text x="1060.0" y="511" font-size="11.5" font-weight="700" fill="#7f1d1d" text-anchor="middle">AIINF-040…042</text>
+  <line x1="1060.0" y1="600" x2="1060.0" y2="538" stroke="#334155" stroke-width="2" marker-end="url(#up)"/>
+  <rect x="30" y="604" width="1140" height="128" rx="12" fill="#f1f5f9" stroke="#475569" stroke-width="2"/>
+  <text x="50" y="632" font-size="16" font-weight="700" fill="#0f172a">The DevOps foundation (you already have it)</text>
+  <text x="1150" y="632" font-size="15" font-weight="700" fill="#0f172a" text-anchor="end">Same foundation. Pick one lane and go deep.</text>
+  <rect x="50" y="644" width="60" height="26" rx="13" fill="#ffffff" stroke="#94a3b8"/>
+  <text x="80.0" y="662" font-size="13" fill="#1e293b" text-anchor="middle">Linux</text>
+  <rect x="120" y="644" width="199" height="26" rx="13" fill="#ffffff" stroke="#94a3b8"/>
+  <text x="219.5" y="662" font-size="13" fill="#1e293b" text-anchor="middle">Networking (DNS, TCP/IP)</text>
+  <rect x="329" y="644" width="53" height="26" rx="13" fill="#ffffff" stroke="#94a3b8"/>
+  <text x="355.5" y="662" font-size="13" fill="#1e293b" text-anchor="middle">Bash</text>
+  <rect x="392" y="644" width="111" height="26" rx="13" fill="#ffffff" stroke="#94a3b8"/>
+  <text x="447.5" y="662" font-size="13" fill="#1e293b" text-anchor="middle">Git / GitHub</text>
+  <rect x="513" y="644" width="104" height="26" rx="13" fill="#ffffff" stroke="#94a3b8"/>
+  <text x="565.0" y="662" font-size="13" fill="#1e293b" text-anchor="middle">Python / Go</text>
+  <rect x="627" y="644" width="67" height="26" rx="13" fill="#ffffff" stroke="#94a3b8"/>
+  <text x="660.5" y="662" font-size="13" fill="#1e293b" text-anchor="middle">Docker</text>
+  <rect x="50" y="680" width="60" height="26" rx="13" fill="#ffffff" stroke="#94a3b8"/>
+  <text x="80.0" y="698" font-size="13" fill="#1e293b" text-anchor="middle">CI/CD</text>
+  <rect x="120" y="680" width="206" height="26" rx="13" fill="#ffffff" stroke="#94a3b8"/>
+  <text x="223.0" y="698" font-size="13" fill="#1e293b" text-anchor="middle">Cloud (AWS / GCP / Azure)</text>
+  <rect x="336" y="680" width="133" height="26" rx="13" fill="#ffffff" stroke="#94a3b8"/>
+  <text x="402.5" y="698" font-size="13" fill="#1e293b" text-anchor="middle">IaC (Terraform)</text>
+  <rect x="479" y="680" width="97" height="26" rx="13" fill="#ffffff" stroke="#94a3b8"/>
+  <text x="527.5" y="698" font-size="13" fill="#1e293b" text-anchor="middle">Kubernetes</text>
+  <rect x="586" y="680" width="213" height="26" rx="13" fill="#ffffff" stroke="#94a3b8"/>
+  <text x="692.5" y="698" font-size="13" fill="#1e293b" text-anchor="middle">Observability (Prometheus)</text>
+  <text x="600" y="764" font-size="13" fill="#475569" text-anchor="middle">Foundation security is covered in Module 06: terraform · docker · kubernetes · cicd · runtime-security. This lesson adds the five lanes on top.</text>
+  <text x="600" y="786" font-size="12" fill="#64748b" text-anchor="middle">Product names are examples; verify features at source. Lab data is FAKE.</text>
+</svg>

@@ -1,0 +1,11 @@
+host,system,patch_id,severity,released,installed,exception_id
+db-prod-01.kestrel.example,PAYDB,ORA-CPU-2026-10,critical,2026-10-21,2026-11-20,
+db-prod-01.kestrel.example,PAYDB,OS-KB-2026-1102,high,2026-11-02,2026-11-18,
+db-prod-02.kestrel.example,PAYDB,ORA-CPU-2026-10,critical,2026-10-21,2026-11-03,
+app-prod-01.kestrel.example,payments-api,OS-KB-2026-1201,critical,2026-12-01,2026-12-09,
+app-prod-02.kestrel.example,payments-api,OS-KB-2026-1201,critical,2026-12-01,,
+app-prod-02.kestrel.example,payments-api,LIB-2026-0917,high,2026-09-17,2026-10-05,
+app-prod-03.kestrel.example,payments-api,OS-KB-2026-1201,critical,2026-12-01,,EXC-PAT-12
+file-01.kestrel.example,FILESRV,OS-KB-2026-1102,high,2026-11-02,,
+file-01.kestrel.example,FILESRV,OS-KB-2026-0814,medium,2026-08-14,2026-10-30,
+jump-01.kestrel.example,IT,OS-KB-2026-1201,critical,2026-12-01,2026-12-03,
