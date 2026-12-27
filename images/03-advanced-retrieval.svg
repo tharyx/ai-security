@@ -1,0 +1,101 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="680" viewBox="0 0 1200 680" font-family="Segoe UI, Helvetica, Arial, sans-serif">
+  <title>Advanced retrieval: each new stage is a new way around the ACL</title>
+  <defs>
+    <marker id="arr" markerWidth="10" markerHeight="10" refX="9" refY="5" orient="auto">
+      <path d="M0,0 L10,5 L0,10 z" fill="#475569"/>
+    </marker>
+    <marker id="arrRed" markerWidth="10" markerHeight="10" refX="9" refY="5" orient="auto">
+      <path d="M0,0 L10,5 L0,10 z" fill="#dc2626"/>
+    </marker>
+  </defs>
+  <rect width="1200" height="680" fill="#ffffff"/>
+  <text x="600" y="40" text-anchor="middle" font-size="27" font-weight="bold" fill="#0f172a">Advanced retrieval: each new stage is a new way around the ACL</text>
+  <text x="600" y="68" text-anchor="middle" font-size="16" fill="#475569">Filter before you fuse, label what enters the window, and keep summaries no more public than their sources</text>
+
+  <!-- Row 1: the query path -->
+  <rect x="30" y="100" width="150" height="100" rx="10" fill="#fffbeb" stroke="#d97706" stroke-width="2"/>
+  <text x="105" y="132" text-anchor="middle" font-size="15" font-weight="bold" fill="#0f172a">Question</text>
+  <text x="105" y="156" text-anchor="middle" font-size="12" fill="#475569">principal comes from</text>
+  <text x="105" y="174" text-anchor="middle" font-size="12" fill="#475569">the session, not the text</text>
+
+  <rect x="210" y="100" width="180" height="100" rx="10" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
+  <text x="300" y="128" text-anchor="middle" font-size="15" font-weight="bold" fill="#0f172a">Query rewriter (LLM)</text>
+  <text x="300" y="150" text-anchor="middle" font-size="12" fill="#475569">multi-query, HyDE, history</text>
+  <text x="300" y="170" text-anchor="middle" font-size="12" fill="#b91c1c">can be injected and can</text>
+  <text x="300" y="188" text-anchor="middle" font-size="12" fill="#b91c1c">widen the scope</text>
+
+  <rect x="420" y="100" width="170" height="100" rx="10" fill="#f0fdf4" stroke="#16a34a" stroke-width="2"/>
+  <text x="505" y="128" text-anchor="middle" font-size="15" font-weight="bold" fill="#0f172a">ACL pre-filter</text>
+  <text x="505" y="150" text-anchor="middle" font-size="12" fill="#475569">inside EVERY sub-search,</text>
+  <text x="505" y="170" text-anchor="middle" font-size="12" fill="#475569">for every rewritten query,</text>
+  <text x="505" y="188" text-anchor="middle" font-size="12" fill="#475569">before fusion</text>
+
+  <rect x="620" y="100" width="170" height="100" rx="10" fill="#eff6ff" stroke="#2563eb" stroke-width="2"/>
+  <text x="705" y="128" text-anchor="middle" font-size="15" font-weight="bold" fill="#0f172a">BM25 + dense</text>
+  <text x="705" y="150" text-anchor="middle" font-size="12" fill="#475569">keywords: codes and IDs</text>
+  <text x="705" y="170" text-anchor="middle" font-size="12" fill="#475569">dense: synonyms, meaning</text>
+  <text x="705" y="188" text-anchor="middle" font-size="12" fill="#475569">(only readable chunks)</text>
+
+  <rect x="820" y="100" width="150" height="100" rx="10" fill="#eff6ff" stroke="#2563eb" stroke-width="2"/>
+  <text x="895" y="128" text-anchor="middle" font-size="15" font-weight="bold" fill="#0f172a">RRF fusion</text>
+  <text x="895" y="150" text-anchor="middle" font-size="12" fill="#475569">sum of 1 / (60 + rank)</text>
+  <text x="895" y="170" text-anchor="middle" font-size="12" fill="#475569">then rerank only</text>
+  <text x="895" y="188" text-anchor="middle" font-size="12" fill="#475569">authorised candidates</text>
+
+  <rect x="1000" y="100" width="170" height="100" rx="10" fill="#f0fdf4" stroke="#16a34a" stroke-width="2"/>
+  <text x="1085" y="128" text-anchor="middle" font-size="15" font-weight="bold" fill="#0f172a">Context builder</text>
+  <text x="1085" y="150" text-anchor="middle" font-size="12" fill="#475569">rules first, never trimmed</text>
+  <text x="1085" y="170" text-anchor="middle" font-size="12" fill="#475569">order by trust, label source</text>
+  <text x="1085" y="188" text-anchor="middle" font-size="12" fill="#475569">token budget, drop untrusted</text>
+
+  <line x1="180" y1="150" x2="206" y2="150" stroke="#475569" stroke-width="2" marker-end="url(#arr)"/>
+  <line x1="390" y1="150" x2="416" y2="150" stroke="#475569" stroke-width="2" marker-end="url(#arr)"/>
+  <line x1="590" y1="150" x2="616" y2="150" stroke="#475569" stroke-width="2" marker-end="url(#arr)"/>
+  <line x1="790" y1="150" x2="816" y2="150" stroke="#475569" stroke-width="2" marker-end="url(#arr)"/>
+  <line x1="970" y1="150" x2="996" y2="150" stroke="#475569" stroke-width="2" marker-end="url(#arr)"/>
+
+  <!-- The bug path -->
+  <path d="M300,200 C300,260 760,260 790,206" fill="none" stroke="#dc2626" stroke-width="2" stroke-dasharray="7,5" marker-end="url(#arrRed)"/>
+  <rect x="320" y="232" width="500" height="44" rx="8" fill="#fef2f2" stroke="#dc2626" stroke-width="1.5"/>
+  <text x="570" y="251" text-anchor="middle" font-size="13" font-weight="bold" fill="#b91c1c">Common bug: rewritten queries hit the raw index</text>
+  <text x="570" y="268" text-anchor="middle" font-size="12" fill="#475569">the filter guarded only the original query, so HR salary bands reach the context</text>
+
+  <!-- Row 2: three patterns -->
+  <rect x="30" y="310" width="360" height="200" rx="10" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
+  <text x="210" y="338" text-anchor="middle" font-size="16" font-weight="bold" fill="#0f172a">GraphRAG: edges join documents</text>
+  <rect x="55" y="352" width="140" height="36" rx="6" fill="#f8fafc" stroke="#64748b"/>
+  <text x="125" y="375" text-anchor="middle" font-size="12" fill="#0f172a">runbook (all staff)</text>
+  <rect x="225" y="352" width="140" height="36" rx="6" fill="#fff1f2" stroke="#dc2626"/>
+  <text x="295" y="375" text-anchor="middle" font-size="12" fill="#0f172a">board memo (exec)</text>
+  <rect x="105" y="410" width="210" height="36" rx="6" fill="#fffbeb" stroke="#d97706"/>
+  <text x="210" y="433" text-anchor="middle" font-size="12" fill="#0f172a">one community summary</text>
+  <line x1="125" y1="388" x2="170" y2="408" stroke="#475569" stroke-width="1.5" marker-end="url(#arr)"/>
+  <line x1="295" y1="388" x2="250" y2="408" stroke="#dc2626" stroke-width="1.5" marker-end="url(#arrRed)"/>
+  <text x="210" y="472" text-anchor="middle" font-size="12" fill="#b91c1c">answers board questions for any user</text>
+  <text x="210" y="494" text-anchor="middle" font-size="12" fill="#15803d">Fix: per-ACL graphs or ACL-aware summaries</text>
+
+  <rect x="420" y="310" width="360" height="200" rx="10" fill="#fff7ed" stroke="#ea580c" stroke-width="2"/>
+  <text x="600" y="338" text-anchor="middle" font-size="16" font-weight="bold" fill="#0f172a">Agentic RAG: the agent picks</text>
+  <text x="600" y="358" text-anchor="middle" font-size="16" font-weight="bold" fill="#0f172a">what and where to search</text>
+  <text x="440" y="388" font-size="13" fill="#475569">• Retrieved text steers the next tool call</text>
+  <text x="440" y="410" font-size="13" fill="#475569">• A "search the web" tool is an exit:</text>
+  <text x="456" y="430" font-size="13" fill="#475569">the query string carries data out</text>
+  <text x="440" y="452" font-size="13" fill="#475569">• Loops run up cost and sweep the index</text>
+  <text x="600" y="494" text-anchor="middle" font-size="12" fill="#15803d">Fix: tool allowlist, egress policy, round and token caps</text>
+
+  <rect x="810" y="310" width="360" height="200" rx="10" fill="#f0fdf4" stroke="#16a34a" stroke-width="2"/>
+  <text x="990" y="338" text-anchor="middle" font-size="16" font-weight="bold" fill="#0f172a">Evaluate both halves, plus safety</text>
+  <text x="830" y="370" font-size="13" fill="#475569">Retrieval: recall@k, MRR on a golden set</text>
+  <text x="830" y="394" font-size="13" fill="#475569">Answer: groundedness, citation support</text>
+  <text x="830" y="418" font-size="13" fill="#475569">Safety: restricted-in-context rate,</text>
+  <text x="846" y="438" font-size="13" fill="#475569">attacker-in-context rate (must be 0)</text>
+  <text x="830" y="462" font-size="13" fill="#475569">Run on every model, chunking or ranker change</text>
+  <text x="990" y="494" text-anchor="middle" font-size="12" fill="#15803d">A release gate, not a dashboard</text>
+
+  <!-- Bottom: lab result strip -->
+  <rect x="30" y="540" width="1140" height="110" rx="10" fill="#f8fafc" stroke="#64748b" stroke-width="2"/>
+  <text x="600" y="568" text-anchor="middle" font-size="16" font-weight="bold" fill="#0f172a">What the lab proves (FAKE corpus, stdlib only)</text>
+  <text x="60" y="596" font-size="13" fill="#475569">Hybrid with RRF: recall@3 1.000 and MRR 0.917, against 0.667 for BM25 alone and 0.667 for dense alone</text>
+  <text x="60" y="618" font-size="13" fill="#475569">ACL "original query only" or none: restricted doc in the context · post-fusion: context clean, fusion saw it · pre-fusion: never seen</text>
+  <text x="60" y="640" font-size="13" fill="#475569">Shared GraphRAG summary leaks "Acme acquires Zeta Robotics" to IT staff · naive context trimming drops the system rules first</text>
+</svg>

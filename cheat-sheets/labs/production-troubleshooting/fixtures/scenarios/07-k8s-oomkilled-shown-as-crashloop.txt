@@ -1,0 +1,28 @@
+# FAKE. Red herring: STATUS says CrashLoopBackOff, but the last termination reason is OOMKilled.
+$ kubectl get pods -n reports
+NAME                          READY   STATUS             RESTARTS      AGE
+report-api-6b8c7d9f4-lm2tz    0/1     CrashLoopBackOff   7 (40s ago)   23m
+$ kubectl describe pod report-api-6b8c7d9f4-lm2tz -n reports
+Name:             report-api-6b8c7d9f4-lm2tz
+Namespace:        reports
+Containers:
+  report-api:
+    State:          Waiting
+      Reason:       CrashLoopBackOff
+    Last State:     Terminated
+      Reason:       OOMKilled
+      Exit Code:    137
+    Restart Count:  7
+    Limits:
+      cpu:     1
+      memory:  512Mi
+    Requests:
+      cpu:     250m
+      memory:  256Mi
+    Environment:
+      JAVA_OPTS:  -Xms256m -Xmx768m
+Events:
+  Warning  BackOff  1m (x30 over 20m)  kubelet  Back-off restarting failed container report-api
+$ kubectl top pod report-api-6b8c7d9f4-lm2tz -n reports --containers
+POD                          NAME         CPU(cores)   MEMORY(bytes)
+report-api-6b8c7d9f4-lm2tz   report-api   310m         501Mi

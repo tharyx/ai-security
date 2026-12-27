@@ -1,0 +1,17 @@
+# FAKE VM fake-web-03. The app stopped writing at 02:44.
+$ tail -1 /srv/orders/app.err
+write /var/log/orders/access.log: no space left on device
+$ df -h /var
+Filesystem      Size  Used Avail Use% Mounted on
+/dev/sdb1        40G   40G     0 100% /var
+$ du -xsh /var/* 2>/dev/null | sort -h | tail -3
+1.2G	/var/lib
+2.1G	/var/cache
+36G	/var/log
+$ du -sh /var/log/orders/* | sort -h | tail -2
+120M	/var/log/orders/app.log
+35G	/var/log/orders/access.log
+$ awk '{print $1}' /var/log/orders/access.log | sort | uniq -c | sort -rn | head -3
+ 91833211 203.0.113.77
+  2104332 198.51.100.20
+   801118 192.0.2.14

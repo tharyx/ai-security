@@ -1,0 +1,15 @@
+# FAKE. Red herring: the journal says "certificate has expired", but this is the kubelet's client certificate on a node, not a website certificate.
+$ kubectl get nodes
+NAME            STATUS     ROLES    AGE    VERSION
+fake-node-01    Ready      <none>   400d   v1.30.4
+fake-node-02    NotReady   <none>   400d   v1.30.4
+fake-node-03    Ready      <none>   400d   v1.30.4
+$ kubectl describe node fake-node-02 | grep -A6 Conditions
+Conditions:
+  Type             Status    Reason              Message
+  MemoryPressure   Unknown   NodeStatusUnknown   Kubelet stopped posting node status.
+  DiskPressure     Unknown   NodeStatusUnknown   Kubelet stopped posting node status.
+  Ready            Unknown   NodeStatusUnknown   Kubelet stopped posting node status.
+$ journalctl -u kubelet --since "1 hour ago" --no-pager | tail -2
+Dec 27 02:31:07 fake-node-02 kubelet[1123]: E1227 02:31:07.441 bootstrap.go:265] part of the existing bootstrap client certificate in /etc/kubernetes/kubelet.conf is expired
+Dec 27 02:31:07 fake-node-02 kubelet[1123]: E1227 02:31:07.442 server.go:302] "Failed to run kubelet" err="x509: certificate has expired or is not yet valid: current time 2026-12-27T02:31:07Z is after 2026-12-26T09:12:44Z"

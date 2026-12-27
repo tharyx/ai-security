@@ -1,0 +1,19 @@
+# FAKE. Red herring: exit code 137, but the reason is Error and the kubelet killed it after liveness failures. Not OOM.
+$ kubectl describe pod search-api-5c6d7e8f9-ab12c -n shop
+Containers:
+  search-api:
+    State:          Running
+    Last State:     Terminated
+      Reason:       Error
+      Exit Code:    137
+    Restart Count:  6
+    Limits:
+      memory:  2Gi
+    Liveness:     http-get http://:8080/healthz delay=5s timeout=1s period=5s #success=1 #failure=3
+    Readiness:    http-get http://:8080/ready delay=5s timeout=1s period=5s #success=1 #failure=3
+Events:
+  Warning  Unhealthy  1m (x18 over 9m)  kubelet  Liveness probe failed: Get "http://10.0.3.17:8080/healthz": dial tcp 10.0.3.17:8080: connect: connection refused
+  Normal   Killing    1m (x6 over 9m)   kubelet  Container search-api failed liveness probe, will be restarted
+$ kubectl logs search-api-5c6d7e8f9-ab12c -n shop --previous | tail -2
+2026-12-27T02:40:51Z INFO loading search index shards 41/64
+2026-12-27T02:40:52Z INFO Started SearchApplication in 47.9 seconds

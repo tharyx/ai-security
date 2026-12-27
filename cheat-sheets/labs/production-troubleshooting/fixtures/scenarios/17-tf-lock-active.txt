@@ -1,0 +1,16 @@
+# FAKE. Red herring for "force-unlock": the lock is four minutes old and its holder is still running.
+$ date -u
+Sun Dec 27 03:10:00 UTC 2026
+$ terraform apply tfplan
+╷
+│ Error: Error acquiring the state lock
+│
+│ Lock Info:
+│   ID:        0b7d4e19-0000-47aa-8c1e-00000000fa02
+│   Path:      fake-tfstate/dev/app.tfstate
+│   Operation: OperationTypeApply
+│   Who:       deepa@FAKE-LAPTOP-22
+│   Version:   1.9.5
+│   Created:   2026-12-27 03:06:02.000000000 +0000 UTC
+│   Info:
+╵

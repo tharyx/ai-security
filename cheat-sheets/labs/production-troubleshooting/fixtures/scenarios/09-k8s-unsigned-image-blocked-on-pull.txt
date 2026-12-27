@@ -1,0 +1,14 @@
+# FAKE. Red herring: it looks like ImagePullBackOff, but the node's signature policy refused an unsigned image.
+$ kubectl describe pod billing-6c9d8f7b5-z4rtp -n finance
+Status:           Pending
+Containers:
+  billing:
+    Image:          registry.fake-example.test/finance/billing:hotfix-2
+    State:          Waiting
+      Reason:       ImagePullBackOff
+Events:
+  Type     Reason   Age               From     Message
+  ----     ------   ----              ----     -------
+  Normal   Pulling  2m (x3 over 4m)   kubelet  Pulling image "registry.fake-example.test/finance/billing:hotfix-2"
+  Warning  Failed   2m (x3 over 4m)   kubelet  Failed to pull image "registry.fake-example.test/finance/billing:hotfix-2": rpc error: code = Unknown desc = Source image rejected: A signature was required, but no signature exists
+  Warning  Failed   2m (x3 over 4m)   kubelet  Error: ErrImagePull

@@ -1,0 +1,6 @@
+username,email,role,mfa,last_login
+alice,alice@example.com,admin,yes,2026-11-30
+bob,bob@example.com,analyst,no,2026-12-01
+carol,carol@example.com,admin,no,2026-11-29
+svc_backup,svc_backup@example.com,service,no,2025-01-15
+erin,erin@example.com,viewer,no,2026-10-02

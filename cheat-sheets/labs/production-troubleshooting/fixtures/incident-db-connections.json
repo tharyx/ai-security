@@ -1,0 +1,49 @@
+{
+  "id": "INC-FAKE-0417",
+  "title": "Checkout errors after orders-api scaled out (database connections exhausted)",
+  "severity": "SEV-2",
+  "service": "orders-api (FAKE-Orbit Retail)",
+  "status": "final",
+  "summary": "During the evening sale, the autoscaler took orders-api from 4 to 12 pods. Each pod opened a pool of 8 connections, so the app asked for 96 of the database's 100 connections and new requests failed with 'too many clients'.",
+  "impact": {
+    "users_affected": "about 3,100 failed checkout attempts (FAKE number)",
+    "duration": "33 min of errors, 19:58 to 20:31 IST",
+    "slo": "checkout availability SLO burned 41% of the monthly error budget (FAKE)",
+    "data": "no data lost or exposed"
+  },
+  "timeline": [
+    {"at": "2026-12-20T19:58:00+05:30", "phase": "start", "what": "HPA scales orders-api from 4 to 12 pods during the sale"},
+    {"at": "2026-12-20T20:02:00+05:30", "phase": "note", "what": "first 'FATAL: sorry, too many clients already' in the app logs"},
+    {"at": "2026-12-20T20:09:00+05:30", "phase": "detect", "what": "5xx-ratio alert fires on checkout (threshold 2% for 5 min)"},
+    {"at": "2026-12-20T20:11:00+05:30", "phase": "acknowledge", "what": "on-call engineer acknowledges and opens the incident channel"},
+    {"at": "2026-12-20T20:18:00+05:30", "phase": "triage", "what": "pg_stat_activity shows 97 of 100 connections, 95% idle, from 12 pod addresses"},
+    {"at": "2026-12-20T20:24:00+05:30", "phase": "mitigate", "what": "HPA max lowered to 8 and pool size set to 6 per pod (48 connections); pods restarted in a rolling update"},
+    {"at": "2026-12-20T20:31:00+05:30", "phase": "resolve", "what": "5xx ratio back under 0.5%; checkout normal"},
+    {"at": "2026-12-21T11:00:00+05:30", "phase": "note", "what": "postmortem review with the app and DBA teams"}
+  ],
+  "root_cause": "Connection pool size per pod was set without reference to the database's max_connections, and the autoscaler's maximum replicas was raised for the sale without a database capacity check. Pods x pool size (12 x 8 = 96) plus admin sessions went over the limit.",
+  "contributing_factors": [
+    "No alert on database connection usage; the first signal was the customer-facing 5xx alert, 11 minutes after impact started",
+    "The scale-out runbook covered CPU and nodes, not downstream limits",
+    "No connection pooler between the app and the database"
+  ],
+  "went_well": [
+    "The 5xx alert fired and was acknowledged within 2 minutes",
+    "pg_stat_activity gave the answer in one query",
+    "Rollback of the scaling setting needed no code change"
+  ],
+  "security_review": "Checked: all connections came from orders-api pod addresses with the orders_app user; no unknown client and no failed logons. Not an attack. We noted that the same failure could be caused on purpose (a connection flood), so the new alert also reports the top client.",
+  "actions": [
+    {"type": "prevent", "action": "Put PgBouncer (transaction pooling) in front of the orders database", "owner": "platform team lead (FAKE)", "due": "2027-01-15"},
+    {"type": "prevent", "action": "Add a CI check: HPA max replicas x pool size must stay under 80% of max_connections", "owner": "orders-api tech lead (FAKE)", "due": "2027-01-08"},
+    {"type": "detect", "action": "Alert at 80% of max_connections, with the top client address in the alert text", "owner": "DBA on-call rota (FAKE)", "due": "2026-12-30"},
+    {"type": "mitigate", "action": "Add 'check downstream limits' to the scale-out runbook", "owner": "SRE (FAKE)", "due": "2026-12-28"}
+  ],
+  "star": {
+    "situation": "During an evening sale, checkout on our orders service started failing for about half an hour; roughly 3,000 attempts failed (example numbers).",
+    "task": "I was on call. My job was to restore checkout, find the cause, and make sure it could not repeat.",
+    "action": "The error-rate alert fired; I checked what had changed and saw the autoscaler had tripled the pods. pg_stat_activity showed 97 of 100 connections, almost all idle, from the app pods, so it was pool size times replicas. I lowered the replica cap and the pool size, which restored service, then led a blameless postmortem.",
+    "result": "Service was back in about 20 minutes after the alert. We added a connection pooler, a CI check that ties pool size to the database limit, and an alert at 80% of connections.",
+    "learned": "Scaling one tier moves the bottleneck to the next one, so a scale-out plan must include downstream limits. As a former DBA I now ask for the connection budget before any autoscaling change."
+  }
+}

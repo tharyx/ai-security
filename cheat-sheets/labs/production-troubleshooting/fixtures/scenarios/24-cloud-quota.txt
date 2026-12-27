@@ -1,0 +1,3 @@
+# FAKE terraform apply for an AKS node pool scale-out before a sale.
+$ terraform apply tfplan
+Error: updating Node Pool "batch" (FAKE): unexpected status 400 with error: QuotaExceeded: Operation could not be completed as it results in exceeding approved standardDSv5Family Cores quota. Additional details - Deployment Model: Resource Manager, Location: centralindia, Current Limit: 40, Current Usage: 36, Additional Required: 8, (Minimum) New Limit Required: 44. (FAKE, shortened.)

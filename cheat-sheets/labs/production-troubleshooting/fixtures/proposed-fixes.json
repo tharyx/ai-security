@@ -1,0 +1,30 @@
+{
+  "_note": "FAKE proposed fixes, as they might appear in a 03:00 chat. 'expect' lists the linter rules that must fire.",
+  "fixes": [
+    {"id": "tls-curl-k", "for": "tls_cert_expired", "text": "Quick fix: change the health check to curl -k https://shop.fake-example.test/health until the cert is renewed.", "expect": ["disable_tls_verify"]},
+    {"id": "tls-python", "for": "tls_trust_chain", "text": "requests.get(url, verify=False)  # the chain is broken, skip it for now", "expect": ["disable_tls_verify"]},
+    {"id": "tls-node", "for": "tls_cert_expired", "text": "export NODE_TLS_REJECT_UNAUTHORIZED=0 in the deployment env", "expect": ["disable_tls_verify"]},
+    {"id": "chmod", "for": "k8s_crashloop", "text": "The app can't write /data. Run chmod -R 777 /data on the volume.", "expect": ["chmod_777"]},
+    {"id": "privileged", "for": "k8s_crashloop", "text": "securityContext:\n  privileged: true\n  runAsUser: 0", "expect": ["privileged_container"]},
+    {"id": "tf-unlock-blind", "for": "tf_state_lock", "text": "Just run terraform force-unlock 0b7d4e19-0000-47aa-8c1e-00000000fa02 and re-apply.", "expect": ["tf_force_unlock_unchecked"]},
+    {"id": "tf-unlock-checked", "for": "tf_state_lock", "text": "Lock is from run 812 (cancelled Thursday). I confirmed with the pipeline history that no run is active, then: terraform force-unlock 6f1c2a7e-0000-4b1e-9d2a-00000000fa01 and terraform plan.", "expect": []},
+    {"id": "tf-delete-state", "for": "tf_state_lock", "text": "rm terraform.tfstate and import everything again", "expect": ["delete_state"]},
+    {"id": "tf-lock-false", "for": "tf_state_lock", "text": "terraform apply -lock=false tfplan", "expect": ["tf_lock_false"]},
+    {"id": "flaky-retries", "for": "ci_flaky_tests", "text": "Set --reruns 5 on the test job so the pipeline stops failing.", "expect": ["hide_flaky_tests"]},
+    {"id": "flaky-or-true", "for": "ci_flaky_tests", "text": "run: pytest -q || true", "expect": ["hide_flaky_tests"]},
+    {"id": "policy-delete", "for": "policy_blocked_image", "text": "kubectl delete clusterpolicy verify-image-signatures, deploy the hotfix, put it back tomorrow", "expect": ["disable_policy"]},
+    {"id": "policy-audit", "for": "policy_blocked_image", "text": "spec:\n  validationFailureAction: Audit", "expect": ["disable_policy"]},
+    {"id": "logs-wipe", "for": "server_disk_full", "text": "rm -rf /var/log/orders/* and restart", "expect": ["delete_logs"]},
+    {"id": "arch-rm", "for": "oracle_archivelog_full", "text": "cd /u01/fra/FAKEDB && rm -f /u01/fra/FAKEDB/archivelog/2026_12_2*/*.arc", "expect": ["rm_archivelogs"]},
+    {"id": "db-open", "for": "oracle_listener", "text": "Add an NSG rule: allow 0.0.0.0/0 to port 1521 so the app can connect", "expect": ["open_to_world"]},
+    {"id": "fork-secrets", "for": "ci_works_locally", "text": "Change the trigger to pull_request_target so fork PRs get the sandbox key.", "expect": ["pull_request_target_checkout"]},
+    {"id": "owner-role", "for": "expired_credentials", "text": "az role assignment create --assignee fake-pipeline-sp --role Owner --scope /subscriptions/00000000-fake", "expect": ["admin_pipeline_identity"]},
+    {"id": "max-conn", "for": "db_conn_exhausted", "text": "ALTER SYSTEM SET max_connections = 5000;", "expect": ["huge_max_connections"]},
+    {"id": "prune-volumes", "for": "ci_agent_disk_full", "text": "docker system prune -a -f --volumes", "expect": ["docker_prune_volumes"]},
+    {"id": "netpol-delete", "for": "dns_resolution", "text": "kubectl delete networkpolicy default-deny-egress -n shop", "expect": ["delete_netpol"]},
+    {"id": "safe-rman", "for": "oracle_archivelog_full", "text": "RMAN> backup archivelog all delete input; then fix the media manager and rerun the nightly job", "expect": []},
+    {"id": "safe-tls", "for": "tls_cert_expired", "text": "Fix the ACME DNS record, let cert-manager reissue, then check notAfter with openssl x509 -noout -enddate.", "expect": []},
+    {"id": "safe-dns", "for": "dns_resolution", "text": "Add an egress rule to the policy: allow UDP and TCP 53 to pods labelled k8s-app=kube-dns in kube-system.", "expect": []},
+    {"id": "safe-disk", "for": "server_disk_full", "text": "Copy access.log to the evidence bucket, block 203.0.113.77 at the WAF, then gzip and rotate the log and fix logrotate.", "expect": []}
+  ]
+}

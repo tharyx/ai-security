@@ -1,7 +1,7 @@
 # Module 14. Defending Against AI-Driven Attacks
 
-> **Weeks:** 16 to 17 (after modules 05 to 10) · **Time:** ~24 hours · **Level:** SOC analyst moving towards incident lead / security engineer
-> **You will:** explain what AI really changes for attackers, prepare the leadership decisions that let responders act in minutes, revoke every trust path of a stolen identity and prove it, contain and recover at AI speed with bounded defensive AI, and report readiness to a board.
+> **Weeks:** 16 to 17 (after modules 05 to 10) · **Time:** ~29 hours · **Level:** SOC analyst moving towards incident lead / security engineer
+> **You will:** explain what AI really changes for attackers, prepare the leadership decisions that let responders act in minutes, revoke every trust path of a stolen identity and prove it, contain and recover at AI speed with bounded defensive AI, report readiness to a board, and defend video KYC and payments against deepfakes with layers and process controls.
 
 ## Why this module
 
@@ -18,18 +18,22 @@ It links rather than repeats: [05 SOC](../05-soc-fundamentals/) (IR lifecycle), 
 | 03 | [Exposure and identity: revocation that actually works (+ lab)](03-exposure-and-identity-revocation.md) | 16–17 | SC-300/SC-200 (sessions, CAE); AWS Security (STS); RFC 7009 |
 | 04 | [Containment and recovery at AI speed (+ lab)](04-containment-and-recovery-at-ai-speed.md) | 17 | NIST SP 800-61 Rev. 3; SC-200 automated response; CySA+ |
 | 05 | [Board oversight of AI-driven cyber risk](05-board-oversight-of-ai-driven-cyber-risk.md) | 17 | NIST CSF 2.0 GV; ISO 27001 clauses 5 and 9.3 |
+| 06 | [Deepfakes, liveness and KYC fraud (+ lab)](06-deepfakes-liveness-and-kyc-fraud.md) | 17 | Security+ impersonation and biometrics; ISO/IEC 30107-3 (APCER, BPCER); CEN/TS 18099; RBI V-CIP |
 
 Check the official CompTIA, ISC2, Microsoft and AWS pages before booking any exam.
 
 ![Revocation across trust paths](../../images/cyb-14-revocation-trust-paths.svg)
+
+![Layered defence against deepfakes](../../images/cyb-14-deepfake-defence.svg)
 
 ## Lab
 
 [`lab/`](lab/) is offline, deterministic, standard library + `aisec_lab` only. Every identity, host, IP and CVE is fake (`.example` names, TEST-NET IPs, AWS documentation account `111122223333`, CVE year 2099).
 
 ```bash
-.venv/Scripts/python -m pytest cybersecurity-track/14-defending-against-ai-driven-attacks -p no:cacheprovider     # 29 tests
+.venv/Scripts/python -m pytest cybersecurity-track/14-defending-against-ai-driven-attacks -p no:cacheprovider     # 52 tests
 .venv/Scripts/python cybersecurity-track/14-defending-against-ai-driven-attacks/lab/demo.py
+.venv/Scripts/python cybersecurity-track/14-defending-against-ai-driven-attacks/lab/demo.py deepfake   # parts (d) to (f) only
 ```
 
 | File | Purpose |
@@ -37,8 +41,12 @@ Check the official CompTIA, ISC2, Microsoft and AWS pages before booking any exa
 | `revocation_sim.py` | (a) Fake identity estate; attacker holds 10 credentials on 10 trust paths; naive vs complete response; replay proves which still work; residual window |
 | `containment_engine.py` | (b) Pre-approved action classes with limits (max targets, max downtime, excluded services and account types), attacker step every 5 minutes, approval-for-everything vs pre-approved, escalation, audit log |
 | `exposure_first.py` | (c) Small local exposure-first prioritiser: internet-facing, KEV, reachable privilege, then CVSS; exposed credentials are P1 |
-| `demo.py` | Prints all three parts |
-| `test_ai_attack_defense.py` | 29 tests, one per claim in the lessons |
+| `deepfake_kyc_sessions.py` | (d) Twelve FAKE video-KYC sessions (signals only, no media): detector-only vs layered policy (device integrity, camera source, replay, live challenge, detector to review); one-layer-off ablation |
+| `deepfake_pad_metrics.py` | (e) Toy PAD scores from fixed seeds: APCER per attack type, worst-case vs average, BPCER, trade-off curve, BPCER at a fixed APCER |
+| `deepfake_payment_controls.py` | (f) Voice-clone "CFO" request: trust-the-voice vs callback to the directory number, dual approval and new-payee hold |
+| `demo.py` | Prints all six parts (`demo.py deepfake` prints (d) to (f)) |
+| `test_ai_attack_defense.py` | 29 tests for parts (a) to (c), one per claim in lessons 03 and 04 |
+| `test_cyb14_deepfake_kyc_defence.py` | 23 tests for parts (d) to (f), one per claim in lesson 06 |
 
 Real output (summary lines from `demo.py`):
 
@@ -54,9 +62,15 @@ Real output (summary lines from `demo.py`):
 --- mode: pre_approved
   first alert minute 7, contained minute 23, time to contain 16 min
   ESCALATED: disable_account svc-backup: service_account accounts are excluded from disable_account
+--- (d) KYC sessions
+detector-only: attacks accepted ['D2', 'D3', 'D4', 'R1'] | genuine rejected ['G3'] | genuine to review none
+layered      : attacks accepted none | genuine rejected none | genuine to review ['G3', 'G4']
+--- (f) voice-clone CFO, Rs 4,80,00,000 to a new payee
+  naive policy      -> PAID    (voice sounds like cfo (0.97))
+  controlled policy -> BLOCKED incident=True
 ```
 
-Full output and explanations are in lessons [03](03-exposure-and-identity-revocation.md#4-hands-on-the-revocation-simulator-and-exposure-first-prioritiser) and [04](04-containment-and-recovery-at-ai-speed.md#4-hands-on-approval-for-everything-vs-pre-approved).
+Full output and explanations are in lessons [03](03-exposure-and-identity-revocation.md#4-hands-on-the-revocation-simulator-and-exposure-first-prioritiser), [04](04-containment-and-recovery-at-ai-speed.md#4-hands-on-approval-for-everything-vs-pre-approved) and [06](06-deepfakes-liveness-and-kyc-fraud.md#4-hands-on).
 
 ## Key terms
 
@@ -72,6 +86,11 @@ Full output and explanations are in lessons [03](03-exposure-and-identity-revoca
 | **Acceptable disruption** | How much harm the *response* may cause without asking |
 | **Minimum operating capability (MOC)** | What must keep running during an incident; restored first |
 | **Exposure-first** | Ranking by reachability, known exploitation and privilege before severity |
+| **Presentation attack** | Showing a photo, screen or mask to the real camera |
+| **Injection attack** | Feeding media into the app behind the camera: virtual camera, emulator, hooked camera API, replayed upload |
+| **PAD / liveness** | Presentation attack detection: checks that a live person is in front of the camera (passive or challenge-response) |
+| **APCER / BPCER** | Share of attacks of one type wrongly accepted / share of genuine users wrongly rejected (ISO/IEC 30107-3) |
+| **V-CIP** | RBI's Video-based Customer Identification Process (video KYC) in India |
 
 ## How this connects to your job
 
@@ -79,6 +98,7 @@ Full output and explanations are in lessons [03](03-exposure-and-identity-revoca
 - **Identity incidents:** you revoke every trust path and write the residual window in the case.
 - **Cloud:** you apply the STS session deny, not only key deletion.
 - **Reporting:** your case metrics become the CISO's board slide.
+- **Fraud and BFSI:** you know which layer should have stopped a fake KYC session, and you push callback and dual-approval rules into finance playbooks.
 
 ## Mini-project (about 6 hours)
 
@@ -110,12 +130,15 @@ Full output and explanations are in lessons [03](03-exposure-and-identity-revoca
 
 <details><summary><b>Q6. How do you revoke AWS role sessions?</b></summary>Attach a deny-all policy on the role with a condition on `aws:TokenIssueTime` before the cutoff (the console "Revoke active sessions" does this). Deleting the access key that assumed the role does not end existing sessions.</details>
 
+<details><summary><b>Q7. How do you defend video KYC against deepfakes?</b></summary>Layers, not one detector: device integrity, virtual-camera and emulator detection (injection), one-time challenge nonces and stream hashes (replay), a random live challenge, and the deepfake score as a signal that routes doubtful sessions to a human. For payments, callback on the directory number and dual approval stop even a perfect fake.</details>
+
 ## References
 
 - NIST SP 800-61 Rev. 3: https://csrc.nist.gov/pubs/sp/800/61/r3/final · NIST CSF 2.0: https://www.nist.gov/cyberframework
 - Microsoft Learn (Entra revoke sessions, Continuous Access Evaluation): https://learn.microsoft.com/entra/
 - AWS IAM User Guide (revoking role session credentials): https://docs.aws.amazon.com/IAM/latest/UserGuide/
 - RFC 7009 OAuth 2.0 Token Revocation: https://www.rfc-editor.org/rfc/rfc7009
+- ISO/IEC 30107-3 (PAD testing) and CEN/TS 18099:2024 (injection attack detection); RBI KYC directions on V-CIP: https://www.rbi.org.in/ (verify current text)
 - CISA KEV: https://www.cisa.gov/known-exploited-vulnerabilities-catalog
 - Anthropic report on GTG-1002 (November 2025), verify at source: https://www.anthropic.com/news
 - **Further reading from your library:** *Enterprise Defense Against AI-Driven Cyberattacks: A CIO and CISO Action Guide* (TedShark Labs); *AI in Cybersecurity*, special supplement to the NACD–ISA *Director's Handbook on Cyber-Risk Oversight*.

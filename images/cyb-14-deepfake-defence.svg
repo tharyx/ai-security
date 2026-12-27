@@ -1,0 +1,94 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="660" viewBox="0 0 1200 660" font-family="Segoe UI, Helvetica, Arial, sans-serif">
+<title>Layered defence against deepfakes: video-KYC layers and payment process controls</title>
+<defs><marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#475569"/></marker></defs>
+<rect width="1200" height="660" fill="#ffffff"/>
+<text x="35" y="46" font-size="26" font-weight="700" fill="#0f172a">Deepfakes: layers for machines, process for people</text>
+<text x="35" y="74" font-size="15" fill="#475569">Numbers are from the module 14 lab, part (d) and part (f). FAKE sessions and requests; no media is processed.</text>
+<text x="35" y="112" font-size="17" font-weight="700" fill="#0f172a">A. Video-KYC session (machine-facing fraud)</text>
+<rect x="35" y="128" width="144" height="128" rx="8" fill="#f8fafc" stroke="#64748b" stroke-width="2"/>
+<text x="107.0" y="156" text-anchor="middle" font-size="15" font-weight="700" fill="#0f172a">KYC session</text>
+<text x="107.0" y="182" text-anchor="middle" font-size="13" fill="#0f172a">selfie video</text>
+<text x="107.0" y="202" text-anchor="middle" font-size="13" fill="#0f172a">+ device, camera,</text>
+<text x="107.0" y="222" text-anchor="middle" font-size="13" fill="#0f172a">session signals</text>
+<line x1="180" y1="192.0" x2="197" y2="192.0" stroke="#475569" stroke-width="2" marker-end="url(#arr)"/>
+<rect x="199" y="128" width="144" height="128" rx="8" fill="#eff6ff" stroke="#2563eb" stroke-width="2"/>
+<text x="271.0" y="156" text-anchor="middle" font-size="15" font-weight="700" fill="#1e3a8a">Device integrity</text>
+<text x="271.0" y="182" text-anchor="middle" font-size="13" fill="#0f172a">attestation, root /</text>
+<text x="271.0" y="202" text-anchor="middle" font-size="13" fill="#0f172a">hook detection</text>
+<text x="271.0" y="222" text-anchor="middle" font-size="13" fill="#0f172a">only stops D3</text>
+<line x1="344" y1="192.0" x2="361" y2="192.0" stroke="#475569" stroke-width="2" marker-end="url(#arr)"/>
+<rect x="363" y="128" width="144" height="128" rx="8" fill="#eff6ff" stroke="#2563eb" stroke-width="2"/>
+<text x="435.0" y="156" text-anchor="middle" font-size="15" font-weight="700" fill="#1e3a8a">Camera source</text>
+<text x="435.0" y="182" text-anchor="middle" font-size="13" fill="#0f172a">virtual camera /</text>
+<text x="435.0" y="202" text-anchor="middle" font-size="13" fill="#0f172a">emulator check</text>
+<text x="435.0" y="222" text-anchor="middle" font-size="13" fill="#0f172a">only stops D2</text>
+<line x1="508" y1="192.0" x2="525" y2="192.0" stroke="#475569" stroke-width="2" marker-end="url(#arr)"/>
+<rect x="527" y="128" width="144" height="128" rx="8" fill="#eff6ff" stroke="#2563eb" stroke-width="2"/>
+<text x="599.0" y="156" text-anchor="middle" font-size="15" font-weight="700" fill="#1e3a8a">Replay check</text>
+<text x="599.0" y="182" text-anchor="middle" font-size="13" fill="#0f172a">one-time nonce +</text>
+<text x="599.0" y="202" text-anchor="middle" font-size="13" fill="#0f172a">stream hash</text>
+<text x="599.0" y="222" text-anchor="middle" font-size="13" fill="#0f172a">only stops R1</text>
+<line x1="672" y1="192.0" x2="689" y2="192.0" stroke="#475569" stroke-width="2" marker-end="url(#arr)"/>
+<rect x="691" y="128" width="144" height="128" rx="8" fill="#eff6ff" stroke="#2563eb" stroke-width="2"/>
+<text x="763.0" y="156" text-anchor="middle" font-size="15" font-weight="700" fill="#1e3a8a">Live challenge</text>
+<text x="763.0" y="182" text-anchor="middle" font-size="13" fill="#0f172a">random, one-time</text>
+<text x="763.0" y="202" text-anchor="middle" font-size="13" fill="#0f172a">prompt</text>
+<text x="763.0" y="222" text-anchor="middle" font-size="13" fill="#0f172a">only stops D4</text>
+<line x1="836" y1="192.0" x2="853" y2="192.0" stroke="#475569" stroke-width="2" marker-end="url(#arr)"/>
+<rect x="855" y="128" width="144" height="128" rx="8" fill="#fffbeb" stroke="#d97706" stroke-width="2"/>
+<text x="927.0" y="156" text-anchor="middle" font-size="15" font-weight="700" fill="#78350f">Detector score</text>
+<text x="927.0" y="182" text-anchor="middle" font-size="13" fill="#0f172a">one signal:</text>
+<text x="927.0" y="202" text-anchor="middle" font-size="13" fill="#0f172a">doubt goes to</text>
+<text x="927.0" y="222" text-anchor="middle" font-size="13" fill="#0f172a">a human</text>
+<line x1="1000" y1="192.0" x2="1017" y2="192.0" stroke="#475569" stroke-width="2" marker-end="url(#arr)"/>
+<rect x="1019" y="128" width="144" height="128" rx="8" fill="#f0fdf4" stroke="#16a34a" stroke-width="2"/>
+<text x="1091.0" y="156" text-anchor="middle" font-size="15" font-weight="700" fill="#14532d">Decision</text>
+<text x="1091.0" y="182" text-anchor="middle" font-size="13" fill="#0f172a">accept / review /</text>
+<text x="1091.0" y="202" text-anchor="middle" font-size="13" fill="#0f172a">reject; worst</text>
+<text x="1091.0" y="222" text-anchor="middle" font-size="13" fill="#0f172a">layer wins</text>
+<rect x="35" y="276" width="555" height="74" rx="8" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
+<text x="312" y="304" text-anchor="middle" font-size="15" font-weight="700" fill="#991b1b">Detector-only policy</text>
+<text x="312" y="330" text-anchor="middle" font-size="13" fill="#0f172a">4 of 7 attacks accepted (3 high-quality deepfakes + 1 replay); 1 genuine rejected</text>
+<rect x="610" y="276" width="555" height="74" rx="8" fill="#f0fdf4" stroke="#16a34a" stroke-width="2"/>
+<text x="887" y="304" text-anchor="middle" font-size="15" font-weight="700" fill="#14532d">Layered policy</text>
+<text x="887" y="330" text-anchor="middle" font-size="13" fill="#0f172a">0 attacks accepted; 0 genuine rejected; 2 genuine sent to review / step-up</text>
+<text x="35" y="392" font-size="17" font-weight="700" fill="#0f172a">B. Voice-clone "CFO" asks for Rs 4.8 crore to a new payee (people-facing fraud)</text>
+<rect x="35" y="408" width="165" height="128" rx="8" fill="#f8fafc" stroke="#64748b" stroke-width="2"/>
+<text x="117.5" y="436" text-anchor="middle" font-size="15" font-weight="700" fill="#0f172a">Request</text>
+<text x="117.5" y="462" text-anchor="middle" font-size="13" fill="#0f172a">voice match 0.97</text>
+<text x="117.5" y="482" text-anchor="middle" font-size="13" fill="#0f172a">urgent + secret</text>
+<text x="117.5" y="502" text-anchor="middle" font-size="13" fill="#0f172a">new beneficiary</text>
+<line x1="201" y1="472.0" x2="226" y2="472.0" stroke="#475569" stroke-width="2" marker-end="url(#arr)"/>
+<rect x="228" y="408" width="165" height="128" rx="8" fill="#eff6ff" stroke="#2563eb" stroke-width="2"/>
+<text x="310.5" y="436" text-anchor="middle" font-size="15" font-weight="700" fill="#1e3a8a">High-risk test</text>
+<text x="310.5" y="462" text-anchor="middle" font-size="13" fill="#0f172a">new payee, amount,</text>
+<text x="310.5" y="482" text-anchor="middle" font-size="13" fill="#0f172a">bank change,</text>
+<text x="310.5" y="502" text-anchor="middle" font-size="13" fill="#0f172a">urgency + secrecy</text>
+<line x1="394" y1="472.0" x2="419" y2="472.0" stroke="#475569" stroke-width="2" marker-end="url(#arr)"/>
+<rect x="421" y="408" width="165" height="128" rx="8" fill="#eff6ff" stroke="#2563eb" stroke-width="2"/>
+<text x="503.5" y="436" text-anchor="middle" font-size="15" font-weight="700" fill="#1e3a8a">Callback</text>
+<text x="503.5" y="462" text-anchor="middle" font-size="13" fill="#0f172a">directory number</text>
+<text x="503.5" y="482" text-anchor="middle" font-size="13" fill="#0f172a">only, never the</text>
+<text x="503.5" y="502" text-anchor="middle" font-size="13" fill="#0f172a">caller's number</text>
+<line x1="587" y1="472.0" x2="612" y2="472.0" stroke="#475569" stroke-width="2" marker-end="url(#arr)"/>
+<rect x="614" y="408" width="165" height="128" rx="8" fill="#eff6ff" stroke="#2563eb" stroke-width="2"/>
+<text x="696.5" y="436" text-anchor="middle" font-size="15" font-weight="700" fill="#1e3a8a">Dual approval</text>
+<text x="696.5" y="462" text-anchor="middle" font-size="13" fill="#0f172a">two different</text>
+<text x="696.5" y="482" text-anchor="middle" font-size="13" fill="#0f172a">approvers, not</text>
+<text x="696.5" y="502" text-anchor="middle" font-size="13" fill="#0f172a">the requester</text>
+<line x1="780" y1="472.0" x2="805" y2="472.0" stroke="#475569" stroke-width="2" marker-end="url(#arr)"/>
+<rect x="807" y="408" width="165" height="128" rx="8" fill="#eff6ff" stroke="#2563eb" stroke-width="2"/>
+<text x="889.5" y="436" text-anchor="middle" font-size="15" font-weight="700" fill="#1e3a8a">New-payee hold</text>
+<text x="889.5" y="462" text-anchor="middle" font-size="13" fill="#0f172a">verify payee,</text>
+<text x="889.5" y="482" text-anchor="middle" font-size="13" fill="#0f172a">24 h cooling-off</text>
+<text x="889.5" y="502" text-anchor="middle" font-size="13" fill="#0f172a">before release</text>
+<line x1="973" y1="472.0" x2="998" y2="472.0" stroke="#475569" stroke-width="2" marker-end="url(#arr)"/>
+<rect x="1000" y="408" width="165" height="128" rx="8" fill="#f0fdf4" stroke="#16a34a" stroke-width="2"/>
+<text x="1082.5" y="436" text-anchor="middle" font-size="15" font-weight="700" fill="#14532d">BLOCKED</text>
+<text x="1082.5" y="462" text-anchor="middle" font-size="13" fill="#0f172a">real CFO denies:</text>
+<text x="1082.5" y="482" text-anchor="middle" font-size="13" fill="#0f172a">keep evidence,</text>
+<text x="1082.5" y="502" text-anchor="middle" font-size="13" fill="#0f172a">open incident</text>
+<rect x="35" y="560" width="1130" height="74" rx="8" fill="#f8fafc" stroke="#64748b" stroke-width="2"/>
+<text x="600" y="590" text-anchor="middle" font-size="14" font-weight="700" fill="#0f172a">The controls never ask "is this face or voice real?". They make a perfect fake useless.</text>
+<text x="600" y="614" text-anchor="middle" font-size="13" fill="#0f172a">Naive policy (trust the voice): PAID. Callback to the number the caller gave: the attacker answers "yes", only the hold is left.</text>
+</svg>

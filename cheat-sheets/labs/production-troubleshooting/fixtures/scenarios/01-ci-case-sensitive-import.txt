@@ -1,0 +1,15 @@
+# FAKE GitHub Actions job log (shortened). Developer laptop: macOS, Python 3.12, tests pass.
+##[group]Run python --version
+Python 3.12.4
+##[endgroup]
+##[group]Run pytest -q
+ImportError while importing test module '/home/runner/work/shop/shop/tests/test_settings.py'.
+Hint: make sure your test modules/packages have valid Python names.
+Traceback:
+tests/test_settings.py:3: in <module>
+    from app.Settings import load
+E   ModuleNotFoundError: No module named 'app.Settings'
+##[error]Process completed with exit code 2.
+$ git ls-files | grep -i settings
+app/settings.py
+tests/test_settings.py

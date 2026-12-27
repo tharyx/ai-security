@@ -1,0 +1,10 @@
+# FAKE. Red herring: someone already deleted the big log, but df still says 100%. The file is still open.
+$ df -h /data
+Filesystem      Size  Used Avail Use% Mounted on
+/dev/sdc1       200G  199G  1.0G 100% /data
+$ du -xsh /data/* 2>/dev/null | sort -h | tail -2
+3.0G	/data/app
+6.1G	/data/exports
+$ lsof +L1 | head -3
+COMMAND   PID   USER   FD   TYPE DEVICE     SIZE/OFF NLINK    NODE NAME
+java     4211  appsvc  12w   REG  8,33  190067281920     0  131202 /data/app/logs/server.log (deleted)

@@ -1,0 +1,12 @@
+# FAKE.
+$ kubectl describe pod ml-batch-0 -n analytics
+Status:           Pending
+Containers:
+  trainer:
+    Requests:
+      cpu:     2
+      memory:  12Gi
+Events:
+  Type     Reason            Age                From               Message
+  ----     ------            ----               ----               -------
+  Warning  FailedScheduling  30s (x6 over 5m)   default-scheduler  0/3 nodes are available: 3 Insufficient memory. preemption: 0/3 nodes are available: 3 No preemption victims found for incoming pod.

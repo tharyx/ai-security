@@ -1,0 +1,10 @@
+# FAKE. The host fake-db-02 was patched and rebooted at 01:30.
+$ sqlplus app_user@FAKEPDB
+ORA-12541: TNS:no listener
+$ lsnrctl status
+LSNRCTL for Linux: Version 19.0.0.0.0 - Production (FAKE)
+Connecting to (DESCRIPTION=(ADDRESS=(PROTOCOL=TCP)(HOST=fake-db-02)(PORT=1521)))
+TNS-12541: TNS:no listener
+ TNS-12560: TNS:protocol adapter error
+  TNS-00511: No listener
+   Linux Error: 111: Connection refused

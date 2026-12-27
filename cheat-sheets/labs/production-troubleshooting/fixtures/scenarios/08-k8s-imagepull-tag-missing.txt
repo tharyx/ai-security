@@ -1,0 +1,19 @@
+# FAKE.
+$ kubectl describe pod cart-5f7b9c6d4-q8wvn -n shop
+Status:           Pending
+Containers:
+  cart:
+    Image:          registry.fake-example.test/shop/cart:1.4.2
+    State:          Waiting
+      Reason:       ImagePullBackOff
+Events:
+  Type     Reason     Age                From     Message
+  ----     ------     ----               ----     -------
+  Normal   Pulling    3m (x4 over 5m)    kubelet  Pulling image "registry.fake-example.test/shop/cart:1.4.2"
+  Warning  Failed     3m (x4 over 5m)    kubelet  Failed to pull image "registry.fake-example.test/shop/cart:1.4.2": rpc error: code = NotFound desc = failed to pull and unpack image "registry.fake-example.test/shop/cart:1.4.2": not found
+  Warning  Failed     3m (x4 over 5m)    kubelet  Error: ErrImagePull
+  Normal   BackOff    20s (x15 over 5m)  kubelet  Back-off pulling image "registry.fake-example.test/shop/cart:1.4.2"
+$ fake-registry tags shop/cart --last 3
+1.4.0
+1.4.1
+1.4.2-rc1

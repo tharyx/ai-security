@@ -1,0 +1,23 @@
+# FAKE. A pipeline run was cancelled on Thursday night.
+$ date -u
+Sun Dec 27 03:10:00 UTC 2026
+$ terraform plan -out=tfplan
+╷
+│ Error: Error acquiring the state lock
+│
+│ Error message: ConditionalCheckFailedException: The conditional request failed
+│ Lock Info:
+│   ID:        6f1c2a7e-0000-4b1e-9d2a-00000000fa01
+│   Path:      fake-tfstate-bucket/prod/network.tfstate
+│   Operation: OperationTypeApply
+│   Who:       runner@fake-ci-agent-07
+│   Version:   1.9.5
+│   Created:   2026-12-24 22:14:09.123456789 +0000 UTC
+│   Info:
+│
+│ Terraform takes a lock so two runs cannot write the state at once.
+│ (FAKE message, shortened.)
+╵
+$ fake-ci runs --pipeline infra-prod --last 2
+run 812  cancelled  2026-12-24 22:16 UTC  stage: apply
+run 813  waiting    2026-12-27 03:09 UTC  stage: plan

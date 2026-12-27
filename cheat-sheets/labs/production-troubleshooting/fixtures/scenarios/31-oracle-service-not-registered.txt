@@ -1,0 +1,7 @@
+# FAKE. Red herring for "listener down": the listener runs, but it does not know the service.
+$ sqlplus app_user@//fake-db-03:1521/FAKEPDB_RW
+ORA-12514: TNS:listener does not currently know of service requested in connect descriptor
+$ lsnrctl status | tail -3
+Services Summary...
+The listener supports no services
+The command completed successfully

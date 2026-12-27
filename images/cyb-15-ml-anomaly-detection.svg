@@ -1,0 +1,103 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="720" viewBox="0 0 1200 720" font-family="Segoe UI, Helvetica, Arial, sans-serif">
+<title>ML anomaly detection in the SOC: features, detectors, an alert budget, and the three ways it fails</title>
+<defs>
+<marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+<path d="M 0 0 L 10 5 L 0 10 z" fill="#475569"/>
+</marker>
+</defs>
+<rect width="1200" height="720" fill="#ffffff"/>
+<text x="40" y="48" font-size="27" font-weight="700" fill="#0f172a">ML anomaly detection in the SOC: score, rank, review</text>
+<text x="40" y="78" font-size="16" fill="#475569">Module 15 lesson 06 lab: 404 fake sessions, 7 planted attacks, an alert budget of 10</text>
+
+<rect x="40" y="105" width="250" height="40" rx="8" fill="#1e3a8a"/>
+<text x="165" y="131" text-anchor="middle" font-size="16" font-weight="700" fill="#ffffff">1. Telemetry</text>
+<rect x="330" y="105" width="250" height="40" rx="8" fill="#1e3a8a"/>
+<text x="455" y="131" text-anchor="middle" font-size="16" font-weight="700" fill="#ffffff">2. Features</text>
+<rect x="620" y="105" width="250" height="40" rx="8" fill="#14532d"/>
+<text x="745" y="131" text-anchor="middle" font-size="16" font-weight="700" fill="#ffffff">3. Detectors</text>
+<rect x="910" y="105" width="250" height="40" rx="8" fill="#78350f"/>
+<text x="1035" y="131" text-anchor="middle" font-size="16" font-weight="700" fill="#ffffff">4. Alert budget</text>
+
+<rect x="40" y="160" width="250" height="60" rx="8" fill="#eff6ff" stroke="#2563eb"/>
+<text x="56" y="185" font-size="14" font-weight="700" fill="#1e3a8a">Identity provider</text>
+<text x="56" y="206" font-size="13" fill="#0f172a">sign-ins, city, failed auth</text>
+<rect x="40" y="232" width="250" height="60" rx="8" fill="#eff6ff" stroke="#2563eb"/>
+<text x="56" y="257" font-size="14" font-weight="700" fill="#1e3a8a">Proxy / firewall</text>
+<text x="56" y="278" font-size="13" fill="#0f172a">MB sent out per session</text>
+<rect x="40" y="304" width="250" height="60" rx="8" fill="#eff6ff" stroke="#2563eb"/>
+<text x="56" y="329" font-size="14" font-weight="700" fill="#1e3a8a">EDR</text>
+<text x="56" y="350" font-size="13" fill="#0f172a">processes started</text>
+<rect x="40" y="376" width="250" height="60" rx="8" fill="#eff6ff" stroke="#2563eb"/>
+<text x="56" y="401" font-size="14" font-weight="700" fill="#1e3a8a">HR / CMDB context</text>
+<text x="56" y="422" font-size="13" fill="#0f172a">role = peer group</text>
+
+<rect x="330" y="160" width="250" height="276" rx="8" fill="#eff6ff" stroke="#2563eb"/>
+<text x="346" y="186" font-size="14" font-weight="700" fill="#1e3a8a">One row per session</text>
+<text x="346" y="214" font-size="13" fill="#0f172a">hour vs the user's usual hour</text>
+<text x="346" y="240" font-size="13" fill="#0f172a">travel speed (km/h, log)</text>
+<text x="346" y="266" font-size="13" fill="#0f172a">MB out (log)</text>
+<text x="346" y="292" font-size="13" fill="#0f172a">session minutes (log)</text>
+<text x="346" y="318" font-size="13" fill="#0f172a">process rarity in the fleet</text>
+<text x="346" y="344" font-size="13" fill="#0f172a">failed-auth ratio</text>
+<text x="346" y="378" font-size="14" font-weight="700" fill="#1e3a8a">One row per user-week</text>
+<text x="346" y="404" font-size="13" fill="#0f172a">MB out vs own past weeks</text>
+<text x="346" y="426" font-size="13" fill="#0f172a">MB out vs role peers (UEBA)</text>
+
+<rect x="620" y="160" width="250" height="60" rx="8" fill="#f0fdf4" stroke="#16a34a"/>
+<text x="636" y="185" font-size="14" font-weight="700" fill="#14532d">Rules</text>
+<text x="636" y="206" font-size="13" fill="#0f172a">first-seen process, thresholds</text>
+<rect x="620" y="232" width="250" height="60" rx="8" fill="#f0fdf4" stroke="#16a34a"/>
+<text x="636" y="257" font-size="14" font-weight="700" fill="#14532d">Statistical baselines</text>
+<text x="636" y="278" font-size="13" fill="#0f172a">z-score, median/MAD, per hour</text>
+<rect x="620" y="304" width="250" height="60" rx="8" fill="#f0fdf4" stroke="#16a34a"/>
+<text x="636" y="329" font-size="14" font-weight="700" fill="#14532d">Isolation Forest</text>
+<text x="636" y="350" font-size="13" fill="#0f172a">short path = easy to isolate</text>
+<rect x="620" y="376" width="250" height="60" rx="8" fill="#f0fdf4" stroke="#16a34a"/>
+<text x="636" y="401" font-size="14" font-weight="700" fill="#14532d">Autoencoder (PCA here)</text>
+<text x="636" y="422" font-size="13" fill="#0f172a">high rebuild error = unusual</text>
+
+<rect x="910" y="160" width="250" height="276" rx="8" fill="#fffbeb" stroke="#d97706"/>
+<text x="926" y="186" font-size="14" font-weight="700" fill="#78350f">Top 10 of the ranked queue</text>
+<text x="926" y="214" font-size="13" fill="#0f172a">forest alone: P@10 = 0.5</text>
+<text x="926" y="240" font-size="13" fill="#0f172a">PCA alone: P@10 = 0.5</text>
+<text x="926" y="266" font-size="13" fill="#0f172a">MAD z alone: P@10 = 0.3</text>
+<text x="926" y="292" font-size="13" fill="#0f172a">rule + forest: P@10 = 0.7</text>
+<text x="926" y="318" font-size="13" fill="#0f172a">(all 7 attacks found)</text>
+<text x="926" y="352" font-size="14" font-weight="700" fill="#78350f">An analyst decides</text>
+<text x="926" y="378" font-size="13" fill="#0f172a">anomalous is not malicious:</text>
+<text x="926" y="400" font-size="13" fill="#0f172a">on-call engineers fill the</text>
+<text x="926" y="422" font-size="13" fill="#0f172a">z-score list at 23:00</text>
+
+<line x1="290" y1="298" x2="326" y2="298" stroke="#475569" stroke-width="2" marker-end="url(#arrow)"/>
+<line x1="580" y1="298" x2="616" y2="298" stroke="#475569" stroke-width="2" marker-end="url(#arrow)"/>
+<line x1="870" y1="298" x2="906" y2="298" stroke="#475569" stroke-width="2" marker-end="url(#arrow)"/>
+
+<text x="40" y="482" font-size="18" font-weight="700" fill="#0f172a">Three ways it fails, and the lab's fix</text>
+
+<rect x="40" y="500" width="360" height="190" rx="8" fill="#fef2f2" stroke="#dc2626"/>
+<text x="56" y="527" font-size="15" font-weight="700" fill="#7f1d1d">Base rate</text>
+<text x="56" y="554" font-size="13" fill="#0f172a">TPR 99%, FPR 1%, 1 attack in 10,000</text>
+<text x="56" y="576" font-size="13" fill="#0f172a">events: 99 true vs 9,999 false alerts,</text>
+<text x="56" y="598" font-size="13" fill="#0f172a">precision under 1%.</text>
+<text x="56" y="630" font-size="13" font-weight="700" fill="#14532d">Fix: judge by precision@k and</text>
+<text x="56" y="652" font-size="13" font-weight="700" fill="#14532d">PR curves, not accuracy or ROC</text>
+<text x="56" y="674" font-size="13" font-weight="700" fill="#14532d">alone; size to the alert budget</text>
+
+<rect x="420" y="500" width="360" height="190" rx="8" fill="#fef2f2" stroke="#dc2626"/>
+<text x="436" y="527" font-size="15" font-weight="700" fill="#7f1d1d">Concept drift</text>
+<text x="436" y="554" font-size="13" fill="#0f172a">Night support desk opens: sales log</text>
+<text x="436" y="576" font-size="13" fill="#0f172a">in at 21:30 and send 3x the data.</text>
+<text x="436" y="598" font-size="13" fill="#0f172a">False positives: 7 become 120.</text>
+<text x="436" y="630" font-size="13" font-weight="700" fill="#14532d">Fix: retrain on the confirmed new</text>
+<text x="436" y="652" font-size="13" font-weight="700" fill="#14532d">normal: 4 false positives, and the</text>
+<text x="436" y="674" font-size="13" font-weight="700" fill="#14532d">DBA exports are still caught</text>
+
+<rect x="800" y="500" width="360" height="190" rx="8" fill="#fef2f2" stroke="#dc2626"/>
+<text x="816" y="527" font-size="15" font-weight="700" fill="#7f1d1d">Evasion: low and slow</text>
+<text x="816" y="554" font-size="13" fill="#0f172a">Every session under 211 MB, normal</text>
+<text x="816" y="576" font-size="13" fill="#0f172a">hours and apps. Rules, z-scores, the</text>
+<text x="816" y="598" font-size="13" fill="#0f172a">forest and the user's own baseline miss it.</text>
+<text x="816" y="630" font-size="13" font-weight="700" fill="#14532d">Fix: compare with role peers.</text>
+<text x="816" y="652" font-size="13" font-weight="700" fill="#14532d">Peer z 5 to 19 for five weeks;</text>
+<text x="816" y="674" font-size="13" font-weight="700" fill="#14532d">entity risk 90, top of the list</text>
+</svg>

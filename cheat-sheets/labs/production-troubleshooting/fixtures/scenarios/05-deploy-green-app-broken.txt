@@ -1,0 +1,16 @@
+# FAKE release pipeline for orders-api, production, 2026-12-26 18:40 IST.
+##[group]Run kubectl rollout status deploy/orders-api -n shop --timeout=120s
+deployment "orders-api" successfully rolled out
+##[endgroup]
+Deploy to production succeeded (stage 4 of 4)
+$ kubectl logs deploy/orders-api -n shop --since=10m | tail -3
+2026-12-26T13:12:07Z ERROR handler=/orders/create relation "order_items_v2" does not exist
+2026-12-26T13:12:08Z ERROR handler=/orders/create relation "order_items_v2" does not exist
+2026-12-26T13:12:08Z ERROR handler=/orders/list relation "order_items_v2" does not exist
+$ fake-metrics query 'http_5xx_ratio{service="orders-api"}' --around-deploy
+http_5xx_ratio before=0.3% after=41.7%
+$ fake-ci jobs --pipeline orders-api --run 2291
+build            succeeded
+unit-tests       succeeded
+db-migrate       skipped (condition: manual approval not given)
+deploy-prod      succeeded

@@ -1,0 +1,77 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="600" viewBox="0 0 1200 600" font-family="Segoe UI, Helvetica, Arial, sans-serif">
+  <title>Python for security from zero: a 30-day starter path in four phases that ends by running real repo labs</title>
+  <defs>
+    <marker id="a" markerWidth="10" markerHeight="10" refX="9" refY="5" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#334155"/></marker>
+  </defs>
+  <rect width="1200" height="600" fill="#ffffff"/>
+  <text x="40" y="48" font-size="26" font-weight="700" fill="#0f172a">Python for security from zero: 30 days, 4 phases (optional pre-module 00)</text>
+  <text x="40" y="76" font-size="15" fill="#475569">For SQL / PL-SQL and shell people. Goal: read, run and change this repo's labs. About 1-1.5 hours a day.</text>
+
+  <!-- phase 1 -->
+  <rect x="40" y="105" width="260" height="250" rx="12" fill="#eff6ff" stroke="#2563eb" stroke-width="2"/>
+  <text x="58" y="135" font-size="17" font-weight="700" fill="#1e3a8a">Phase 1: read Python</text>
+  <text x="58" y="157" font-size="13" fill="#475569">Days 1-7 · lessons 01-04</text>
+  <text x="58" y="186" font-size="13" fill="#0f172a">01 values, types, strings</text>
+  <text x="58" y="208" font-size="13" fill="#0f172a">02 if / elif / else, loops</text>
+  <text x="58" y="230" font-size="13" fill="#0f172a">03 lists, dicts, sets</text>
+  <text x="58" y="252" font-size="13" fill="#0f172a">04 functions and modules</text>
+  <text x="58" y="282" font-size="12" font-style="italic" fill="#1e3a8a">mask a secret, default deny,</text>
+  <text x="58" y="300" font-size="12" font-style="italic" fill="#1e3a8a">spray vs brute force,</text>
+  <text x="58" y="318" font-size="12" font-style="italic" fill="#1e3a8a">config checker</text>
+
+  <!-- phase 2 -->
+  <rect x="330" y="105" width="260" height="250" rx="12" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+  <text x="348" y="135" font-size="17" font-weight="700" fill="#065f46">Phase 2: handle data safely</text>
+  <text x="348" y="157" font-size="13" fill="#475569">Days 8-14 · lessons 05-07</text>
+  <text x="348" y="186" font-size="13" fill="#0f172a">05 files, JSON, CSV, logs</text>
+  <text x="348" y="208" font-size="13" fill="#0f172a">06 exceptions, validation,</text>
+  <text x="348" y="230" font-size="13" fill="#0f172a">    sqlite3 bind variables</text>
+  <text x="348" y="252" font-size="13" fill="#0f172a">07 regex, hashlib, hmac, secrets</text>
+  <text x="348" y="282" font-size="12" font-style="italic" fill="#065f46">parse a log with bad lines,</text>
+  <text x="348" y="300" font-size="12" font-style="italic" fill="#065f46">f-string SQL vs ? placeholder,</text>
+  <text x="348" y="318" font-size="12" font-style="italic" fill="#065f46">never random for tokens</text>
+
+  <!-- phase 3 -->
+  <rect x="620" y="105" width="260" height="250" rx="12" fill="#fffbeb" stroke="#d97706" stroke-width="2"/>
+  <text x="638" y="135" font-size="17" font-weight="700" fill="#92400e">Phase 3: test real code</text>
+  <text x="638" y="157" font-size="13" fill="#475569">Days 15-21 · lesson 08</text>
+  <text x="638" y="186" font-size="13" fill="#0f172a">pytest, fixtures, parametrize</text>
+  <text x="638" y="208" font-size="13" fill="#0f172a">load_lab_module explained</text>
+  <text x="638" y="230" font-size="13" fill="#0f172a">vulnerable / secure pairs</text>
+  <text x="638" y="252" font-size="13" fill="#0f172a">MockLLM: spot the injection</text>
+  <text x="638" y="282" font-size="12" font-style="italic" fill="#92400e">then read aisec_lab and</text>
+  <text x="638" y="300" font-size="12" font-style="italic" fill="#92400e">the module 01 lab</text>
+
+  <!-- phase 4 -->
+  <rect x="910" y="105" width="250" height="250" rx="12" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
+  <text x="928" y="135" font-size="17" font-weight="700" fill="#991b1b">Phase 4: run repo labs</text>
+  <text x="928" y="157" font-size="13" fill="#475569">Days 22-30 · one lab a day</text>
+  <text x="928" y="186" font-size="13" fill="#0f172a">prompt injection, data leakage</text>
+  <text x="928" y="208" font-size="13" fill="#0f172a">RAG access control, documents</text>
+  <text x="928" y="230" font-size="13" fill="#0f172a">detection signals, DB audit</text>
+  <text x="928" y="252" font-size="13" fill="#0f172a">guardrails stack, agent perms</text>
+  <text x="928" y="282" font-size="12" font-style="italic" fill="#991b1b">day 30: add one attack and</text>
+  <text x="928" y="300" font-size="12" font-style="italic" fill="#991b1b">one test to a lab yourself</text>
+
+  <line x1="300" y1="230" x2="328" y2="230" stroke="#334155" stroke-width="2" marker-end="url(#a)"/>
+  <line x1="590" y1="230" x2="618" y2="230" stroke="#334155" stroke-width="2" marker-end="url(#a)"/>
+  <line x1="880" y1="230" x2="908" y2="230" stroke="#334155" stroke-width="2" marker-end="url(#a)"/>
+
+  <!-- every lesson -->
+  <rect x="40" y="385" width="840" height="92" rx="12" fill="#f8fafc" stroke="#94a3b8" stroke-width="1.5"/>
+  <text x="58" y="413" font-size="15" font-weight="700" fill="#0f172a">Every lesson has the same loop</text>
+  <text x="58" y="440" font-size="13" fill="#0f172a">In one minute  →  PL/SQL or shell comparison  →  code to type  →  security exercise (exercises/exNN)  →  pytest green</text>
+  <text x="58" y="464" font-size="13" fill="#475569">Check your own file:  $env:PYZERO_DIR = "exercises";  python -m pytest 01-ai-security-fundamentals/00-python-for-security-from-zero -k ex03</text>
+
+  <!-- next -->
+  <rect x="910" y="385" width="250" height="92" rx="12" fill="#eef2ff" stroke="#4f46e5" stroke-width="2"/>
+  <text x="928" y="413" font-size="15" font-weight="700" fill="#3730a3">Then: Module 01, week 1</text>
+  <text x="928" y="440" font-size="13" fill="#0f172a">lesson 01 AI/ML/LLM basics</text>
+  <text x="928" y="464" font-size="13" fill="#0f172a">and the 36-week plan</text>
+  <line x1="1035" y1="355" x2="1035" y2="383" stroke="#334155" stroke-width="2" marker-end="url(#a)"/>
+
+  <!-- footer -->
+  <rect x="40" y="505" width="1120" height="62" rx="12" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1"/>
+  <text x="58" y="531" font-size="13" fill="#0f172a">DBA bridges: list = nested table · dict = associative array · set MINUS = a - b · try/except = EXCEPTION WHEN · f-string = ||</text>
+  <text x="58" y="553" font-size="13" fill="#0f172a">module = package · ? placeholder = bind variable · hashlib = STANDARD_HASH · secrets = DBMS_CRYPTO.RANDOMBYTES (not DBMS_RANDOM)</text>
+</svg>

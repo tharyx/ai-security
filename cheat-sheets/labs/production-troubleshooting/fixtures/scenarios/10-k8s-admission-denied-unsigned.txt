@@ -1,0 +1,6 @@
+# FAKE. Red herring: no pods appear at all. The admission policy rejected the unsigned image.
+$ kubectl get pods -n finance -l app=ledger
+No resources found in finance namespace.
+$ kubectl get events -n finance --sort-by=.lastTimestamp | tail -2
+LAST SEEN   TYPE      REASON         OBJECT                         MESSAGE
+12s         Warning   FailedCreate   replicaset/ledger-7f8d9c6b5    Error creating: admission webhook "mutate.kyverno.svc-fail" denied the request: policy Pod/finance/ledger for resource violation: verify-image-signatures: autogen-check-signature: 'failed to verify image registry.fake-example.test/finance/ledger:2.0.1: .attestors[0].entries[0].keyless: no matching signatures'

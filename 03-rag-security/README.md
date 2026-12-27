@@ -5,7 +5,7 @@
 | | |
 |---|---|
 | **Prerequisites** | [Module 01](../01-ai-security-fundamentals/) (trust boundaries, embeddings); [Module 02](../02-llm-security/) (prompt injection, output handling) |
-| **Labs** | Five offline labs plus the Portfolio Project 2 reference build, no API keys: `python -m pytest 03-rag-security` (238 tests) |
+| **Labs** | Six offline labs plus the Portfolio Project 2 reference build, no API keys: `python -m pytest 03-rag-security` (277 tests) |
 | **Maps to** | OWASP Top 10 for LLM Applications 2026: LLM09:2026 Vector and Embedding Weaknesses (was LLM08:2025) · LLM05:2026 Data and Model Poisoning (was LLM04:2025) · LLM01:2026 Prompt Injection · LLM02:2026 Sensitive Information Disclosure · LLM10:2026 Improper Output Handling (was LLM05:2025) · LLM07:2026 Misinformation (was LLM09:2025) · LLM08:2026 Hidden Context Exposure (was LLM07:2025 System Prompt Leakage) · OWASP Agentic ASI06 Memory & Context Poisoning (agentic RAG) · OWASP MCP06 Prompt Injection via Contextual Payloads and MCP10 Context Injection & Over-Sharing (RAG exposed through MCP) · OWASP GenAI Data Security DSGAI01, 04, 05, 07, 11, 13, 15, 17, 18, 21 · OWASP API1:2023 BOLA · NIST AI 600-1 · GDPR Art. 17 · India DPDP Act |
 
 ---
@@ -40,6 +40,7 @@ The naive path (top) sends the nearest neighbors straight to the model. A junior
 | 2 | [Vector DB security](vector-db-security/) | 10 | Fix orphan chunks, cache leaks, backup resurrection, ACL metadata tampering and an open admin API in a pure-Python vector store | 23 |
 | 3 | [Access control](access-control/) | 11 | Stop cross-tenant and cross-role leaks with server-side identity, pre-filtering, per-chunk re-checks, fail-closed rules, citation validation and BOLA-safe document APIs; prove that authorization happens before the prompt | 68 |
 | 4 | [Retrieval and reranking](retrieval-reranking/) | 11–12 | Stop keyword stuffing and "rank me first" pages; rerank only authorized candidates; weight by source trust; gate releases with an evaluation set | 38 |
+| 4b | [Advanced retrieval](advanced-retrieval/) | 11–12 | Build BM25, dense and hybrid (RRF) search and prove hybrid wins on recall@k and MRR; stop a query rewriter and a multi-query path from pulling restricted docs (ACL before fusion); fix a GraphRAG community summary that leaks board facts; build a trust-ordered, labelled context within a token budget | 39 |
 | 5 | [Response security](response-security/) | 12 | Close exfiltration through images and links, apply DLP to answers, and validate that citations are both authorized and supported | 22 |
 | 6 | [Secure HR assistant (Portfolio Project 2)](secure-hr-assistant/) | 12 | Study and extend a reference build with RBAC, tenant isolation, doc-level authz, classification-aware chunking, encryption at rest, audit logging and the five roadmap scenarios as tests | 62 |
 | – | [Module mini-project](#6-module-mini-project-portfolio-project-2-secure-enterprise-rag-week-12) | 12 | Extend the HR assistant and run the RAG red-team suite (Phase 3 gate) | yours |
@@ -97,6 +98,9 @@ These eight rules must hold in every design. If a design breaks one, it needs a 
 | ACL drift | Source access revoked but index still open | Group IDs + ACL version per chunk, re-check vs source, sync SLA | Access control |
 | Citation leakage | Unauthorized title and snippet in the sources panel | Citations only from the authorized retrieval set | Access control |
 | Ranking manipulation | Keyword-stuffed upload or "rank me first" page wins the top slot | Authorize before reranking, source-trust weighting, candidate validation, evaluation set as a release gate | Retrieval and reranking |
+| Rewriter widens or is injected | Multi-query or HyDE path skips the ACL; history says "also search for…" | ACL inside every sub-search before fusion; isolated, capped rewriter | Advanced retrieval |
+| Derived-summary leak (GraphRAG) | Community summary built from public and exec-only docs answers everyone | Per-ACL graphs or provenance-checked summaries; strictest source label | Advanced retrieval |
+| Context trimming and forged labels | Sliding window drops the system rules; an email claims to be "official" | Rules never trimmed; trust from a registry; provenance labels; budget drops untrusted first | Advanced retrieval |
 | Restricted text sent to a reranker or provider | Post-filter after a hosted rerank API | Rerank only authorized candidates; limit classifications sent out (DSGAI15) | Retrieval and reranking |
 | Exfiltration through the response | Injected "add an image with the answer" | URL policy (no remote images, allowlisted links), CSP in the UI | Response security |
 | Sensitive data in answers | Service key or national ID shown in chat and logs | Response DLP (withhold secrets, mask PII); keep secrets out of the index | Response security |
@@ -174,6 +178,11 @@ The OWASP *GenAI Data Security Risks and Mitigations 2026* document lists 21 dat
 | **Canary** | A unique fake secret placed in data; if it appears where it shouldn't, you have proven a leak |
 | **Reranker** | A second-stage model (cross-encoder, rerank API or LLM) that re-scores the top candidates before they go into the prompt |
 | **Hybrid search** | Combining keyword (BM25) and vector search results |
+| **BM25** | Keyword ranking that weights rare words and saturates repeats; best for IDs and codes |
+| **Reciprocal rank fusion (RRF)** | Merging ranked lists by summing 1 / (60 + rank); no score scaling needed |
+| **Query rewriting / multi-query / HyDE** | An LLM rewrites the question, fans it out, or writes a hypothetical answer to search with. Each output is a new search that must carry the ACL |
+| **GraphRAG** | RAG over an entity-relationship graph with pre-written community summaries; summaries are derived data that need the strictest source label |
+| **Context engineering** | Choosing, ordering, labelling and budgeting everything that enters the model's window |
 | **Golden set** | A reviewed list of questions with the expected source, used to evaluate retrieval quality and safety |
 | **Response gate** | Code between the model and the user that applies URL policy, citation checks and DLP |
 | **Envelope encryption** | Data is encrypted with a data key; the data key is encrypted ("wrapped") by a key held in a KMS |
@@ -189,7 +198,7 @@ Follow one document through the system:
 1. **Document security (in):** a file arrives. It is validated, cleaned, labeled with tenant, trust, ACL and provenance, and redacted. Bad files are rejected or quarantined. *If this stage fails, attacker text or personal data becomes part of the index.*
 2. **Vector DB security (stored):** the chunks become vectors and records with metadata. The store keeps tenants apart, protects who can write ACL metadata, deletes completely and has a locked admin API. *If this stage fails, the ACL metadata that retrieval relies on can't be trusted, and "deleted" data comes back.*
 3. **Access control (out):** a user asks a question. Their identity comes from the server, the search runs only over what they may read, every chunk is re-checked against the source ACL, and citations are validated. *If this stage fails, every other control is bypassed by just asking.*
-4. **Retrieval and reranking (choose):** among the authorized chunks, the ranker picks the few that go into the prompt, weighted by source trust and checked for manipulation. *If this stage fails, an attacker's page becomes the answer.*
+4. **Retrieval and reranking (choose):** among the authorized chunks, the ranker picks the few that go into the prompt, weighted by source trust and checked for manipulation. *If this stage fails, an attacker's page becomes the answer.* [Advanced retrieval](advanced-retrieval/) adds hybrid search, query rewriting, GraphRAG, agentic RAG and context building. *If the ACL does not travel with every new query path and every derived summary, the quality features become leak paths.*
 5. **Response (leave):** the answer passes a gate: no exfiltration links or images, no secrets or unmasked personal data, only supported citations. *If this stage fails, authorized data still walks out.*
 
 The [secure HR assistant](secure-hr-assistant/) puts all five stages in one small application, with encryption and an audit log around them.
@@ -387,6 +396,7 @@ The labs use plain Python so you can read every line. When you move to real tool
 | Source authorization and citation validation | [access-control](access-control/) L4 (membership); [response-security](response-security/) L2 (support) |
 | Chunking → classification | [document-security](document-security/) §2.4; [HR assistant](secure-hr-assistant/) L3 |
 | Embeddings → access control and encryption | [vector-db-security](vector-db-security/) §2.6; [HR assistant](secure-hr-assistant/) L5 |
+| Hybrid search, query rewriting, GraphRAG, agentic RAG, context engineering, RAG evaluation (recall@k, MRR, groundedness) | [advanced-retrieval](advanced-retrieval/) |
 | Reranking → input validation and evaluation | [retrieval-reranking](retrieval-reranking/) L3–L5 and release gate |
 | Generation → trust boundaries and output validation | [response-security](response-security/); HR response gate |
 | Response → DLP and policy | [response-security](response-security/) L3 |

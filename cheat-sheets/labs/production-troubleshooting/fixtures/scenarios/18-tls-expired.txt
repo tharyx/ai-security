@@ -1,0 +1,12 @@
+# FAKE. Users report "Your connection is not private" since 05:30 IST.
+$ date -u
+Sun Dec 27 03:10:00 UTC 2026
+$ curl -sS https://shop.fake-example.test/health
+curl: (60) SSL certificate problem: certificate has expired
+$ echo | openssl s_client -connect shop.fake-example.test:443 -servername shop.fake-example.test 2>/dev/null | openssl x509 -noout -subject -issuer -dates
+subject=CN = shop.fake-example.test
+issuer=C = XX, O = FAKE Example CA, CN = FAKE Example Issuing CA R1
+notBefore=Sep 26 00:00:00 2026 GMT
+notAfter=Dec 26 23:59:59 2026 GMT
+$ kubectl describe certificate shop-tls -n shop | tail -3
+  Warning  Failed  2d   cert-manager-certificates-issuing  The certificate request has failed to complete and will be retried: ACME challenge failed: DNS record not found

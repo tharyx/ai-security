@@ -1,0 +1,14 @@
+# FAKE. A default-deny egress policy was applied 35 minutes ago.
+$ kubectl logs deploy/checkout -n shop --tail=2
+2026-12-27T02:58:01Z ERROR call payments failed: getaddrinfo EAI_AGAIN payments.payments.svc.cluster.local
+2026-12-27T02:58:03Z ERROR call payments failed: getaddrinfo EAI_AGAIN payments.payments.svc.cluster.local
+$ kubectl exec -n shop deploy/checkout -- nslookup payments.payments.svc.cluster.local
+;; connection timed out; no servers could be reached
+$ kubectl get networkpolicy -n shop
+NAME                   POD-SELECTOR   AGE
+default-deny-egress    <none>         35m
+allow-egress-payments  app=checkout   35m
+$ kubectl -n kube-system get pods -l k8s-app=kube-dns
+NAME                       READY   STATUS    RESTARTS   AGE
+coredns-5d78c9869d-7xk2p   1/1     Running   0          41d
+coredns-5d78c9869d-q9mzt   1/1     Running   0          41d

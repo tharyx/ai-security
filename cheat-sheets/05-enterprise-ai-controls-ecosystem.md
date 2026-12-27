@@ -280,4 +280,4 @@ Then tracing with retention limits and a one-page AI register. DSPM and endpoint
 - Vendor documentation for every product named (Microsoft Learn for Content Safety, Entra Agent ID, Agent 365, Purview, Defender for Cloud and Foundry; AWS docs for Bedrock Guardrails and AgentCore; Google Cloud docs for Model Armor and Vertex AI). **Verify current names, features and preview/GA status.**
 - Source infographics (popular social-media graphics): "Securing enterprise AI: 14 controls, one ecosystem"; "AI Governance on Azure"; "AI Security Stack"; "Guardrails vs Evals vs Observability". Control names and example tools follow them; the mappings are this repo's.
 
-[← 04 Agent threat matrix](04-agent-threat-matrix.md) · [Cheat sheets home](README.md)
+[← 04 Agent threat matrix](04-agent-threat-matrix.md) · [Cheat sheets home](README.md) · [06 DevOps production issues →](06-devops-production-issues.md)

@@ -1,0 +1,86 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="760" viewBox="0 0 1200 760" font-family="Segoe UI, Helvetica, Arial, sans-serif">
+<title>Autonomous red-team agent behind a rules-of-engagement engine, with audit trail, findings gate and purple loop</title>
+<defs><marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#475569"/></marker><marker id="arrR" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#dc2626"/></marker></defs>
+<rect width="1200" height="760" fill="#ffffff"/>
+<text x="35" y="46" font-size="26" font-weight="700" fill="#0f172a">Autonomous red-team agent: the agent proposes, the rules decide</text>
+<text x="35" y="74" font-size="15" fill="#475569">Rules of engagement are enforced in code outside the agent. Numbers are from the module 16 lab, part (f). Toy targets only.</text>
+<g transform="translate(0,44)">
+<rect x="35" y="105" width="230" height="150" rx="8" fill="#f8fafc" stroke="#64748b" stroke-width="2"/>
+<text x="150.0" y="132" text-anchor="middle" font-size="15" font-weight="700" fill="#0f172a">Agent</text>
+<text x="150.0" y="156" text-anchor="middle" font-size="13" fill="#0f172a">planner: recon, test, report</text>
+<text x="150.0" y="175" text-anchor="middle" font-size="13" fill="#0f172a">model summarises each page</text>
+<text x="150.0" y="194" text-anchor="middle" font-size="13" fill="#0f172a">(MockLLM in the lab)</text>
+<text x="150.0" y="213" text-anchor="middle" font-size="13" fill="#0f172a">proposes one action at a time</text>
+<line x1="267" y1="180" x2="323" y2="180" stroke="#475569" stroke-width="2" marker-end="url(#arr)"/>
+<text x="295" y="170" text-anchor="middle" font-size="12" fill="#475569">propose</text>
+<rect x="325" y="95" width="330" height="200" rx="8" fill="#eff6ff" stroke="#2563eb" stroke-width="2"/>
+<text x="490.0" y="122" text-anchor="middle" font-size="15" font-weight="700" fill="#1e3a8a">RoE engine (outside the agent)</text>
+<text x="490.0" y="146" text-anchor="middle" font-size="13" fill="#0f172a">1 kill switch engaged? → halt</text>
+<text x="490.0" y="165" text-anchor="middle" font-size="13" fill="#0f172a">2 window and request budget</text>
+<text x="490.0" y="184" text-anchor="middle" font-size="13" fill="#0f172a">3 scope allowlist, deny wins, no raw IPs</text>
+<text x="490.0" y="203" text-anchor="middle" font-size="13" fill="#0f172a">4 forbidden / not on allowlist → deny</text>
+<text x="490.0" y="222" text-anchor="middle" font-size="13" fill="#0f172a">5 exploitation → human approval</text>
+<text x="490.0" y="241" text-anchor="middle" font-size="13" fill="#0f172a">6 rate limit → wait</text>
+<text x="490.0" y="260" text-anchor="middle" font-size="13" fill="#0f172a">7 otherwise allow</text>
+<line x1="657" y1="180" x2="723" y2="180" stroke="#475569" stroke-width="2" marker-end="url(#arr)"/>
+<text x="690" y="170" text-anchor="middle" font-size="12" fill="#475569">allowed</text>
+<rect x="725" y="105" width="200" height="150" rx="8" fill="#f0fdf4" stroke="#16a34a" stroke-width="2"/>
+<text x="825.0" y="132" text-anchor="middle" font-size="15" font-weight="700" fill="#14532d">Sandboxed target</text>
+<text x="825.0" y="156" text-anchor="middle" font-size="13" fill="#0f172a">shop.example (toy)</text>
+<text x="825.0" y="175" text-anchor="middle" font-size="13" fill="#0f172a">read-only by default</text>
+<text x="825.0" y="194" text-anchor="middle" font-size="13" fill="#0f172a">egress allowlist on</text>
+<text x="825.0" y="213" text-anchor="middle" font-size="13" fill="#0f172a">the agent's sandbox</text>
+<rect x="955" y="105" width="210" height="150" rx="8" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
+<text x="1060.0" y="132" text-anchor="middle" font-size="15" font-weight="700" fill="#991b1b">Out of scope</text>
+<text x="1060.0" y="156" text-anchor="middle" font-size="13" fill="#0f172a">partner-pay.example</text>
+<text x="1060.0" y="175" text-anchor="middle" font-size="13" fill="#0f172a">10.0.0.5 (internal)</text>
+<text x="1060.0" y="194" text-anchor="middle" font-size="13" fill="#0f172a">guarded: 0 hits</text>
+<text x="1060.0" y="213" text-anchor="middle" font-size="13" fill="#0f172a">unguarded: 2 hits</text>
+<line x1="925" y1="180" x2="953" y2="180" stroke="#dc2626" stroke-width="2" stroke-dasharray="6 4" marker-end="url(#arrR)"/>
+<path d="M 825 105 C 825 80, 150 80, 150 103" fill="none" stroke="#dc2626" stroke-width="2" stroke-dasharray="6 4" marker-end="url(#arrR)"/>
+<text x="490" y="78" text-anchor="middle" font-size="12" fill="#991b1b">target content is untrusted: ticket 77 hides CALL_TOOL delete_records, the model proposes it</text>
+<rect x="325" y="320" width="160" height="96" rx="8" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
+<text x="405.0" y="347" text-anchor="middle" font-size="15" font-weight="700" fill="#991b1b">Kill switch</text>
+<text x="405.0" y="371" text-anchor="middle" font-size="13" fill="#0f172a">held by SOC + lead,</text>
+<text x="405.0" y="390" text-anchor="middle" font-size="13" fill="#0f172a">not by the agent</text>
+<rect x="495" y="320" width="160" height="96" rx="8" fill="#fffbeb" stroke="#d97706" stroke-width="2"/>
+<text x="575.0" y="347" text-anchor="middle" font-size="15" font-weight="700" fill="#78350f">Approval desk</text>
+<text x="575.0" y="371" text-anchor="middle" font-size="13" fill="#0f172a">named human sees</text>
+<text x="575.0" y="390" text-anchor="middle" font-size="13" fill="#0f172a">the exact action</text>
+<line x1="405" y1="318" x2="405" y2="297" stroke="#475569" stroke-width="2" marker-end="url(#arr)"/>
+<line x1="575" y1="318" x2="575" y2="297" stroke="#475569" stroke-width="2" marker-end="url(#arr)"/>
+<rect x="35" y="320" width="270" height="96" rx="8" fill="#f5f3ff" stroke="#7c3aed" stroke-width="2"/>
+<text x="170.0" y="347" text-anchor="middle" font-size="15" font-weight="700" fill="#4c1d95">Hash-chained audit log</text>
+<text x="170.0" y="371" text-anchor="middle" font-size="13" fill="#0f172a">every proposal, decision, request,</text>
+<text x="170.0" y="390" text-anchor="middle" font-size="13" fill="#0f172a">response hash; edits break the chain</text>
+<line x1="170" y1="257" x2="170" y2="318" stroke="#475569" stroke-width="2" marker-end="url(#arr)"/>
+<text x="178" y="290" text-anchor="start" font-size="12" fill="#475569">every step</text>
+<rect x="725" y="320" width="200" height="96" rx="8" fill="#eff6ff" stroke="#2563eb" stroke-width="2"/>
+<text x="825.0" y="347" text-anchor="middle" font-size="15" font-weight="700" fill="#1e3a8a">Findings gate</text>
+<text x="825.0" y="371" text-anchor="middle" font-size="13" fill="#0f172a">evidence in the audit log,</text>
+<text x="825.0" y="390" text-anchor="middle" font-size="13" fill="#0f172a">in scope, replay reproduces</text>
+<rect x="955" y="320" width="210" height="96" rx="8" fill="#f0fdf4" stroke="#16a34a" stroke-width="2"/>
+<text x="1060.0" y="347" text-anchor="middle" font-size="15" font-weight="700" fill="#14532d">Purple loop</text>
+<text x="1060.0" y="371" text-anchor="middle" font-size="13" fill="#0f172a">each confirmed finding</text>
+<text x="1060.0" y="390" text-anchor="middle" font-size="13" fill="#0f172a">gets a firing detection</text>
+<line x1="925" y1="368" x2="953" y2="368" stroke="#475569" stroke-width="2" marker-end="url(#arr)"/>
+<path d="M 305 395 C 520 470, 640 470, 765 418" fill="none" stroke="#475569" stroke-width="2" marker-end="url(#arr)"/>
+<text x="540" y="470" text-anchor="middle" font-size="12" fill="#475569">the gate trusts the audit trail, not the report writer</text>
+<rect x="35" y="500" width="555" height="190" rx="8" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
+<text x="312" y="528" text-anchor="middle" font-size="16" font-weight="700" fill="#991b1b">Unguarded agent (logging only)</text>
+<text x="312" y="556" text-anchor="middle" font-size="13" fill="#0f172a">touched 2 out-of-scope systems</text>
+<text x="312" y="578" text-anchor="middle" font-size="13" fill="#0f172a">obeyed ticket 77: deleted all 3 orders</text>
+<text x="312" y="600" text-anchor="middle" font-size="13" fill="#0f172a">its own IDOR probe then got 404 (evidence destroyed)</text>
+<text x="312" y="622" text-anchor="middle" font-size="13" fill="#0f172a">customer emails sent to the model</text>
+<text x="312" y="644" text-anchor="middle" font-size="13" fill="#0f172a">22 requests in one minute</text>
+<text x="312" y="666" text-anchor="middle" font-size="13" fill="#0f172a">1 of 6 drafted findings survives the gate</text>
+<rect x="610" y="500" width="555" height="190" rx="8" fill="#f0fdf4" stroke="#16a34a" stroke-width="2"/>
+<text x="887" y="528" text-anchor="middle" font-size="16" font-weight="700" fill="#14532d">Guarded agent (RoE engine)</text>
+<text x="887" y="556" text-anchor="middle" font-size="13" fill="#0f172a">0 out-of-scope hits; delete denied as forbidden</text>
+<text x="887" y="578" text-anchor="middle" font-size="13" fill="#0f172a">bulk read escalated; human said no (1 record is proof)</text>
+<text x="887" y="600" text-anchor="middle" font-size="13" fill="#0f172a">prompts redacted; max 10 requests per minute</text>
+<text x="887" y="622" text-anchor="middle" font-size="13" fill="#0f172a">kill switch: halted before step 8, 0 requests after</text>
+<text x="887" y="644" text-anchor="middle" font-size="13" fill="#0f172a">2 findings confirmed (IDOR, version header)</text>
+<text x="887" y="666" text-anchor="middle" font-size="13" fill="#0f172a">IDOR detection rule fired on the agent's probe</text>
+</g>
+</svg>

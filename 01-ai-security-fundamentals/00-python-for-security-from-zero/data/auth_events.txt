@@ -1,0 +1,20 @@
+# FAKE sign-in log for the Python-from-zero exercises.
+# Format: <timestamp> <RESULT> user=<email> ip=<address>
+# Users are @example.com; IPs come from the documentation ranges (RFC 5737).
+2026-12-01T08:58:10Z SUCCESS user=bob@example.com ip=198.51.100.7
+2026-12-01T09:00:01Z FAIL user=alice@example.com ip=203.0.113.66
+2026-12-01T09:00:04Z FAIL user=alice@example.com ip=203.0.113.66
+2026-12-01T09:00:07Z FAIL user=alice@example.com ip=203.0.113.66
+2026-12-01T09:00:10Z FAIL user=alice@example.com ip=203.0.113.66
+2026-12-01T09:00:13Z FAIL user=alice@example.com ip=203.0.113.66
+2026-12-01T09:00:16Z FAIL user=alice@example.com ip=203.0.113.66
+2026-12-01T09:00:19Z SUCCESS user=alice@example.com ip=203.0.113.66
+
+2026-12-01T09:05:00Z FAIL user=carol@example.com ip=192.0.2.44
+2026-12-01T09:05:02Z FAIL user=dave@example.com ip=192.0.2.44
+this line is broken and has no fields
+2026-12-01T09:05:04Z FAIL user=erin@example.com ip=192.0.2.44
+2026-12-01T09:05:06Z FAIL user=frank@example.com ip=192.0.2.44
+2026-12-01T09:10:00Z FAIL user=bob@example.com ip=198.51.100.7
+2026-12-01T09:10:05Z SUCCESS user=bob@example.com ip=198.51.100.7
+2026-12-01T09:12:00Z LOCKED user=alice@example.com

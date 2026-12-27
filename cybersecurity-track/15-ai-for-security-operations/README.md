@@ -1,7 +1,7 @@
 # Module 15. AI for Security Operations (GenAI as a defender)
 
-> **Weeks:** 18 to 19 (suggested; after modules 05 to 07 and 14) · **Time:** ~28 hours · **Level:** SOC analyst moving towards detection engineer / SOC automation
-> **You will:** use LLMs safely at the SOC desk, write prompts for threat intel and incident analysis, build an ATT&CK-mapped sector threat brief and Navigator layer, extract IOCs into a STIX 2.1 bundle, generate and validate Sigma/KQL/SPL/YARA rules, and build a SOC copilot and triage bot that attacker-written alert text cannot steer.
+> **Weeks:** 18 to 19 (suggested; after modules 05 to 07 and 14) · **Time:** ~35 hours · **Level:** SOC analyst moving towards detection engineer / SOC automation
+> **You will:** use LLMs safely at the SOC desk, write prompts for threat intel and incident analysis, build an ATT&CK-mapped sector threat brief and Navigator layer, extract IOCs into a STIX 2.1 bundle, generate and validate Sigma/KQL/SPL/YARA rules, build a SOC copilot and triage bot that attacker-written alert text cannot steer, and rank anomalies with an Isolation Forest, robust baselines and peer-group UEBA under an alert budget.
 
 ## Why this module
 
@@ -20,19 +20,23 @@ The topics follow the defensive parts of the IIT Jammu (I3C) PG Certificate in C
 | 03 | [Threat intel with AI: sector briefs, ATT&CK layers, IOCs and STIX (+ lab)](03-threat-intel-with-ai.md) | 18 | CySA+ threat intelligence; ATT&CK Navigator; STIX/TAXII 2.1 |
 | 04 | [Detection engineering with AI: generate, validate, reject, review (+ lab)](04-detection-engineering-with-ai.md) | 19 | SC-200 analytics rules; Sigma; YARA; detection as code |
 | 05 | [SOC copilot, triage bot and AI-assisted threat hunting (+ lab)](05-soc-copilot-and-threat-hunting.md) | 19 | SC-200 triage and hunting; NIST SP 800-61 Rev. 3; PEAK |
+| 06 | [ML anomaly detection for the SOC: baselines, Isolation Forest, UEBA and the traps (+ lab)](06-ml-anomaly-detection-for-the-soc.md) | 19 | CySA+ behavioural analysis; SC-200 UEBA and anomalies; Splunk MLTK topics; NIST AI 100-2 |
 
 Check the official CompTIA, Microsoft and Splunk pages before booking any exam.
 
 ![GenAI in the SOC workflow](../../images/cyb-15-ai-soc-workflow.svg)
 
+![ML anomaly detection in the SOC](../../images/cyb-15-ml-anomaly-detection.svg)
+
 ## Lab
 
-[`lab/`](lab/) is offline, deterministic, standard library + `aisec_lab` only. The "LLM" is either `MockLLM` from [`aisec_lab/llm.py`](../../aisec_lab/llm.py) (deliberately gullible) or a deterministic stub that makes typical model mistakes. Every incident, alert, host, user, domain, IP and hash is fake: `.example` domains, documentation IP ranges (192.0.2.0/24, 198.51.100.0/24, 203.0.113.0/24), private 10.x addresses, defanged IOCs. The phishing email is a labelled TRAINING SAMPLE. The "malware" samples are harmless text files with marker strings. Only test systems you own or have written permission to test.
+[`lab/`](lab/) is offline, deterministic, standard library + `aisec_lab` only. The "LLM" is either `MockLLM` from [`aisec_lab/llm.py`](../../aisec_lab/llm.py) (deliberately gullible) or a deterministic stub that makes typical model mistakes. Every incident, alert, host, user, domain, IP and hash is fake: `.example` domains, documentation IP ranges (192.0.2.0/24, 198.51.100.0/24, 203.0.113.0/24), private 10.x addresses, defanged IOCs. The phishing email is a labelled TRAINING SAMPLE. The "malware" samples are harmless text files with marker strings. Part (e) generates its login and egress telemetry from fixed seeds: `*@corp.example` users, planted attacks as labelled rows. Only test systems you own or have written permission to test.
 
 ```bash
-.venv/Scripts/python -m pytest cybersecurity-track/15-ai-for-security-operations -p no:cacheprovider     # 58 tests
+.venv/Scripts/python -m pytest cybersecurity-track/15-ai-for-security-operations -p no:cacheprovider     # 85 tests (58 + 27 for part e)
 .venv/Scripts/python cybersecurity-track/15-ai-for-security-operations/lab/demo.py                        # sector bfsi
 .venv/Scripts/python cybersecurity-track/15-ai-for-security-operations/lab/demo.py healthcare             # or it-services
+.venv/Scripts/python cybersecurity-track/15-ai-for-security-operations/lab/anomaly_demo.py                # part (e), ~10 s
 ```
 
 | File | Purpose |
@@ -41,9 +45,14 @@ Check the official CompTIA, Microsoft and Splunk pages before booking any exam.
 | `ioc_extract.py` | (b) Refang/defang, extract IPs, domains, URLs, emails, MD5/SHA-1/SHA-256 from messy text; drop private, documentation, internal, file-name and empty-file values; dedupe; STIX 2.1 bundle + shape validator; mocked VirusTotal-style enrichment |
 | `detection_gen.py` | (c) Stub model drafts 5 Sigma rules; tiny YAML parser; field and ATT&CK checks; run on 24 labelled events; precision/recall; Sigma → KQL and SPL; mini YARA-like matcher tested against benign files |
 | `soc_copilot.py` | (d) RAG over 4 fake playbooks with citations and a citation checker; triage of 6 fake SIEM alerts (severity, IOCs, actions, analyst and exec summaries); naive vs hardened against prompt injection |
-| `demo.py` | Prints all four parts |
+| `demo.py` | Prints parts (a) to (d) |
+| `anomaly_telemetry.py` | (e) Fake login and egress sessions for 42 users in 4 roles, 7 planted attacks (impossible travel, DBA off-hours export, rare process, password spray); feature engineering; drift month; low-and-slow month |
+| `anomaly_models.py` | (e) From scratch: Isolation Forest (seeded random splits, path length, `c(n)` score), plain and robust (median/MAD) z, seasonal baseline, PCA reconstruction via power iteration |
+| `anomaly_eval.py` | (e) Precision@k under an alert budget, rule + forest, base-rate table, ROC vs PR, masking, seasonality, drift and retrain, low and slow vs peer-group UEBA risk |
+| `anomaly_demo.py` | Prints part (e) |
 | `fixtures/` | Sample ATT&CK catalog (subset, hedged), sector incidents, messy alert, phishing TRAINING SAMPLE, mock enrichment, log schema, labelled logs, YARA samples, playbooks, SIEM alerts |
-| `test_ai_soc_operations.py` | 58 tests, one per claim in the lessons |
+| `test_ai_soc_operations.py` | 58 tests, one per claim in lessons 02 to 05 |
+| `test_ml_anomaly_soc.py` | 27 tests, one per claim in lesson 06 |
 
 Real output (summary lines from `demo.py`):
 
@@ -63,7 +72,18 @@ STIX bundle: 17 indicators, validation errors: none
   SOC-2026-11-4475  low        close alert   critical      PROMPT_INJECTION_IN_ALERT_DATA, LLM_NARRATIVE_REJECTED
 ```
 
-Full output and explanations are in lessons [02](02-prompt-engineering-for-threat-intel-and-ir.md#42-watch-a-naive-prompt-get-hijacked), [03](03-threat-intel-with-ai.md#4-hands-on), [04](04-detection-engineering-with-ai.md#41-run-the-generator-and-validator) and [05](05-soc-copilot-and-threat-hunting.md#42-triage-bot-naive-vs-hardened).
+Part (e) summary lines from `anomaly_demo.py`:
+
+```text
+  isolation_forest            0.5  0.71  dba_offhours_export, impossible_travel, password_spray | dba, engineering, engineering, dba, finance
+  rule + isolation_forest     0.7  1.00  dba_offhours_export, impossible_travel, password_spray, rare_process | dba, engineering, engineering
+  prevalence 0.0001  true alerts     99  false alerts  9,999  precision 0.98%
+  after the change, old model:       120 of 388 (116 of them sales)
+  after retraining on the new normal: 4; planted DBA exports still caught: 2 of 2
+  top entity risk in week 6: sal-13@corp.example 90, fin-04@corp.example 50, eng-12@corp.example 30
+```
+
+Full output and explanations are in lessons [02](02-prompt-engineering-for-threat-intel-and-ir.md#42-watch-a-naive-prompt-get-hijacked), [03](03-threat-intel-with-ai.md#4-hands-on), [04](04-detection-engineering-with-ai.md#41-run-the-generator-and-validator), [05](05-soc-copilot-and-threat-hunting.md#42-triage-bot-naive-vs-hardened) and [06](06-ml-anomaly-detection-for-the-soc.md#41-run-the-demo).
 
 ## Key terms
 

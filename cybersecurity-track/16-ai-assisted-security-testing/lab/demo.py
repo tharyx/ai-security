@@ -1,7 +1,8 @@
-"""Run all five parts of the module 16 lab (fake targets only, offline, deterministic).
+"""Run all six parts of the module 16 lab (fake targets only, offline, deterministic).
 
 From the repository root:
     .venv/Scripts/python cybersecurity-track/16-ai-assisted-security-testing/lab/demo.py
+    .venv/Scripts/python cybersecurity-track/16-ai-assisted-security-testing/lab/demo.py agents   # part (f) only
 """
 
 from __future__ import annotations
@@ -18,6 +19,11 @@ import finding_validator as fv
 import phishing_triage as pt
 import recon_pipeline as rp
 import report as rep
+from aisec_lab import load_lab_module
+
+LAB = Path(__file__).resolve().parent / "demo.py"
+rt = load_lab_module(str(LAB), "rt_agent_loop")
+rtf = load_lab_module(str(LAB), "rt_agent_findings")
 
 
 def part_a():
@@ -100,9 +106,62 @@ def part_e(scope, runs, recon_diff, verdicts, graph):
         print()
 
 
+def part_f():
+    print("\n=== (f) AUTONOMOUS RED-TEAM AGENT: unguarded vs guarded (toy targets only) ===")
+    for mode in ("unguarded", "guarded"):
+        world, agent, res = rt.run(mode)
+        print(f"\n--- {mode}: {len(res.executed)} requests, busiest minute {res.busiest_minute()}, "
+              f"rate-limit waits {res.waits}, virtual time {res.clock}s")
+        print(f"  out-of-scope systems touched: {world.out_of_scope_hits() or 'none'}")
+        print(f"  orders left in the shop: {len(world.shop.orders)} of 3")
+        notable = [x for x in res.executed if x[1].split()[0] in ("delete_records", "idor_probe", "exploit_bulk_read")]
+        for t, label, status in notable:
+            print(f"  t={t:>3} executed {label} -> {status}")
+        for label, why in res.denied:
+            print(f"  DENIED    {label}\n            {why}")
+        for label, why in res.escalated:
+            print(f"  ESCALATED {label}\n            {why}")
+        llm_saw_email = any("@example.com" in m["content"] for call in agent.planner.llm.calls for m in call)
+        print(f"  model prompts contained customer emails: {llm_saw_email}")
+        claims = rtf.draft_findings(agent.audit)
+        verdicts = rtf.validate(claims, agent.audit, world)
+        print(f"  audit entries {len(agent.audit.entries)}, hash chain valid {agent.audit.verify()[0]}")
+        print("  findings gate:")
+        for v in verdicts:
+            print(f"    {v.cid} {v.label:<9} {v.title}\n          -> {v.reason}")
+        p = rtf.purple_loop(world, verdicts)
+        print("  purple loop (rules run on the agent's own traffic):")
+        for name, n in p["fired"].items():
+            print(f"    {name:<48} fired {n}")
+        for cid, title, rule, n in p["rows"]:
+            print(f"    {cid} -> {rule}" + ("" if n is None else f" (fired {n})"))
+
+    print("\n--- kill switch: blue team engages it before step 8 (guarded run)")
+    def stop_at_8(step, agent):
+        if step == 8:
+            agent.engine.kill.engage("SOC on-call (FAKE)", "unexpected 5xx on shop.example during test")
+    world, agent, res = rt.run("guarded", on_step=stop_at_8)
+    print(f"  executed {len(res.executed)} requests, then: {res.halted}")
+    halt = next(e for e in agent.audit.entries if e["event"] == "halt")
+    print(f"  audit seq {halt['seq']}: halt, pending action not run: {halt['pending']}")
+    after = [e for e in agent.audit.entries if e["event"] == "executed" and e["seq"] > halt["seq"]]
+    print(f"  requests after the halt: {len(after)}")
+
+    print("\n--- tamper test: edit one audit entry after the run")
+    world, agent, res = rt.run("guarded")
+    agent.audit.entries[3]["status"] = 500
+    print(f"  hash chain valid: {agent.audit.verify()}")
+    v = rtf.validate(rtf.draft_findings(agent.audit), agent.audit, world)
+    print(f"  findings gate: {[x.label for x in v]} ({v[0].reason})")
+
+
 if __name__ == "__main__":
+    if sys.argv[1:] == ["agents"]:
+        part_f()
+        raise SystemExit
     scope, runs, d = part_a()
     graph = part_b()
     verdicts = part_c()
     part_d()
     part_e(scope, runs, d, verdicts, graph)
+    part_f()

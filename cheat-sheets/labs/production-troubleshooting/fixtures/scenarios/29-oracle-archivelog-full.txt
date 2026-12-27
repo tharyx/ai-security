@@ -1,0 +1,16 @@
+# FAKE Oracle database FAKEDB. Application writes hang since 01:55 IST.
+$ tail -n 4 /u01/app/oracle/diag/rdbms/fakedb/FAKEDB/trace/alert_FAKEDB.log
+ORA-19815: WARNING: db_recovery_file_dest_size of 107374182400 bytes is 100.00% used, and has 0 remaining bytes available.
+ARC1 (PID:28811): Error 19809 Creating archive log file to '+FRA'
+ORA-19809: limit exceeded for recovery files
+ORA-00257: Archiver error. Connect AS SYSDBA only until resolved.
+$ sqlplus -s / as sysdba <<< 'select file_type, percent_space_used, percent_space_reclaimable from v$recovery_area_usage;'
+FILE_TYPE               PERCENT_SPACE_USED PERCENT_SPACE_RECLAIMABLE
+----------------------- ------------------ -------------------------
+CONTROL FILE                             0                         0
+ARCHIVED LOG                         97.41                         0
+BACKUP PIECE                          2.11                      1.20
+$ tail -n 3 /home/oracle/fake_jobs/rman_arch_backup.log
+RMAN-03009: failure of backup command on ORA_SBT_TAPE_1 channel at 12/24/2026 23:00:41
+ORA-19506: failed to create sequential file (FAKE media manager unreachable)
+Recovery Manager complete with errors. Last successful archivelog backup: 2026-12-23 23:00

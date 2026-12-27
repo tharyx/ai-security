@@ -1,0 +1,5 @@
+# FAKE. Nothing here matches a known pattern: the classifier should say so with low confidence.
+$ uptime
+ 03:12:44 up 41 days,  4:02,  2 users,  load average: 0.21, 0.30, 0.28
+$ systemctl is-active fake-web
+active

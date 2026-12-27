@@ -10,12 +10,18 @@ Why start here? Because most AI security failures are not clever model attacks. 
 
 ![Module 01 overview](../images/01-module-overview.svg)
 
+## Optional pre-module: Python for security from zero
+
+New to Python? Every lab in this repo is Python. If you know SQL, PL/SQL and shell but not Python, start with **[Python for security from zero](00-python-for-security-from-zero/README.md)**: eight short lessons, each compared with what you already know (collections, `EXCEPTION WHEN`, bind variables, packages), nine exercises with tests, and a 30-day plan whose last nine days run and change real repo labs. It ends with calling `MockLLM` and spotting an injection in its output. Skip it if you can already explain every line of a lab's test file.
+
 ## Learning path
 
 | # | Lesson | Weeks | You will be able to… | Lab |
 |---|---|---|---|---|
+| 00 (optional) | [Python for security from zero](00-python-for-security-from-zero/README.md) | "week 0" (30 days) | Read, run and change the repo's labs: strings, loops, collections, functions, files/JSON/CSV, exceptions and validation, `sqlite3` bind variables, regex, `hashlib`/`hmac`/`secrets`, pytest and `load_lab_module` | Nine TODO exercises (80 tests): log parsing, spray detection, config checker, SQL injection vs bind, secret scanner, vulnerable/secure pair, MockLLM injection spotting |
 | 01 | [AI, ML and LLM basics for security engineers](01-ai-ml-llm-basics-for-security.md) | 1–2 | Explain the lifecycle, assets and actors; tokens, context windows, embeddings, transformers, fine-tuning vs RAG, tool calling and agents, each with its security implication | Tiny embeddings: similarity is not authorization; context window and cost |
 | 01b | [Inside the LLM: neural networks, transformers, inference and training](01b-inside-the-llm-transformers-inference-and-training.md) | 1–2 | Explain neural networks, attention, the inference lifecycle (prefill, decode, KV cache, sampling), and training vs fine-tuning (LoRA/QLoRA) vs deployment with the risks of each | Tiny attention: an injected token takes over; sampling rates; LoRA arithmetic |
+| 01c | [Inference and training at scale, through a security lens](01c-inference-and-training-at-scale.md) | 1–2 | Explain KV and prefix caches, continuous batching, paged and flash attention, speculative decoding, quantization, distillation and MoE, and data/tensor/pipeline parallelism, ZeRO/FSDP, mixed precision, checkpoints and NCCL fabrics, each with its security note; do GPU memory maths by hand | Scale calculator: weights, KV cache, ZeRO, checkpoint transfer time and cost |
 | 02 | [AI system architecture and trust boundaries](02-ai-system-architecture-and-trust-boundaries.md) | 3 | Draw a data-flow diagram with trust zones, list untrusted inputs, follow taint, and treat model output as untrusted | Threat model as code, part 1: describe the system |
 | 03 | [Threat modeling AI systems](03-ai-threat-modeling.md) | 4 | Apply STRIDE, MITRE ATLAS and the OWASP LLM Top 10 2026 (plus Agentic and MCP lists); choose between STRIDE, PASTA, LINDDUN, attack trees and MAESTRO; write abuse cases; score risk; spot the lethal trifecta | Threat model as code, part 2; attack trees as code |
 | 04 | [The AI attack surface and security requirements](04-ai-attack-surface-and-security-requirements.md) | 4 | Map the attack surface across six layers and eight security domains (data, model, infra, API, supply chain, runtime, network, cloud); know the threat landscape; turn threats into testable requirements with evidence | Threat model as code, part 3: requirements and CI gate |
@@ -27,7 +33,7 @@ Everything runs offline with no API keys. From the repository root:
 
 ```powershell
 python 01-ai-security-fundamentals/lab/demo.py                    # scorecard, parts A to E
-python -m pytest 01-ai-security-fundamentals -v                   # 108 tests
+python -m pytest 01-ai-security-fundamentals -v                   # 207 tests: 127 in lab/ + 80 in the Python starter path
 python 01-ai-security-fundamentals/lab/threat_model.py 01-ai-security-fundamentals/lab/designs/vulnerable_design.yaml
 ```
 
@@ -36,11 +42,12 @@ python 01-ai-security-fundamentals/lab/threat_model.py 01-ai-security-fundamenta
 | [`lab/tiny_embeddings.py`](lab/tiny_embeddings.py) | Pure-Python bag-of-words embeddings and cosine similarity; a naive and a secure retriever (switchable tenant, ACL and source filters); context-window assembly and token budgets |
 | [`lab/threat_model.py`](lab/threat_model.py) | Threat model as code: validates a YAML design, follows taint, runs 11 rules (boundary crossings, untrusted → privileged, lethal trifecta, RAG without ACL, model output handling, confused deputy, cost, audit…), generates STRIDE-per-element candidates, scores risk, handles expiring risk acceptances, derives requirements, and exits 1 for CI |
 | [`lab/tiny_llm.py`](lab/tiny_llm.py) | Pure-Python attention (softmax over dot products) showing an injected token taking over, a soft trusted-token bias vs a hard mask; temperature, top-k and top-p sampling rates; LoRA and quantization arithmetic |
+| [`lab/scale_calculator.py`](lab/scale_calculator.py) | Inference and training memory maths for lesson 01c: weights by precision, KV cache, MoE active parameters, speculative-decoding speed-up, ZeRO stages, checkpoint size and transfer time, GPU cost; run it to print the worked examples |
 | [`lab/attack_tree.py`](lab/attack_tree.py) | Attack trees as code: AND/OR probability and cost, cheapest path, and which single hard control lowers the root the most |
 | [`lab/designs/vulnerable_design.yaml`](lab/designs/vulnerable_design.yaml) | HelpDesk Copilot v0: a hackathon design with `VULN` comments |
 | [`lab/designs/secure_design.yaml`](lab/designs/secure_design.yaml) | HelpDesk Copilot v1: the same product after review, with one documented accepted risk |
 | [`lab/demo.py`](lab/demo.py) | Prints the vulnerable-vs-secure scorecard |
-| [`lab/test_tiny_embeddings.py`](lab/test_tiny_embeddings.py), [`lab/test_tiny_llm.py`](lab/test_tiny_llm.py), [`lab/test_threat_model.py`](lab/test_threat_model.py), [`lab/test_attack_tree.py`](lab/test_attack_tree.py) | Impact-based tests; tests that switch off one control and prove the finding or leak returns |
+| [`lab/test_tiny_embeddings.py`](lab/test_tiny_embeddings.py), [`lab/test_tiny_llm.py`](lab/test_tiny_llm.py), [`lab/test_scale_calculator.py`](lab/test_scale_calculator.py), [`lab/test_threat_model.py`](lab/test_threat_model.py), [`lab/test_attack_tree.py`](lab/test_attack_tree.py) | Impact-based tests; tests that switch off one control and prove the finding or leak returns |
 
 ## Key concepts glossary
 
@@ -78,7 +85,7 @@ The short list below covers this module. The full [AI security glossary](glossar
 
 ## How the lessons connect
 
-1. **Lessons 01 and 01b** give you the parts list and how the model works inside: data, model, context, retrieval, tools, people. You learn that each part has a security property you cannot assume (similarity is not permission; the prompt is not a boundary; output is not trusted).
+1. **Lessons 01, 01b and 01c** give you the parts list, how the model works inside, and how it is served and trained at scale: data, model, context, retrieval, tools, people. You learn that each part has a security property you cannot assume (similarity is not permission; the prompt is not a boundary; output is not trusted).
 2. **Lesson 02** wires the parts together into a **data-flow diagram** and marks trust zones. You describe it as YAML so a tool can check it, and you see taint spread from one email to every component.
 3. **Lesson 03** asks "what can go wrong?" across that diagram with STRIDE, AI lenses, ATLAS, OWASP and the lethal trifecta, and **scores** the answers.
 4. **Lesson 04** widens the view to the **whole attack surface** (including supply chain and infrastructure) and closes the loop: every high risk becomes a **requirement**, a **test** and **evidence**.

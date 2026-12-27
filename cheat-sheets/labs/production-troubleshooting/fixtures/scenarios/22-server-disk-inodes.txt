@@ -1,0 +1,11 @@
+# FAKE. Red herring: "No space left on device", but df -h shows 41% used. The inodes are gone.
+$ tail -1 /var/log/php-fpm/error.log
+session_start(): open(/var/lib/php/sessions/sess_FAKE, O_RDWR) failed: No space left on device (28)
+$ df -h /var
+Filesystem      Size  Used Avail Use% Mounted on
+/dev/sdb1        40G   16G   24G  41% /var
+$ df -i /var
+Filesystem      Inodes   IUsed   IFree IUse% Mounted on
+/dev/sdb1      2621440 2621440       0  100% /var
+$ find /var/lib/php/sessions -type f | wc -l
+2598112

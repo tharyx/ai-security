@@ -1,0 +1,25 @@
+# FAKE. Red herring: the logs talk about memory, but the pod exits with code 1 because a variable is missing.
+$ kubectl describe pod checkout-7d9f6c5b8-x2kqp -n shop
+Name:             checkout-7d9f6c5b8-x2kqp
+Namespace:        shop
+Status:           Running
+Containers:
+  checkout:
+    Image:          registry.fake-example.test/shop/checkout@sha256:1111111111111111111111111111111111111111111111111111111111111111
+    State:          Waiting
+      Reason:       CrashLoopBackOff
+    Last State:     Terminated
+      Reason:       Error
+      Exit Code:    1
+    Ready:          False
+    Restart Count:  9
+    Limits:
+      cpu:     500m
+      memory:  512Mi
+Events:
+  Type     Reason   Age                  From     Message
+  ----     ------   ----                 ----     -------
+  Warning  BackOff  2m (x41 over 11m)    kubelet  Back-off restarting failed container checkout in pod checkout-7d9f6c5b8-x2kqp
+$ kubectl logs checkout-7d9f6c5b8-x2kqp -n shop --previous
+2026-12-27T02:51:10Z INFO  in-memory cache initialised (64 MB budget)
+2026-12-27T02:51:10Z FATAL config: environment variable PAYMENT_GATEWAY_URL is not set

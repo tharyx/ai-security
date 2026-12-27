@@ -1,0 +1,66 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="700" viewBox="0 0 1200 700" font-family="Segoe UI, Helvetica, Arial, sans-serif">
+  <title>Inference and training at scale: every speed-up shares something, and shared things leak</title>
+  <rect width="1200" height="700" fill="#ffffff"/>
+  <text x="600" y="40" text-anchor="middle" font-size="27" font-weight="bold" fill="#0f172a">Inference and training at scale: every speed-up shares something</text>
+  <text x="600" y="68" text-anchor="middle" font-size="16" fill="#475569">Speed comes from sharing memory, batches, caches and networks. Each shared thing is a boundary to secure.</text>
+
+  <!-- Left column: inference -->
+  <rect x="30" y="92" width="560" height="44" rx="8" fill="#eff6ff" stroke="#2563eb" stroke-width="2"/>
+  <text x="310" y="120" text-anchor="middle" font-size="18" font-weight="bold" fill="#0f172a">Inference speed-ups</text>
+
+  <rect x="30" y="148" width="560" height="62" rx="8" fill="#f8fafc" stroke="#64748b" stroke-width="1.5"/>
+  <text x="46" y="172" font-size="14" font-weight="bold" fill="#0f172a">KV cache, prefix cache, paged attention</text>
+  <text x="46" y="196" font-size="13" fill="#b91c1c">Other users' prompts sit in GPU memory; cache hits are faster (timing)</text>
+
+  <rect x="30" y="218" width="560" height="62" rx="8" fill="#f8fafc" stroke="#64748b" stroke-width="1.5"/>
+  <text x="46" y="242" font-size="14" font-weight="bold" fill="#0f172a">Continuous batching, flash attention</text>
+  <text x="46" y="266" font-size="13" fill="#b91c1c">Many tenants share one engine, one GPU, one log and one failure</text>
+
+  <rect x="30" y="288" width="560" height="62" rx="8" fill="#f8fafc" stroke="#64748b" stroke-width="1.5"/>
+  <text x="46" y="312" font-size="14" font-weight="bold" fill="#0f172a">Speculative decoding</text>
+  <text x="46" y="336" font-size="13" fill="#b91c1c">A second (draft) model is now in the serving path: pin and sign it too</text>
+
+  <rect x="30" y="358" width="560" height="62" rx="8" fill="#f8fafc" stroke="#64748b" stroke-width="1.5"/>
+  <text x="46" y="382" font-size="14" font-weight="bold" fill="#0f172a">Quantization (int8, int4) and distillation</text>
+  <text x="46" y="406" font-size="13" fill="#b91c1c">Safety behaviour can change: re-evaluate; distillation via API = model theft</text>
+
+  <rect x="30" y="428" width="560" height="62" rx="8" fill="#f8fafc" stroke="#64748b" stroke-width="1.5"/>
+  <text x="46" y="452" font-size="14" font-weight="bold" fill="#0f172a">Mixture of experts (MoE) routing</text>
+  <text x="46" y="476" font-size="13" fill="#b91c1c">Router and experts are learned parts; research shows batch-level side effects</text>
+
+  <!-- Right column: training -->
+  <rect x="610" y="92" width="560" height="44" rx="8" fill="#f0fdf4" stroke="#16a34a" stroke-width="2"/>
+  <text x="890" y="120" text-anchor="middle" font-size="18" font-weight="bold" fill="#0f172a">Training at scale</text>
+
+  <rect x="610" y="148" width="560" height="62" rx="8" fill="#f8fafc" stroke="#64748b" stroke-width="1.5"/>
+  <text x="626" y="172" font-size="14" font-weight="bold" fill="#0f172a">Data, tensor and pipeline parallelism</text>
+  <text x="626" y="196" font-size="13" fill="#b91c1c">One compromised worker can poison gradients for the whole job</text>
+
+  <rect x="610" y="218" width="560" height="62" rx="8" fill="#f8fafc" stroke="#64748b" stroke-width="1.5"/>
+  <text x="626" y="242" font-size="14" font-weight="bold" fill="#0f172a">ZeRO / FSDP sharding, mixed precision</text>
+  <text x="626" y="266" font-size="13" fill="#b91c1c">Model state is spread over many nodes: every node is in scope</text>
+
+  <rect x="610" y="288" width="560" height="62" rx="8" fill="#f8fafc" stroke="#64748b" stroke-width="1.5"/>
+  <text x="626" y="312" font-size="14" font-weight="bold" fill="#0f172a">NCCL over NVLink, InfiniBand, RoCE</text>
+  <text x="626" y="336" font-size="13" fill="#b91c1c">Weights and gradients cross the fabric, often unencrypted; NetworkPolicy blind</text>
+
+  <rect x="610" y="358" width="560" height="62" rx="8" fill="#f8fafc" stroke="#64748b" stroke-width="1.5"/>
+  <text x="626" y="382" font-size="14" font-weight="bold" fill="#0f172a">Checkpoints (weights + optimizer state)</text>
+  <text x="626" y="406" font-size="13" fill="#b91c1c">The crown jewels; pickle formats run code on load; integrity matters</text>
+
+  <rect x="610" y="428" width="560" height="62" rx="8" fill="#f8fafc" stroke="#64748b" stroke-width="1.5"/>
+  <text x="626" y="452" font-size="14" font-weight="bold" fill="#0f172a">Shared GPU pools between jobs</text>
+  <text x="626" y="476" font-size="13" fill="#b91c1c">Memory remanence: the next job may read what the last one left</text>
+
+  <!-- Memory maths strip -->
+  <rect x="30" y="510" width="1140" height="80" rx="10" fill="#fffbeb" stroke="#d97706" stroke-width="2"/>
+  <text x="600" y="536" text-anchor="middle" font-size="16" font-weight="bold" fill="#0f172a">Memory maths you can do on a whiteboard</text>
+  <text x="600" y="560" text-anchor="middle" font-size="14" fill="#0f172a">weights = parameters x bytes (bf16 2, int8 1, int4 0.5) · KV cache = 2 x layers x kv_heads x head_dim x tokens x users x bytes</text>
+  <text x="600" y="580" text-anchor="middle" font-size="14" fill="#0f172a">training with Adam in mixed precision = about 16 bytes per parameter before activations</text>
+
+  <!-- Controls strip -->
+  <rect x="30" y="604" width="1140" height="76" rx="10" fill="#f0fdf4" stroke="#16a34a" stroke-width="2"/>
+  <text x="600" y="630" text-anchor="middle" font-size="16" font-weight="bold" fill="#0f172a">Controls that follow</text>
+  <text x="600" y="654" text-anchor="middle" font-size="14" fill="#475569">per-tenant caches and engines · eval the exact quantized or distilled file · signed, pinned draft models and checkpoints</text>
+  <text x="600" y="672" text-anchor="middle" font-size="14" fill="#475569">safetensors · segmented, encrypted or dedicated fabrics · MIG or whole GPUs between trust domains · memory scrubbing</text>
+</svg>

@@ -1,0 +1,8 @@
+# FAKE.
+$ kubectl describe pod postgres-0 -n data
+Status:           Pending
+Events:
+  Warning  FailedScheduling  1m (x8 over 9m)  default-scheduler  0/3 nodes are available: pod has unbound immediate PersistentVolumeClaims. preemption: 0/3 nodes are available: 3 Preemption is not helpful for scheduling.
+$ kubectl get pvc -n data
+NAME              STATUS    VOLUME   CAPACITY   ACCESS MODES   STORAGECLASS   AGE
+data-postgres-0   Pending                                      fast-ssd-old   9m

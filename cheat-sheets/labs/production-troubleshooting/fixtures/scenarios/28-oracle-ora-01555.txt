@@ -1,0 +1,10 @@
+# FAKE Oracle database FAKEDB. A report failed at 06:12 IST after running for four hours.
+$ grep -A1 "ORA-01555" /u01/app/oracle/diag/rdbms/fakedb/FAKEDB/trace/alert_FAKEDB.log | tail -2
+ORA-01555 caused by SQL statement below (SQL ID: 7fk00000abcd1, Query Duration=14520 sec, SCN: 0x0000.0fa1b2c3):
+SELECT /*+ FULL(c) */ * FROM CRM.CUSTOMERS c
+$ sqlplus -s / as sysdba <<< 'show parameter undo_retention'
+NAME                                 TYPE        VALUE
+------------------------------------ ----------- -----
+undo_retention                       integer     900
+$ fake-ash-report --sql-id 7fk00000abcd1
+SQL_ID=7fk00000abcd1 USERNAME=TEMP_DBA_FAKE MACHINE=FAKE-LAPTOP-09 PROGRAM=sqldeveloper64W.exe START=2026-12-27T02:10:11+05:30

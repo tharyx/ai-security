@@ -151,6 +151,8 @@ Lesson 01 showed that similarity is not authorization. Three more facts:
 - Even at temperature 0, outputs can vary slightly between runs on real servers (batching and floating-point effects). Do not build a security control that depends on getting the exact same text twice.
 - **Streaming** sends tokens before the answer is complete. If your output filter runs only at the end, sensitive text may already be on the user's screen. Filter incrementally or buffer high-risk outputs.
 
+The speed-ups behind these engines (continuous batching, paged and flash attention, speculative decoding, quantization, mixture of experts) and how training is spread over many GPUs, each with its security note and the memory maths, are in [lesson 01c](01c-inference-and-training-at-scale.md).
+
 ### 2.7 Training, fine-tuning and deployment, with the risks of each
 
 ![From training to deployment: what changes, and what can go wrong](../images/01-training-to-deployment-risks.svg)

@@ -1,0 +1,14 @@
+# FAKE self-hosted runner fake-build-07: every Docker job on it fails since 06:10.
+#12 [build 4/7] RUN npm ci
+#12 ERROR: failed to copy files: copy file range failed: no space left on device
+##[error]Process completed with exit code 1.
+$ df -h
+Filesystem      Size  Used Avail Use% Mounted on
+/dev/sda1       100G   99G  1.0G  99% /
+tmpfs           3.9G     0  3.9G   0% /dev/shm
+$ docker system df
+TYPE            TOTAL     ACTIVE    SIZE      RECLAIMABLE
+Images          214       3         71.4GB    69.9GB (97%)
+Containers      5         1         1.2GB     1.1GB (91%)
+Local Volumes   12        2         3.0GB     2.6GB (86%)
+Build Cache     912       0         18.2GB    18.2GB

@@ -1,0 +1,17 @@
+# FAKE CI log: pytest with a rerun plugin, same commit 9f1c0de on runner fake-linux-pool-03.
+##[group]Run pytest -q -p rerunfailures --reruns 2
+tests/test_cart.py::test_add_item PASSED
+tests/test_checkout.py::test_checkout_confirms_order RERUN
+tests/test_checkout.py::test_checkout_confirms_order RERUN
+tests/test_checkout.py::test_checkout_confirms_order PASSED
+E   TimeoutError: order confirmation not received within 2.0 s
+=== 58 passed, 2 rerun in 71.42s ===
+##[endgroup]
+$ fake-ci history --commit 9f1c0de --test test_checkout_confirms_order --last 10
+run 4411 failed   runner fake-linux-pool-03
+run 4412 passed   runner fake-linux-pool-01
+run 4413 failed   runner fake-linux-pool-03
+run 4414 passed   runner fake-linux-pool-02
+run 4415 passed   runner fake-linux-pool-01
+$ grep -n "sleep" tests/test_checkout.py
+41:    time.sleep(2)  # wait for the worker to confirm

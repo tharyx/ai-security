@@ -1,0 +1,11 @@
+# FAKE. Red herring: TLS fails for API clients, but the certificate is valid for 80 more days.
+$ date -u
+Sun Dec 27 03:10:00 UTC 2026
+$ curl -sS https://api.fake-example.test/v1/ping
+curl: (60) SSL certificate problem: unable to get local issuer certificate
+$ echo | openssl s_client -connect api.fake-example.test:443 -servername api.fake-example.test 2>/dev/null | tail -2
+    Verify return code: 21 (unable to verify the first certificate)
+---
+$ echo | openssl s_client -connect api.fake-example.test:443 -servername api.fake-example.test 2>/dev/null | openssl x509 -noout -dates
+notBefore=Dec 17 00:00:00 2026 GMT
+notAfter=Mar 17 23:59:59 2027 GMT
