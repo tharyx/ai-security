@@ -1,0 +1,26 @@
+[
+  {
+    "id": "INC-1001",
+    "title": "Sign-in from a new country",
+    "severity": "High",
+    "status": "New",
+    "owner": "unassigned",
+    "alert_count": 2
+  },
+  {
+    "id": "INC-1002",
+    "title": "Unsanctioned remote-access tool ran",
+    "severity": "Medium",
+    "status": "Active",
+    "owner": "ana",
+    "alert_count": 1
+  },
+  {
+    "id": "INC-1003",
+    "title": "Agentless cloud scan re-raised alert",
+    "severity": "Low",
+    "status": "Active",
+    "owner": "ben",
+    "alert_count": 5
+  }
+]

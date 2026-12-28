@@ -1,0 +1,13 @@
+{
+  "_note": "TRAINING, FAKE DATA. Raw alert as the SIEM delivered it, before any analysis.",
+  "alert_id": "ALERT-2026-0101",
+  "alert_type": "unfamiliar_signin",
+  "title": "Sign-in from an unfamiliar country",
+  "severity": "medium",
+  "time": "2026-11-04T08:12:00Z",
+  "user": "user01@example.com",
+  "ip": "203.0.113.10",
+  "country": "XX (documentation range, fake geo)",
+  "tenant": "00000000-0000-0000-0000-000000000000",
+  "description": "User signed in from a country not seen for this user in the last 30 days."
+}

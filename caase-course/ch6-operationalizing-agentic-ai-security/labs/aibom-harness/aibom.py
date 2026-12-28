@@ -30,6 +30,16 @@ def sha256_text(s: str) -> str:
     return hashlib.sha256(s.encode()).hexdigest()
 
 
+def lab_serial(core: str) -> str:
+    """Deterministic serial: same content, same serial; new content, new serial.
+
+    The form 00000000-0000-4000-8000-<12 hex of SHA-256(core)> is a valid RFC 4122 UUID that is
+    obviously a lab value, so it is never mistaken for (or copied as) a real BOM id. Real
+    generators usually emit a fresh uuid.uuid4() per BOM.
+    """
+    return f"urn:uuid:{uuid.UUID('00000000-0000-4000-8000-' + sha256_text(core)[:12])}"
+
+
 def _comp(ref: str, ctype: str, name: str, version: str, kind: str, **extra) -> dict:
     c = {"bom-ref": ref, "type": ctype, "name": name, "version": version, "properties": [{"name": "caase:kind", "value": kind}]}
     c.update(extra)
@@ -80,7 +90,7 @@ def build_aibom(manifest: dict, base_dir: Path, timestamp: str = "2026-01-01T00:
     return {
         "bomFormat": "CycloneDX",
         "specVersion": "1.6",
-        "serialNumber": f"urn:uuid:{uuid.uuid5(uuid.NAMESPACE_URL, core)}",
+        "serialNumber": lab_serial(core),
         "version": 1,
         "metadata": {
             "timestamp": timestamp,

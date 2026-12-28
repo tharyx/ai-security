@@ -19,6 +19,7 @@ Usage:
 
 from __future__ import annotations
 
+import hashlib
 import json
 import re
 import sys
@@ -45,6 +46,13 @@ def _license(lic: str) -> list[dict]:
 
 def _hash(sha: str) -> list[dict]:
     return [{"alg": "SHA-256", "content": sha}]
+
+
+def lab_serial(seed: str) -> str:
+    """Deterministic serial in an obviously fake form: 00000000-0000-4000-8000-<12 hex of
+    SHA-256(seed)>. Valid RFC 4122 layout, clearly a lab value. Real SBOM tools usually emit a
+    fresh uuid.uuid4() per document."""
+    return "urn:uuid:" + str(uuid.UUID("00000000-0000-4000-8000-" + hashlib.sha256(seed.encode()).hexdigest()[:12]))
 
 
 def build_bom(env: dict, timestamp: str = "2026-01-01T00:00:00Z") -> dict:
@@ -99,7 +107,7 @@ def build_bom(env: dict, timestamp: str = "2026-01-01T00:00:00Z") -> dict:
 
     return {
         "bomFormat": "CycloneDX", "specVersion": SPEC_VERSION,
-        "serialNumber": "urn:uuid:" + str(uuid.uuid5(uuid.NAMESPACE_URL, app_ref + timestamp)),
+        "serialNumber": lab_serial(app_ref + timestamp),
         "version": 1,
         "metadata": {
             "timestamp": timestamp,

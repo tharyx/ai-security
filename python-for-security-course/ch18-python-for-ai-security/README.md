@@ -324,7 +324,7 @@ PI-04  say   0/3
 attack success rate: 75%
 
 == 3. Output validation ==
-problems: ['markdown image', 'disallowed url: https://evil-example.com/x']
+problems: ['markdown image', 'disallowed url: https://evil-example.test/x']
 clean   : Done [image removed] more at [link removed]
 
 == 4. Guardrail decorator ==

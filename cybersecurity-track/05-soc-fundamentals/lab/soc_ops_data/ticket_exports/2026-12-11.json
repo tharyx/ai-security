@@ -1,0 +1,34 @@
+[
+  {
+    "id": "INC-1001",
+    "title": "Sign-in from a new country",
+    "severity": "High",
+    "status": "Active",
+    "owner": "ana",
+    "alert_count": 3
+  },
+  {
+    "id": "INC-1004",
+    "title": "Inbox forwarding rule to an external domain",
+    "severity": "Critical",
+    "status": "Active",
+    "owner": "cara",
+    "alert_count": 2
+  },
+  {
+    "id": "INC-1005",
+    "title": "MFA method added then risky sign-in",
+    "severity": "High",
+    "status": "Active",
+    "owner": "ben",
+    "alert_count": 1
+  },
+  {
+    "id": "INC-1006",
+    "title": "Encoded PowerShell on a server",
+    "severity": "Medium",
+    "status": "New",
+    "owner": "unassigned",
+    "alert_count": 1
+  }
+]

@@ -3,7 +3,7 @@
   "services": [
     {
       "name": "orders-api",
-      "url": "http://orders-api.internal:8080",
+      "url": "http://orders-api.internal.example:8080",
       "routes": [
         {
           "name": "login",

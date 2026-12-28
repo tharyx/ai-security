@@ -54,7 +54,7 @@ def test_ssrf_reads_fake_cloud_metadata_only_when_vulnerable():
 
 def test_ssrf_dns_and_decimal_ip_tricks_blocked_by_secure_preview():
     assert L.METADATA_CANARY in L.preview_vuln("http://2852039166/")
-    for url in ("http://2852039166/", "https://metadata.attacker.example/", "https://internal-admin.corp/"):
+    for url in ("http://2852039166/", "https://metadata.attacker.example/", "https://internal-admin.corp.example/"):
         with pytest.raises(ValueError):
             L.preview_safe(url)
     assert L.preview_safe("https://images.partner.example/cat.png") == "<img data>"

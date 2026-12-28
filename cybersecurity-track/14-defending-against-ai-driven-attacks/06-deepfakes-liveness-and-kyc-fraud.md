@@ -340,4 +340,4 @@ How to read it:
 
 ---
 
-**Previous:** [05. Board oversight of AI-driven cyber risk](05-board-oversight-of-ai-driven-cyber-risk.md) · **Up:** [Module 14 README](README.md) · **Next module:** [15. AI for security operations](../15-ai-for-security-operations/)
+**Previous:** [05. Board oversight of AI-driven cyber risk](05-board-oversight-of-ai-driven-cyber-risk.md) · **Up:** [Module 14 README](README.md) · **Next:** [07. Brand and look-alike domain watch](07-brand-and-lookalike-domain-watch.md)

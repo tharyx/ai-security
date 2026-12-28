@@ -34,7 +34,7 @@ def test_scope_gate_uses_dot_boundary_and_exclusions():
     assert rp.in_scope("api.example.com", SCOPE)[0]
     assert rp.in_scope("WWW.Example.com.", SCOPE)[0]
     assert not rp.in_scope("login.example.com.attacker.example", SCOPE)[0]
-    assert not rp.in_scope("notexample.com", SCOPE)[0]
+    assert not rp.in_scope("notportal.example", {"in_scope_domains": ["portal.example"]})[0]  # no dot boundary
     assert not rp.in_scope("examp1e.example", SCOPE)[0]
     ok, reason = rp.in_scope("payments.example.com", SCOPE)
     assert not ok and "excluded" in reason

@@ -50,12 +50,23 @@ Good practice: central log-archive account with write-only access for sources, S
 Two example queries (adapt to your table and field names; test in your own lab):
 
 ```kusto
-// Sentinel (KQL): sign-in failures then success for the same user
+// Sentinel (KQL): sign-in failures THEN a success for the same user and IP
+// MFA / "Keep me signed in" interrupts are steps of a normal sign-in, not failures (verify codes in your tenant)
+let SignInInterrupts = dynamic(["50074", "50076", "50072", "50140", "50158"]);
+let Failures = SigninLogs
+    | where TimeGenerated > ago(1h)
+    | where ResultType != "0" and ResultType !in (SignInInterrupts)
+    | summarize FailureCount = count(), FirstFailure = min(TimeGenerated), LastFailure = max(TimeGenerated)
+          by UserPrincipalName, IPAddress
+    | where FailureCount >= 5;
 SigninLogs
-| where TimeGenerated > ago(1h)
-| summarize failures = countif(ResultType != "0"), successes = countif(ResultType == "0") by UserPrincipalName, IPAddress
-| where failures >= 5 and successes >= 1
+| where TimeGenerated > ago(1h) and ResultType == "0"
+| join kind=inner Failures on UserPrincipalName, IPAddress
+| where TimeGenerated > LastFailure          // order: the success comes after the failures
+| summarize arg_min(TimeGenerated, AppDisplayName, Location) by UserPrincipalName, IPAddress, FailureCount, FirstFailure, LastFailure
 ```
+
+*Why it changed:* the earlier version counted `ResultType != "0"` as failures, so a user who hit the MFA prompt five times (50074) and then signed in looked like a guessed password. It also had no ordering: a success **before** the failures matched. `TimeGenerated > LastFailure` is strict; use `FirstFailure` for a looser version that tolerates failures after the success.
 
 ```text
 # Splunk (SPL): CloudTrail logging stopped

@@ -1,0 +1,323 @@
+{
+ "_note": "LAB SAMPLE: a tiny, hand-made STIX 2.1 bundle shaped like MITRE's enterprise-attack.json (attack-pattern objects, mitre-attack external ids, revoked, x_mitre_deprecated, a revoked-by relationship). Object ids are fake zero GUIDs. Technique names follow ATT&CK at the time of writing; verify against the real file before relying on any of them.",
+ "type": "bundle",
+ "id": "bundle--00000000-0000-4000-8000-000000000000",
+ "objects": [
+  {
+   "type": "x-mitre-collection",
+   "spec_version": "2.1",
+   "id": "x-mitre-collection--00000000-0000-4000-8000-000000000000",
+   "created": "2025-10-28T14:00:00.000Z",
+   "modified": "2025-10-28T14:00:00.000Z",
+   "name": "Enterprise ATT&CK (LAB SAMPLE)",
+   "x_mitre_version": "18.0",
+   "description": "SAMPLE ONLY, hand-made for the lab. Not MITRE's file."
+  },
+  {
+   "type": "attack-pattern",
+   "spec_version": "2.1",
+   "id": "attack-pattern--00000000-0000-4000-8000-000000000001",
+   "created": "2025-10-28T14:00:00.000Z",
+   "modified": "2025-10-28T14:00:00.000Z",
+   "name": "Command and Scripting Interpreter",
+   "external_references": [
+    {
+     "source_name": "mitre-attack",
+     "external_id": "T1059",
+     "url": "https://attack.mitre.org/techniques/T1059"
+    }
+   ],
+   "x_mitre_is_subtechnique": false,
+   "x_mitre_domains": [
+    "enterprise-attack"
+   ],
+   "revoked": false
+  },
+  {
+   "type": "attack-pattern",
+   "spec_version": "2.1",
+   "id": "attack-pattern--00000000-0000-4000-8000-000000000002",
+   "created": "2025-10-28T14:00:00.000Z",
+   "modified": "2025-10-28T14:00:00.000Z",
+   "name": "PowerShell",
+   "external_references": [
+    {
+     "source_name": "mitre-attack",
+     "external_id": "T1059.001",
+     "url": "https://attack.mitre.org/techniques/T1059/001"
+    }
+   ],
+   "x_mitre_is_subtechnique": true,
+   "x_mitre_domains": [
+    "enterprise-attack"
+   ],
+   "revoked": false
+  },
+  {
+   "type": "attack-pattern",
+   "spec_version": "2.1",
+   "id": "attack-pattern--00000000-0000-4000-8000-000000000003",
+   "created": "2025-10-28T14:00:00.000Z",
+   "modified": "2025-10-28T14:00:00.000Z",
+   "name": "Valid Accounts",
+   "external_references": [
+    {
+     "source_name": "mitre-attack",
+     "external_id": "T1078",
+     "url": "https://attack.mitre.org/techniques/T1078"
+    }
+   ],
+   "x_mitre_is_subtechnique": false,
+   "x_mitre_domains": [
+    "enterprise-attack"
+   ],
+   "revoked": false
+  },
+  {
+   "type": "attack-pattern",
+   "spec_version": "2.1",
+   "id": "attack-pattern--00000000-0000-4000-8000-000000000004",
+   "created": "2025-10-28T14:00:00.000Z",
+   "modified": "2025-10-28T14:00:00.000Z",
+   "name": "Drive-by Compromise",
+   "external_references": [
+    {
+     "source_name": "mitre-attack",
+     "external_id": "T1189",
+     "url": "https://attack.mitre.org/techniques/T1189"
+    }
+   ],
+   "x_mitre_is_subtechnique": false,
+   "x_mitre_domains": [
+    "enterprise-attack"
+   ],
+   "revoked": false
+  },
+  {
+   "type": "attack-pattern",
+   "spec_version": "2.1",
+   "id": "attack-pattern--00000000-0000-4000-8000-000000000005",
+   "created": "2025-10-28T14:00:00.000Z",
+   "modified": "2025-10-28T14:00:00.000Z",
+   "name": "Phishing",
+   "external_references": [
+    {
+     "source_name": "mitre-attack",
+     "external_id": "T1566",
+     "url": "https://attack.mitre.org/techniques/T1566"
+    }
+   ],
+   "x_mitre_is_subtechnique": false,
+   "x_mitre_domains": [
+    "enterprise-attack"
+   ],
+   "revoked": false
+  },
+  {
+   "type": "attack-pattern",
+   "spec_version": "2.1",
+   "id": "attack-pattern--00000000-0000-4000-8000-000000000006",
+   "created": "2025-10-28T14:00:00.000Z",
+   "modified": "2025-10-28T14:00:00.000Z",
+   "name": "Spearphishing Link",
+   "external_references": [
+    {
+     "source_name": "mitre-attack",
+     "external_id": "T1566.002",
+     "url": "https://attack.mitre.org/techniques/T1566/002"
+    }
+   ],
+   "x_mitre_is_subtechnique": true,
+   "x_mitre_domains": [
+    "enterprise-attack"
+   ],
+   "revoked": false
+  },
+  {
+   "type": "attack-pattern",
+   "spec_version": "2.1",
+   "id": "attack-pattern--00000000-0000-4000-8000-000000000007",
+   "created": "2025-10-28T14:00:00.000Z",
+   "modified": "2025-10-28T14:00:00.000Z",
+   "name": "LSASS Memory",
+   "external_references": [
+    {
+     "source_name": "mitre-attack",
+     "external_id": "T1003.001",
+     "url": "https://attack.mitre.org/techniques/T1003/001"
+    }
+   ],
+   "x_mitre_is_subtechnique": true,
+   "x_mitre_domains": [
+    "enterprise-attack"
+   ],
+   "revoked": false
+  },
+  {
+   "type": "attack-pattern",
+   "spec_version": "2.1",
+   "id": "attack-pattern--00000000-0000-4000-8000-000000000008",
+   "created": "2025-10-28T14:00:00.000Z",
+   "modified": "2025-10-28T14:00:00.000Z",
+   "name": "Password Spraying",
+   "external_references": [
+    {
+     "source_name": "mitre-attack",
+     "external_id": "T1110.003",
+     "url": "https://attack.mitre.org/techniques/T1110/003"
+    }
+   ],
+   "x_mitre_is_subtechnique": true,
+   "x_mitre_domains": [
+    "enterprise-attack"
+   ],
+   "revoked": false
+  },
+  {
+   "type": "attack-pattern",
+   "spec_version": "2.1",
+   "id": "attack-pattern--00000000-0000-4000-8000-000000000009",
+   "created": "2025-10-28T14:00:00.000Z",
+   "modified": "2025-10-28T14:00:00.000Z",
+   "name": "Remote Desktop Protocol",
+   "external_references": [
+    {
+     "source_name": "mitre-attack",
+     "external_id": "T1021.001",
+     "url": "https://attack.mitre.org/techniques/T1021/001"
+    }
+   ],
+   "x_mitre_is_subtechnique": true,
+   "x_mitre_domains": [
+    "enterprise-attack"
+   ],
+   "revoked": false
+  },
+  {
+   "type": "attack-pattern",
+   "spec_version": "2.1",
+   "id": "attack-pattern--00000000-0000-4000-8000-000000000010",
+   "created": "2025-10-28T14:00:00.000Z",
+   "modified": "2025-10-28T14:00:00.000Z",
+   "name": "Email Forwarding Rule",
+   "external_references": [
+    {
+     "source_name": "mitre-attack",
+     "external_id": "T1114.003",
+     "url": "https://attack.mitre.org/techniques/T1114/003"
+    }
+   ],
+   "x_mitre_is_subtechnique": true,
+   "x_mitre_domains": [
+    "enterprise-attack"
+   ],
+   "revoked": false
+  },
+  {
+   "type": "attack-pattern",
+   "spec_version": "2.1",
+   "id": "attack-pattern--00000000-0000-4000-8000-000000000011",
+   "created": "2025-10-28T14:00:00.000Z",
+   "modified": "2025-10-28T14:00:00.000Z",
+   "name": "Email Hiding Rules",
+   "external_references": [
+    {
+     "source_name": "mitre-attack",
+     "external_id": "T1564.008",
+     "url": "https://attack.mitre.org/techniques/T1564/008"
+    }
+   ],
+   "x_mitre_is_subtechnique": true,
+   "x_mitre_domains": [
+    "enterprise-attack"
+   ],
+   "revoked": false
+  },
+  {
+   "type": "attack-pattern",
+   "spec_version": "2.1",
+   "id": "attack-pattern--00000000-0000-4000-8000-000000000012",
+   "created": "2025-10-28T14:00:00.000Z",
+   "modified": "2025-10-28T14:00:00.000Z",
+   "name": "Device Registration",
+   "external_references": [
+    {
+     "source_name": "mitre-attack",
+     "external_id": "T1098.005",
+     "url": "https://attack.mitre.org/techniques/T1098/005"
+    }
+   ],
+   "x_mitre_is_subtechnique": true,
+   "x_mitre_domains": [
+    "enterprise-attack"
+   ],
+   "revoked": false
+  },
+  {
+   "type": "attack-pattern",
+   "spec_version": "2.1",
+   "id": "attack-pattern--00000000-0000-4000-8000-000000000013",
+   "created": "2025-10-28T14:00:00.000Z",
+   "modified": "2025-10-28T14:00:00.000Z",
+   "name": "PowerShell",
+   "external_references": [
+    {
+     "source_name": "mitre-attack",
+     "external_id": "T1086",
+     "url": "https://attack.mitre.org/techniques/T1086"
+    }
+   ],
+   "x_mitre_is_subtechnique": false,
+   "x_mitre_domains": [
+    "enterprise-attack"
+   ],
+   "revoked": true
+  },
+  {
+   "type": "attack-pattern",
+   "spec_version": "2.1",
+   "id": "attack-pattern--00000000-0000-4000-8000-000000000014",
+   "created": "2025-10-28T14:00:00.000Z",
+   "modified": "2025-10-28T14:00:00.000Z",
+   "name": "Scripting",
+   "external_references": [
+    {
+     "source_name": "mitre-attack",
+     "external_id": "T1064",
+     "url": "https://attack.mitre.org/techniques/T1064"
+    }
+   ],
+   "x_mitre_is_subtechnique": false,
+   "x_mitre_domains": [
+    "enterprise-attack"
+   ],
+   "revoked": false,
+   "x_mitre_deprecated": true
+  },
+  {
+   "type": "relationship",
+   "spec_version": "2.1",
+   "id": "relationship--00000000-0000-4000-8000-000000000101",
+   "created": "2025-10-28T14:00:00.000Z",
+   "modified": "2025-10-28T14:00:00.000Z",
+   "relationship_type": "revoked-by",
+   "source_ref": "attack-pattern--00000000-0000-4000-8000-000000000013",
+   "target_ref": "attack-pattern--00000000-0000-4000-8000-000000000002"
+  },
+  {
+   "type": "course-of-action",
+   "spec_version": "2.1",
+   "id": "course-of-action--00000000-0000-4000-8000-000000000201",
+   "created": "2025-10-28T14:00:00.000Z",
+   "modified": "2025-10-28T14:00:00.000Z",
+   "name": "Privileged Account Management",
+   "external_references": [
+    {
+     "source_name": "mitre-attack",
+     "external_id": "M1026",
+     "url": "https://attack.mitre.org/mitigations/M1026"
+    }
+   ]
+  }
+ ]
+}

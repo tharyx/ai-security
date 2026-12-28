@@ -71,6 +71,8 @@ Start with the **baseline** (always). Then ask each question; every "yes" adds g
 
 **Tier rule:** the highest tier any criterion triggers wins. A Tier 1 bot that gains one write tool is a Tier 2 or 3 system the day the tool ships.
 
+**SOC agent exception (any tier):** an AI SOC agent's report is acted on directly (close, escalate, contain), so its grounding check is a **hard fail**, not "warn", and evidence it reads is **revealed, not stripped** (GR-IN-002 evidence mode). See [02 §4](02-ai-llm-guardrails.md#4-output-guardrails-gr-out) and [02 §2](02-ai-llm-guardrails.md#2-input-guardrails-gr-in).
+
 ---
 
 ## 4. The matrix: use case × guardrail

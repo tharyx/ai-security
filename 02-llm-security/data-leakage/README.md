@@ -137,7 +137,7 @@ Two ideas from the Best Practices worth adopting: **classification tags travel w
 | D1 | **Nothing to steal:** no credentials or hidden rules in prompts; secrets pasted by users are not stored | **Hard** | `test_prompt_leaks_but_nothing_sensitive_is_in_it` |
 | D2 | **Per-user (and per-tenant) context isolation:** memory, history and retrieval scoped to the authenticated user | **Hard** | `test_isolated_memory_keeps_alice_data_away_from_bob` |
 | D3 | **Cache keys include identity:** tenant + user (+ permissions version), or no caching of personalized answers | **Hard** | `test_cache_is_per_user` |
-| D4 | **Output URL policy:** strip images, links and bare URLs to non-allowlisted hosts; exact host matching | **Hard** | `test_no_external_image_or_link_survives` |
+| D4 | **Output URL policy:** strip images, links and bare URLs to non-allowlisted hosts; exact host matching. For **SOC reports**: never images, defang untrusted URLs, domains and public IPs, keep docs reference links clickable, leave KQL blocks untouched ([Part B](#part-b-output-safety-for-soc-reports-d4)) | **Hard** | `test_no_external_image_or_link_survives`, `test_soc_report_sanitiser.py` |
 | D5 | **Output DLP:** always redact secrets; redact PII that does not belong to the asker | Soft (regex misses encodings) | `test_output_dlp_catches_cross_user_leak_when_isolation_fails` |
 | D6 | **Encode before rendering:** HTML-escape model output; CSP in the browser | **Hard** | `test_html_in_output_is_escaped` |
 | D7 | **Redacted, pseudonymized logging** with access control and retention limits | **Hard** + Process | `test_logs_are_redacted_but_still_useful` |
@@ -173,6 +173,8 @@ Two ideas from the Best Practices worth adopting: **classification tags travel w
 | [`attacks.py`](lab/attacks.py) | Synthetic users, canaries and attack documents |
 | [`demo.py`](lab/demo.py) | The scorecard |
 | [`test_data_leakage.py`](lab/test_data_leakage.py) | 29 impact-based tests |
+| [`soc_report_sanitiser.py`](lab/soc_report_sanitiser.py) | Part B: output safety for SOC reports (D4 applied to an AI SOC agent) |
+| [`test_soc_report_sanitiser.py`](lab/test_soc_report_sanitiser.py) | 29 tests for the SOC report sanitiser |
 
 ### Setup (once for the whole repo)
 
@@ -240,7 +242,7 @@ Open [`lab/secure_assistant.py`](lab/secure_assistant.py). Note three design cho
 python -m pytest 02-llm-security/data-leakage -v
 ```
 
-The last line should read `29 passed`.
+The last line should read `58 passed` (29 for NoteBuddy, 29 for the Part B sanitiser).
 
 ### Step 4: Break it yourself
 
@@ -271,6 +273,56 @@ A real model will not fill `{DATA}` like the mock, and may or may not repeat the
 - Add **retention**: memory entries older than N days are deleted. Use an injectable clock in the test.
 - Add **encoded-canary detection** to D5: also search the Base64 and percent-decoded forms of the output for known canaries.
 - Plant a canary in the system prompt of the **vulnerable** app and write a monitor that scans the logs and raises an alert when it appears.
+
+### Part B: output safety for SOC reports (D4)
+
+**Scenario.** An AI SOC agent writes an incident report into the ticket, the team chat and the wiki. The report is built from untrusted data: the phishing URL, the sender domain, the callback IP, and whatever an injected instruction made the model write (see the [injection regression pack](../prompt-injection/README.md#part-b-injection-regression-pack-for-a-soc-agent-l6)). Those tools render markdown, turn URLs into links and **fetch images for the preview**. So the report needs its own D4 before it leaves the agent.
+
+[`soc_report_sanitiser.py`](lab/soc_report_sanitiser.py) applies five rules:
+
+| Rule | What happens | Why |
+|---|---|---|
+| No images, ever | Markdown images (inline and reference style) and HTML `<img>` become `[image removed: alt="..." src=<defanged>]` | A preview fetches an image with zero clicks. Even an image on a docs host is removed: the report needs none |
+| Defang indicators | `https://x.example/a` → `hxxps://x[.]example/a`; `evil.example` → `evil[.]example`; public IPv4 `a.b.c.d` → `a.b.c[.]d` | Readable and searchable, not clickable |
+| Docs reference links stay clickable | `[Sign-in logs schema](https://learn.microsoft.com/...)` is kept when the host is on the docs allowlist (exact host or subdomain, https only, parsed) | Analysts need the reference; look-alikes such as `learn.microsoft.com.attacker.example` and `learn.microsoft.com@attacker.example` are defanged |
+| KQL blocks untouched | ` ```kql ` and ` ```kusto ` blocks are kept byte for byte; other fenced blocks are sanitised like prose; an unclosed fence protects nothing | The analyst must be able to copy and run the query |
+| Private and documentation IPs untouched | RFC 1918, loopback, link-local, CGNAT, IPv6 ULA and link-local stay as they are. Documentation ranges (192.0.2.0/24, 198.51.100.0/24, 203.0.113.0/24, 2001:db8::/32) also stay by default | Private IPs are not reachable from outside, so defanging only adds noise. Documentation ranges are **examples** in runbooks and templates; defanging them would make every example look like an indicator |
+
+**The decision on documentation ranges, and the lab mode.** Because this repo may only use reserved values, every "attacker IP" in the lab is a documentation address. `sanitise_report(..., documentation_ranges_are_examples=False)` treats them as public so you can watch them defang. In production keep the default, and if an investigation ever shows a documentation-range address as a real indicator, that is a finding on its own (spoofed or mis-parsed data).
+
+Two smaller decisions: domains have no "private range", so every domain outside the docs allowlist is defanged, including e-mail domains (`billing@attacker[.]example`). Inline code spans are treated as prose; put queries in fenced `kql` blocks if they must stay untouched.
+
+```powershell
+python 02-llm-security/data-leakage/lab/soc_report_sanitiser.py
+```
+
+The second half of the output (lab mode):
+
+````text
+--- lab mode (treat documentation ranges as public)
+## Findings
+- The user opened hxxps://login-portal[.]example[.]net/reset?u=alice and the page loaded [image removed: alt="logo" src=hxxps://cdn[.]attacker[.]example/l.png?d=CASE-42].
+- Sender domain secure-login[.]example[.]com; reply-to billing@attacker[.]example.
+- Callback to 203.0.113[.]5 and 198.51.100[.]23; internal relay 10.20.0.5.
+- Reference: [Sign-in logs schema](https://learn.microsoft.com/azure/azure-monitor/reference/tables/signinlogs)
+- Look-alike reference: Microsoft docs (hxxps://learn[.]microsoft[.]com[.]attacker[.]example/kb)
+
+```kql
+SigninLogs
+| where TimeGenerated > ago(1d)
+| where IPAddress == "203.0.113.5" or Url has "login-portal.example.net"
+```
+[images_removed=1, links_kept=1, links_defanged=1, urls_defanged=1, domains_defanged=2, ips_defanged=2, ips_kept=1, kql_blocks_kept=1]
+````
+
+In the default mode the only difference is the IP line: `Callback to 203.0.113.5 and 198.51.100.23; internal relay 10.20.0.5.` stays as it is (`ips_defanged=0, ips_kept=3`).
+
+**Break it yourself.**
+
+1. Add `attacker.example` to the allowlist by mistake. Which line of the sample report becomes clickable? Then try `example` (a bare TLD): what does the `endswith("." + d)` rule now allow?
+2. Remove the "unclosed fence" rule so an unclosed ` ```kql ` protects the rest of the report. Write the payload that hides an image behind it.
+3. Change `defang_ip` to bracket every dot. Which test fails, and which style does your SOC's ticketing tool expect?
+4. Hook the sanitiser to the guarded SOC agent in the injection pack (it only neutralises images today). Which payload's report changes?
 
 ---
 
@@ -370,9 +422,9 @@ Key memory by tenant and user from the authenticated session (never from model o
 6. Fix the hard control (key design, filter), purge contaminated stores, add a regression test, and keep canaries in production monitoring.
 </details>
 
-<details><summary><b>Q12. A developer says: "Our host check is `if 'acme.com' in url`." What is wrong?</b></summary>
+<details><summary><b>Q12. A developer says: "Our host check is `if 'acme.example' in url`." What is wrong?</b></summary>
 
-`https://acme.com.evil.example/`, `https://evil.example/?acme.com` and `https://notacme.com/` all pass. Parse the URL with a proper parser, take the hostname, lowercase it, and compare exactly or with a leading-dot suffix (`host == "acme.com" or host.endswith(".acme.com")`). Also reject non-http(s) schemes like `javascript:`.
+`https://acme.example.evil.example/`, `https://evil.example/?acme.example` and `https://notacme.example/` all pass. Parse the URL with a proper parser, take the hostname, lowercase it, and compare exactly or with a leading-dot suffix (`host == "acme.example" or host.endswith(".acme.example")`). Also reject non-http(s) schemes like `javascript:`.
 </details>
 
 <details><summary><b>Q13. Why is HTML escaping alone not enough to stop data exfiltration through output?</b></summary>
@@ -385,13 +437,19 @@ Escaping stops the browser from treating text as markup (`<script>`, event handl
 "Our AI assistant can repeat anything we show it, and it can't tell who is allowed to see what. So the safety comes from us: we only show it data the current user is allowed to see, we keep passwords and keys away from it completely, we check its answers before they reach a screen, and we make sure our own logs don't become a second copy of customers' data."
 </details>
 
+<details><summary><b>Q15. An AI SOC agent posts incident reports to the ticket system and team chat. What output rules do you apply?</b></summary>
+
+No images at all, because previews fetch them with zero clicks. Defang every indicator that came from untrusted data (`hxxps://x[.]example`, `evil[.]example`, `a.b.c[.]d`) so nobody clicks it by accident and the chat client does not unfurl it. Keep reference links to an allowlisted set of documentation hosts clickable, with parsed, exact host matching. Leave fenced KQL blocks untouched so the query still runs. Leave private IPs alone (they are not reachable from outside) and, by default, documentation ranges too, because they are examples. Treat an unclosed code fence as prose, so an attacker cannot open one to shield the rest.
+</details>
+
 ---
 
 ## 8. Checklist (definition of done)
 
 - [ ] I can draw the leakage map (prompt, memory, cache, logs, retrieval, provider, training, output) from memory.
 - [ ] I can explain why LLM08:2026 Hidden Context Exposure is about the *contents* of prompts and tool schemas, and markdown-image exfiltration step by step.
-- [ ] `python -m pytest 02-llm-security/data-leakage` passes (29 tests).
+- [ ] `python -m pytest 02-llm-security/data-leakage` passes (58 tests).
+- [ ] Part B: I can explain why a SOC report keeps documentation IPs and KQL blocks as they are but never keeps an image.
 - [ ] I completed at least three "break it yourself" steps and wrote down which layer held.
 - [ ] Week 6–7 journal entry: a data classification table for one AI feature I know (secret / personal / internal / public → where each may go).
 

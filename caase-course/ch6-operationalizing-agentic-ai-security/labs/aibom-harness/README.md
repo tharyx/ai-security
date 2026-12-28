@@ -16,7 +16,7 @@
 Real output (the demo also writes `aibom.cdx.json`):
 
 ```text
-serial: urn:uuid:e0b238d5-f505-532c-a0e8-90a45b0b4936
+serial: urn:uuid:00000000-0000-4000-8000-0bb1d998557f
   model       qwen3-4b-instruct    2025-07-01   sha256=aaaaaaaaaaaa
   tool        search_kb            1.0.0        sha256=1a2b938d64d7
   tool        draft_reply          1.0.0        sha256=3404a469d3ed

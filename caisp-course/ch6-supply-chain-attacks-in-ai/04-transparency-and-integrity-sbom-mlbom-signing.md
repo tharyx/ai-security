@@ -60,7 +60,7 @@ python caisp-course/ch6-supply-chain-attacks-in-ai/labs/sbom-and-mlbom/demo.py
 Real output (shortened):
 
 ```text
-bomFormat=CycloneDX specVersion=1.5 serial=urn:uuid:cede48fc-f061-51f7-aa78-9aa86a700ec9
+bomFormat=CycloneDX specVersion=1.5 serial=urn:uuid:00000000-0000-4000-8000-6da49ed7d31a
   library                  requests                         2.32.3
   library                  urllib3                          2.2.2
   ...

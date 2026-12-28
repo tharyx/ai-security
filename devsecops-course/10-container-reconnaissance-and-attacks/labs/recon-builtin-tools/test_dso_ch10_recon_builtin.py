@@ -43,6 +43,6 @@ def test_published_on_all_interfaces_flagged():
 def test_host_findings():
     text = " ".join(rc.host_findings(DATA))
     assert "rootful" in text
-    assert "insecure registry configured: registry.internal:5000" in text
+    assert "insecure registry configured: registry.internal.example:5000" in text
     assert "unused volumes" in text
     assert "network 'backend'" in text and "network 'bridge'" not in text   # bridge has only one container

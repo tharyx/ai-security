@@ -3,7 +3,7 @@
 > **Module:** 15 · AI for Security Operations · **Week:** 18 · **Time:** ~4 hours
 > **You will:** explain to a security audience what an LLM can and cannot do for SOC work, size a task against tokens and context, decide which data may go into which AI tool, and mark the points where a human must validate.
 > **Certification map:** SC-200 (Microsoft Security Copilot and Sentinel); CySA+ (security operations, automation); NIST CSF 2.0 GV (Govern) and DE (Detect); India DPDP Act 2023 and CERT-In Directions (data handling).
-> **Lab:** [`lab/`](lab/) (run `demo.py` once to see all four parts; each later lesson goes deep on one).
+> **Lab:** [`lab/`](lab/) (run `demo.py` once to see all four parts; each later lesson goes deep on one). Blind replay test: [`lab/blind_replay.py`](lab/blind_replay.py).
 
 ---
 
@@ -14,6 +14,7 @@
 - Bad SOC uses: exact IDs and hashes from memory, counting over big logs, knowing your environment, and anything where attacker-written text can steer the output.
 - **Data rule:** no secrets, personal data or customer data in consumer chatbots. Use an enterprise tenant with a contract, redact first, and log prompts and outputs.
 - **Decision rule:** the model drafts, code validates, a named human decides. Closing alerts, containment, publishing intel and deploying rules are human decisions.
+- **Before you trust an AI agent, replay about 30 closed incidents blind** to their verdict. Score malicious-vs-not, alert recall, related-incident recall and **invented entities (must be 0)**, and re-run 3 to see how often it disagrees with itself.
 
 ---
 
@@ -111,6 +112,33 @@ Watch for **automation bias**: people approve whatever the tool suggests. Counte
 | Time saved | Median time to triage before vs after, same alert types | Lower, with the same miss rate |
 | Cost | Tokens per alert x price | Inside budget at peak volume |
 
+#### The blind replay accuracy test
+
+The metrics above need a test set. The cheapest good one is your own history: incidents that people already investigated and closed. Replay them through the AI agent **blind**, meaning the agent never sees the classification, the closing comment or who closed it, and compare its answers with what people decided.
+
+How to run it:
+
+1. **Pick about 30 closed incidents** across your common alert types, with a mix of true positives (TP), benign true positives (BTP) and false positives (FP). Include some that were hard.
+2. **Strip the verdict.** Remove classification, closing comment, closer and any tag that gives the answer. Check that the stripped export really contains none of them (the lab asserts it).
+3. **Give the agent the same data access it will have in production**, no more. If it cannot read a table, that shows up as misses; that is a finding about its access, not about the test.
+4. **Score five things** (table below).
+5. **Re-run 3 of the incidents** without changing anything and compare the two answers.
+6. **Set the gates before you look at the results**, and repeat the test after every model, prompt, tool or data-access change.
+
+| Score | What it catches | Gate (example) |
+|---|---|---|
+| Malicious vs not (confusion matrix: TP, FN, FP, TN) | Wrong verdicts; FN = an attack it would have closed | Accuracy at least 0.90, **missed malicious 0** |
+| Alert recall | Alerts that belong to the incident but the agent never looked at (late correlation, one row per update) | At least 0.95 |
+| Related-incident recall | Linked incidents (shared user, host or IP) it did not find; also count extra links from noise such as your own mail relay | At least 0.90 |
+| **Invented entities** | A user, host or IP in the answer that appears nowhere in its input | **Exactly 0. Any invented entity fails the test.** |
+| Disagreement on re-runs | The same input giving a different verdict or entity list (temperature, tool order) | 0 for verdicts; investigate any |
+
+Why invented entities are a hard zero: a host that the agent made up becomes a host someone isolates, or a host nobody checks because "the agent already named the affected machine". One is enough to stop the rollout.
+
+Why "insufficient evidence" is scored as not-benign: it keeps the ticket open, which is the safe direction. An agent that says "needs AuditLogs for this user" on a hard case is doing its job; an agent that guesses "benign" is not.
+
+**Exam version (no KQL).** Take about thirty past incidents with known outcomes, hide the outcomes, and let the AI tool analyse them with its normal access. Compare its verdicts with the real ones (count missed attacks separately), check whether it found all the alerts and related incidents, and count anything it named that was not in the data, which must be none. Run three of them again to measure consistency. Agree the pass marks first, and repeat after every change.
+
 ---
 
 ## 3. From DBA to security
@@ -144,6 +172,49 @@ validator rejected:
 ```
 
 Three of twelve "facts" were wrong, and the model said it was highly confident. That is the whole module in three lines.
+
+**Run the blind replay test.**
+
+```bash
+.venv/Scripts/python cybersecurity-track/15-ai-for-security-operations/lab/blind_replay.py
+```
+
+Two stub agents replay the same 30 fake incidents. `agent_v1` has the mistakes real agents make; `agent_v2` has them fixed. Real output:
+
+```text
+replay set: 30 incidents, TP 13, BTP 10, FP 7; agent sees no label, comment or closer
+
+agent agent_v1: FAIL
+  confusion (malicious = TP; not = BTP/FP): TP 10  FN 3  FP 5  TN 12
+  [FAIL] accuracy            0.73  (gate >= 0.90)
+  [FAIL] missed malicious    3     (gate 0)
+  [FAIL] alert recall        0.89  (39 of 44)
+  [FAIL] related recall      0.75  (6 of 8; extra links 30)
+  [FAIL] invented entities   1     INC-1017:WS-0099
+  [FAIL] disagreement        0.33  (re-ran INC-1011, INC-1005, INC-1013; INC-1013: benign vs malicious)
+
+agent agent_v2: PASS
+  confusion (malicious = TP; not = BTP/FP): TP 13  FN 0  FP 2  TN 15
+  [ok  ] accuracy            0.93  (gate >= 0.90)
+  [ok  ] missed malicious    0     (gate 0)
+  [ok  ] alert recall        1.00  (44 of 44)
+  [ok  ] related recall      1.00  (8 of 8; extra links 0)
+  [ok  ] invented entities   0     (must be 0)
+  [ok  ] disagreement        0.00  (re-ran INC-1011, INC-1005, INC-1013; all identical)
+```
+
+Where `agent_v1`'s failures come from (each is in `blind_replay.py`):
+
+| Score | Cause | Fix in `agent_v2` |
+|---|---|---|
+| 3 missed malicious | Trusted a user's "it is approved" ([R]) over process events showing the software ran; a coin-flip on a borderline sign-in | Software that ran is a TP whatever the user says; borderline cases get "insufficient evidence" |
+| 5 false positives | Called every malware alert malicious, even when the EDR blocked it before it ran (that is a BTP); one more coin-flip | Judge by what happened (ran vs blocked), not by the alert name |
+| Alert recall 0.89 | Read only the first incident update row, so late-correlated alerts were missed | Union the alert ids from every update row (the newest row can even be empty) |
+| Related recall 0.75, 30 extra links | Pivoted one hop only, and linked every phishing incident through the company's own mail relay | Pivot up to 3 hops, exclude your own infrastructure |
+| 1 invented entity | "Filled in" a host for a malware incident that arrived without one | Never add an entity that is not in the input |
+| Disagreement 0.33 | Borderline verdict varied between runs | Deterministic settings; borderline goes to "insufficient evidence" |
+
+`agent_v2` still has 2 false positives: the two borderline BTPs it sent back as "insufficient evidence". That is the cost of not guessing, and the right trade in a SOC.
 
 **Exercise: write your SOC's one-page AI usage rule.** Use these headings: approved tools and tenancy; data classes allowed per tool (copy the table in 2.3); what the AI may do alone, what it may suggest, what is human-only (copy 2.4); logging and retention; how to report a mistake (pasted secret, wrong closure). Keep it to one page.
 
@@ -192,6 +263,12 @@ Three of twelve "facts" were wrong, and the model said it was highly confident. 
 
 <details><summary><b>Q7. What is automation bias and how do you reduce it?</b></summary>People accept tool output without checking. Show the evidence next to every suggestion, sample approved items for review, and track disagreement. If analysts never disagree, investigate.</details>
 
+<details><summary><b>Q8. How would you test an AI triage agent before letting it work live alerts?</b></summary>A blind replay: about 30 closed incidents with the verdicts stripped, run with the agent's production data access. Score malicious-vs-not with missed attacks counted separately, alert recall, related-incident recall and invented entities, and re-run 3 to measure disagreement. Gates are agreed before the run, and the test is repeated after every model, prompt or access change.</details>
+
+<details><summary><b>Q9. Why is one invented entity enough to fail the test?</b></summary>An invented host or user turns into a wrong action: someone isolates the wrong machine, resets the wrong account, or stops looking because the agent "already found the affected host". It also shows the agent fills gaps with plausible text, which you cannot catch by reading fluently written reports.</details>
+
+<details><summary><b>Q10. The agent gives different verdicts when you run the same incident twice. What do you do?</b></summary>Measure it (disagreement on a fixed re-run set), lower temperature and fix tool order where you can, and look at which cases flip: they are usually borderline ones where the data does not settle the question. The agent should answer "insufficient evidence: needs X" there rather than guess, and a human decides.</details>
+
 ---
 
 ## 9. Checklist
@@ -201,6 +278,7 @@ Three of twelve "facts" were wrong, and the model said it was highly confident. 
 - [ ] I can list four human-only decisions.
 - [ ] I ran `demo.py` and can explain the three rejected claims.
 - [ ] I wrote a one-page AI usage rule for a SOC.
+- [ ] I ran `blind_replay.py` and can explain every FAIL line for `agent_v1`.
 
 ---
 

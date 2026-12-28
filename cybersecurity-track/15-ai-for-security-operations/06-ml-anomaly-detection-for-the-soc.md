@@ -5,7 +5,7 @@
 > **Certification map:** CySA+ (security monitoring, behavioural analysis); SC-200 (Sentinel UEBA and anomalies); Splunk MLTK topics; GIAC/SANS-style detection engineering; NIST AI 100-2 (evasion and poisoning).
 > **Lab:** [`lab/anomaly_models.py`](lab/anomaly_models.py), [`lab/anomaly_eval.py`](lab/anomaly_eval.py), [`lab/anomaly_telemetry.py`](lab/anomaly_telemetry.py), demo [`lab/anomaly_demo.py`](lab/anomaly_demo.py), tests [`lab/test_ml_anomaly_soc.py`](lab/test_ml_anomaly_soc.py).
 
-**Navigation:** [← 05 SOC copilot and hunting](05-soc-copilot-and-threat-hunting.md) · [Module 15 README](README.md) · [Module 16 →](../16-ai-assisted-security-testing/)
+**Navigation:** [← 05 SOC copilot and hunting](05-soc-copilot-and-threat-hunting.md) · [Module 15 README](README.md) · [07 Building a guarded SOC agent →](07-building-a-guarded-soc-agent.md)
 
 ---
 
@@ -381,4 +381,4 @@ Product features, dataset details and paper titles: verify at source.
 
 ---
 
-**Navigation:** [← 05 SOC copilot and hunting](05-soc-copilot-and-threat-hunting.md) · [Module 15 README](README.md) · [Module 16 →](../16-ai-assisted-security-testing/)
+**Navigation:** [← 05 SOC copilot and hunting](05-soc-copilot-and-threat-hunting.md) · [Module 15 README](README.md) · [07 Building a guarded SOC agent →](07-building-a-guarded-soc-agent.md)

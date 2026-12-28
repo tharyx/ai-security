@@ -1,0 +1,18 @@
+{
+ "_comment": "EXAMPLE guard config with FAKE values. Keep it in the read-only guard code folder, never in the case workspace.",
+ "workspace": "/cases/CASE-0000/workspace",
+ "code_dir": "/opt/soc-guard",
+ "state_dir": "/var/lib/soc-guard-state",
+ "mode": "shadow",
+ "require_claim": true,
+ "mcp_allow": {
+  "siem": ["run_kql_query", "get_incident", "list_incidents"],
+  "edr": ["run_hunting_query", "get_device_info"],
+  "ti": ["lookup_indicator"]
+ },
+ "network_allow": ["api.ti.example.com", "docs.example.org"],
+ "python_modules_allow": ["json.tool"],
+ "breaker": {"max_denials": 3, "window_s": 600, "lock_immediately": ["CANARY"]},
+ "max_off_minutes": 120,
+ "watch": ["notes/lessons.md", "skills/triage/SKILL.md"]
+}

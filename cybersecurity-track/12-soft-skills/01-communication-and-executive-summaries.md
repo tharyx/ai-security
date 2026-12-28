@@ -30,6 +30,8 @@ Technical skill finds the problem. Communication gets it fixed.
 
 > "A supplier's login page can be copied by criminals. If staff type their password there, criminals can read our email. Two staff did. We reset both accounts and need approval to require security keys for finance by 30 November."
 
+For **one investigation** told in chat or on a call, use the SOC version of this shape, the **speakable story**: why it alerted → what happened → verdict → what to flag → what to do. Five sentences, no tables, no query text. The written version is the four-block report (Exposure, Findings, Gaps, Proposed ticket) in [lesson 02, section 2.6](02-incident-reports-and-case-notes.md#26-the-four-block-report-investigation-hand-off).
+
 ### 2.2 Replace jargon
 
 | Technical | Plain words |

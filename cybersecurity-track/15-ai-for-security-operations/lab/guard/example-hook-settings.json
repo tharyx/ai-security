@@ -1,0 +1,17 @@
+{
+ "_comment": "EXAMPLE ONLY - copy into a throw-away SANDBOX project yourself. This lab never installs it. The 'hooks' block is the shape of a Claude Code PreToolUse hook entry (checked against the hooks reference, December 2026; verify against current docs, including matcher syntax, timeouts and whether a crashed hook blocks). Paths are placeholders: keep the guard code and its state OUTSIDE the agent's workspace, read-only to the agent's OS account.",
+ "hooks": {
+  "PreToolUse": [
+   {
+    "matcher": "*",
+    "hooks": [
+     {
+      "type": "command",
+      "command": "python /opt/soc-guard/guard.py hook --config /opt/soc-guard/config.json",
+      "timeout": 10
+     }
+    ]
+   }
+  ]
+ }
+}

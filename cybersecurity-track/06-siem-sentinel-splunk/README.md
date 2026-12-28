@@ -1,6 +1,6 @@
 # Module 06 · SIEM, Microsoft Sentinel and Splunk
 
-> **Weeks:** 5-10 · **Time:** ~55 hours
+> **Weeks:** 5-10 · **Time:** ~61 hours
 > **You will:** understand how a SIEM works end to end, write and test detections (Sigma-like YAML), use KQL in Microsoft Sentinel and SPL in Splunk, and translate between them.
 
 ![The SIEM pipeline](../../images/cyb-06-siem-pipeline.svg)
@@ -14,6 +14,7 @@
 | 03 | [Microsoft Sentinel and KQL](03-microsoft-sentinel.md) | 7-9 | **SC-200** (Defender XDR, Sentinel, KQL) |
 | 04 | [Splunk and SPL](04-splunk.md) | 8-10 | Splunk Core Certified User / Power User (verify current names) |
 | 05 | [KQL and SPL cheat sheet: 20 SOC queries](05-kql-spl-cheat-sheet.md) | 9-10 | SC-200; interviews |
+| 06 | [Real-world Sentinel and Defender pitfalls](06-real-world-pitfalls.md) | 10 | SC-200 (incidents, advanced hunting); real SOC shift work |
 
 Check the official pages for current exam objectives before you book anything.
 
@@ -29,11 +30,14 @@ Folder: [`lab/`](lab/). Offline, synthetic data only, standard library + PyYAML.
 | `rules/*.yml` | 6 detections: brute force, password spray, impossible travel, new admin group member, encoded PowerShell, rare outbound port |
 | `demo.py` | Ingest, normalize, detect, print alerts |
 | `test_minisiem.py` | 46 tests: parsers, each rule with true positives and benign negatives, full pipeline, checker |
+| `sentinel_pitfalls.py` | Lesson 06: simulated SecurityIncident/SecurityAlert/EmailEvents/SigninLogs/AuditLogs rows; naive counts vs `arg_max` dedupe, 3-hop related-incident pivot, QR-to-mobile hunt, CA-block flag, reset chain, SASE egress check |
+| `test_sentinel_pitfalls.py` | 24 tests for the pitfalls lab (70 tests in the module) |
 | `export_for_tools.py` | Writes `queries/events.csv` (Splunk) and `queries/events_datatable.kql` (KQL) |
 | `queries/` | 12 KQL and SPL exercises, solutions, and `check_answers.py` |
 
 ```bash
 python cybersecurity-track/06-siem-sentinel-splunk/lab/demo.py
+python cybersecurity-track/06-siem-sentinel-splunk/lab/sentinel_pitfalls.py
 python -m pytest cybersecurity-track/06-siem-sentinel-splunk
 python cybersecurity-track/06-siem-sentinel-splunk/lab/queries/check_answers.py --show
 ```

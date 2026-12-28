@@ -122,7 +122,7 @@ def nosql_login_safe(body: dict):
 
 METADATA_CANARY = "FAKE-IAM-CREDENTIAL-" + secrets.token_hex(4)
 FAKE_DNS = {"images.partner.example": "93.184.216.34", "metadata.attacker.example": "169.254.169.254",
-            "internal-admin.corp": "10.0.0.5"}
+            "internal-admin.corp.example": "10.0.0.5"}
 FAKE_WEB = {
     "93.184.216.34": "<img data>",
     "169.254.169.254": "iam/security-credentials/app-role: " + METADATA_CANARY,

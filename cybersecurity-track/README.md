@@ -16,8 +16,8 @@ Everything for this track lives in this one folder. The [AI security roadmap](..
 | 02 | [Networking](02-networking/) | 2–4 | CompTIA Network+ | Subnetting, firewall and DNS log analysis |
 | 03 | [Security foundations](03-security-foundations/) | 4–7 | Security+ · ISC2 CC | Password storage, phishing headers, defense-in-depth control tests |
 | 04 | [Risk management & ISO/IEC 27001](04-risk-management-and-iso27001/) | 7–8 | Security+ · ISO 27001 | Risk register, SoA gap checker |
-| 05 | [SOC fundamentals](05-soc-fundamentals/) | 3–6 | CySA+ · SAL1 · CDSA | Alert triage simulator |
-| 06 | [SIEM: Sentinel & Splunk](06-siem-sentinel-splunk/) | 5–10 | SC-200 · Splunk | Mini-SIEM + KQL/SPL exercises |
+| 05 | [SOC fundamentals](05-soc-fundamentals/) | 3–6 | CySA+ · SAL1 · CDSA | Alert triage simulator + SOC operating model (state ledger, median metrics, verdict rules, containment, four-block report) |
+| 06 | [SIEM: Sentinel & Splunk](06-siem-sentinel-splunk/) | 5–10 | SC-200 · Splunk | Mini-SIEM + KQL/SPL exercises + Sentinel/Defender real-world pitfalls lab |
 | 07 | [EDR / XDR / MDR](07-edr-xdr-mdr/) | 9–11 | SC-200 · CySA+ | Process-tree detections |
 | 08 | [Vulnerability management](08-vulnerability-management/) | 11–13 | CySA+ · Security+ | CVSS + EPSS + KEV prioritizer |
 | 09 | [Pentesting fundamentals](09-pentesting-fundamentals/) | 13–15 | Security+ · PenTest+ (idea) | SQL injection vs fix, report generator |

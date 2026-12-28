@@ -132,9 +132,9 @@ def test_ex03_validate_json_good_and_bad():
 def test_ex03_url_allowlist_handles_lookalikes():
     m = load("ex03_output_validator")
     text = ("ok https://docs.example.com/a http://example.com/b https://example.com.attacker.example.net/c "
-            "https://evil-example.com/d")
+            "https://evil-example.test/d")
     assert m.check_urls(text, {"example.com"}) == ["https://example.com.attacker.example.net/c",
-                                                   "https://evil-example.com/d"]
+                                                   "https://evil-example.test/d"]
 
 
 def test_ex03_markdown_image_exfil_is_removed():

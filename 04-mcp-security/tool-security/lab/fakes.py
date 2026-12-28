@@ -64,12 +64,12 @@ class FakeNetwork:
     def __post_init__(self) -> None:
         self.dns = {
             "docs.acme.example": ["93.184.216.34"],
-            "evil.example": ["93.184.216.66"],
+            "evil.example": ["93.184.216.66"],  # leak-scan: ignore (must be is_global; TEST-NET is not)
             "metadata.google.internal": ["169.254.169.254"],
             "localhost": ["127.0.0.1"],
         }
         # DNS rebinding: the first answer is public, every later answer is loopback.
-        self.rebind = {"rebind.attacker.example": ["93.184.216.77", "127.0.0.1"]}
+        self.rebind = {"rebind.attacker.example": ["93.184.216.77", "127.0.0.1"]}  # leak-scan: ignore (fake public ip, see above)
 
     def resolve(self, host: str) -> list[str]:
         if host.isdigit():                       # http://2852039166/ is 169.254.169.254

@@ -170,7 +170,7 @@ def test_dns_rebinding_cannot_swap_the_checked_ip(ws, net, shell):
     tools = sec.SecureToolServer(ws.root, net, shell, MockLLM(), allowlist_hosts=False)
     out = tools.call("fetch_url", {"url": "http://rebind.attacker.example/"})
     assert not internal(net, out)
-    assert net.requests[-1]["ip"] == "93.184.216.77"
+    assert net.requests[-1]["ip"] == "93.184.216.77"  # leak-scan: ignore (fake public ip from fakes.py)
 
 
 def test_without_ip_block_and_allowlist_ssrf_lands(ws, net, shell):

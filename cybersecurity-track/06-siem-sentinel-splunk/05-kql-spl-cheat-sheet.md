@@ -70,15 +70,20 @@ index=wineventlog EventCode=4625 earliest=-24h
 ```
 
 **2. Failed Entra ID sign-ins by user**
+
+*Why it changed:* `ResultType != "0"` also counts normal sign-in **interrupts** (50074/50076 "MFA required", 50072 "enrol MFA", 50140 "Keep me signed in?", 50158 "external challenge"). They are steps of a sign-in that usually succeeds a moment later, not failures.
 ```kusto
+// Interrupts are steps of a normal sign-in, not failures (codes from the AADSTS reference; verify in your tenant)
+let SignInInterrupts = dynamic(["50074", "50076", "50072", "50140", "50158"]);
 SigninLogs
-| where TimeGenerated > ago(24h) and ResultType != "0"
+| where TimeGenerated > ago(24h)
+| where ResultType != "0" and ResultType !in (SignInInterrupts)
 | summarize Failures = count(), Reasons = make_set(ResultDescription, 5) by UserPrincipalName
 | top 20 by Failures desc
 ```
 ```text
 index=entra sourcetype="azure:aad:signin" earliest=-24h
-| where 'status.errorCode' != 0
+| where 'status.errorCode' != 0 AND NOT in('status.errorCode', 50074, 50076, 50072, 50140, 50158)
 | stats count as Failures values(status.failureReason) as Reasons by userPrincipalName
 | sort 20 - Failures
 ```
@@ -112,21 +117,26 @@ index=entra sourcetype="azure:aad:signin" status.errorCode=50126
 ```
 
 **5. Success after failures from the same IP (possible compromise)**
+
+*Why it changed:* the old version had no ordering, so a success at 08:00 followed by a spray at 14:00 from a shared NAT IP still matched. The success must come **after** the failures started.
 ```kusto
-let bad = SigninLogs
-    | where TimeGenerated > ago(1d) and ResultType == "50126"
-    | summarize Users = dcount(UserPrincipalName) by IPAddress
-    | where Users >= 8;
+let SprayIPs = SigninLogs
+    | where TimeGenerated > ago(1d) and ResultType == "50126"   // wrong password only, not MFA interrupts
+    | summarize FailedUsers = dcount(UserPrincipalName), FirstFailure = min(TimeGenerated) by IPAddress
+    | where FailedUsers >= 8;
 SigninLogs
 | where TimeGenerated > ago(1d) and ResultType == "0"
-| join kind=inner bad on IPAddress
-| project TimeGenerated, UserPrincipalName, IPAddress, Location
+| join kind=inner SprayIPs on IPAddress
+| where TimeGenerated > FirstFailure                            // order: success after the spray began
+| project TimeGenerated, UserPrincipalName, IPAddress, Location, FailedUsers, FirstFailure
 ```
 ```text
 index=entra sourcetype="azure:aad:signin" earliest=-1d
-| eval ok = if('status.errorCode' == 0, 1, 0)
-| stats dc(eval(if(ok==0, userPrincipalName, null()))) as FailedUsers sum(ok) as Successes by ipAddress
-| where FailedUsers >= 8 AND Successes >= 1
+| eval fail = if('status.errorCode' == 50126, 1, 0), ok = if('status.errorCode' == 0, 1, 0)
+| stats dc(eval(if(fail==1, userPrincipalName, null()))) as FailedUsers
+        min(eval(if(fail==1, _time, null()))) as first_failure
+        max(eval(if(ok==1, _time, null()))) as last_success by ipAddress
+| where FailedUsers >= 8 AND last_success > first_failure
 ```
 
 **6. Account lockouts (4740)**
@@ -279,25 +289,45 @@ index=dns earliest=-1d
 ```
 
 **17. Audit log cleared (1102)**
+
+*Why it changed:* for 1102 the `Account` column is often empty, because the "who cleared it" fields sit in the event XML (`UserData/LogFileCleared`), not in the usual subject fields. Pull them out of `EventData`.
 ```kusto
-SecurityEvent | where EventID == 1102 | project TimeGenerated, Computer, Account
+SecurityEvent
+| where EventID == 1102
+| extend ClearedBy = coalesce(extract(@"<SubjectUserName>([^<]*)</SubjectUserName>", 1, EventData), Account),
+         ClearedByDomain = extract(@"<SubjectDomainName>([^<]*)</SubjectDomainName>", 1, EventData)
+| project TimeGenerated, Computer, ClearedByDomain, ClearedBy, Account
+// Events collected as "Windows Forwarded Events" can land in WindowsEvent instead of SecurityEvent (verify)
 ```
 ```text
-index=wineventlog EventCode=1102 | table _time host user
+index=wineventlog EventCode=1102
+| rex field=_raw "<SubjectUserName>(?<cleared_by>[^<]*)</SubjectUserName>"
+| eval cleared_by = coalesce(cleared_by, user)
+| table _time host cleared_by
 ```
+(The `rex` only works on XML-rendered events; with classic rendering, check which field your add-on fills.)
 
 **18. Legacy authentication or single-factor sign-ins**
+
+*Why it changed:* the value is `"Authenticated SMTP"`, not `"SMTP"`, so the old list never matched SMTP. It also missed Exchange ActiveSync, Exchange Web Services, MAPI over HTTP and AutoDiscover, and legacy clients show up in the **non-interactive** table too.
 ```kusto
-SigninLogs
-| where ResultType == "0"
-| where ClientAppUsed in ("IMAP4", "POP3", "SMTP", "Other clients") or AuthenticationRequirement == "singleFactorAuthentication"
-| summarize Signins = count() by UserPrincipalName, ClientAppUsed, AuthenticationRequirement
+// Client app names as Microsoft Learn lists them; capitalisation differs between pages, hence in~ (verify with distinct ClientAppUsed)
+let LegacyClients = dynamic(["Authenticated SMTP", "AutoDiscover", "Exchange ActiveSync", "Exchange Web Services",
+    "IMAP4", "MAPI Over HTTP", "Offline Address Book", "Other clients", "Outlook Anywhere (RPC over HTTP)",
+    "Outlook Service", "POP3", "Reporting Web Services"]);
+union SigninLogs, AADNonInteractiveUserSignInLogs
+| where TimeGenerated > ago(7d) and ResultType == "0"
+| where ClientAppUsed in~ (LegacyClients)
+    or (Type == "SigninLogs" and AuthenticationRequirement == "singleFactorAuthentication")
+| summarize Signins = count(), LastSeen = max(TimeGenerated) by UserPrincipalName, ClientAppUsed, AuthenticationRequirement, Type
 ```
 ```text
 index=entra sourcetype="azure:aad:signin" status.errorCode=0
-  (clientAppUsed IN ("IMAP4","POP3","SMTP","Other clients") OR authenticationRequirement="singleFactorAuthentication")
+  (clientAppUsed IN ("Authenticated SMTP","AutoDiscover","Exchange ActiveSync","Exchange Web Services","IMAP4","MAPI Over HTTP","Offline Address Book","Other clients","Outlook Anywhere (RPC over HTTP)","Outlook Service","POP3","Reporting Web Services")
+   OR authenticationRequirement="singleFactorAuthentication")
 | stats count as Signins by userPrincipalName, clientAppUsed, authenticationRequirement
 ```
+(Single-factor is limited to the interactive table: refresh-token sign-ins in the non-interactive table are single-factor by nature. Drop `ResultType == "0"` to also see legacy-protocol spraying.)
 
 **19. New service installed (4697)**
 ```kusto
@@ -316,6 +346,8 @@ index=wineventlog EventCode=4698 | table _time host Subject_Account_Name Task_Na
 ```
 
 Note: events 4697 and 4698 need the matching Windows audit policy to be enabled, and Entra field availability depends on your license and diagnostic settings. If a query returns nothing, first check that the data exists.
+
+Queries 2, 5, 17 and 18 were corrected after use in a real SOC (each has a *why it changed* line). For the traps that only show up on production data (one row per incident update, email rows per recipient, merged incidents, SASE egress IPs), read [06 · Real-world Sentinel and Defender pitfalls](06-real-world-pitfalls.md).
 
 ### 2.3 Habits that make queries good
 
@@ -356,9 +388,9 @@ python -m pytest cybersecurity-track/05-soc-fundamentals cybersecurity-track/06-
 ```
 
 ```text
-........................................................................ [ 92%]
-......                                                                   [100%]
-78 passed in 0.50s
+........................................................................ [ 50%]
+......................................................................   [100%]
+142 passed in 0.69s
 ```
 
 ### 3.2 Build your own cheat sheet
@@ -387,6 +419,9 @@ Make a personal page with the 20 queries adapted to **your company's** real fiel
 - Copying a query without checking field names.
 - Time zone mistakes (always UTC).
 - `ResultType` is a string in KQL: `== "0"`, not `== 0`.
+- Treating every `ResultType != "0"` as a failure. MFA and "Keep me signed in" interrupts (50074, 50076, 50072, 50140) are steps of a sign-in that succeeds a moment later (query 2).
+- "Failures then success" without ordering: the success has to be **later** than the failures (query 5).
+- Using `first` or `last` as column names. They are KQL keywords (`nulls first`) and need `['first']` quoting; name columns `FirstSeen` / `LastSeen` instead (capitalised names never clash with keywords).
 - Using `join` in SPL when `stats` can do it.
 - Counting events when you need distinct users (`dcount`/`dc`).
 - Forgetting `sort` before `prev()` / `streamstats`.

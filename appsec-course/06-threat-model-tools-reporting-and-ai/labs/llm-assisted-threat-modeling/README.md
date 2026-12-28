@@ -39,7 +39,7 @@ An offline twin of STRIDE GPT for MCP architectures is in the CMCPSE course: [st
 
 ```text
 == 1. What would be sent to the model ==
-  without redaction  leaked: ['FAKE-12ba6e705c', '10.20.30.40', 'db01.corp.internal']
+  without redaction  leaked: ['FAKE-12ba6e705c', '10.20.30.40', 'db01.example.internal']
   with redaction     leaked: nothing
 
 == 2. Draft from the (stub) model, then the review gate ==

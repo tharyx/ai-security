@@ -1,0 +1,14 @@
+{
+  "_note": "TRAINING, FAKE DATA. Output of another (upstream) AI triage agent for one day. Its verdicts are [R] reported, never [V].",
+  "agent": "triage-agent-v2",
+  "records": [
+    {"incident": "INC-0001", "agent_verdict": "benign", "escalation": null},
+    {"incident": "INC-0002", "agent_verdict": "escalate", "escalation": "evidence gap: DeviceProcessEvents not readable"},
+    {"incident": "INC-0003", "agent_verdict": "benign", "escalation": null},
+    {"incident": "INC-0004", "agent_verdict": "escalate", "escalation": "evidence gap: DeviceProcessEvents not readable"},
+    {"incident": "INC-0005", "agent_verdict": "malicious", "escalation": null},
+    {"incident": "INC-0006", "agent_verdict": "escalate", "escalation": "evidence gap: OfficeActivity not readable"},
+    {"incident": "INC-0007", "agent_verdict": "escalate", "escalation": "evidence gap: DeviceProcessEvents not readable"},
+    {"incident": "INC-0008", "agent_verdict": "escalate", "escalation": "needs user confirmation"}
+  ]
+}

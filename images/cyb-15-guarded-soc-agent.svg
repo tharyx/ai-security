@@ -1,0 +1,99 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="760" viewBox="0 0 1200 760" font-family="Segoe UI, Helvetica, Arial, sans-serif">
+<title>A guarded SOC agent: every tool call passes a PreToolUse guard; the human owns the control plane</title>
+<defs>
+<marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+<path d="M 0 0 L 10 5 L 0 10 z" fill="#475569"/>
+</marker>
+</defs>
+<rect width="1200" height="760" fill="#ffffff"/>
+<text x="40" y="48" font-size="27" font-weight="700" fill="#0f172a">A guarded SOC agent: the hook decides, the human holds the key</text>
+<text x="40" y="78" font-size="16" fill="#475569">Module 15 lesson 07 lab: a simulated Claude Code PreToolUse guard, 40 fake hook events, 25 denied</text>
+
+<rect x="40" y="105" width="250" height="40" rx="8" fill="#1e3a8a"/>
+<text x="165" y="131" text-anchor="middle" font-size="16" font-weight="700" fill="#ffffff">1. Agent (model)</text>
+<rect x="330" y="105" width="300" height="40" rx="8" fill="#14532d"/>
+<text x="480" y="131" text-anchor="middle" font-size="16" font-weight="700" fill="#ffffff">2. PreToolUse guard (hook)</text>
+<rect x="670" y="105" width="250" height="40" rx="8" fill="#1e3a8a"/>
+<text x="795" y="131" text-anchor="middle" font-size="16" font-weight="700" fill="#ffffff">3. Tools</text>
+<rect x="960" y="105" width="200" height="40" rx="8" fill="#78350f"/>
+<text x="1060" y="131" text-anchor="middle" font-size="16" font-weight="700" fill="#ffffff">4. Human</text>
+
+<rect x="40" y="160" width="250" height="250" rx="8" fill="#eff6ff" stroke="#2563eb"/>
+<text x="56" y="186" font-size="14" font-weight="700" fill="#1e3a8a">Proposes a tool call</text>
+<text x="56" y="212" font-size="13" fill="#0f172a">reads alert text, mail, logs:</text>
+<text x="56" y="234" font-size="13" fill="#0f172a">attacker-written data</text>
+<text x="56" y="266" font-size="14" font-weight="700" fill="#1e3a8a">Harness sends the hook</text>
+<text x="56" y="290" font-size="13" fill="#0f172a">session_id, cwd, tool_name,</text>
+<text x="56" y="312" font-size="13" fill="#0f172a">tool_input (JSON on stdin)</text>
+<text x="56" y="344" font-size="14" font-weight="700" fill="#1e3a8a">Gets back</text>
+<text x="56" y="368" font-size="13" fill="#0f172a">silence = normal flow, or</text>
+<text x="56" y="390" font-size="13" fill="#0f172a">"deny" + reason (verify docs)</text>
+
+<rect x="330" y="160" width="300" height="250" rx="8" fill="#f0fdf4" stroke="#16a34a"/>
+<text x="346" y="186" font-size="14" font-weight="700" fill="#14532d">Checks, in order</text>
+<text x="346" y="210" font-size="13" fill="#0f172a">0. claimed session? (marker per id)</text>
+<text x="346" y="232" font-size="13" fill="#0f172a">1. breaker locked? deny everything</text>
+<text x="346" y="254" font-size="13" fill="#0f172a">2. guard state, code, human commands</text>
+<text x="346" y="276" font-size="13" fill="#0f172a">3. canary token in any argument</text>
+<text x="346" y="298" font-size="13" fill="#0f172a">4. MCP: exact server__tool allowlist</text>
+<text x="346" y="320" font-size="13" fill="#0f172a">5. write/send verbs: always deny</text>
+<text x="346" y="342" font-size="13" fill="#0f172a">6. writes: real path inside the case</text>
+<text x="346" y="364" font-size="13" fill="#0f172a">7. shell: split, then judge the PROGRAM</text>
+<text x="346" y="386" font-size="13" fill="#0f172a">8. unknown tool or unparsable: deny</text>
+
+<rect x="670" y="160" width="250" height="56" rx="8" fill="#eff6ff" stroke="#2563eb"/>
+<text x="686" y="184" font-size="14" font-weight="700" fill="#1e3a8a">siem / edr / ti (MCP)</text>
+<text x="686" y="204" font-size="13" fill="#0f172a">read-only query tools only</text>
+<rect x="670" y="226" width="250" height="56" rx="8" fill="#eff6ff" stroke="#2563eb"/>
+<text x="686" y="250" font-size="14" font-weight="700" fill="#1e3a8a">Read, Grep, Glob</text>
+<text x="686" y="270" font-size="13" fill="#0f172a">anywhere but the guard state</text>
+<rect x="670" y="292" width="250" height="56" rx="8" fill="#eff6ff" stroke="#2563eb"/>
+<text x="686" y="316" font-size="14" font-weight="700" fill="#1e3a8a">Write, Edit</text>
+<text x="686" y="336" font-size="13" fill="#0f172a">case workspace only</text>
+<rect x="670" y="358" width="250" height="52" rx="8" fill="#fef2f2" stroke="#dc2626"/>
+<text x="686" y="381" font-size="14" font-weight="700" fill="#7f1d1d">mail, chat, tickets, webhooks</text>
+<text x="686" y="400" font-size="13" fill="#0f172a">denied: agent drafts, people send</text>
+
+<rect x="960" y="160" width="200" height="250" rx="8" fill="#fffbeb" stroke="#d97706"/>
+<text x="976" y="186" font-size="14" font-weight="700" fill="#78350f">Separate terminal</text>
+<text x="976" y="212" font-size="13" fill="#0f172a">reset (after review)</text>
+<text x="976" y="234" font-size="13" fill="#0f172a">off: dev window,</text>
+<text x="976" y="256" font-size="13" fill="#0f172a">time-boxed, logged</text>
+<text x="976" y="278" font-size="13" fill="#0f172a">pin: hash manifest</text>
+<text x="976" y="300" font-size="13" fill="#0f172a">verify: code intact?</text>
+<text x="976" y="322" font-size="13" fill="#0f172a">changes: what moved</text>
+<text x="976" y="356" font-size="14" font-weight="700" fill="#78350f">The agent may run</text>
+<text x="976" y="380" font-size="13" fill="#0f172a">on, status, verify,</text>
+<text x="976" y="400" font-size="13" fill="#0f172a">changes; never the rest</text>
+
+<line x1="290" y1="285" x2="326" y2="285" stroke="#475569" stroke-width="2" marker-end="url(#arrow)"/>
+<line x1="630" y1="285" x2="666" y2="285" stroke="#475569" stroke-width="2" marker-end="url(#arrow)"/>
+<line x1="956" y1="285" x2="924" y2="285" stroke="#475569" stroke-width="2" marker-end="url(#arrow)"/>
+
+<text x="40" y="456" font-size="18" font-weight="700" fill="#0f172a">Control plane: the agent must not hold the key to its own guard</text>
+
+<rect x="40" y="474" width="360" height="130" rx="8" fill="#fef2f2" stroke="#dc2626"/>
+<text x="56" y="500" font-size="15" font-weight="700" fill="#7f1d1d">Guard state folder</text>
+<text x="56" y="526" font-size="13" fill="#0f172a">sessions, breaker, canaries, audit log,</text>
+<text x="56" y="548" font-size="13" fill="#0f172a">manifest. Unreadable AND unwritable by the</text>
+<text x="56" y="570" font-size="13" fill="#0f172a">agent, in every session, plus OS permissions</text>
+<text x="56" y="592" font-size="13" fill="#0f172a">(another OS account owns it)</text>
+
+<rect x="420" y="474" width="360" height="130" rx="8" fill="#fef2f2" stroke="#dc2626"/>
+<text x="436" y="500" font-size="15" font-weight="700" fill="#7f1d1d">Guard code and config</text>
+<text x="436" y="526" font-size="13" fill="#0f172a">outside the workspace, read-only during</text>
+<text x="436" y="548" font-size="13" fill="#0f172a">a run; pinned by SHA-256; `verify` tells</text>
+<text x="436" y="570" font-size="13" fill="#0f172a">the human if anyone changed it</text>
+
+<rect x="800" y="474" width="360" height="130" rx="8" fill="#fef2f2" stroke="#dc2626"/>
+<text x="816" y="500" font-size="15" font-weight="700" fill="#7f1d1d">Audit log</text>
+<text x="816" y="526" font-size="13" fill="#0f172a">hash-chained; stores SHA-256 of the</text>
+<text x="816" y="548" font-size="13" fill="#0f172a">arguments, never the arguments, so the</text>
+<text x="816" y="570" font-size="13" fill="#0f172a">log cannot leak what it protects</text>
+
+<rect x="40" y="622" width="1120" height="110" rx="8" fill="#f8fafc" stroke="#94a3b8"/>
+<text x="56" y="648" font-size="15" font-weight="700" fill="#0f172a">Lessons learned (break it yourself)</text>
+<text x="56" y="674" font-size="13" fill="#0f172a">1. "guard.py on" inside a heredoc claimed the session: accept only a real invocation, first command on line 1.</text>
+<text x="56" y="696" font-size="13" fill="#0f172a">2. Word matching blocked `grep DownloadString` while hunting: split the command quote-aware, judge the program.</text>
+<text x="56" y="718" font-size="13" fill="#0f172a">3. The breaker tripped on its own developer: it works; plan a dev window.   4. An unreadable guard cannot self-verify: add verify and changes.</text>
+</svg>

@@ -16,7 +16,7 @@ print("== 1. What would be sent to the model ==")
 for label, redact_first in (("without redaction", False), ("with redaction", True)):
     llm = lt.StubThreatLLM()
     llm.complete(lt.build_prompt(arch, redact_first=redact_first))
-    print(f"  {label:18} leaked: {lt.leaked(llm.calls, [fake_secret, '10.20.30.40', 'db01.corp.internal']) or 'nothing'}")
+    print(f"  {label:18} leaked: {lt.leaked(llm.calls, [fake_secret, '10.20.30.40', 'db01.example.internal']) or 'nothing'}")
 
 print("\n== 2. Draft from the (stub) model, then the review gate ==")
 llm = lt.StubThreatLLM()

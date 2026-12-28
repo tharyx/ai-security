@@ -1,7 +1,7 @@
 # Module 15. AI for Security Operations (GenAI as a defender)
 
 > **Weeks:** 18 to 19 (suggested; after modules 05 to 07 and 14) · **Time:** ~35 hours · **Level:** SOC analyst moving towards detection engineer / SOC automation
-> **You will:** use LLMs safely at the SOC desk, write prompts for threat intel and incident analysis, build an ATT&CK-mapped sector threat brief and Navigator layer, extract IOCs into a STIX 2.1 bundle, generate and validate Sigma/KQL/SPL/YARA rules, build a SOC copilot and triage bot that attacker-written alert text cannot steer, and rank anomalies with an Isolation Forest, robust baselines and peer-group UEBA under an alert budget.
+> **You will:** use LLMs safely at the SOC desk, write prompts for threat intel and incident analysis, build an ATT&CK-mapped sector threat brief and Navigator layer, extract IOCs into a STIX 2.1 bundle, generate and validate Sigma/KQL/SPL/YARA rules, build a SOC copilot and triage bot that attacker-written alert text cannot steer, rank anomalies with an Isolation Forest, robust baselines and peer-group UEBA under an alert budget, grade every claim against an evidence ledger, challenge benign closes, replay closed incidents blind to test an AI agent, and build a guarded SOC agent.
 
 ## Why this module
 
@@ -21,6 +21,9 @@ The topics follow the defensive parts of the IIT Jammu (I3C) PG Certificate in C
 | 04 | [Detection engineering with AI: generate, validate, reject, review (+ lab)](04-detection-engineering-with-ai.md) | 19 | SC-200 analytics rules; Sigma; YARA; detection as code |
 | 05 | [SOC copilot, triage bot and AI-assisted threat hunting (+ lab)](05-soc-copilot-and-threat-hunting.md) | 19 | SC-200 triage and hunting; NIST SP 800-61 Rev. 3; PEAK |
 | 06 | [ML anomaly detection for the SOC: baselines, Isolation Forest, UEBA and the traps (+ lab)](06-ml-anomaly-detection-for-the-soc.md) | 19 | CySA+ behavioural analysis; SC-200 UEBA and anomalies; Splunk MLTK topics; NIST AI 100-2 |
+| 07 | [Building a guarded SOC agent (+ lab)](07-building-a-guarded-soc-agent.md) | 19 | OWASP LLM Top 10 (prompt injection, excessive agency); SC-200 automation; audit evidence |
+
+**Evidence discipline (part f) runs through lessons 01, 03 and 05:** the blind replay accuracy test in [01 §2.5](01-genai-for-the-soc.md#25-measuring-an-ai-assistant-in-the-soc), ATT&CK id validation from MITRE's STIX data in [03 §2.2](03-threat-intel-with-ai.md#22-how-ai-gets-attck-wrong-and-the-check-for-each), and evidence grades, the evidence ledger, `report_lint` and the independent challenger in [05 §2.6 and §2.7](05-soc-copilot-and-threat-hunting.md#26-evidence-grading-and-the-evidence-ledger).
 
 Check the official CompTIA, Microsoft and Splunk pages before booking any exam.
 
@@ -28,15 +31,22 @@ Check the official CompTIA, Microsoft and Splunk pages before booking any exam.
 
 ![ML anomaly detection in the SOC](../../images/cyb-15-ml-anomaly-detection.svg)
 
+![A guarded SOC agent](../../images/cyb-15-guarded-soc-agent.svg)
+
 ## Lab
 
-[`lab/`](lab/) is offline, deterministic, standard library + `aisec_lab` only. The "LLM" is either `MockLLM` from [`aisec_lab/llm.py`](../../aisec_lab/llm.py) (deliberately gullible) or a deterministic stub that makes typical model mistakes. Every incident, alert, host, user, domain, IP and hash is fake: `.example` domains, documentation IP ranges (192.0.2.0/24, 198.51.100.0/24, 203.0.113.0/24), private 10.x addresses, defanged IOCs. The phishing email is a labelled TRAINING SAMPLE. The "malware" samples are harmless text files with marker strings. Part (e) generates its login and egress telemetry from fixed seeds: `*@corp.example` users, planted attacks as labelled rows. Only test systems you own or have written permission to test.
+[`lab/`](lab/) is offline, deterministic, standard library + `aisec_lab` only. The "LLM" is either `MockLLM` from [`aisec_lab/llm.py`](../../aisec_lab/llm.py) (deliberately gullible) or a deterministic stub that makes typical model mistakes. Every incident, alert, host, user, domain, IP and hash is fake: `.example` domains, documentation IP ranges (192.0.2.0/24, 198.51.100.0/24, 203.0.113.0/24), private 10.x addresses, defanged IOCs. The phishing email is a labelled TRAINING SAMPLE. The "malware" samples are harmless text files with marker strings. Part (e) generates its login and egress telemetry from fixed seeds: `*@corp.example` users, planted attacks as labelled rows. Part (f) uses `@example.com` users, zero GUIDs and a small hand-made STIX sample shaped like MITRE's file (not MITRE's file). Lesson 07 has its own lab files; see that lesson. Only test systems you own or have written permission to test.
 
 ```bash
-.venv/Scripts/python -m pytest cybersecurity-track/15-ai-for-security-operations -p no:cacheprovider     # 85 tests (58 + 27 for part e)
+.venv/Scripts/python -m pytest cybersecurity-track/15-ai-for-security-operations -p no:cacheprovider     # parts a-g: 193 tests (58 + 27 + 28 + 80)
 .venv/Scripts/python cybersecurity-track/15-ai-for-security-operations/lab/demo.py                        # sector bfsi
 .venv/Scripts/python cybersecurity-track/15-ai-for-security-operations/lab/demo.py healthcare             # or it-services
 .venv/Scripts/python cybersecurity-track/15-ai-for-security-operations/lab/anomaly_demo.py                # part (e), ~10 s
+.venv/Scripts/python cybersecurity-track/15-ai-for-security-operations/lab/guard/guard_demo.py          # part (g), guarded SOC agent
+.venv/Scripts/python cybersecurity-track/15-ai-for-security-operations/lab/report_lint.py                 # part (f): exit code 1 (bad_report fails)
+.venv/Scripts/python cybersecurity-track/15-ai-for-security-operations/lab/challenger.py
+.venv/Scripts/python cybersecurity-track/15-ai-for-security-operations/lab/blind_replay.py
+.venv/Scripts/python cybersecurity-track/15-ai-for-security-operations/lab/mitre_ids.py                   # exit code 1 (3 bad ids)
 ```
 
 | File | Purpose |
@@ -50,9 +60,19 @@ Check the official CompTIA, Microsoft and Splunk pages before booking any exam.
 | `anomaly_models.py` | (e) From scratch: Isolation Forest (seeded random splits, path length, `c(n)` score), plain and robust (median/MAD) z, seasonal baseline, PCA reconstruction via power iteration |
 | `anomaly_eval.py` | (e) Precision@k under an alert budget, rule + forest, base-rate table, ROC vs PR, masking, seasonality, drift and retrain, low and slow vs peer-group UEBA risk |
 | `anomaly_demo.py` | Prints part (e) |
-| `fixtures/` | Sample ATT&CK catalog (subset, hedged), sector incidents, messy alert, phishing TRAINING SAMPLE, mock enrichment, log schema, labelled logs, YARA samples, playbooks, SIEM alerts |
+| `report_lint.py` | (f) Grounding checker: [V]/[I]/[R] claim grades, evidence ledger `\| Qn \| table \| window \| rows / NOT RUN \|`; 8 error rules, 2 warnings, `--strict`, exit code |
+| `challenger.py` | (f) Independent challenger: input = raw alert + ledger only (verdict leak raises); same-context `MockLLM` self-review rubber-stamps, the blind stub names unrun queries; close gate; another agent's verdicts graded [R] with evidence-gap counts |
+| `blind_replay.py` | (f) 30 fake closed incidents replayed with labels hidden; confusion matrix, alert recall, related-incident recall, invented entities (must be 0), 3 re-runs for disagreement; two stub agents |
+| `mitre_ids.py` | (f) Cache id -> name / revoked / deprecated from a STIX 2.1 bundle (sample or MITRE's real `enterprise-attack.json`); unknown, revoked, deprecated = error; official name printed per id |
+| `fixtures/` | Sample ATT&CK catalog (subset, hedged), sector incidents, messy alert, phishing TRAINING SAMPLE, mock enrichment, log schema, labelled logs, YARA samples, playbooks, SIEM alerts; part (f): `evidence_reports/` (good, bad and inferred-only reports, a raw alert, another agent's output, an AI-drafted ATT&CK mapping) and `mitre_attack_stix_sample.json` |
 | `test_ai_soc_operations.py` | 58 tests, one per claim in lessons 02 to 05 |
 | `test_ml_anomaly_soc.py` | 27 tests, one per claim in lesson 06 |
+| `test_soc_evidence_discipline.py` | 28 tests, one per claim in part (f) (lessons 01 §2.5, 03 §2.2, 05 §2.6 and §2.7) |
+| `guard/guard.py` | (g) Simulated Claude Code PreToolUse guard: session claim, write/send deny-list, exact MCP allowlist, real-path containment, program-based network checks, canaries, circuit breaker, hash-chained audit (args hashed), CLI hook/on/off/status/reset/verify/changes/pin |
+| `guard/soc_guard_shell.py` · `guard/soc_guard_store.py` | (g) Quote-aware command splitter and PowerShell decoder · guard state, breaker, audit chain, manifests |
+| `guard/soc_guard_lab.py` · `guard/guard_demo.py` · `guard/fixtures/hook_events.json` | (g) Temp-folder harness, demo (decision table and the four lessons learned), 40 fake hook events |
+| `guard/example-hook-settings.json` | Example hook entry only: copy it into a throw-away sandbox project yourself; the lab never installs it |
+| `test_soc_agent_guard.py` | 80 tests, one per claim in lesson 07 (part (g)) |
 
 Real output (summary lines from `demo.py`):
 
@@ -83,7 +103,21 @@ Part (e) summary lines from `anomaly_demo.py`:
   top entity risk in week 6: sal-13@corp.example 90, fin-04@corp.example 50, eng-12@corp.example 30
 ```
 
-Full output and explanations are in lessons [02](02-prompt-engineering-for-threat-intel-and-ir.md#42-watch-a-naive-prompt-get-hijacked), [03](03-threat-intel-with-ai.md#4-hands-on), [04](04-detection-engineering-with-ai.md#41-run-the-generator-and-validator), [05](05-soc-copilot-and-threat-hunting.md#42-triage-bot-naive-vs-hardened) and [06](06-ml-anomaly-detection-for-the-soc.md#41-run-the-demo).
+Part (f) summary lines (`report_lint.py`, `challenger.py`, `blind_replay.py`, `mitre_ids.py`):
+
+```text
+bad_report.md: FAIL (8 error(s), 0 warning(s))
+  ERROR   VERIFIED_ON_NOT_RUN   line 9   [V] claim cites Q2, which was NOT RUN
+self-review (same context): saw verdict=True, outcome: AGREES (no query named)
+independent challenger: saw verdict=False, outcome: CHALLENGE: run Q4, Q5 AADNonInteractiveUserSignInLogs, Q6 OfficeActivity
+agent agent_v1: FAIL
+  [FAIL] invented entities   1     INC-1017:WS-0099
+agent agent_v2: PASS
+  ERROR   line 6   T1566.099  unknown id: not in the ATT&CK data (invented?)
+  ERROR   line 7   T1086      REVOKED (official name: 'PowerShell'); use T1059.001 'PowerShell'
+```
+
+Full output and explanations are in lessons [02](02-prompt-engineering-for-threat-intel-and-ir.md#42-watch-a-naive-prompt-get-hijacked), [03](03-threat-intel-with-ai.md#4-hands-on), [04](04-detection-engineering-with-ai.md#41-run-the-generator-and-validator), [05](05-soc-copilot-and-threat-hunting.md#42-triage-bot-naive-vs-hardened) and [06](06-ml-anomaly-detection-for-the-soc.md#41-run-the-demo); part (f) in [01](01-genai-for-the-soc.md#4-hands-on), [03 §4.4](03-threat-intel-with-ai.md#44-validate-technique-ids-against-stix-data) and [05 §4.5 to §4.7](05-soc-copilot-and-threat-hunting.md#45-lint-a-report-for-evidence-discipline).
 
 ## Key terms
 
@@ -100,6 +134,12 @@ Full output and explanations are in lessons [02](02-prompt-engineering-for-threa
 | **Goodware test** | Running a YARA rule on clean files to find false positives |
 | **PEAK / ABLE** | Prepare, Execute, Act with Knowledge hunting framework / Actor, Behaviour, Location, Evidence hypothesis scoping |
 | **Human decision point** | A step only a named person may approve: close, contain, deploy, publish, notify |
+| **[V] / [I] / [R]** | Evidence grades: verified by a query, inferred from verified facts, reported by someone (including another AI agent) |
+| **Evidence ledger** | Table of every query behind an analysis: `\| Qn \| table \| window \| rows / NOT RUN \|` |
+| **Control query** | A query for something known to exist, same table and window, so that zero rows elsewhere means something |
+| **Independent challenger** | A fresh reviewer given only the raw alert and the ledger, never the verdict, that must argue "malicious" and name a query |
+| **Blind replay** | Re-running closed incidents through an AI agent with their verdicts hidden, to score it before and after changes |
+| **Revoked / deprecated technique** | ATT&CK object replaced by another (revoked-by) / retired without replacement; both still appear in the STIX data |
 
 ## How this connects to your job
 
@@ -138,6 +178,8 @@ Full output and explanations are in lessons [02](02-prompt-engineering-for-threa
 <details><summary><b>Q5. How do you validate an AI-generated detection rule?</b></summary>Parse it, check required keys, check fields against the log schema, check ATT&CK tags against the official data, run it on labelled true and false positives with precision and recall thresholds, convert and test in the SIEM, peer review, then audit mode before alerting.</details>
 
 <details><summary><b>Q6. Where must humans validate AI output in incident response?</b></summary>Closing alerts, disruptive containment, eradication sign-off, regulatory and customer notifications, external sharing of intel, attribution, and deploying detections.</details>
+
+<details><summary><b>Q7. How do you keep an AI SOC agent's reports honest?</b></summary>Grade every claim [V]/[I]/[R], keep an evidence ledger with NOT RUN rows, fail reports in code when a verified claim rests on a query that never ran or confidence is High with gaps, send benign closes to a blind challenger that must name a query, validate ATT&CK ids against MITRE's STIX data, and score the agent with a blind replay of closed incidents where any invented entity fails it.</details>
 
 ## References
 

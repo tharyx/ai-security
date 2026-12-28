@@ -260,9 +260,15 @@ def test_ex04_blocks_metadata_and_localhost_tricks():
 
 def test_ex04_allowlist_is_exact_and_dns_is_checked():
     m = load("ex04_url_allowlist")
-    for url in ("https://evilexample.com/", "https://example.com.evil.net/", "https://example.com/",
+    for url in ("https://example.com.evil.net/", "https://example.com/",
                 "https://intel.example.com.evil.net/"):
         assert m.is_safe_url(url, **KW) is False, url      # *.example.com does not match the apex
+    # Suffix without a dot boundary: "evilintel..." ends with "intel...", "evilshop.example" ends
+    # with "shop.example". The resolver answers a public address, so only the allowlist can refuse.
+    public = {"resolver": lambda host, port: ["203.0.113.10"], "allow_doc_ranges": True}
+    assert m.is_safe_url("https://evilintel.example.com/", allowed_hosts={"intel.example.com"}, **public) is False
+    assert m.is_safe_url("https://evilshop.example/", allowed_hosts={"*.shop.example"}, **public) is False
+    assert m.is_safe_url("https://www.shop.example/", allowed_hosts={"*.shop.example"}, **public) is True
     with pytest.raises(m.UnsafeUrlError, match="internal"):
         m.check_url("https://rebind.example.com/", **KW)   # ONE internal answer is enough
     with pytest.raises(m.UnsafeUrlError, match="internal"):

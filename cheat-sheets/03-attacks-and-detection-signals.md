@@ -113,22 +113,33 @@ SigninLogs
 - **First triage:** call the user on a known number. If they approved by mistake: revoke sessions, reset the password, and check new MFA methods and inbox rules.
 - **Learn:** [MFA factors](../cybersecurity-track/03-security-foundations/04-identity-and-access-management.md#22-authentication-factors-and-mfa) · [Password attacks (MFA fatigue)](../cybersecurity-track/03-security-foundations/02-threats-vulnerabilities-attacks.md#24-password-attacks)
 
+*Why the query changed:* the first version counted denials over the whole table with no window, so 5 denials spread over a month still fired. 500121 also covers more than "user tapped Deny": timeouts, wrong codes, "No, it's not me" and broken Authenticator registrations all land there. The query now bins denials **per user per 30 minutes**, requires a success **after** the last denial, and lists the detail text so you can read the reason.
+
 ```kusto
-// Push bombing: >=5 MFA denials/timeouts, then a success, per user (adapt; verify result codes)
-let denies = SigninLogs
-    | where ResultType == "500121"
-    | summarize Denies = count(), FirstDeny = min(TimeGenerated), LastDeny = max(TimeGenerated) by UserPrincipalName;
+// Push bombing: >=5 MFA failures for one user in a 30-minute bin, then a LATER success (adapt; verify)
+// 500121 = "authentication failed during strong authentication request": several reasons, read Reasons
+let Window = 30m;
+let DenialBursts = SigninLogs
+    | where TimeGenerated > ago(1d) and ResultType == "500121"
+    | summarize Denials = count(), FirstDenial = min(TimeGenerated), LastDenial = max(TimeGenerated),
+                Reasons = make_set(tostring(Status.additionalDetails), 5), DenialIPs = make_set(IPAddress, 10)
+          by UserPrincipalName, Bucket = bin(TimeGenerated, Window)
+    | where Denials >= 5;
 SigninLogs
-| where ResultType == "0" and AuthenticationRequirement == "multiFactorAuthentication"
-| join kind=inner denies on UserPrincipalName
-| where Denies >= 5 and TimeGenerated between (LastDeny .. LastDeny + 30m)
-| project TimeGenerated, UserPrincipalName, Denies, IPAddress, AutonomousSystemNumber, Location
+| where TimeGenerated > ago(1d) and ResultType == "0"
+| join kind=inner DenialBursts on UserPrincipalName
+| where TimeGenerated between (LastDenial .. LastDenial + Window)   // the success comes after the denials
+| summarize arg_min(TimeGenerated, IPAddress, AutonomousSystemNumber, Location)
+          by UserPrincipalName, Bucket, Denials, FirstDenial, LastDenial, ReasonText = tostring(Reasons)
 ```
+(A burst that crosses a bin edge is split in two. If that matters, lower the threshold or use a sliding window such as `row_window_session()`.)
 ```text
 index=okta eventType IN ("user.mfa.okta_verify.deny_push","system.push.send_factor_verify_push","user.authentication.auth_via_mfa")
-| eval denied=if(eventType=="user.mfa.okta_verify.deny_push" OR 'outcome.result'=="FAILURE",1,0)
-| stats sum(denied) as denies, max(eval(if(denied=0,_time,null()))) as approved_at by actor.alternateId
-| where denies>=5 AND isnotnull(approved_at)
+| eval t=_time, denied=if(eventType=="user.mfa.okta_verify.deny_push" OR 'outcome.result'=="FAILURE",1,0)
+| eval approved=if(eventType=="user.authentication.auth_via_mfa" AND 'outcome.result'=="SUCCESS",1,0)
+| bin _time span=30m
+| stats sum(denied) as denies max(eval(if(denied==1,t,null()))) as last_deny max(eval(if(approved==1,t,null()))) as approved_at by _time, actor.alternateId
+| where denies>=5 AND approved_at > last_deny
 ```
 
 ### 1.4 Session hijacking / token theft · gap, extra depth
@@ -140,61 +151,78 @@ index=okta eventType IN ("user.mfa.okta_verify.deny_push","system.push.send_fact
 - **First triage:** revoke the user's refresh tokens and sessions, then check what the token did (mail access, inbox rules, file downloads, new MFA methods). Resetting the password alone does not kill a stolen token.
 - **Learn:** [Conditional access and session risk](../cybersecurity-track/03-security-foundations/04-identity-and-access-management.md#26-conditional-access-and-session-risk) · [The right off-switch for each trust path](../cybersecurity-track/14-defending-against-ai-driven-attacks/03-exposure-and-identity-revocation.md#23-the-right-off-switch-for-each-path) · [Token storage defences](../appsec-course/10-api-authentication/03-authentication-defenses-and-token-storage.md) · [impossible_travel.yml](../cybersecurity-track/06-siem-sentinel-splunk/lab/rules/impossible_travel.yml)
 
+*Why the query changed:* the non-interactive table had no time filter (it is the biggest identity table you have, so the query was slow and costly), and rows with an **empty** `SessionId` joined with each other, which produced false "same session" pairs. Both sides now filter on time and `isnotempty(SessionId)`, and the replay must come after the interactive start.
+
 ```kusto
-// Same SessionId seen from two ASNs, the second one non-interactive (adapt; verify)
-let interactive = SigninLogs | where ResultType == "0"
-    | project SessionId, StartIP = IPAddress, StartASN = AutonomousSystemNumber, UserPrincipalName;
+// Same SessionId: interactive start on one network, later non-interactive use from a new ASN (adapt; verify)
+let Interactive = SigninLogs
+    | where TimeGenerated > ago(7d) and ResultType == "0" and isnotempty(SessionId)   // wider: the session may be older
+    | summarize StartTime = min(TimeGenerated), StartIPs = make_set(IPAddress, 20),
+                StartASNs = make_set(tostring(AutonomousSystemNumber), 20) by SessionId, UserPrincipalName;
 AADNonInteractiveUserSignInLogs
-| where ResultType == "0"
-| join kind=inner interactive on SessionId
-| where IPAddress != StartIP and AutonomousSystemNumber != StartASN
-| project TimeGenerated, UserPrincipalName, SessionId, StartIP, IPAddress, AutonomousSystemNumber, Location
+| where TimeGenerated > ago(1d) and ResultType == "0" and isnotempty(SessionId)
+| join kind=inner Interactive on SessionId, UserPrincipalName
+| where TimeGenerated > StartTime
+| where not(set_has_element(StartASNs, tostring(AutonomousSystemNumber))) and not(set_has_element(StartIPs, IPAddress))
+| extend Country = tostring(parse_json(LocationDetails).countryOrRegion)   // a string in this table: parse it
+| summarize FirstReplay = min(TimeGenerated), ReplayIPs = make_set(IPAddress, 10), Countries = make_set(Country, 5),
+            Apps = make_set(AppDisplayName, 10) by UserPrincipalName, SessionId, StartTime
 ```
 
 ### 1.5 OAuth consent abuse (illicit consent grant) · gap, extra depth
 - **What:** a phishing link asks the user to "sign in" to a harmless-looking app. Really it is an OAuth consent screen, and the attacker's app gets a token for the user's mail or files. No password is stolen, so a reset does not help.
 - **Signal:** a user consents to an **unverified, multi-tenant** app asking for **high-risk scopes** such as `Mail.Read`, `Mail.Send`, `Files.ReadWrite.All` and `offline_access` (long-lived refresh). Bonus signals: an app name that imitates a known brand, a reply URL on a new domain, many users consenting to the same new app.
-- **Where:** Entra `AuditLogs` (OperationName "Consent to application", "Add service principal"), Defender for Cloud Apps / app governance, M365 unified audit log, Okta `app.oauth2.as.consent.grant`.
+- **Where:** Entra `AuditLogs` (OperationName "Consent to application", "Add service principal", and "Add app role assignment to service principal" for **application** permissions an admin granted), Defender for Cloud Apps / app governance, M365 unified audit log, Okta `app.oauth2.as.consent.grant`.
 - **Mitigate:** restrict user consent (only verified publishers and low-risk permissions, or none), turn on the **admin consent workflow**, review existing grants regularly, and use app governance policies to flag over-privileged apps.
 - **False positives:** real business apps that are not yet publisher-verified.
 - **First triage:** revoke the app's grants and disable the service principal, then check what it read (mail access logs). Do not only reset the password.
 - **Learn:** [Playbook D: suspicious OAuth consent](../cybersecurity-track/10-cloud-security/06-cloud-incident-response.md#25-playbook-d-suspicious-oauth-consent-entra--microsoft-365) · [OAuth and token types](../appsec-course/11-api-authorization-and-oauth/03-oauth-and-token-types.md) · [Entra ID identity](../cybersecurity-track/10-cloud-security/02-cloud-identity.md#22-azure--entra-id)
 
+*Why the query changed:* "Consent to application" covers **delegated** consent. Application permissions (an app that reads every mailbox with no user present) are granted as an app role and log "Add app role assignment to service principal". That row is rarer and more dangerous, so it is kept without a scope filter.
+
 ```kusto
-// User consent to apps with high-risk scopes (adapt; scopes sit in TargetResources modifiedProperties)
+// Delegated consent with high-risk scopes + admin-granted application permissions (adapt; verify)
+let RiskyScopes = dynamic(["Mail.Read", "Mail.ReadWrite", "Mail.Send", "Files.ReadWrite.All", "offline_access"]);
 AuditLogs
-| where OperationName == "Consent to application"
-| extend App = tostring(TargetResources[0].displayName), Props = tostring(TargetResources[0].modifiedProperties)
-| where Props has_any ("Mail.Read", "Mail.Send", "Files.ReadWrite.All", "offline_access")
-| project TimeGenerated, InitiatedBy = tostring(InitiatedBy.user.userPrincipalName), App, Props
+| where TimeGenerated > ago(7d)
+| where OperationName in ("Consent to application", "Add app role assignment to service principal")
+| extend App = tostring(TargetResources[0].displayName), Props = tostring(TargetResources[0].modifiedProperties),
+         Actor = coalesce(tostring(InitiatedBy.user.userPrincipalName), tostring(InitiatedBy.app.displayName))
+| where OperationName == "Add app role assignment to service principal" or Props has_any (RiskyScopes)
+| project TimeGenerated, OperationName, Actor, App, Props
 ```
+(For app role assignments, `TargetResources[0]` can be the resource API (for example Microsoft Graph) rather than the client app; read one sample row and pick the right element.)
 
 ### 1.6 Account takeover (ATO)
 *Row 24, new in the AI-era infographic.*
 - **What:** the attacker signs in with a real account (a phished, stuffed or stolen password, plus an MFA bypass such as AiTM, push fatigue or a SIM swap) and then **settles in**: registers their own MFA method, adds a mailbox rule that forwards or hides mail, and changes the recovery phone or email. The changes **after** the sign-in are what separates ATO from a single bad login, and they are why a password reset alone fails.
-- **Signal:** a risky sign-in (an ASN **and** a device never seen for the user, or an IdP risk of medium/high), then within about an hour one or more **persistence changes**: "User registered security info", `New-InboxRule` / `Set-InboxRule` with `ForwardTo` / `DeleteMessage` or keywords such as *invoice*, *payment*, *security*, mailbox forwarding through `Set-Mailbox`, or a recovery-contact change. Two or more kinds of change: critical.
-- **Where:** Entra `SigninLogs` + `AuditLogs` (authentication-methods operations), M365 unified audit / Sentinel `OfficeActivity` (`New-InboxRule`, `Set-Mailbox`), Okta System Log (factor activation, profile update; verify the event types), IdP risk detections.
+- **Signal:** a risky sign-in (an ASN **and** a device never seen for the user, or an IdP risk of medium/high), then within about an hour one or more **persistence changes**: "User registered security info", `New-InboxRule` / `Set-InboxRule` (Outlook on the web, PowerShell) or `UpdateInboxRules` (rules made in the Outlook desktop client) with `ForwardTo` / `DeleteMessage` or keywords such as *invoice*, *payment*, *security*, mailbox forwarding through `Set-Mailbox`, or a recovery-contact change. Two or more kinds of change: critical.
+- **Where:** Entra `SigninLogs` + `AuditLogs` (authentication-methods operations), M365 unified audit / Sentinel `OfficeActivity` (`New-InboxRule`, `Set-InboxRule`, `UpdateInboxRules`, `Set-Mailbox`; Defender XDR `CloudAppEvents` carries the same actions, verify the `ActionType` values), Okta System Log (factor activation, profile update; verify the event types), IdP risk detections.
 - **Mitigate (the infographic's "enable risk-based authentication"):** sign-in-risk and user-risk Conditional Access policies (verify licensing), phishing-resistant MFA, a Conditional Access policy that only allows **security-info registration** from a trusted network or compliant device, and external auto-forwarding blocked by default.
 - **False positives:** a traveller setting up a new laptop, a new joiner's first day. The lab requires a new ASN **and** an unknown device, so the traveller's inbox rule on his known laptop stays quiet.
 - **First triage:** revoke sessions, remove the attacker's MFA method, inbox rules and recovery contacts, reset the password, then read what the forwarding rule sent. ATO is often step one of invoice fraud, so check the payments too (6.2).
 - **Learn:** [Session hijacking (1.4)](#14-session-hijacking--token-theft--gap-extra-depth) · [The right off-switch for each trust path](../cybersecurity-track/14-defending-against-ai-driven-attacks/03-exposure-and-identity-revocation.md#23-the-right-off-switch-for-each-path) · [Conditional access and session risk](../cybersecurity-track/03-security-foundations/04-identity-and-access-management.md#26-conditional-access-and-session-risk) · lab rule `account_takeover`
 
+*Why the query changed:* "Update user" fires on almost every directory sync and profile edit, so it drowned the real changes. It is replaced by the security-info operations and by `UpdateInboxRules`, the operation Exchange logs when the rule is made in the **Outlook desktop client** (the old query only saw rules made in Outlook on the web or PowerShell). Both sides now have a time filter.
+
 ```kusto
 // ATO: a risky sign-in, then MFA-method or mailbox-rule changes within 1 hour (adapt; verify operation names)
 let risky = SigninLogs
-    | where ResultType == "0" and RiskLevelDuringSignIn in ("medium", "high")
+    | where TimeGenerated > ago(1d) and ResultType == "0" and RiskLevelDuringSignIn in ("medium", "high")
     | project SigninTime = TimeGenerated, UserPrincipalName, IPAddress, AutonomousSystemNumber;
 let changes = union
-    (AuditLogs | where OperationName has_any ("registered security info", "Update user")
+    (AuditLogs | where TimeGenerated > ago(1d)
+        | where OperationName in ("User registered security info", "Admin registered security info", "User changed default security info")
         | project ChangeTime = TimeGenerated, UserPrincipalName = tostring(TargetResources[0].userPrincipalName), Change = OperationName),
-    (OfficeActivity | where Operation in ("New-InboxRule", "Set-InboxRule", "Set-Mailbox")
+    (OfficeActivity | where TimeGenerated > ago(1d)
+        | where Operation in ("New-InboxRule", "Set-InboxRule", "UpdateInboxRules", "Set-Mailbox")
         | project ChangeTime = TimeGenerated, UserPrincipalName = UserId, Change = Operation);
 risky
 | join kind=inner changes on UserPrincipalName
 | where ChangeTime between (SigninTime .. SigninTime + 1h)
 | summarize Changes = make_set(Change), Kinds = dcount(Change) by UserPrincipalName, SigninTime, IPAddress
 ```
-(The lab uses "new ASN + unknown device" instead of the IdP's risk level, so you can see the logic. In production, use both.)
+(The lab uses "new ASN + unknown device" instead of the IdP's risk level, so you can see the logic. In production, use both, and remember `RiskLevelDuringSignIn` shows `hidden` without the Entra ID P2 licence: then the `risky` half silently returns nothing. `UpdateInboxRules` rows carry the rule details in `OperationProperties`, which can be thin; read the rule in the mailbox too.)
 
 ---
 
@@ -507,14 +535,15 @@ index=waf host="shop.example.com"
 - **Learn:** [What works: behaviour and context](../cybersecurity-track/16-ai-assisted-security-testing/01-how-attackers-use-ai-phishing-vishing-smishing.md#23-what-works-behaviour-and-context) · [Phishing playbook](../cybersecurity-track/15-ai-for-security-operations/lab/fixtures/playbooks/PB-01-phishing.md) · [Social engineering](../cybersecurity-track/03-security-foundations/02-threats-vulnerabilities-attacks.md#23-social-engineering)
 
 ```kusto
-UrlClickEvents   // click, then a risky or new-ASN sign-in within 30 min (adapt; verify)
-| where ActionType == "ClickAllowed"
-| project ClickTime = Timestamp, AccountUpn, Url
+UrlClickEvents   // click, then a risky sign-in within 30 min. Sentinel: TimeGenerated; Defender advanced hunting: Timestamp
+| where TimeGenerated > ago(1d) and ActionType == "ClickAllowed"
+| project ClickTime = TimeGenerated, AccountUpn, Url, NetworkMessageId
 | join kind=inner (SigninLogs | where ResultType == "0"
     | project SigninTime = TimeGenerated, UserPrincipalName, IPAddress, AutonomousSystemNumber, RiskLevelDuringSignIn)
     on $left.AccountUpn == $right.UserPrincipalName
 | where SigninTime between (ClickTime .. ClickTime + 30m) and RiskLevelDuringSignIn in ("medium", "high")
 ```
+(QR codes scanned on a phone and links inside attachments often leave **no click row**: hunt the sign-in instead, see [Real-world pitfalls §2.6](../cybersecurity-track/06-siem-sentinel-splunk/06-real-world-pitfalls.md#26-url-clicks-and-qr-codes).)
 
 ### 5.2 Vishing before an MFA reset · gap, extra depth
 - **What:** a phone call to the **help desk** pretending to be an employee (often a travelling executive with a "lost phone"). The agent resets MFA or issues a temporary access pass, and the attacker registers their own device. This is the pattern public reporting links to Scattered Spider-style intrusions. AI voice cloning makes the caller more convincing.
@@ -536,6 +565,8 @@ SigninLogs
 | project ResetTime, TimeGenerated, UserPrincipalName, IPAddress, AutonomousSystemNumber, DeviceDetail
 // then join your help-desk table (e.g. ServiceNow_CL) on the user for callback_verified == false
 ```
+
+> **Dedupe resets first.** One admin reset usually writes more than one audit row (the admin's action plus a row by the reset service), so a raw join counts the same reset twice. Collapse rows per user within a few minutes before joining. The pattern, and the "admin reset or 'Admin deleted security info' → unmanaged new-ASN sign-in within 2 h" chain, are in [Sentinel pitfalls §2.11](../cybersecurity-track/06-siem-sentinel-splunk/06-real-world-pitfalls.md#211-help-desk--vishing-chain-dedupe-resets-then-hunt).
 
 ### 5.3 Supply-chain attacks
 - **What:** a dependency, build tool or update is tampered with, so your own pipeline builds the attacker's code.
@@ -600,10 +631,12 @@ For the full agent and LLM threat picture, use the [agent threat matrix](04-agen
 ```kusto
 // Look-alike vendor domains. KQL has no edit-distance function I know of (verify): precompute look-alikes
 // of your partners' domains with a permutation tool (for example dnstwist) into a watchlist, then join.
+// Sentinel tables use TimeGenerated (Timestamp exists only in Defender advanced hunting); one row per message + recipient after dedupe
 EmailEvents
-| where Timestamp > ago(1d) and EmailDirection == "Inbound"
+| where TimeGenerated > ago(1d) and EmailDirection == "Inbound"
 | where SenderFromDomain in~ ((_GetWatchlist("VendorLookalikes") | project SearchKey))
-| project Timestamp, RecipientEmailAddress, SenderFromAddress, SenderFromDomain, Subject, DeliveryAction
+| summarize arg_max(TimeGenerated, *) by NetworkMessageId, RecipientEmailAddress
+| project TimeGenerated, RecipientEmailAddress, SenderFromAddress, SenderFromDomain, Subject, DeliveryAction
 ```
 
 ### 6.2 Deepfake impersonation
@@ -704,14 +737,26 @@ A second infographic, "Types of cyber attacks", lists **25 types in 5 families**
 - **Defence:** a Conditional Access policy with the **authentication flows** condition that **blocks device code flow**, with documented exceptions only (for example meeting-room devices). Microsoft recommends blocking it wherever possible; check current licensing and feature status at source. Also: revoke refresh tokens when you detect it, and use token protection where supported.
 - **First triage:** revoke the user's sessions and refresh tokens, then check what the token was used for (mail, files, device registration).
 
+*Why the query changed:* it now keeps a **per-user first-seen** date for device code, so the output says "first device-code sign-in ever for this user, at <time>". The baseline starts from **interactive** sign-ins on purpose: the non-interactive table is dominated by meeting-room devices and the authentication broker refreshing tokens, so a baseline built there marks almost everyone as "known". The non-interactive table is used only in step 2, to see what the new token did.
+
 ```kusto
-let baseline = SigninLogs | where TimeGenerated between (ago(30d) .. ago(1d)) and AuthenticationProtocol == "deviceCode"
-    | distinct UserPrincipalName;
-SigninLogs   // device-code sign-ins by users with no device-code history (verify the field name)
-| where TimeGenerated > ago(1d) and AuthenticationProtocol == "deviceCode" and ResultType == "0"
-| join kind=leftanti baseline on UserPrincipalName
-| project TimeGenerated, UserPrincipalName, AppDisplayName, IPAddress, AutonomousSystemNumber, Location
+// Step 1: users whose FIRST successful device-code sign-in (30-day lookback) is in the last day (verify the field and value)
+let NewDeviceCodeUsers = SigninLogs
+    | where TimeGenerated > ago(30d) and AuthenticationProtocol == "deviceCode" and ResultType == "0"
+    | summarize FirstSeen = min(TimeGenerated), LastSeen = max(TimeGenerated), Signins = count(),
+                IPs = make_set(IPAddress, 10), ASNs = make_set(tostring(AutonomousSystemNumber), 10),
+                Apps = make_set(AppDisplayName, 10) by UserPrincipalName
+    | where FirstSeen > ago(1d);
+// Step 2: what the new token did afterwards (the same users' non-interactive refreshes in the last day)
+NewDeviceCodeUsers
+| join kind=leftouter (
+    AADNonInteractiveUserSignInLogs
+    | where TimeGenerated > ago(1d) and ResultType == "0"
+    | summarize TokenUses = count(), TokenApps = make_set(ResourceDisplayName, 10), TokenIPs = make_set(IPAddress, 10)
+          by UserPrincipalName) on UserPrincipalName
+| project UserPrincipalName, FirstSeen, Signins, IPs, ASNs, Apps, TokenUses, TokenApps, TokenIPs
 ```
+(Exclude the documented meeting-room and kiosk accounts with a watchlist, not by name patterns.)
 
 #### QR code phishing (quishing)
 - **How it works:** the link is inside a **QR code image** in the email body or a PDF, so filters that only rewrite and scan text links do not see it (many now decode QR codes; verify yours). The user scans it with a **personal phone**, outside the corporate proxy and EDR, and lands on an AiTM login page.
@@ -854,6 +899,7 @@ The lab's "IdP + EDR only" run catches **17 of 37**, and vishing only in a degra
 > - **Indirect prompt injection is not an ATT&CK technique.** Use MITRE ATLAS (AML.T0051.001, LLM Prompt Injection: Indirect; verify) and OWASP LLM01.
 > - **ATT&CK IDs that moved recently** (verify at attack.mitre.org): T1204.004 Malicious Copy and Paste (ClickFix, added in 2025), T1566.004 Spearphishing Voice, T1656 Impersonation, T1621 MFA Request Generation.
 > - **Error codes and operation names** (Entra 50126, 50034, 500121; Okta event types; AuditLogs operation names) are the ones commonly documented. Confirm them in your own tenant before you build a rule on them.
+> - **KQL sketches corrected after production use** (1.3 windowed denials and a later success, 1.4 time filter and `isnotempty(SessionId)`, 1.5 app role assignments, 1.6 `UpdateInboxRules` instead of "Update user", 5.1 and 6.1 `TimeGenerated` on Sentinel email tables, 7.1 per-user first-seen from interactive sign-ins). Each has a *why the query changed* line. More traps: [Real-world Sentinel and Defender pitfalls](../cybersecurity-track/06-siem-sentinel-splunk/06-real-world-pitfalls.md).
 > - **Scattered Spider** is a name used in public reporting for a loose group. Attribution is not needed to detect the help-desk pattern.
 >
 > **From the AI-era and taxonomy infographics:**

@@ -49,6 +49,7 @@ Use the [shift handover template](templates/shift-handover.md). Main rules:
 - Write it **before** your shift ends, not after you are tired.
 - Lead with the **top priority**.
 - For each open item: ticket, what is known, what you did, next action, deadline, owner.
+- Start from the **daily state ledger**: what is NEW, CHANGED, UNCHANGED or MISSING since the last run, with skipped days caught up ([module 05, lesson 01](../05-soc-fundamentals/01-what-a-soc-does.md#23-shifts-and-handover)). "Unchanged" items get one line; "missing" items get a question.
 - Mention **noisy or broken** rules and sources that are down.
 - List what you **could not check**.
 - Give a **watch list** (users, hosts, IPs) and what to do if it triggers.

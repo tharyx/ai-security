@@ -50,7 +50,7 @@ A CycloneDX 1.5 shaped JSON document (the structure follows the CycloneDX format
 
 ```text
 valid: ok
-serialNumber: urn:uuid:89154635-2e6d-5496-b05d-a7a3deb85f64 | specVersion: 1.5
+serialNumber: urn:uuid:00000000-0000-4000-8000-730575450902 | specVersion: 1.5
 top component: notes-mcp@1.2.0 ['streamable-http', 'read_note', 'list_notes', 'send_report']
 first component: (JSON excerpt omitted here; see notes-mcp.cdx.json)
 

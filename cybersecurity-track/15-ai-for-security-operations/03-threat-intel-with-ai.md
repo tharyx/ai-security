@@ -3,7 +3,7 @@
 > **Module:** 15 · AI for Security Operations · **Week:** 18 · **Time:** ~6 hours
 > **You will:** turn a sector's incidents into an ATT&CK-mapped executive brief and a Navigator layer, reject invented technique IDs, extract and validate IOCs from messy text, publish them as a STIX 2.1 bundle, and enrich them without leaking data.
 > **Certification map:** CySA+ (threat intelligence and IOCs); SC-200 (threat intelligence in Sentinel); MITRE ATT&CK (technique mapping, Navigator); OASIS STIX 2.1 / TAXII 2.1.
-> **Lab:** [`lab/threat_brief.py`](lab/threat_brief.py) and [`lab/ioc_extract.py`](lab/ioc_extract.py).
+> **Lab:** [`lab/threat_brief.py`](lab/threat_brief.py), [`lab/ioc_extract.py`](lab/ioc_extract.py) and [`lab/mitre_ids.py`](lab/mitre_ids.py) (ATT&CK ids checked against STIX data).
 
 ---
 
@@ -11,6 +11,7 @@
 
 - A **sector threat brief** answers: which techniques hit organisations like ours, how often, and what we do about each. The model drafts; validation decides what reaches the brief.
 - Validate every ATT&CK mapping: **ID format, ID exists in the official data, name matches, evidence exists and mentions it**. The lab rejects 3 of 12 AI claims this way.
+- Check ids against **MITRE's own STIX data**, cached as id -> name / revoked / deprecated. Unknown, revoked or deprecated = error, and the official name is printed next to every id (`mitre_ids.py`).
 - An **ATT&CK Navigator layer** is a JSON file. Score = how often a technique was seen. Compare it with your detection coverage layer to find gaps.
 - **IOC extraction** is code, not a chat answer: refang, extract, filter private/documentation/internal values and file names, dedupe, then defang for humans.
 - **STIX 2.1** carries indicators as patterns like `[domain-name:value = 'x']`. A defanged value inside a pattern never matches. **TAXII 2.1** is the transport.
@@ -56,6 +57,37 @@ For an Indian bank, a useful brief maps what you see to what regulators expect: 
 ATT&CK is versioned (v18 at the time of writing; verify at attack.mitre.org). Pin the version in your brief and in the layer file.
 
 The lab uses a hand-picked **sample** catalog (`fixtures/attack_techniques_sample.json`) so tests run offline. In real work load the official STIX bundle from the `mitre-attack/attack-stix-data` repository, filter out revoked and deprecated objects, and build the lookup from that.
+
+#### Validating ids from MITRE's own STIX data
+
+Advice is not a control. "Check the ID at attack.mitre.org" works for one brief; it does not work for an AI agent that writes forty reports a day. Make it a script that every report passes through.
+
+MITRE publishes ATT&CK as STIX 2.1 bundles (the `mitre-attack/attack-stix-data` repository on GitHub). In the bundle:
+
+| Thing you need | Where it is in the STIX data |
+|---|---|
+| Technique objects | `"type": "attack-pattern"` (skip `course-of-action`, `intrusion-set`, `malware` and so on) |
+| The T-id | `external_references[]` entry with `"source_name": "mitre-attack"`, field `external_id` |
+| Official name | `name` |
+| Revoked | `"revoked": true`; a `relationship` of type `revoked-by` points to the replacement |
+| Deprecated | `"x_mitre_deprecated": true` (retired, no replacement) |
+| ATT&CK version | the `x-mitre-collection` object's `x_mitre_version` |
+
+Build a cache once per ATT&CK release (`id -> {name, revoked, deprecated, replaced_by}`), store it with the source file's SHA-256 and the version, and check every id in every report against it:
+
+| Result | Level | Example from the lab |
+|---|---|---|
+| Unknown id | **error** | `T1566.099` "Spearphishing via QR Code": not in the data, invented |
+| Revoked | **error**, with the replacement | `T1086` PowerShell: revoked, use `T1059.001` |
+| Deprecated | **error** | `T1064` Scripting: retired; map the behaviour again |
+| Name in brackets differs from MITRE's | warning | `T1021.001 (Remote Desktop Services)`: official name "Remote Desktop Protocol" |
+| Known and live | ok, **official name printed** | `T1078 Valid Accounts` |
+
+Why print the name even when the id is valid: a real id with the wrong meaning passes every existence check. `T1078` is a real id; if the writer meant "Drive-by Compromise" (T1189), only a human reading "T1078 Valid Accounts" next to the sentence notices. Printing the name puts that check in front of the reviewer instead of relying on memory.
+
+Why revoked and deprecated ids are errors, not warnings: old reports, vendor blogs and model training data are full of them, so AI drafts reproduce them. A revoked id in a coverage layer or detection tag makes your coverage numbers wrong in a way nobody sees.
+
+**Exam version (no code).** Validate technique ids against the official ATT&CK data for a pinned version, not from memory. Reject ids that do not exist, ids that MITRE has revoked (and use the replacement), and ids that are deprecated. Show the official technique name next to each id so the reviewer can confirm it describes the behaviour in the evidence.
 
 ### 2.3 ATT&CK Navigator layer JSON
 
@@ -218,6 +250,47 @@ The "broken copy" shows two mistakes AI tools and humans both make: copying the 
 3. Remove `keep_documentation=True` from the demo. Count what disappears. Why is that the right production default?
 4. Write `valid_until` into each indicator (30 days after `valid_from`) and extend `validate_bundle` to check `valid_until > valid_from`.
 
+### 4.4 Validate technique ids against STIX data
+
+```bash
+.venv/Scripts/python cybersecurity-track/15-ai-for-security-operations/lab/mitre_ids.py
+```
+
+It loads the lab's small STIX sample ([`lab/fixtures/mitre_attack_stix_sample.json`](lab/fixtures/mitre_attack_stix_sample.json): 14 attack-patterns, one revoked with a `revoked-by` relationship, one deprecated, one mitigation that must be ignored) and checks an AI-drafted mapping ([`attack_mapping_report.md`](lab/fixtures/evidence_reports/attack_mapping_report.md)). Real output:
+
+```text
+ATT&CK data: mitre_attack_stix_sample.json, version 18.0, 14 technique ids, sha256 e232c60e834e
+report: attack_mapping_report.md: FAIL (3 error(s), 1 warning(s))
+  OK      line 3   T1566.002  Spearphishing Link
+  OK      line 4   T1078      Valid Accounts
+  OK      line 5   T1114.003  Email Forwarding Rule
+  ERROR   line 6   T1566.099  unknown id: not in the ATT&CK data (invented?)
+  ERROR   line 7   T1086      REVOKED (official name: 'PowerShell'); use T1059.001 'PowerShell'
+  ERROR   line 8   T1064      DEPRECATED (official name: 'Scripting'); map the behaviour again
+  WARNING line 9   T1021.001  written as 'Remote Desktop Services', official name: 'Remote Desktop Protocol'
+```
+
+Exit code 1, so it can block a pipeline. `--cache attack_cache.json` writes the id cache so later runs do not reparse the bundle.
+
+> **Run the real data**
+>
+> The sample is hand-made and tiny. To check against the real thing, download the enterprise bundle from MITRE's repository and point the script at it:
+>
+> ```bash
+> curl -L -o enterprise-attack.json \
+>   https://raw.githubusercontent.com/mitre-attack/attack-stix-data/master/enterprise-attack/enterprise-attack.json
+> .venv/Scripts/python cybersecurity-track/15-ai-for-security-operations/lab/mitre_ids.py \
+>   --stix enterprise-attack.json --cache attack_cache.json my_report.md
+> ```
+>
+> Verify the URL first: open https://github.com/mitre-attack/attack-stix-data and check the branch name and file path (at the time of writing the default branch is `master` and the latest enterprise file is `enterprise-attack/enterprise-attack.json`; versioned files such as `enterprise-attack-<version>.json` sit next to it). The file is large (tens of MB). Pin the version you used in the brief, keep the SHA-256 the script prints, and do not commit the file to this repo. Expect the real data to contain many more revoked and deprecated objects than the sample, and check whether a technique you rely on changed in the latest release.
+
+Break it yourself:
+
+1. Add `T1189 (Drive-by Compromise)` to the report. Predict the line. (OK: it exists in the sample.) Then write `T1078 (Drive-by Compromise)`. What changes? (A name warning. That is the "real id, wrong meaning" case.)
+2. In the sample bundle, delete the `revoked-by` relationship. What does the T1086 error say now? Why is the relationship worth loading?
+3. Run the script against the real `enterprise-attack.json` and count how many ids your last three real briefs would have failed.
+
 ---
 
 ## 5. Practice platforms
@@ -265,6 +338,12 @@ The "broken copy" shows two mistakes AI tools and humans both make: copying the 
 
 <details><summary><b>Q8. How would you build a sector threat brief for an Indian bank?</b></summary>Collect internal cases, CERT-In advisories, regulator circulars and ISAC bulletins; let AI draft mappings with evidence; validate IDs and evidence in code; rank by frequency; add actions per technique; pin the ATT&CK version; mark confidence from evidence; and have a named analyst sign it. Produce a Navigator layer and compare it with detection coverage.</details>
 
+<details><summary><b>Q9. How do you stop revoked or invented ATT&CK ids getting into reports?</b></summary>Build a cache from MITRE's STIX bundle for a pinned release: attack-pattern objects only, id from the mitre-attack external reference, with revoked, deprecated and revoked-by replacement. Every report runs through a checker that errors on unknown, revoked or deprecated ids and prints the official name next to each id. The checker runs in the pipeline, not as advice.</details>
+
+<details><summary><b>Q10. What is the difference between a revoked and a deprecated ATT&CK technique?</b></summary>Revoked means MITRE replaced it with another object, linked by a revoked-by relationship (for example the old PowerShell technique T1086 now points to T1059.001). Deprecated means it was retired with no direct replacement, so you must map the behaviour again. Both stay in the STIX data with their old ids, which is why you check the flags instead of just checking that the id exists.</details>
+
+<details><summary><b>Q11. An id is valid and not revoked. Why print its official name as well?</b></summary>Because a real id with the wrong meaning passes every existence check. Printing "T1078 Valid Accounts" next to a sentence about a drive-by download lets the reviewer see the mismatch at a glance. Existence checks catch invention; names catch confusion.</details>
+
 ---
 
 ## 9. Checklist
@@ -274,6 +353,8 @@ The "broken copy" shows two mistakes AI tools and humans both make: copying the 
 - [ ] I can explain every "dropped" line in part (b).
 - [ ] I can write a STIX 2.1 indicator for a domain and a SHA-256 by hand.
 - [ ] I did "break it yourself" steps 2 and 4.
+- [ ] I ran `mitre_ids.py` and can explain the three errors and the warning.
+- [ ] I can say where the T-id, revoked flag and deprecated flag live in MITRE's STIX data.
 
 ---
 

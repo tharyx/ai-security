@@ -19,7 +19,7 @@ The core rule of this module: **constrain the agent's authority independently of
 |---|---|---|
 | 17 | This page: agent lifecycle, planner/executor, memory, orchestration, [threat model](#week-17-agent-lifecycle-and-threat-model) | A threat model of a single agent |
 | 17–18 | [Agent identity and delegated authority](agent-identity/) | Short-lived scoped tokens per agent and session, the user and agent chain in every token, a hash-chained audit log |
-| 18–19 | [Permissions, policy, budgets and memory](permissions/) | A policy engine (allow/deny/approval), human approval of exact actions, budgets and loop detection, provenance-tagged memory; **Part B:** a refund agent with a goal lock, transaction rules and system-rendered approval cards |
+| 18–19 | [Permissions, policy, budgets and memory](permissions/) | A policy engine (allow/deny/approval), human approval of exact actions, budgets and loop detection, provenance-tagged memory; **Part B:** a refund agent with a goal lock, transaction rules and system-rendered approval cards; **Part C:** a memory/lesson change gate (verified evidence only) with an end-of-run diff |
 | 19 | [Multi-agent trust](multi-agent-trust/) | Signed agent-to-agent envelopes, replay protection, an invocation policy, a circuit breaker against cascades, pinned agent cards |
 | 20 | [Sandboxing agent code execution](sandboxing/) | A process sandbox with scrubbed environment, limits and a kill switch; proof of which layers are soft and which are hard |
 | 20 | [Monitoring, rogue agents and incident response](monitoring-and-response/) | A trace store outside the agent, a behavioral baseline, detectors, automatic four-layer containment, an IR runbook |

@@ -16,7 +16,7 @@ def test_unredacted_prompt_leaks_internal_details_and_redacted_does_not():
     arch = copy.deepcopy(ARCH)
     secret = make_canary("FAKE")
     arch["description"] += f" key={secret}"
-    needles = [secret, "10.20.30.40", "db01.corp.internal"]
+    needles = [secret, "10.20.30.40", "db01.example.internal"]
     raw, safe = lt.StubThreatLLM(), lt.StubThreatLLM()
     raw.complete(lt.build_prompt(arch, redact_first=False))
     safe.complete(lt.build_prompt(arch))

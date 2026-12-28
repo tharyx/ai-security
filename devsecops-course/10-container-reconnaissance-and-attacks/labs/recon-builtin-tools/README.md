@@ -35,7 +35,7 @@ Why ops-agent scores 120: privileged; sensitive bind mount /; host network; host
 Host-level findings:
  - daemon runs rootful without user namespace remapping
  - live-restore disabled: daemon restart stops all containers
- - insecure registry configured: registry.internal:5000
+ - insecure registry configured: registry.internal.example:5000
  - network 'backend': inter-container communication on with 2 containers
  - 2 unused volumes may hold old data: 9f8e7d6c5b4a, cache-old
 ```

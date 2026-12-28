@@ -12,12 +12,18 @@ of any MCP or CycloneDX standard (verify current guidance for AI/agent BOMs).
 
 from __future__ import annotations
 
+import hashlib
 import json
 import uuid
 from collections import defaultdict, deque
 from pathlib import Path
 
-NAMESPACE = uuid.UUID("12345678-1234-5678-1234-567812345678")
+def lab_serial(lock: dict) -> uuid.UUID:
+    """Deterministic serial (same lock file, same serial) in an obviously fake form:
+    00000000-0000-4000-8000-<12 hex of SHA-256(lock)>. Valid RFC 4122 layout, but clearly a lab
+    value. Real SBOM tools usually emit a fresh uuid.uuid4() per document."""
+    digest = hashlib.sha256(json.dumps(lock, sort_keys=True).encode()).hexdigest()[:12]
+    return uuid.UUID("00000000-0000-4000-8000-" + digest)
 
 
 def purl(name: str, version: str | None) -> str:
@@ -56,7 +62,7 @@ def generate_sbom(project_dir: str | Path, timestamp: str = "2026-01-01T00:00:00
             direct_refs.append(ref)
         dependencies.append({"ref": ref, "dependsOn": [ref_by_name[r] for r in pkg.get("requires", [])]})
     dependencies.insert(0, {"ref": root_ref, "dependsOn": direct_refs})
-    serial = uuid.uuid5(NAMESPACE, json.dumps(lock, sort_keys=True))
+    serial = lab_serial(lock)
     return {
         "bomFormat": "CycloneDX",
         "specVersion": "1.5",

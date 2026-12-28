@@ -3,14 +3,14 @@
 > **Weeks:** ongoing (a little every week, from week 4) · **Time:** ~25 hours in total
 > **You will:** learn to explain risk clearly, write good incident reports, hand over shifts, work with IT and DevOps without blame, tell strong interview stories from your DBA work, and keep a healthy learning rhythm.
 
-There is no coding lab in this module. Instead you get five ready-to-use [templates](templates/) and exercises in every lesson.
+There is no coding lab of its own in this module. Instead you get six ready-to-use [templates](templates/) and exercises in every lesson. The four-block report has a checker in module 05's lab: [`four_block.py`](../05-soc-fundamentals/lab/four_block.py) (tests in `test_soc_operating_model.py`).
 
 ## Learning path
 
 | # | Lesson | When | Why now |
 |---|---|---|---|
 | 01 | [Communication and executive summaries](01-communication-and-executive-summaries.md) | Week 4, then monthly | Every ticket and report needs it |
-| 02 | [Incident reports and case notes](02-incident-reports-and-case-notes.md) | First SOC week | Daily work, audit evidence |
+| 02 | [Incident reports, four-block reports and case notes](02-incident-reports-and-case-notes.md) | First SOC week | Daily work, audit evidence |
 | 03 | [Escalation, handover and on-call](03-escalation-handover-and-on-call.md) | Before the first shift | 24/7 operations |
 | 04 | [Working with IT and DevOps, influence](04-working-with-it-devops-and-influence.md) | Week 8 on | Fixing findings needs other teams |
 | 05 | [Interviews: STAR stories and "I don't know"](05-interviews-star-stories.md) | Week 6 on, before interviews | Turns DBA experience into security language |
@@ -23,6 +23,7 @@ There is no coding lab in this module. Instead you get five ready-to-use [templa
 | Template | Use it for |
 |---|---|
 | [`templates/incident-report.md`](templates/incident-report.md) | Full incident reports and one-line case notes |
+| [`templates/four-block-report.md`](templates/four-block-report.md) | Investigation hand-off: Exposure, Findings, Gaps, Proposed ticket with verb-first, single-owner sub-tasks; plus the speakable story |
 | [`templates/executive-summary.md`](templates/executive-summary.md) | One-page summary for managers and executives |
 | [`templates/shift-handover.md`](templates/shift-handover.md) | End-of-shift handover |
 | [`templates/star-story-worksheet.md`](templates/star-story-worksheet.md) | Building interview stories |
@@ -39,6 +40,8 @@ There is no coding lab in this module. Instead you get five ready-to-use [templa
 | STAR | Situation, Task, Action, Result (interview story shape) |
 | Alert fatigue | Ignoring alerts because there are too many low-value ones |
 | Defang | Change a URL or IP so it cannot be clicked by mistake (`hxxp://bad[.]example`) |
+| Four-block report | Exposure / Findings / Gaps / Proposed ticket + sub-tasks (verb-first, one owner, priority) |
+| Speakable story | The chat version: why it alerted → what happened → verdict → what to flag → what to do |
 
 ## How this connects to your job
 
@@ -49,8 +52,9 @@ In security, most delays are caused by unclear messages, missed handovers and te
 1. Fill the incident report template for the `phish_spoof.eml` sample from [module 03](../03-security-foundations/lab/samples/phish_spoof.eml).
 2. Write an executive summary of the top risk in the [module 04 sample register](../04-risk-management-and-iso27001/lab/samples/risks.yaml).
 3. Write one handover note for an imaginary shift.
-4. Complete three STAR worksheets from your real DBA work.
-5. Do a 10-minute mock interview with a friend and ask for feedback.
+4. Write one four-block report and its five-sentence speakable story for the `phish_spoof.eml` case ([template](templates/four-block-report.md)).
+5. Complete three STAR worksheets from your real DBA work.
+6. Do a 10-minute mock interview with a friend and ask for feedback.
 
 ## Practice on TryHackMe / HTB
 

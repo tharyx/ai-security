@@ -6,7 +6,7 @@
 | | |
 |---|---|
 | **Prerequisites** | Lessons 01-04 |
-| **Lab** | Case notes and escalation from [`lab/triage.py`](lab/triage.py); the `next` steps per rule are mini-playbooks |
+| **Lab** | Case notes and escalation from [`lab/triage.py`](lab/triage.py); the `next` steps per rule are mini-playbooks; the containment state machine in [`lab/containment.py`](lab/containment.py) |
 | **Maps to** | Security+ SY0-701/801 domain 4 (incident response); NIST SP 800-61 Rev. 3 (April 2025) and CSF 2.0 (February 2024); SC-200 (respond to incidents); TryHackMe SOC Level 1/2; HTB CDSA |
 
 ---
@@ -58,6 +58,7 @@ Check the official NIST page for the exact current structure and wording before 
 - *Short term:* isolate the host (EDR), disable or lock the account, block the IP/domain, revoke sessions and tokens, pull a mailbox rule.
 - *Long term:* segment, temporary firewall rules, forced password reset, move to a clean VLAN.
 - Decide the trade-off: containment may alert the attacker or disrupt the business. Ask the incident commander.
+- Track every action as **requested → accepted → verified** with log proof (section 2.10). "The tool said OK" is not containment.
 
 **Eradication**
 - Remove malware, persistence (scheduled tasks, services, run keys, new accounts, OAuth app consents, mailbox rules), and **fix the entry point** (patch, MFA, close the port).
@@ -150,7 +151,61 @@ ATT&CK: T1078 Valid Accounts, T1556 Modify Authentication Process (if MFA tamper
 | VM | Isolate with network rules or NSG, snapshot disk for evidence |
 | Storage | Remove public access, review access logs |
 
-### 2.10 From DBA to security
+### 2.10 The containment state machine
+
+Every containment action (isolate a host, disable a user, revoke sessions, block an IP, remove an inbox rule) moves through states. Write the state in the ticket, not "done".
+
+```text
+REQUESTED --(tool acknowledges)--> ACCEPTED --(log proof of the effect)--> VERIFIED
+                                      |
+                                      +--(timeout / partial reply)--> UNKNOWN --(check the target state)--> VERIFIED or FAILED
+FAILED (proof shows it did not work) --> a NEW request is allowed
+```
+
+| Rule | Why |
+|---|---|
+| **ACCEPTED is not contained.** Only VERIFIED counts | A tool can accept a job and then fail, queue it, or apply it to the wrong object |
+| **Verified needs log proof**: a log source, a record or query id, a time **after** acceptance, and the expected effect (`isolated`, `account_disabled`, `no_signin_after_revoke`, `rule_absent`) | The tool's own reply, an API acknowledgement or a ticket comment is not proof |
+| **An unknown result is never repeated.** Check the state of the target first | Repeating a "disable" or "isolate" can flip a toggle back, create duplicate jobs, or hit a second object. Check, then decide |
+| **A new request only after FAILED** | One open action per target and action type; the history stays readable |
+| **"Contained" = every latest action is VERIFIED** | Say what is verified and what is not in every status update |
+
+Module 14 lesson 04 uses the same idea with four states (it splits accepted and completed): see [verify the effect, not the acknowledgement](../14-defending-against-ai-driven-attacks/04-containment-and-recovery-at-ai-speed.md#23-verify-the-effect-not-the-acknowledgement). Log proof is audit evidence too; see [evidence quality in module 19](../19-grc-and-audit/04-the-audit-lifecycle.md#24-evidence-quality).
+
+### 2.11 Revocation proof
+
+"Sessions revoked" proves a button was pressed. After a revoke, prove that the attacker is out:
+
+1. **Look for use beyond the residual window.** Some tokens cannot be revoked and only expire. Access tokens often live for about an hour (in Entra ID the default is roughly 60 to 90 minutes; resources that support continuous access evaluation can cut this short). Any use of the old session **after** that window is a failed revocation, not a late log.
+2. **Hunt for re-issued access** that the attacker created before you revoked:
+
+| Re-issue path | What to look for |
+|---|---|
+| Service principal secrets and certificates | New credentials added to an app or service principal during the incident window |
+| OAuth consents | New delegated or admin consents to an unknown app |
+| App role assignments | "Add app role assignment to service principal" (admin-granted application permissions) |
+| Federation | A new or changed federated domain or identity-provider trust |
+| MFA methods | A new authenticator, phone number or FIDO key on the account |
+| Devices | A device registered or joined to the directory by the account |
+| Inbox rules and forwarding | New rules (including Outlook client rules) and mailbox forwarding to external addresses |
+
+3. **Write the residual window into the incident record**: "Sessions revoked 09:51 UTC; non-revocable tokens may work until about 10:51 UTC; no use seen after 10:51 (Q7)."
+
+Practise it with the revocation simulator in [module 14, lesson 03](../14-defending-against-ai-driven-attacks/03-exposure-and-identity-revocation.md#24-prove-revocation-by-test-not-by-checkbox) ([`revocation_sim.py`](../14-defending-against-ai-driven-attacks/lab/revocation_sim.py)), where a "complete" response still leaves one token working until its residual window ends.
+
+### 2.12 Regulatory flag, not decision
+
+Analysts (and AI agents) **flag** a possible regulatory clock; the **DPO or legal decides** whether a notification is due. Raise the flag early, because the clocks start at "awareness", not at the end of your investigation.
+
+| Regime (examples) | Clock | Your job |
+|---|---|---|
+| GDPR / UK GDPR (personal data breach) | 72 h from awareness to the supervisory authority, where notifiable | Flag "possible personal-data breach" with the awareness time and the facts |
+| NIS2 (significant incident, essential and important entities) | 24 h early warning, 72 h notification, final report within 1 month | Flag "possible significant incident" with the time and the affected services |
+| GDPR Art. 33(5) | Record **every** personal data breach (facts, effects, remedial action), even when it is not notified | Make sure the case notes can support that record |
+
+The flag in a ticket looks like this: *"REGULATORY FLAG (for DPO/legal to decide): mailbox with customer personal data forwarded externally; aware 2026-12-08 09:45 UTC. Not a notification decision."* Then you stop. You do not tell the regulator, the customers or the press. These clocks and many more (CERT-In 6 h, NYDFS, SEC 8-K, HIPAA) are in [module 18, lesson 03](../18-incident-forensics-and-regulatory-compliance/03-breach-notification-across-jurisdictions.md#22-the-regimes-at-a-glance), with a deadline calculator in [`breach_clock.py`](../18-incident-forensics-and-regulatory-compliance/lab/breach_clock.py). Check the current legal text with your DPO; this table is a reminder, not legal advice.
+
+### 2.13 From DBA to security
 
 > **From DBA to security**
 > - **IR phases = DR runbook phases.** Preparation = backups and standby tested; detection = monitoring; containment = stop the bleeding (kill sessions, lock accounts); recovery = restore; lessons learned = the post-mortem you already do after an outage.
@@ -222,8 +277,32 @@ python -m pytest cybersecurity-track/05-soc-fundamentals -k "incident or l3"
 
 ```text
 ..                                                                       [100%]
-2 passed, 30 deselected in 0.11s
+2 passed, 70 deselected in 0.14s
 ```
+
+### 3.1a Repo lab: the containment state machine
+
+```bash
+python cybersecurity-track/05-soc-fundamentals/lab/soc_operating_model_demo.py
+```
+
+Real output (part 4 of the demo):
+
+```text
+Refused: ACT-001 revoke_sessions ana@example.com is UNKNOWN: result unknown: check the target state first, never repeat
+Refused: tool_response is an acknowledgement, not log proof
+ACT-001 revoke_sessions    ana@example.com        VERIFIED
+ACT-002 remove_inbox_rule  ana@example.com        ACCEPTED
+Contained: False
+  2026-12-08T09:50Z REQUESTED revoke_sessions ana@example.com
+  2026-12-08T09:51Z ACCEPTED by tool (tool job 0001); not contained yet
+  2026-12-08T09:56Z UNKNOWN result (tool timed out); next step: check the target state
+  2026-12-08T11:05Z VERIFIED by SigninLogs Q7: no_signin_after_revoke
+```
+
+How to read it: the revoke timed out, so a second revoke was **refused**; the tool's own response was **refused** as proof; a sign-in log record at 11:05 (after the residual window) verified it. The inbox rule removal is only ACCEPTED, so the incident is **not contained** yet. Tests: `test_unknown_result_refuses_a_repeat_until_state_is_checked`, `test_verified_needs_log_proof_after_acceptance`, `test_proof_of_the_wrong_effect_fails_and_only_then_allows_a_new_request`.
+
+Break it yourself: verify ACT-002 with `{"source": "MailboxAuditLog", "record_id": "Q8", "observed_at": "2026-12-08T10:10Z", "shows": "rule_absent"}` and predict `contained()`. Then try proof with `"observed_at": "2026-12-08T09:00Z"`. (Refused: observed before the action took effect.)
 
 ### 3.2 Optional free tools
 - **CISA incident response playbooks** (free PDFs) to compare with the tables above.
@@ -251,6 +330,10 @@ python -m pytest cybersecurity-track/05-soc-fundamentals -k "incident or l3"
 - Containing before preserving evidence, or never preserving it.
 - Wiping a machine and losing the root cause.
 - Resetting a password but not revoking sessions and tokens.
+- Writing "contained" when the tool only accepted the action. Verify with a log record.
+- Repeating an action whose result is unknown, instead of checking the target state.
+- Revoking sessions but not hunting for re-issued access (new secrets, consents, MFA methods, devices, inbox rules).
+- An analyst deciding "no need to notify". Flag it; the DPO or legal decides.
 - Declaring "done" when only the symptom is fixed (no root cause, no new detection).
 - Reconnecting a host to the network too early.
 - No timeline. Memory fails fast in an incident.
@@ -309,6 +392,18 @@ High until proven otherwise: the attacker has valid credentials. Reset, revoke, 
 Follow the escalation path (on-call L2/L3 or incident commander). Do only what your runbook allows (for example isolate a host if the playbook says L1 may). Write timestamps and every action in the ticket.
 </details>
 
+<details><summary><b>Q13. The isolation tool timed out. Do you click "isolate" again?</b></summary>
+No. An unknown result means I check the device state first (EDR isolation status, a test connection). If it is isolated, I record the proof and mark it verified. Only if the proof shows it failed do I raise a new request.
+</details>
+
+<details><summary><b>Q14. How do you prove a session revocation worked?</b></summary>
+I look for any use of the old session after the residual token window (about an hour for many access tokens), and I hunt for access the attacker re-issued: service principal secrets, consents, app role assignments, federation changes, MFA methods, devices, inbox rules and forwarding. I write the residual window into the record.
+</details>
+
+<details><summary><b>Q15. You think customer personal data was exposed. Do you notify the regulator?</b></summary>
+No. I raise a regulatory flag with the facts and the awareness time to the DPO or legal, because GDPR's 72 h and NIS2's 24 h clocks may be running. They decide. I make sure my notes support the Art. 33(5) breach record either way.
+</details>
+
 ---
 
 ## 7. Checklist
@@ -317,6 +412,9 @@ Follow the escalation path (on-call L2/L3 or incident commander). Do only what y
 - [ ] I can explain the difference between containment and eradication.
 - [ ] I followed one playbook table on a lab alert and wrote a timeline.
 - [ ] I know the cloud containment actions (revoke tokens, rotate keys, disable app).
+- [ ] I track each action as requested, accepted, verified (with log proof), and I never repeat an unknown result.
+- [ ] I can list seven paths an attacker uses to re-issue access after a revoke.
+- [ ] I can write a regulatory flag without making the notification decision.
 - [ ] I wrote a lessons-learned note with two new detections.
 
 ## 8. References
@@ -326,3 +424,5 @@ Follow the escalation path (on-call L2/L3 or incident commander). Do only what y
 - NIST SP 800-61 Rev. 2 (2012, now superseded by Rev. 3) for the classic phases.
 - CISA, "Cybersecurity Incident and Vulnerability Response Playbooks."
 - Microsoft Learn, "Respond to incidents in Microsoft Sentinel" and "Microsoft Defender XDR incident response".
+- Microsoft Learn, "Configurable token lifetimes" and "Continuous access evaluation" (Entra ID).
+- GDPR Articles 33 and 34; Directive (EU) 2022/2555 (NIS2) Article 23. Read them with your DPO.

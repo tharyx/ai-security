@@ -202,7 +202,7 @@ Filters that only look for the text `169.254.169.254` fail against equivalent fo
 | `https://127.1/`, `https://0/` | Short forms of `127.0.0.1` and `0.0.0.0` |
 | `https://[::ffff:169.254.169.254]/` | IPv4-mapped IPv6 |
 | `https://good.example.com@169.254.169.254/` | Everything before `@` is a username |
-| `https://allowed.example.com.evil.net/`, `https://evilexample.com/` | Naive `startswith` / `endswith` / `in` checks |
+| `https://allowed.example.com.evil.net/`, `https://notallowed.example.com/` | Naive `startswith` / `endswith` / `in` checks |
 | A name that resolves to `127.0.0.1` | The allowlist checks the name, the connection uses the IP |
 | DNS rebinding | Resolves public when checked, internal when fetched |
 | A redirect from an allowed host to an internal one | The check ran on the first URL only |
@@ -330,7 +330,7 @@ The same pattern appears in AI agents with a browse tool; the [MCP tool-security
 | Retrying immediately in a tight loop | You become the outage (retry storm) | Exponential backoff + jitter + a cap |
 | Ignoring `Retry-After` | The API bans your key | Wait as asked, or give up |
 | `"169.254.169.254" in url` as an SSRF filter | Bypassed by `2852039166`, `@` tricks, DNS | Parse, normalise, check IPs with `ipaddress`, allowlist hosts |
-| `host.endswith("example.com")` | `evilexample.com` passes | Exact match, or `"." + domain` suffix |
+| `host.endswith("intel.example.com")` | `evilintel.example.com` passes | Exact match, or `"." + domain` suffix |
 | Following `next` / redirects anywhere | Token or data sent to another host | Same-origin check; refuse or re-validate redirects |
 | `except Exception: pass` around a call | Silent data loss: the report says "0 malicious" | Specific exceptions, record the error in the result |
 

@@ -17,9 +17,9 @@
 
 Always check the official exam pages for the current objectives before you book (Security+ SY0-801 launched in November 2026 and SY0-701 stays available for some time; SC-200 is current).
 
-## The lab: alert triage simulator
+## The lab: alert triage simulator and SOC operating model
 
-Folder: [`lab/`](lab/). Offline, synthetic, standard library only.
+Folder: [`lab/`](lab/). Offline, synthetic, standard library only. 72 tests in total.
 
 | File | Purpose |
 |---|---|
@@ -29,9 +29,18 @@ Folder: [`lab/`](lab/). Offline, synthetic, standard library only.
 | `triage.py` | Enrich, score, map to ATT&CK, verdict, escalation, case notes |
 | `demo.py` | Prints the sorted queue and two case notes |
 | `test_triage.py` | 32 tests, including the tricky benign cases |
+| `state_ledger.py` | (lesson 01) Daily state ledger: today's ticket export vs the last run, NEW / CHANGED / UNCHANGED / MISSING, skipped days caught up in date order, days with no export named |
+| `ops_metrics.py` | (lesson 01) MTTD / MTTA / MTTR mean vs median per severity (one year-old first-activity timestamp wrecks the mean), outliers, share closed at creation with a seeded review sample, FP / BTP / TP per rule ranked into a tuning backlog |
+| `verdicts.py` | (lesson 02) Verdict rules: unsanctioned software that ran = TP (policy violation), blocked = BTP; "Insufficient evidence: needs X" must name X; absence checks (control query, `getschema`, clipped window); MFA and EDR posture checks; no close without confirmation (drafted question); re-check of MSSP- and automation-closed tickets |
+| `containment.py` | (lesson 05) Containment state machine: requested → accepted → verified with log proof; an unknown result is never repeated; only a FAILED action allows a new request |
+| `four_block.py` | (module 12) Four-block report (Exposure / Findings / Gaps / Proposed ticket) with verb-first, single-owner, prioritised sub-tasks, and the five-sentence speakable story |
+| `soc_ops_data/ticket_exports/` | Four fake daily ticket exports (no file for 2026-12-09, on purpose) |
+| `soc_operating_model_demo.py` | Prints all five parts on fake data |
+| `test_soc_operating_model.py` | 40 tests, one per rule above |
 
 ```bash
 python cybersecurity-track/05-soc-fundamentals/lab/demo.py
+python cybersecurity-track/05-soc-fundamentals/lab/soc_operating_model_demo.py
 python -m pytest cybersecurity-track/05-soc-fundamentals
 ```
 
@@ -42,7 +51,11 @@ python -m pytest cybersecurity-track/05-soc-fundamentals
 | SOC | Security Operations Center: the team that monitors and responds |
 | SIEM / SOAR / EDR / XDR | Log platform / automation / endpoint detection and response / extended detection and response |
 | TP / BTP / FP / FN | True positive / benign true positive / false positive / false negative |
-| MTTD / MTTR | Mean time to detect / to respond |
+| MTTD / MTTA / MTTR | Mean time to detect / acknowledge / respond; report the **median** per severity next to the mean |
+| Insufficient evidence: needs X | An explicit verdict that names exactly what is missing |
+| Control query | The same query with a value known to exist, to prove that zero rows means "nothing", not "blind" |
+| State ledger | Daily record of every ticket as NEW, CHANGED, UNCHANGED or MISSING since the last run |
+| Containment states | Requested → accepted → verified (log proof); unknown results are checked, never repeated |
 | IOC / IOA | Indicator of compromise / of attack |
 | TTP | Tactics, techniques and procedures |
 | ATT&CK | MITRE's catalog of attacker behavior |

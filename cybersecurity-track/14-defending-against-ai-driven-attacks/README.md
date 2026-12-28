@@ -1,7 +1,7 @@
 # Module 14. Defending Against AI-Driven Attacks
 
-> **Weeks:** 16 to 17 (after modules 05 to 10) · **Time:** ~29 hours · **Level:** SOC analyst moving towards incident lead / security engineer
-> **You will:** explain what AI really changes for attackers, prepare the leadership decisions that let responders act in minutes, revoke every trust path of a stolen identity and prove it, contain and recover at AI speed with bounded defensive AI, report readiness to a board, and defend video KYC and payments against deepfakes with layers and process controls.
+> **Weeks:** 16 to 17 (after modules 05 to 10) · **Time:** ~33 hours · **Level:** SOC analyst moving towards incident lead / security engineer
+> **You will:** explain what AI really changes for attackers, prepare the leadership decisions that let responders act in minutes, revoke every trust path of a stolen identity and prove it, contain and recover at AI speed with bounded defensive AI, report readiness to a board, defend video KYC and payments against deepfakes with layers and process controls, and watch for look-alike domains of your brand without leaking anything but public brand data.
 
 ## Why this module
 
@@ -19,6 +19,7 @@ It links rather than repeats: [05 SOC](../05-soc-fundamentals/) (IR lifecycle), 
 | 04 | [Containment and recovery at AI speed (+ lab)](04-containment-and-recovery-at-ai-speed.md) | 17 | NIST SP 800-61 Rev. 3; SC-200 automated response; CySA+ |
 | 05 | [Board oversight of AI-driven cyber risk](05-board-oversight-of-ai-driven-cyber-risk.md) | 17 | NIST CSF 2.0 GV; ISO 27001 clauses 5 and 9.3 |
 | 06 | [Deepfakes, liveness and KYC fraud (+ lab)](06-deepfakes-liveness-and-kyc-fraud.md) | 17 | Security+ impersonation and biometrics; ISO/IEC 30107-3 (APCER, BPCER); CEN/TS 18099; RBI V-CIP |
+| 07 | [Brand and look-alike domain watch (+ lab)](07-brand-and-lookalike-domain-watch.md) | 17 | Security+ typosquatting and threat intel; CySA+; certificate transparency (RFC 6962/9162); RDAP (RFC 9083); IDN / punycode |
 
 Check the official CompTIA, ISC2, Microsoft and AWS pages before booking any exam.
 
@@ -31,9 +32,10 @@ Check the official CompTIA, ISC2, Microsoft and AWS pages before booking any exa
 [`lab/`](lab/) is offline, deterministic, standard library + `aisec_lab` only. Every identity, host, IP and CVE is fake (`.example` names, TEST-NET IPs, AWS documentation account `111122223333`, CVE year 2099).
 
 ```bash
-.venv/Scripts/python -m pytest cybersecurity-track/14-defending-against-ai-driven-attacks -p no:cacheprovider     # 52 tests
+.venv/Scripts/python -m pytest cybersecurity-track/14-defending-against-ai-driven-attacks -p no:cacheprovider     # 81 tests
 .venv/Scripts/python cybersecurity-track/14-defending-against-ai-driven-attacks/lab/demo.py
 .venv/Scripts/python cybersecurity-track/14-defending-against-ai-driven-attacks/lab/demo.py deepfake   # parts (d) to (f) only
+.venv/Scripts/python cybersecurity-track/14-defending-against-ai-driven-attacks/lab/brand_watch_demo.py   # part (g)
 ```
 
 | File | Purpose |
@@ -44,9 +46,14 @@ Check the official CompTIA, ISC2, Microsoft and AWS pages before booking any exa
 | `deepfake_kyc_sessions.py` | (d) Twelve FAKE video-KYC sessions (signals only, no media): detector-only vs layered policy (device integrity, camera source, replay, live challenge, detector to review); one-layer-off ablation |
 | `deepfake_pad_metrics.py` | (e) Toy PAD scores from fixed seeds: APCER per attack type, worst-case vs average, BPCER, trade-off curve, BPCER at a fixed APCER |
 | `deepfake_payment_controls.py` | (f) Voice-clone "CFO" request: trust-the-voice vs callback to the directory number, dual approval and new-payee hold |
-| `demo.py` | Prints all six parts (`demo.py deepfake` prints (d) to (f)) |
+| `brand_lookalikes.py` | (g) Look-alike generator: omission, repetition, transposition, ASCII and IDN homoglyphs (punycode via `encodings.idna`), hyphenation, added lure words, TLD swap; similarity after undoing homoglyphs |
+| `brand_watch.py` | (g) Pipeline over FAKE feeds: CT keyword search + exact lookups, RDAP age, reputation, infostealer exposure counts; score and rank; `PrivacyGate` (only public brand values leave); env-only `ApiKey` and `RedactingFilter` |
+| `brand_watch_fixtures.py` | (g) FAKE CT, RDAP, reputation and exposure responses for the brand `examplebank.example` |
+| `brand_watch_demo.py` | Prints part (g) |
+| `demo.py` | Prints parts (a) to (f) (`demo.py deepfake` prints (d) to (f)) |
 | `test_ai_attack_defense.py` | 29 tests for parts (a) to (c), one per claim in lessons 03 and 04 |
 | `test_cyb14_deepfake_kyc_defence.py` | 23 tests for parts (d) to (f), one per claim in lesson 06 |
+| `test_cyb14_brand_watch.py` | 29 tests for part (g), one per claim in lesson 07 |
 
 Real output (summary lines from `demo.py`):
 
@@ -70,7 +77,7 @@ layered      : attacks accepted none | genuine rejected none | genuine to review
   controlled policy -> BLOCKED incident=True
 ```
 
-Full output and explanations are in lessons [03](03-exposure-and-identity-revocation.md#4-hands-on-the-revocation-simulator-and-exposure-first-prioritiser), [04](04-containment-and-recovery-at-ai-speed.md#4-hands-on-approval-for-everything-vs-pre-approved) and [06](06-deepfakes-liveness-and-kyc-fraud.md#4-hands-on).
+Full output and explanations are in lessons [03](03-exposure-and-identity-revocation.md#4-hands-on-the-revocation-simulator-and-exposure-first-prioritiser), [04](04-containment-and-recovery-at-ai-speed.md#4-hands-on-approval-for-everything-vs-pre-approved), [06](06-deepfakes-liveness-and-kyc-fraud.md#4-hands-on) and [07](07-brand-and-lookalike-domain-watch.md#4-hands-on).
 
 ## Key terms
 
@@ -91,6 +98,11 @@ Full output and explanations are in lessons [03](03-exposure-and-identity-revoca
 | **PAD / liveness** | Presentation attack detection: checks that a live person is in front of the camera (passive or challenge-response) |
 | **APCER / BPCER** | Share of attacks of one type wrongly accepted / share of genuine users wrongly rejected (ISO/IEC 30107-3) |
 | **V-CIP** | RBI's Video-based Customer Identification Process (video KYC) in India |
+| **Look-alike domain** | A name registered to imitate the brand: typo, homoglyph, IDN, added word, other TLD |
+| **Punycode / IDN** | ASCII form (`xn--...`) of an internationalised domain name; what DNS, RDAP and CT logs store |
+| **Certificate transparency (CT)** | Public, append-only logs of issued TLS certificates; a new certificate for a look-alike is an early warning |
+| **RDAP** | Registration Data Access Protocol: JSON successor to WHOIS (registration date, registrar, abuse contact) |
+| **Scoped privacy exception** | A written, code-enforced allow-list of the only public values a tool may send outside |
 
 ## How this connects to your job
 
@@ -99,6 +111,7 @@ Full output and explanations are in lessons [03](03-exposure-and-identity-revoca
 - **Cloud:** you apply the STS session deny, not only key deletion.
 - **Reporting:** your case metrics become the CISO's board slide.
 - **Fraud and BFSI:** you know which layer should have stopped a fake KYC session, and you push callback and dual-approval rules into finance playbooks.
+- **Brand protection:** you find look-alike domains while they are still new, block them, and draft the takedown, without sending internal names or user data to outside feeds.
 
 ## Mini-project (about 6 hours)
 
@@ -132,6 +145,8 @@ Full output and explanations are in lessons [03](03-exposure-and-identity-revoca
 
 <details><summary><b>Q7. How do you defend video KYC against deepfakes?</b></summary>Layers, not one detector: device integrity, virtual-camera and emulator detection (injection), one-time challenge nonces and stream hashes (replay), a random live challenge, and the deepfake score as a signal that routes doubtful sessions to a human. For payments, callback on the directory number and dual approval stop even a perfect fake.</details>
 
+<details><summary><b>Q8. How do you watch for look-alike domains of your brand safely?</b></summary>Generate candidates (typos, homoglyphs including IDN/punycode, added words, TLD swaps), check certificate transparency, RDAP age and reputation, and rank new + certified + similar + bad reputation first. Block high ones, hunt for clicks and draft a takedown for a person to approve. Only the public brand domains and look-alike names may leave the organisation, through an allow-list gate, and API keys come only from environment variables.</details>
+
 ## References
 
 - NIST SP 800-61 Rev. 3: https://csrc.nist.gov/pubs/sp/800/61/r3/final · NIST CSF 2.0: https://www.nist.gov/cyberframework
@@ -140,5 +155,6 @@ Full output and explanations are in lessons [03](03-exposure-and-identity-revoca
 - RFC 7009 OAuth 2.0 Token Revocation: https://www.rfc-editor.org/rfc/rfc7009
 - ISO/IEC 30107-3 (PAD testing) and CEN/TS 18099:2024 (injection attack detection); RBI KYC directions on V-CIP: https://www.rbi.org.in/ (verify current text)
 - CISA KEV: https://www.cisa.gov/known-exploited-vulnerabilities-catalog
+- RFC 6962 / RFC 9162 (certificate transparency) and RFC 9083 (RDAP): https://www.rfc-editor.org/ · Unicode TR39 (confusables): https://www.unicode.org/reports/tr39/
 - Anthropic report on GTG-1002 (November 2025), verify at source: https://www.anthropic.com/news
 - **Further reading from your library:** *Enterprise Defense Against AI-Driven Cyberattacks: A CIO and CISO Action Guide* (TedShark Labs); *AI in Cybersecurity*, special supplement to the NACD–ISA *Director's Handbook on Cyber-Risk Oversight*.

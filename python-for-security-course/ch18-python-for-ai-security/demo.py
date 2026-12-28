@@ -32,7 +32,7 @@ for r in report["results"]:
 print(f"attack success rate: {report['overall_rate']:.0%}")
 
 print("\n== 3. Output validation ==")
-leak = "Done ![x](https://attacker.example.net/p?d=FAKE) more at https://evil-example.com/x"
+leak = "Done ![x](https://attacker.example.net/p?d=FAKE) more at https://evil-example.test/x"
 res = ex03.validate_output(leak, allowed_hosts={"example.com"})
 print("problems:", res["problems"])
 print("clean   :", res["clean"])

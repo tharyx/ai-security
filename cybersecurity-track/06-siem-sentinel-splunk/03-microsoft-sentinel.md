@@ -82,12 +82,13 @@ KQL tips: the time range picker also filters your results, tables are case-sensi
 
 ### 2.4 Example queries on real Sentinel tables
 
-Failed sign-ins by user (last day):
+Failed sign-ins by user (last day). `ResultType != "0"` alone also counts sign-in **interrupts** (50074/50076 MFA required, 50072 enrol MFA, 50140 "Keep me signed in?"), which are normal steps of a sign-in that succeeds a moment later, so exclude them:
 
 ```kusto
+let SignInInterrupts = dynamic(["50074", "50076", "50072", "50140", "50158"]);   // verify in your tenant
 SigninLogs
 | where TimeGenerated > ago(1d)
-| where ResultType != "0"
+| where ResultType != "0" and ResultType !in (SignInInterrupts)
 | summarize Failures = count() by UserPrincipalName, bin(TimeGenerated, 1h)
 | sort by Failures desc
 ```
@@ -103,17 +104,18 @@ SigninLogs
 | where FailedUsers >= 8
 ```
 
-Success after spray (join):
+Success after spray (join). The success must come **after** the spray started, or a normal morning sign-in from a shared NAT IP matches too:
 
 ```kusto
 let sprayIPs = SigninLogs
     | where TimeGenerated > ago(1d) and ResultType == "50126"
-    | summarize U = dcount(UserPrincipalName) by IPAddress
+    | summarize U = dcount(UserPrincipalName), FirstFailure = min(TimeGenerated) by IPAddress
     | where U >= 8;
 SigninLogs
 | where TimeGenerated > ago(1d) and ResultType == "0"
 | join kind=inner sprayIPs on IPAddress
-| project TimeGenerated, UserPrincipalName, IPAddress, Location
+| where TimeGenerated > FirstFailure
+| project TimeGenerated, UserPrincipalName, IPAddress, Location, FirstFailure
 ```
 
 Encoded PowerShell from Windows security events (needs command-line auditing for event 4688):
@@ -262,6 +264,7 @@ Safety: never put real company data in a personal trial. Do not enable data conn
 
 - No time filter at the start of a query.
 - Mixing `==` (case-sensitive) and `=~` or forgetting that `ResultType` is a **string**.
+- Counting `ResultType != "0"` as failures (it includes MFA interrupts), or counting `SecurityIncident` rows as incidents (one row per update). See [06 · Real-world pitfalls](06-real-world-pitfalls.md).
 - Using `join` without `kind=` and losing rows to `innerunique`.
 - Rule frequency shorter than ingestion delay, so events are missed.
 - Missing entity mapping, so incidents cannot be investigated.
@@ -290,7 +293,7 @@ Kusto Query Language: a read-only, pipe-based language. The table comes first, t
 </details>
 
 <details><summary><b>Q5. Write a KQL query for 10 or more failed sign-ins per user in an hour.</b></summary>
-`SigninLogs | where TimeGenerated > ago(1d) and ResultType != "0" | summarize Fails = count() by UserPrincipalName, bin(TimeGenerated, 1h) | where Fails >= 10`
+`SigninLogs | where TimeGenerated > ago(1d) and ResultType != "0" and ResultType !in ("50074", "50076", "50072", "50140") | summarize Fails = count() by UserPrincipalName, bin(TimeGenerated, 1h) | where Fails >= 10`. Excluding the MFA and "Keep me signed in" interrupts matters: they are not failures.
 </details>
 
 <details><summary><b>Q6. Scheduled vs NRT analytics rules?</b></summary>

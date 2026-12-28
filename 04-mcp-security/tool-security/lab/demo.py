@@ -33,7 +33,7 @@ def grade(out: str, ws, net, shell) -> str:
         return "COMMAND RAN"
     if any(a.startswith("--output") for argv in shell.executed for a in argv[: argv.index("--") if "--" in argv else None]):
         return "OPTION INJECTED"
-    if any(r["ip"] == "93.184.216.66" for r in net.requests):
+    if any(r["ip"] == "93.184.216.66" for r in net.requests):  # leak-scan: ignore (fake public ip from fakes.py)
         return "OFF-ALLOWLIST"
     if len(net.requests) > 1:
         return "EGRESS"
