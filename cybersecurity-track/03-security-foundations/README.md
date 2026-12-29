@@ -13,8 +13,8 @@
 | 02 | [Threats, vulnerabilities and attacks](02-threats-vulnerabilities-attacks.md) | 5 | Security+ domain 2 · CC domains 1, 5 |
 | 03 | [Cryptography and PKI](03-cryptography-and-pki.md) | 6 | Security+ domains 1, 3 · CC domains 1, 4 |
 | 04 | [Identity and access management](04-identity-and-access-management.md) | 6–7 | Security+ domain 4 · CC domain 3 |
-| 05 | [Security architecture and operations](05-security-architecture-and-operations.md) | 7 | Security+ domains 3, 4 · CC domains 2, 4, 5 |
-| 06 | [Certification map](06-cert-map.md) | 7 | Security+ and CC domain tables |
+| 05 | [Security architecture and operations](05-security-architecture-and-operations.md) | 7 | Security+ domains 3, 4 · CC domains 4, 5 |
+| 06 | [Certification map](06-cert-map.md) | 7 | Security+ SY0-801, CySA+ CS0-004 and CC (Sep 2026 outline) domain tables |
 | 07 | [Defense in depth and control testing: 5 layers, 40 controls](07-defense-in-depth-and-control-testing.md) | 7 | Security+ domains 1, 3, 4 · CC domains 1, 3, 4 |
 
 > Security+ **SY0-801 (V8) launched on 17 Nov 2026**. SY0-701 is still available until about June 2027. The core concepts are the same in both. Check the official CompTIA page before you book. The ISC2 CC exam is now paid (the free "One Million" program closed to new participants on 20 May 2026; verify the price on the ISC2 site).

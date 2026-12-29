@@ -1,7 +1,8 @@
 # Module 14. Defending Against AI-Driven Attacks
 
-> **Weeks:** 16 to 17 (after modules 05 to 10) · **Time:** ~33 hours · **Level:** SOC analyst moving towards incident lead / security engineer
-> **You will:** explain what AI really changes for attackers, prepare the leadership decisions that let responders act in minutes, revoke every trust path of a stolen identity and prove it, contain and recover at AI speed with bounded defensive AI, report readiness to a board, defend video KYC and payments against deepfakes with layers and process controls, and watch for look-alike domains of your brand without leaking anything but public brand data.
+> **Weeks:** 16 to 17 (after modules 05 to 10) · **Time:** ~37 hours · **Level:** SOC analyst moving towards incident lead / security engineer
+> **You will:** explain what AI really changes for attackers, prepare the leadership decisions that let responders act in minutes, revoke every trust path of a stolen identity and prove it, contain and recover at AI speed with bounded defensive AI, report readiness to a board, defend video KYC and payments against deepfakes with layers and process controls, watch for look-alike domains of your brand without leaking anything but public brand data, use content credentials and watermarks as one fraud signal, and detect malware that calls an LLM at runtime without drowning in developer and copilot traffic.
+> **Exam link:** CompTIA Security+ SY0-801 Domain 2 has an objective on the security risks of AI. Lessons 01, 06 and 08 cover it; see the [certification map](../03-security-foundations/06-cert-map.md).
 
 ## Why this module
 
@@ -20,6 +21,7 @@ It links rather than repeats: [05 SOC](../05-soc-fundamentals/) (IR lifecycle), 
 | 05 | [Board oversight of AI-driven cyber risk](05-board-oversight-of-ai-driven-cyber-risk.md) | 17 | NIST CSF 2.0 GV; ISO 27001 clauses 5 and 9.3 |
 | 06 | [Deepfakes, liveness and KYC fraud (+ lab)](06-deepfakes-liveness-and-kyc-fraud.md) | 17 | Security+ impersonation and biometrics; ISO/IEC 30107-3 (APCER, BPCER); CEN/TS 18099; RBI V-CIP |
 | 07 | [Brand and look-alike domain watch (+ lab)](07-brand-and-lookalike-domain-watch.md) | 17 | Security+ typosquatting and threat intel; CySA+; certificate transparency (RFC 6962/9162); RDAP (RFC 9083); IDN / punycode |
+| 08 | [Malware that calls LLMs at runtime (+ lab)](08-malware-that-calls-llms.md) | 17 | Security+ malware indicators; CySA+ detection and hunting; SC-200 advanced hunting (KQL); MITRE ATLAS AML.T0102, AML.CS0044 |
 
 Check the official CompTIA, ISC2, Microsoft and AWS pages before booking any exam.
 
@@ -32,10 +34,12 @@ Check the official CompTIA, ISC2, Microsoft and AWS pages before booking any exa
 [`lab/`](lab/) is offline, deterministic, standard library + `aisec_lab` only. Every identity, host, IP and CVE is fake (`.example` names, TEST-NET IPs, AWS documentation account `111122223333`, CVE year 2099).
 
 ```bash
-.venv/Scripts/python -m pytest cybersecurity-track/14-defending-against-ai-driven-attacks -p no:cacheprovider     # 81 tests
+.venv/Scripts/python -m pytest cybersecurity-track/14-defending-against-ai-driven-attacks -p no:cacheprovider     # 117 tests
 .venv/Scripts/python cybersecurity-track/14-defending-against-ai-driven-attacks/lab/demo.py
 .venv/Scripts/python cybersecurity-track/14-defending-against-ai-driven-attacks/lab/demo.py deepfake   # parts (d) to (f) only
 .venv/Scripts/python cybersecurity-track/14-defending-against-ai-driven-attacks/lab/brand_watch_demo.py   # part (g)
+.venv/Scripts/python cybersecurity-track/14-defending-against-ai-driven-attacks/lab/llm_malware_demo.py   # part (h)
+.venv/Scripts/python cybersecurity-track/14-defending-against-ai-driven-attacks/lab/content_provenance.py  # part (i)
 ```
 
 | File | Purpose |
@@ -54,6 +58,12 @@ Check the official CompTIA, ISC2, Microsoft and AWS pages before booking any exa
 | `test_ai_attack_defense.py` | 29 tests for parts (a) to (c), one per claim in lessons 03 and 04 |
 | `test_cyb14_deepfake_kyc_defence.py` | 23 tests for parts (d) to (f), one per claim in lesson 06 |
 | `test_cyb14_brand_watch.py` | 29 tests for part (g), one per claim in lesson 07 |
+| `llm_malware_events.py` | (h) FAKE EDR day: process, network and file events for four LLM-calling malware scenarios (LAMEHUG-, PROMPTFLUX-, s1ngularity- and PromptLock-style), six benign look-alikes and one shadow-AI app; the approved-tools inventory |
+| `llm_malware_detect.py` | (h) Naive rules vs tuned LLM-001...005 (non-approved AI egress and local-model ports, embedded keys and prompts, recon after a model call, AI CLIs from install hooks or with prompts off, persistence after a model call); scoring |
+| `llm_malware_demo.py` | Prints part (h) |
+| `test_cyb14_llm_malware_detect.py` | 24 tests for part (h), one per claim in lesson 08 (including: every rule has KQL and SPL in the lesson) |
+| `content_provenance.py` | (i) Toy C2PA-style manifest verifier (hash binding, signature, trust list, ingredient chain) and a watermark signal, turned into a fraud weight; `python content_provenance.py` prints the demo |
+| `test_cyb14_content_provenance.py` | 12 tests for part (i), one per claim in lesson 06, section 2.8 |
 
 Real output (summary lines from `demo.py`):
 
@@ -77,7 +87,7 @@ layered      : attacks accepted none | genuine rejected none | genuine to review
   controlled policy -> BLOCKED incident=True
 ```
 
-Full output and explanations are in lessons [03](03-exposure-and-identity-revocation.md#4-hands-on-the-revocation-simulator-and-exposure-first-prioritiser), [04](04-containment-and-recovery-at-ai-speed.md#4-hands-on-approval-for-everything-vs-pre-approved), [06](06-deepfakes-liveness-and-kyc-fraud.md#4-hands-on) and [07](07-brand-and-lookalike-domain-watch.md#4-hands-on).
+Full output and explanations are in lessons [03](03-exposure-and-identity-revocation.md#4-hands-on-the-revocation-simulator-and-exposure-first-prioritiser), [04](04-containment-and-recovery-at-ai-speed.md#4-hands-on-approval-for-everything-vs-pre-approved), [06](06-deepfakes-liveness-and-kyc-fraud.md#4-hands-on), [07](07-brand-and-lookalike-domain-watch.md#4-hands-on) and [08](08-malware-that-calls-llms.md#4-hands-on).
 
 ## Key terms
 
@@ -103,6 +113,10 @@ Full output and explanations are in lessons [03](03-exposure-and-identity-revoca
 | **Certificate transparency (CT)** | Public, append-only logs of issued TLS certificates; a new certificate for a look-alike is an early warning |
 | **RDAP** | Registration Data Access Protocol: JSON successor to WHOIS (registration date, registrar, abuse contact) |
 | **Scoped privacy exception** | A written, code-enforced allow-list of the only public values a tool may send outside |
+| **Content credential (C2PA)** | A signed manifest bound to a file by a hash: who made it, with which tool, whether AI generated it. Proves origin and integrity, not truth; a missing one means "unknown" |
+| **AI watermark** | A hidden signal a generator puts in its output (for example SynthID); only that vendor's detector finds it, and "not detected" proves nothing |
+| **LLM-calling malware** | Malware that queries a model while it runs to get its commands or code (LAMEHUG / PROMPTSTEAL, PROMPTFLUX), or drives AI tools already on the host (s1ngularity) |
+| **Approved-AI-tools inventory** | The register-backed list of AI tools, signers, device roles and service accounts allowed to call AI APIs; the source of every detection exception |
 
 ## How this connects to your job
 
@@ -112,6 +126,7 @@ Full output and explanations are in lessons [03](03-exposure-and-identity-revoca
 - **Reporting:** your case metrics become the CISO's board slide.
 - **Fraud and BFSI:** you know which layer should have stopped a fake KYC session, and you push callback and dual-approval rules into finance playbooks.
 - **Brand protection:** you find look-alike domains while they are still new, block them, and draft the takedown, without sending internal names or user data to outside feeds.
+- **Detection engineering:** you write and tune the hunts for malware that calls an LLM (non-approved AI egress, embedded keys and prompts, recon right after a model call, AI CLIs started by install hooks), with exceptions taken from the approved-AI-tools inventory.
 
 ## Mini-project (about 6 hours)
 
@@ -147,6 +162,8 @@ Full output and explanations are in lessons [03](03-exposure-and-identity-revoca
 
 <details><summary><b>Q8. How do you watch for look-alike domains of your brand safely?</b></summary>Generate candidates (typos, homoglyphs including IDN/punycode, added words, TLD swaps), check certificate transparency, RDAP age and reputation, and rank new + certified + similar + bad reputation first. Block high ones, hunt for clicks and draft a takedown for a person to approve. Only the public brand domains and look-alike names may leave the organisation, through an allow-list gate, and API keys come only from environment variables.</details>
 
+<details><summary><b>Q9. How would you detect malware that asks an LLM for its commands?</b></summary>Join process, network and file telemetry: a non-browser, non-approved process (unsigned, from Downloads or Temp, or a script host) talking to an LLM API host or a local-model port; an API key and prompt text inside the binary or script; recon commands started seconds after the model call; AI coding CLIs started by an install hook or with permission prompts off; persistence written right after a call. Take every exception from the approved-AI-tools inventory, and keep the behaviour rules on for developer devices, because s1ngularity used approved CLIs.</details>
+
 ## References
 
 - NIST SP 800-61 Rev. 3: https://csrc.nist.gov/pubs/sp/800/61/r3/final · NIST CSF 2.0: https://www.nist.gov/cyberframework
@@ -157,4 +174,6 @@ Full output and explanations are in lessons [03](03-exposure-and-identity-revoca
 - CISA KEV: https://www.cisa.gov/known-exploited-vulnerabilities-catalog
 - RFC 6962 / RFC 9162 (certificate transparency) and RFC 9083 (RDAP): https://www.rfc-editor.org/ · Unicode TR39 (confusables): https://www.unicode.org/reports/tr39/
 - Anthropic report on GTG-1002 (November 2025), verify at source: https://www.anthropic.com/news
+- LLM-calling malware: CERT-UA on LAMEHUG (https://cert.gov.ua/article/6284730), Google GTIG AI Threat Tracker (https://cloud.google.com/blog/topics/threat-intelligence/threat-actor-usage-of-ai-tools), ESET on PromptLock (https://eset.com/blog/en/research/first-known-ai-powered-ransomware-uncovered-eset-research/), Nx advisory GHSA-cxm3-wv7p-598c (https://github.com/nrwl/nx/security/advisories/GHSA-cxm3-wv7p-598c); full list in [lesson 08](08-malware-that-calls-llms.md#10-references)
+- C2PA content credentials: https://spec.c2pa.org/ · EU AI Act Article 50: https://ai-act-service-desk.ec.europa.eu/en/ai-act/article-50
 - **Further reading from your library:** *Enterprise Defense Against AI-Driven Cyberattacks: A CIO and CISO Action Guide* (TedShark Labs); *AI in Cybersecurity*, special supplement to the NACD–ISA *Director's Handbook on Cyber-Risk Oversight*.

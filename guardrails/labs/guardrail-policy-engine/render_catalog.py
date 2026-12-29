@@ -130,7 +130,7 @@ Confirm it is not an existing rule with a new product. Add it to the JSON with e
 ## References
 
 - OWASP Top 10 for LLM Applications (repo uses the 2026 names; see [the 2023 vs 2026 mapping](../caisp-course/ch3-llm-top-10-vulnerabilities/owasp-llm-2023-vs-2026.md)) and OWASP Top 10 for Agentic Applications (ASI01–ASI10): https://genai.owasp.org/ (verify)
-- MITRE ATLAS: https://atlas.mitre.org/ (verify technique names)
+- MITRE ATLAS: https://atlas.mitre.org/ (technique names checked against ATLAS 2026.12; see [cheat sheet 09](../cheat-sheets/09-mitre-atlas-map.md))
 - NIST AI RMF 1.0 and NIST AI 600-1: https://www.nist.gov/itl/ai-risk-management-framework
 - ISO/IEC 42001:2023 (Annex A control areas): https://www.iso.org/standard/42001 (verify clause numbers against your copy)
 - CIS Benchmarks (cloud control wording is "CIS-style", not quoted): https://www.cisecurity.org/cis-benchmarks

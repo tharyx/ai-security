@@ -7,7 +7,7 @@
 |---|---|
 | **Prerequisites** | [Prompt injection](../../02-llm-security/prompt-injection/) (you need "indirect injection" and "the lethal trifecta"); JSON basics |
 | **Lab** | [`lab/`](lab/): pure Python, runs offline, no API key, no MCP SDK needed |
-| **Maps to** | **OWASP MCP Top 10 (2025, beta):** MCP03 Tool Poisoning, MCP04 Supply Chain & Dependency Tampering, MCP07 (local transport), MCP08 Audit & Telemetry, MCP09 Shadow MCP Servers · **OWASP LLM Top 10 2026:** LLM04 Supply Chain [2025: LLM03] · LLM01 Prompt Injection [2025: LLM01] · LLM03 Excessive Agency [2025: LLM06] · LLM08 Hidden Context Exposure [2025: LLM07] (tool definitions the user never sees) · **OWASP Agentic Top 10 2026:** ASI04 Agentic Supply Chain, ASI02 Tool Misuse · MITRE ATLAS AML.T0010 (ML Supply Chain Compromise), AML.T0051 (LLM Prompt Injection) · CIS Controls v8: 2 (Software Inventory), 8 (Audit Logs), 16 (Application Security) |
+| **Maps to** | **OWASP MCP Top 10 (2025, beta):** MCP03 Tool Poisoning, MCP04 Supply Chain & Dependency Tampering, MCP07 (local transport), MCP08 Audit & Telemetry, MCP09 Shadow MCP Servers · **OWASP LLM Top 10 2026:** LLM04 Supply Chain [2025: LLM03] · LLM01 Prompt Injection [2025: LLM01] · LLM03 Excessive Agency [2025: LLM06] · LLM08 Hidden Context Exposure [2025: LLM07] (tool definitions the user never sees) · **OWASP Agentic Top 10 2026:** ASI04 Agentic Supply Chain, ASI02 Tool Misuse · MITRE ATLAS AML.T0010 (Supply Chain Compromise; .005 AI Agent Tool), AML.T0051 (LLM Prompt Injection) · CIS Controls v8: 2 (Software Inventory), 8 (Audit Logs), 16 (Application Security) |
 
 ---
 

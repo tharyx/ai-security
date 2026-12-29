@@ -38,7 +38,7 @@ The OWASP **Top 10 for Agentic Applications 2026** (ASI01 to ASI10; full list in
 | ASI09 Human-Agent Trust Exploitation | Approval design, raw details | [hitl-approval-gate](../ch5-multi-agent-systems-and-agent-identity/labs/hitl-approval-gate/README.md) |
 | ASI10 Rogue Agents | Monitoring, kill switch | [rogue-agent-containment](../ch5-multi-agent-systems-and-agent-identity/labs/rogue-agent-containment/README.md) |
 
-The CSA research notes also mention an OWASP **Agent Control Standard** donated in 2026: hedge and verify before citing.
+The ASI list says *what* can go wrong; the **OWASP Agent Control Standard (ACS)** is about *enforcing* controls at run time. It was donated to the OWASP GenAI Security Project and announced on 1 Sep 2026 with the 2026 LLM Top 10. ACS specifies lifecycle hooks that an agent platform exposes (its reference implementation evaluates the hooks before a tool call and after its result), so that a separate guardian can **allow, deny, modify, ask or defer** an action, with a deterministic policy layer evaluated first; tracing and an agent bill of materials are optional profiles. As of 30 Dec 2026 its repository lists release 0.1.6 implementing specification v0.1.0, so treat it as early. For an operations team it answers "where exactly do the ASI controls plug in?": at those hooks. The same announcement introduced the GenAI Security Industry Framework Crosswalk, which links OWASP GenAI guidance to other frameworks. Sources: https://genai.owasp.org/resource/agent-control-standard-acs/ and https://github.com/GenAI-Security-Project/agent-control-standard.
 
 ### 2.3 Zero trust patterns for autonomous agents
 

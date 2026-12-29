@@ -37,3 +37,13 @@ def naive_erasure(store, subject_id: str) -> str:
     for doc_id in [d for d, v in store.sources.items() if v["subject_id"] == subject_id]:
         del store.sources[doc_id]
     return "done"
+
+
+def naive_aibom_check(bom: dict) -> str:
+    """'The vendor sent a CycloneDX file with a model in it, so the AIBOM requirement is met.'"""
+    # VULN 11: presence of a file is treated as completeness: no CERT-In minimum element is checked.
+    # VULN 12: "latest" versions, missing hashes and a missing vulnerabilities list are not noticed.
+    # VULN 13: the BOM is never compared with what is deployed, so a stale AIBOM still "passes".
+    # Compare with certin_aibom_check.py (Lesson 08).
+    models = [c for c in bom.get("components", []) if c.get("type") == "machine-learning-model"]
+    return "COMPLIANT" if bom.get("bomFormat") == "CycloneDX" and models else "GAP"

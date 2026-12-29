@@ -22,7 +22,8 @@ The core rule of this module: **constrain the agent's authority independently of
 | 18–19 | [Permissions, policy, budgets and memory](permissions/) | A policy engine (allow/deny/approval), human approval of exact actions, budgets and loop detection, provenance-tagged memory; **Part B:** a refund agent with a goal lock, transaction rules and system-rendered approval cards; **Part C:** a memory/lesson change gate (verified evidence only) with an end-of-run diff |
 | 19 | [Multi-agent trust](multi-agent-trust/) | Signed agent-to-agent envelopes, replay protection, an invocation policy, a circuit breaker against cascades, pinned agent cards |
 | 20 | [Sandboxing agent code execution](sandboxing/) | A process sandbox with scrubbed environment, limits and a kill switch; proof of which layers are soft and which are hard |
-| 20 | [Monitoring, rogue agents and incident response](monitoring-and-response/) | A trace store outside the agent, a behavioral baseline, detectors, automatic four-layer containment, an IR runbook |
+| 20 | [Monitoring, rogue agents and incident response](monitoring-and-response/) | A trace store outside the agent, a behavioral baseline, detectors, automatic four-layer containment, an IR runbook; **Step 5:** Defense Impairment (MITRE ATLAS AML.TA0016): out-of-band log shipping, sequence-gap, heartbeat ("running but silent"), flood and two-witness checks against six ways of tampering with the agent's own monitoring |
+| 20 (extra) | [Low-code agent builders](low-code-agent-builders/) | A linter for citizen-built flows and agents (n8n, Power Automate / Copilot Studio, Zapier-style, as examples): open webhooks, code nodes as RCE, maker credentials, `.All` scopes, connector exfiltration, AI steps with tools and no approval, no change control or logs; vulnerable and hardened fixtures, 31 tests |
 | 20 | [Mini-project: Secure Cloud AI Agent](mini-project/) | Portfolio Project 4 and the Phase 5 gate: an agent that reads EC2 and CloudWatch and proposes fixes behind the seven roadmap controls, against a mock cloud |
 
 Run every lab test in the module:
@@ -363,7 +364,7 @@ Goal hijack: task contract and plan validation. Tool misuse: least-privilege, ty
 
 ## References
 
-- OWASP GenAI Security Project, *Agentic AI – Threats and Mitigations* (2025): https://genai.owasp.org/resource/agentic-ai-threats-and-mitigations/
+- OWASP GenAI Security Project, *Agentic AI – Threats and Mitigations* (v1.0 Feb 2025; v1.1 Dec 2025 has threats T1 to T17; crosswalk to ASI01–ASI10 in the [agent threat matrix cheat sheet](../cheat-sheets/04-agent-threat-matrix.md#8-owasp-agentic-threats-t1t17-and-the-agentic-top-10-asi01asi10)): https://genai.owasp.org/resource/agentic-ai-threats-and-mitigations/
 - OWASP GenAI Security Project, *OWASP Top 10 for Agentic Applications for 2026*: https://genai.owasp.org/resource/owasp-top-10-for-agentic-applications-for-2026/
 - OWASP GenAI Security Project (home, for the latest agentic resources): https://genai.owasp.org/
 - OWASP Top 10 for LLM Applications 2026 (LLM03:2026 Excessive Agency, LLM06:2026 Unbounded Consumption; check the current numbering at the source): https://genai.owasp.org/llm-top-10/
@@ -375,7 +376,8 @@ Goal hijack: task contract and plan validation. Tool misuse: least-privilege, ty
 - NIST AI 600-1, *Generative AI Profile* (2024): https://doi.org/10.6028/NIST.AI.600-1
 - MITRE ATLAS (adversarial threat landscape for AI systems): https://atlas.mitre.org/
 - Debenedetti et al., *Defeating Prompt Injections by Design* (CaMeL, 2025): https://arxiv.org/abs/2503.18813
-- Lesson references: [agent-identity](agent-identity/#9-references), [permissions](permissions/#9-references), [multi-agent-trust](multi-agent-trust/#9-references), [sandboxing](sandboxing/#9-references), [monitoring-and-response](monitoring-and-response/#10-references)
+- Lesson references: [agent-identity](agent-identity/#9-references), [permissions](permissions/#9-references), [multi-agent-trust](multi-agent-trust/#9-references), [sandboxing](sandboxing/#9-references), [monitoring-and-response](monitoring-and-response/#10-references), [low-code-agent-builders](low-code-agent-builders/#9-references)
+- OWASP GenAI Security Project, *Securing Agentic Applications V2: A Builder & Defender's Guide* (Version 2.0, October 2026 on the cover): https://genai.owasp.org/resource/securing-agentic-applications-v2/ (section map to this module: [agent threat matrix cheat sheet](../cheat-sheets/04-agent-threat-matrix.md#9-owasp-securing-agentic-applications-guide-where-each-part-is-taught-here))
 
 
 ## Roadmap coverage

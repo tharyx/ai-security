@@ -7,7 +7,7 @@
 |---|---|
 | **Prerequisites** | [LLM security testing](../../02-llm-security/security-testing/) (token buckets, budgets, LLM10/LLM06 basics); [Kubernetes lesson](../kubernetes/) (workload identity, secrets); [CI/CD lesson](../cicd/) (release gate, AI-BOM) |
 | **Lab** | [`lab/`](lab/): runs offline, no API key, no cloud account |
-| **Maps to** | OWASP LLM06:2026 Unbounded Consumption [LLM10:2025] · LLM02:2026 Sensitive Information Disclosure [LLM02:2025] (the 2026 text adds logs) · LLM08:2026 Hidden Context Exposure [LLM07:2025 System Prompt Leakage] · OWASP Agentic ASI03 Identity & Privilege Abuse, ASI10 Rogue Agents (monitoring, kill switch) · OWASP MCP01 Token Mismanagement & Secret Exposure, MCP07 Insufficient Authentication & Authorization, MCP08 Lack of Audit and Telemetry · OWASP API Security Top 10 2023: API2 Broken Authentication, API4 Unrestricted Resource Consumption, API5 Broken Function Level Authorization · MITRE ATLAS AML.T0029 (Denial of ML Service), AML.T0034 (Cost Harvesting) · NIST AI RMF *MANAGE* (post-deployment monitoring) · NIST SP 800-61 Rev. 3 · CERT-In *AI Security Auditing Guidelines* v1.0 §8.6, §10.3, §10.5 |
+| **Maps to** | OWASP LLM06:2026 Unbounded Consumption [LLM10:2025] · LLM02:2026 Sensitive Information Disclosure [LLM02:2025] (the 2026 text adds logs) · LLM08:2026 Hidden Context Exposure [LLM07:2025 System Prompt Leakage] · OWASP Agentic ASI03 Identity & Privilege Abuse, ASI10 Rogue Agents (monitoring, kill switch) · OWASP MCP01 Token Mismanagement & Secret Exposure, MCP07 Insufficient Authentication & Authorization, MCP08 Lack of Audit and Telemetry · OWASP API Security Top 10 2023: API2 Broken Authentication, API4 Unrestricted Resource Consumption, API5 Broken Function Level Authorization · MITRE ATLAS AML.T0029 (Denial of AI Service), AML.T0034 (Cost Harvesting) · NIST AI RMF *MANAGE* (post-deployment monitoring) · NIST SP 800-61 Rev. 3 · CERT-In *AI Security Auditing Guidelines* v1.0 §8.6, §10.3, §10.5 |
 
 The OWASP lists were renumbered in 2026. The number in brackets is the 2025 number. Check the current list at the source: https://genai.owasp.org/.
 
@@ -514,7 +514,7 @@ No. A budget alert is a notification, not an access control. Check whether the u
 - NIST SP 800-61 Rev. 3, *Incident Response Recommendations and Considerations for Cybersecurity Risk Management*: https://csrc.nist.gov/pubs/sp/800/61/r3/final
 - NIST AI RMF 1.0 and the Generative AI Profile (NIST AI 600-1): https://www.nist.gov/itl/ai-risk-management-framework
 - CERT-In, *Artificial Intelligence (AI) Security Auditing Guidelines* v1.0 (Nov 2026) and CERT-In Directions on incident reporting: https://www.cert-in.org.in/
-- MITRE ATLAS (AML.T0029 Denial of ML Service, AML.T0034 Cost Harvesting): https://atlas.mitre.org/
+- MITRE ATLAS (AML.T0029 Denial of AI Service, AML.T0034 Cost Harvesting): https://atlas.mitre.org/
 - Sysdig Threat Research, *LLMjacking: Stolen Cloud Credentials Used in New AI Attack* (2024): https://sysdig.com/blog/
 - Wiz Research, DeepSeek database exposure (Jan 2025) and the Microsoft AI research SAS token exposure (Sept 2023): https://www.wiz.io/blog
 - Oligo Security, *ShadowRay* (2024): https://www.oligo.security/blog

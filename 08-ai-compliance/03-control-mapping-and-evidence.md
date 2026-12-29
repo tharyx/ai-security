@@ -7,7 +7,7 @@
 |---|---|
 | **Prerequisites** | [Module 07](../07-ai-governance/) (controls CTL-xx, risk register); [Lesson 01](01-eu-ai-act.md) |
 | **Lab** | [`lab/evidence_checker.py`](lab/evidence_checker.py), [`lab/fixtures/controls.yaml`](lab/fixtures/controls.yaml), `fixtures/evidence_vulnerable/` and `evidence_compliant/`, [`lab/compliance_matrix.py`](lab/compliance_matrix.py) with [`fixtures/ai_risks.yaml`](lab/fixtures/ai_risks.yaml), [`lab/build_dashboard.py`](lab/build_dashboard.py), `demo.py` sections 2 and 5 |
-| **Maps to** | ISO/IEC 42001 clause 7.5 (documented information) and 9 · ISO/IEC 27001 · AICPA SOC 2 Trust Services Criteria · NIST AI RMF GOVERN 1 · EU AI Act Art 11, 18 (documentation and its retention) |
+| **Maps to** | ISO/IEC 42001 clause 7.5 (documented information) and 9 · ISO/IEC 27001 · AICPA SOC 2 Trust Services Criteria · NIST AI RMF GOVERN 1 · NIST SP 800-53 overlays for AI (IR 8605 / 8605A drafts) · EU AI Act Art 11, 18 (documentation and its retention) |
 
 > **Educational, not legal or audit advice.** The mappings in the lab are simplified and at article, clause or category level. Verify every reference against the current official texts and your licensed ISO copies.
 
@@ -128,6 +128,28 @@ Each risk gets a verdict: **PROVEN** (all its controls have good evidence), **PA
 | AR-10 Fairness drifts after deployment | LLM07 | none | – | – | NO_CONTROL |
 
 The dashboard script turns the matrix, framework coverage, CERT-In domain status, the policy pack and the inventory into one page: the **compliance dashboard** of Portfolio Project 5.
+
+### 2.8 NIST SP 800-53 control overlays for AI (COSAiS, now COSIS)
+
+Many organizations (US federal systems, many of their suppliers, and private companies that chose it as their catalogue) already run **NIST SP 800-53** as their control catalogue. An **overlay** is a tailored version of a baseline for a special situation: which controls to add, which to adjust, and what the extra guidance is. It is the 800-53 answer to "we already have controls; what changes for AI?". A DBA comparison: the baseline is your standard hardening profile for every database; an overlay is the extra profile you apply on top for databases that hold card data.
+
+| Item | Status checked on csrc.nist.gov (December 2026) |
+|---|---|
+| Project | *SP 800-53 Control Overlays for Securing AI Systems* (**COSAiS**), renamed on 20 October 2026 to *SP 800-53 Control Overlays for Super Intelligence Systems* (**COSIS**) under Executive Order 14434's terminology rule. Earlier documents keep the old name. Same project, same scope. |
+| Earlier outputs | A concept paper (2025) and an annotated outline for *using and fine-tuning predictive AI* (January 2026, discussion draft). |
+| **NIST IR 8605** (initial public draft, 11 December 2026) | Overview and methodology for the series. NIST describes five phases: define the scope, do a notional risk assessment, map risks to controls, tailor the controls, and keep the overlay maintained. |
+| **NIST IR 8605A** (initial public draft, 11 December 2026) | A starting set of tailored 800-53 controls for **predictive** AI systems (classic ML: classifiers, scoring, anomaly detection). |
+| Comment deadline | 12 February 2027 for both drafts. |
+| Still to come | NIST says more volumes will follow in 2027 for **generative** and **agentic** systems (single and multi-agent) and for **secure development** of AI. The project's use cases list those four areas. Until they are published, do not cite volume letters or titles for them. |
+
+**How to use it in this lesson's method:**
+
+1. If your organization's catalogue is 800-53, add an `nist_800_53_overlay` column to your unified control set (2.3), filled from IR 8605A for predictive models.
+2. Treat the drafts as **guidance to align with**, not as a requirement you can be "compliant" with, until final versions exist and a regulator or contract requires them.
+3. Map your AI-specific controls (CTL-EVAL, CTL-ACCESS, CTL-LOG and so on) to the overlay's tailored controls; the empty cells show where your AI control set is thinner than the overlay, or the other way round.
+4. For GenAI and agents, keep using NIST AI 600-1, the OWASP lists and the Module 05 controls until the later volumes appear, and record that assumption in the mapping file.
+
+**Related NIST work for the same learner:** the CSF 2.0 *Cyber AI Profile* (NIST IR 8596, preliminary draft December 2025) maps AI to the CSF functions rather than to 800-53 controls; it is taught in [cybersecurity track 17, lesson 01](../cybersecurity-track/17-security-program-and-policy/01-building-a-cybersecurity-program.md#29-the-nist-cyber-ai-profile-csf-20-for-ai). The overview of all NIST AI documents is in [Module 07 Lesson 03](../07-ai-governance/03-ai-risk-management.md#29-the-wider-nist-and-partner-map-where-each-document-lives-in-this-repo).
 
 ---
 
@@ -442,6 +464,11 @@ Give each mapping an owner and a review date; track framework versions (for exam
 "Instead of paying people to collect screenshots for weeks before every audit, our systems record proof that controls work every day. When a control breaks, we know within a day, not at the audit. One set of proof serves all our certifications and customer questionnaires, so audit costs go down and surprises disappear."
 </details>
 
+<details><summary><b>Q13. Our catalogue is NIST SP 800-53. How do we cover AI systems?</b></summary>
+
+Use NIST's control overlays for AI (the COSAiS project, renamed COSIS in October 2026). IR 8605 explains the method (scope, notional risk assessment, risk-to-control mapping, tailoring, maintenance) and IR 8605A gives a starting set of tailored controls for predictive AI; both were initial public drafts in December 2026, with comments due February 2027. Generative, agentic and secure-development volumes are planned for 2027. Until they exist, I map GenAI and agent controls from NIST AI 600-1, OWASP and our own control set, and I record that the overlay mapping is against a draft.
+</details>
+
 ---
 
 ## 8. Checklist (definition of done)
@@ -458,6 +485,9 @@ Give each mapping an owner and a review date; track framework versions (for exam
 - ISO/IEC 27001 (2022 edition): https://www.iso.org/standard/27001
 - ISO/IEC 42001: https://www.iso.org/standard/42001
 - NIST AI Resource Center (AI RMF crosswalks): https://airc.nist.gov/
+- NIST COSIS (formerly COSAiS), SP 800-53 control overlays project: https://csrc.nist.gov/Projects/cosis
+- NIST IR 8605 and IR 8605A initial public drafts (11 December 2026): https://csrc.nist.gov/News/2026/nist-ir-8605-ipd-series-released-for-comments
+- NIST SP 800-53 Rev. 5: https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final
 - Regulation (EU) 2024/1689 (EU AI Act), Art 11, 18, Annex IV: https://eur-lex.europa.eu/eli/reg/2024/1689/oj
 - Tools that produce AI test evidence: Microsoft PyRIT https://github.com/Azure/PyRIT · garak https://garak.ai/ · Promptfoo https://www.promptfoo.dev/ · Ragas https://docs.ragas.io/
 - Cloud provider security documentation (inputs to shared-responsibility mappings): AWS Bedrock https://docs.aws.amazon.com/bedrock/latest/userguide/security.html · Azure AI Foundry https://learn.microsoft.com/azure/ai-foundry/ · Vertex AI https://cloud.google.com/vertex-ai/docs/general/security

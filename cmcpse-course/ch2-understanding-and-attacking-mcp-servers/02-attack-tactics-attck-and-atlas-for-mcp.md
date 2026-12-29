@@ -10,7 +10,7 @@
 | **Syllabus lines** | Attack Tactics and Techniques: MITRE ATT&CK relevance to MCP environments · MITRE ATLAS for agentic AI systems · Reconnaissance · Resource development · Initial access · Execution · Persistence · Privilege escalation · Defense evasion · Exfiltration · Impact |
 | **Maps to** | MITRE ATT&CK (Enterprise) · MITRE ATLAS · OWASP MCP Top 10 (2025, beta) · OWASP Agentic Top 10 2026 |
 
-> **Hedge on IDs and names.** ATT&CK and ATLAS are updated several times a year. This lesson names techniques **by name as commonly seen** and gives **no technique IDs**, because IDs and names differ between versions and secondary sources. ATLAS also keeps adding agent-focused techniques (reportedly including ones about agent tool invocation and context poisoning); confirm the exact names and IDs at <https://attack.mitre.org> and <https://atlas.mitre.org> and write the version you used in any report.
+> **Hedge on IDs and names.** ATT&CK and ATLAS are updated several times a year. This lesson names techniques **by name** and gives technique IDs only in this note, because IDs and names differ between versions and secondary sources. ATLAS keeps adding agent-focused techniques. Checked against ATLAS 2026.12 (23 December 2026), the ones that matter most for MCP are *AI Agent Tool Invocation* (AML.T0053), *AI Agent Context Poisoning* (AML.T0080), *AI Agent Tool Poisoning* (AML.T0110), *Supply Chain Compromise: AI Agent Tool* (AML.T0010.005), *AI Supply Chain Rug Pull* (AML.T0109), *Credentials from AI Agent Configuration* (AML.T0083) and *Exfiltration via AI Agent Tool Invocation* (AML.T0086); the full list is in [cheat sheet 09](../../cheat-sheets/09-mitre-atlas-map.md). Confirm names and IDs at <https://attack.mitre.org> and <https://atlas.mitre.org> and write the version you used in any report.
 
 ---
 
@@ -35,7 +35,7 @@ ATLAS uses the same tactic and technique structure for AI systems and is cross-l
 - **Prompt injection** (direct and indirect) as a way to get *Initial Access* or *Execution* inside an AI system.
 - **Poisoning of what the agent reads** (context, memory, retrieved data, tool descriptions) as persistence and defense evasion.
 - **Abusing the agent's tools**: the agent becomes the thing that performs the action (reading files, sending messages, calling APIs) with the user's authority.
-- **AI-specific tactics** (the general lesson explains *AI Model Access* and *AI Attack Staging*, with the reported rename to *AI Attack Adaptation*, unconfirmed). Many MCP attacks need neither: the attacker never touches the model, only the text around it.
+- **AI-specific tactics** (the general lesson explains *AI Model Access* and *AI Attack Adaptation*, which was called *AI Attack Staging* until ATLAS 2026.08). Many MCP attacks need neither: the attacker never touches the model, only the text around it.
 
 Rule of thumb for the exam: **ATLAS for how the model is steered, ATT&CK for what happens on the machine and in the cloud afterwards.** Most MCP incidents have both.
 
@@ -128,6 +128,8 @@ ATT&CK names: *Abuse Elevation Control Mechanism*, *Valid Accounts*, *Exploitati
 ## 9. Defense evasion tactic
 
 **Goal:** avoid being noticed or blocked.
+
+> **Current names (2026).** ATLAS 2026.12 renamed this tactic **Stealth** (AML.TA0007) and split out **Defense Impairment** (AML.TA0016) for attacks that weaken the safeguards themselves; ATT&CK made the same change (its TA0005 is now Stealth, and Defense Impairment is TA0112). For MCP: hiding instructions and looking legitimate are Stealth; changing the agent's configuration, delaying instructions until after review and tampering with agent monitoring (AML.T0081, AML.T0094, AML.T0154) are Defense Impairment. The syllabus still says "Defense evasion".
 
 **MCP examples.**
 - **Hiding instructions:** descriptions that are long or use hidden blocks, zero-width or other invisible characters, or text the UI collapses.

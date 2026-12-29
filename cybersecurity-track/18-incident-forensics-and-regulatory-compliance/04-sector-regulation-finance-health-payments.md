@@ -13,7 +13,7 @@
 
 - Regulated sectors do not ask for *different* security; they ask for **written, board-owned, tested and evidenced** security, and they inspect it.
 - **US finance:** GLBA (privacy and the Safeguards Rule), the banking agencies' Interagency Guidelines, FFIEC examinations, and NYDFS Part 500 for New York licensees, which since its 2023 amendment demands a CISO, MFA everywhere, an asset inventory and annual certification.
-- **India finance:** RBI (cyber security framework 2016, IT governance master direction 2023, IT outsourcing 2023, FREE-AI 2025), SEBI's CSCRF (2024) and IRDAI's 2023 guidelines, all on top of CERT-In.
+- **India finance:** RBI (cyber security framework 2016, IT governance master direction 2023, IT outsourcing 2023, FREE-AI report 2025, model risk management and responsible-AI guidance Dec 2026), SEBI's CSCRF (2024) and its AI responsibility rule (reg. 16C, 2025), and IRDAI's 2023 guidelines, all on top of CERT-In.
 - **Healthcare (US):** the HIPAA Security Rule's administrative, physical and technical safeguards; HITECH and the Omnibus Rule made business associates directly liable; a 2025 proposal would make MFA and encryption mandatory (status: verify).
 - **Payments:** PCI DSS v4.0.1. The repo already teaches the requirements as code; this lesson adds the PAN, the Luhn check, SAQ types and scoping.
 
@@ -51,6 +51,21 @@ If you work for a bank, an NBFC, a broker, an insurer, a hospital or any busines
 | **IRDAI** (insurers) | Information and Cyber Security Guidelines, 2023 | Policy, CISO, audits, incident reporting, log retention aligned with CERT-In |
 
 Everything in this table sits **on top of** CERT-In's 6-hour rule and, from 2027, the DPDP Act's breach duties.
+
+#### AI-specific rules in Indian finance (2025–2026, checked 30 December 2026)
+
+When a bank or broker puts an AI chatbot, fraud model or agent into production, the SOC and cloud teams now get AI-specific evidence requests on top of the table above:
+
+| Instrument | Status | What the security team must be able to show |
+|---|---|---|
+| **SEBI (Intermediaries) Regulations, reg. 16C** (in force 10 Feb 2025) | Regulation | Any SEBI-regulated person using AI/ML tools, built or bought, is **solely responsible** for investor data privacy, security and integrity, for the output it relies on, and for legal compliance. Evidence: AI inventory, testing, human review of client-facing output, vendor contracts |
+| **SEBI AI/ML reporting circulars** (Jan and May 2019) | In force (folded into master circulars) | Quarterly reporting of AI/ML systems used by intermediaries, market infrastructure institutions and mutual funds: your inventory must match what is reported |
+| **SEBI consultation on responsible AI/ML guidelines** (20 Jun 2025) | Proposal; no final circular found on sebi.gov.in as of 30 Dec 2026 | Proposed principles: model governance, investor disclosure, testing, fairness, data privacy and cybersecurity; a lighter tier for internal uses such as surveillance and cyber tools |
+| **RBI Guidance on Regulatory Principles for Model Risk Management, 2026** (final 3 Dec 2026; draft 24 Jun 2026) | Supervisory guidance for banks, NBFCs, AIFIs, ARCs, CICs | Model inventory (no model in use unless inventoried), risk tiers, independent validation, AI-model controls (bias, drift, red teaming, kill-switch tests), generative-AI controls against prompt injection and leakage, third-party model due diligence with audit rights for the RE and RBI |
+| **RBI Guidance on Responsible Adoption of AI in the Financial Sector, 2026** (10 Dec 2026) | Voluntary, principle-based | Board-approved AI strategy and policy, AI inventory, limits on agentic AI, customer disclosure and human channel, adversarial testing, tested kill switch, internal audit |
+| **RBI FREE-AI Committee report** (13 Aug 2025) | Committee report (26 recommendations) | The blueprint for the two guidance documents: board AI policy, cybersecurity, red teaming, AI business continuity, AI incident reporting, AI inventory, AI audit, disclosures |
+
+For a SOC this means three concrete things: AI incidents still go through the CERT-In 6-hour and RBI or SEBI reporting routes; the AI inventory is now a regulated record (keep it in sync with the CMDB, as you would a database inventory); and a vendor's model update is a change you must detect and re-validate. Full detail, with the CERT-In AIBOM guideline and a lab: [08-ai-compliance lesson 08](../../08-ai-compliance/08-india-ai-governance-and-sector-rules.md).
 
 ### 2.3 Fintech and digital assets (brief)
 
@@ -194,12 +209,15 @@ Real output, part (e):
 
 <details><summary><b>Q7. Which Indian regulators set cyber rules for a stockbroker that is also a bank's subsidiary?</b></summary>SEBI through the CSCRF for its broking activities, CERT-In for incident reporting, possibly RBI expectations through the group, and the DPDP Act for personal data. Map them into one control set and track each reporting route.</details>
 
+<details><summary><b>Q8. A broker's bought-in AI tool gives a client wrong advice. Who is responsible under SEBI's rules, and what evidence do you want?</b></summary>Under reg. 16C of the SEBI Intermediaries Regulations (in force since February 2025) the broker is solely responsible for the output of AI tools it relies on, whether built or bought. Evidence: the tool in the AI inventory (and the quarterly AI/ML report), pre-release and periodic test results, human review records for client-facing output, AI-use disclosure, and the vendor contract's audit and incident clauses.</details>
+
 ---
 
 ## 8. Checklist
 
 - [ ] I can list the main security rules for a US bank, a US non-bank lender and a NY licensee.
 - [ ] I can name the RBI, SEBI and IRDAI instruments and what they add to CERT-In.
+- [ ] I can explain SEBI reg. 16C and RBI's 2026 model risk management guidance for an AI system.
 - [ ] I can map five HIPAA standards to CSF 2.0 functions.
 - [ ] I can compute a Luhn check by hand for 4111 1111 1111 1111.
 - [ ] I can choose an SAQ for three merchant setups and explain why.
@@ -213,6 +231,8 @@ Real output, part (e):
 - NYDFS Part 500: https://www.dfs.ny.gov/industry_guidance/cybersecurity
 - RBI notifications and master directions: https://www.rbi.org.in/
 - SEBI circulars (CSCRF): https://www.sebi.gov.in/
+- SEBI (Intermediaries) Regulations, 2008, consolidated text with reg. 16C: https://www.sebi.gov.in/sebi_data/attachdocs/oct-2026/1792753250139.pdf
+- RBI, Guidance on Regulatory Principles for Model Risk Management, 2026: https://www.rbi.org.in/scripts/bs_viewcontent.aspx?Id=5240 · Guidance on Responsible Adoption of AI in the Financial Sector, 2026: https://www.rbi.org.in/scripts/NotificationUser.aspx?Id=13782&Mode=0 · FREE-AI report: https://www.rbi.org.in/Scripts/PublicationReportDetails.aspx?ID=1306
 - IRDAI guidelines: https://irdai.gov.in/
 - HHS HIPAA Security Rule and NPRM: https://www.hhs.gov/hipaa/for-professionals/security/
 - NIST SP 800-66 Rev. 2: https://csrc.nist.gov/pubs/sp/800/66/r2/final

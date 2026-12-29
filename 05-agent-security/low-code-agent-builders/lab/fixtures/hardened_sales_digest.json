@@ -1,0 +1,24 @@
+{
+  "name": "Daily sales digest (rebuilt)",
+  "owner": "team:sales-ops",
+  "owner_status": "active",
+  "environment": "production",
+  "shared_with": ["group:sales-managers"],
+  "run_as": "service:svc-sales-digest",
+  "change_control": {"reviewed": true, "version_pinned": true, "approver": "team:platform-security", "version": "3.0.0"},
+  "logging": {"execution_history": "full_redacted", "retain_days": 90},
+  "trigger": {"type": "schedule", "cron": "0 7 * * 1-5"},
+  "connections": [
+    {"id": "c-crm", "connector": "crm", "owner": "service:svc-sales-digest",
+     "group": "business", "scopes": ["crm.opportunities.read"]},
+    {"id": "c-teams", "connector": "corp_chat", "owner": "service:svc-sales-digest",
+     "group": "business", "scopes": ["chat.post.channel"]}
+  ],
+  "nodes": [
+    {"id": "n-query", "type": "read", "connection": "c-crm", "query": "open deals, totals only"},
+    {"id": "n-shape", "type": "code", "language": "python", "code": "total = sum(r['amount'] for r in items)",
+     "code_reviewed": true},
+    {"id": "n-post", "type": "post_message", "connection": "c-teams", "channel": "sales-managers"}
+  ],
+  "edges": [["trigger", "n-query"], ["n-query", "n-shape"], ["n-shape", "n-post"]]
+}

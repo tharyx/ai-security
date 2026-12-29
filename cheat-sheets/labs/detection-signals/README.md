@@ -178,7 +178,7 @@ Two pieces of signal maths are worth knowing by heart:
   AI threats        Deepfake impersonation     Calls + Payments    yes        1   1  0   0  100%  critical T1656, T1566.004, ATLAS AML.T0088, AML.T0052.001
   AI threats        Malicious AI agent         EDR                 yes        1   1  0   0  100%  critical T1059, T1567, ATLAS AML.T0053, AML.T0086
   AI threats        Data poisoning             MLOps               yes        1   1  0   0  100%  critical ATLAS AML.T0020
-  AI threats        Model theft                Inference + MLOps   yes        2   2  0   0  100%  critical ATLAS AML.T0025, AML.T0024.002
+  AI threats        Model theft                Inference + MLOps   yes        2   2  0   0  100%  critical ATLAS AML.T0025, AML.T0005.001
   AI threats        Adversarial AI input       Inference           yes        1   1  0   0  100%  high     ATLAS AML.T0043, AML.T0015
   detected 37/37 planted attacks | 45 alerts | 42 TP, 2 cross-scenario (X), 1 false positive(s)
 

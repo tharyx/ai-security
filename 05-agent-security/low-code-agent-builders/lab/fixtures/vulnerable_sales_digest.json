@@ -1,0 +1,24 @@
+{
+  "name": "Daily sales digest (Power Automate-style, built by a sales manager)",
+  "owner": "maker:arjun@corp.example",
+  "owner_status": "active",
+  "environment": "production",
+  "shared_with": ["org:all"],
+  "run_as": "maker",
+  "change_control": {"reviewed": true, "version_pinned": false, "approver": "maker:arjun@corp.example"},
+  "logging": {"execution_history": "summary", "retain_days": 7},
+  "trigger": {"type": "schedule", "cron": "0 7 * * 1-5"},
+  "connections": [
+    {"id": "c-crm", "connector": "crm", "owner": "maker:arjun@corp.example",
+     "group": "business", "scopes": ["crm.admin"]},
+    {"id": "c-personal", "connector": "personal_mail", "owner": "maker:arjun@corp.example",
+     "group": "non_business", "scopes": ["mail.send"]}
+  ],
+  "nodes": [
+    {"id": "n-query", "type": "read", "connection": "c-crm", "query": "all open deals with contacts"},
+    {"id": "n-shape", "type": "code", "language": "python", "code": "rows = [r for r in items if r['stage'] != 'lost']"},
+    {"id": "n-send", "type": "write", "connection": "c-personal", "to": "arjun.home@mail.example"},
+    {"id": "n-webhook", "type": "http_request", "url": "https://hooks.chat-tool.example/T000/B000"}
+  ],
+  "edges": [["trigger", "n-query"], ["n-query", "n-shape"], ["n-shape", "n-send"], ["n-shape", "n-webhook"]]
+}

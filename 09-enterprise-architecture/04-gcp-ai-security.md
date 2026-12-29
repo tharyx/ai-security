@@ -10,6 +10,8 @@
 | **Maps to** | OWASP LLM Top 10 2026: LLM01, LLM02, LLM03 Excessive Agency [2025: LLM06], LLM09 Vector and Embedding Weaknesses [2025: LLM08] · OWASP Agentic ASI03 · CIS Controls v8 (3, 6, 8, 12) · Google SAIF · NIST AI RMF MANAGE |
 
 > **Check the current docs.** Google Cloud renames AI products often (for example, the products around Vertex AI Search and Agent Builder). Features, defaults and data-retention terms also change. Verify every detail against current Google Cloud documentation.
+>
+> **2026 rename.** In April 2026 Google announced **Gemini Enterprise Agent Platform** as "the evolution of Vertex AI" (Google Cloud blog), and the console labels it *Agent Platform*. Current docs call the agent runtime **Agent Runtime** (the old *Vertex AI Agent Engine* URLs now serve Agent Runtime pages). This lesson keeps the "Vertex AI" names where the APIs and IAM roles still use them (for example `aiplatform.googleapis.com`); [section 2.8](#28-ai-protection-agent-runtime-and-gemini-enterprise-governance) covers the new agent security pieces.
 
 ---
 
@@ -31,7 +33,7 @@
 | **Vertex AI** (Gemini and partner models, Model Garden) | Managed model APIs and endpoints in your project and region | IAM, network path (PSC, VPC-SC), CMEK, logging, safety settings, data you send |
 | **Vertex AI custom training and endpoints** | Train and serve your own models | Containers, service accounts, VPC, CMEK, artifacts |
 | **Vertex AI Vector Search / Vertex AI Search** | Vector index and managed search for RAG (product names change: check) | Network, filtering (namespaces / restricts), access control, CMEK |
-| **Vertex AI Agent Engine, Agent Development Kit (ADK)** | Building and running agents | Agent identity, tools, limits |
+| **Vertex AI Agent Engine** (now documented as **Agent Runtime**), Agent Development Kit (ADK) | Building and running agents; Sessions, Memory Bank, Code Execution sandbox | Agent identity, tools, limits, VPC-SC, CMEK (see 2.8) |
 | **Model Armor** | Screening service for prompts and responses: prompt injection and jailbreak, sensitive data, malicious URLs, responsible-AI filters | Templates, thresholds, where you call it |
 | **Gemini Developer API / Google AI Studio** | A *different* developer API with *different* terms from Vertex AI | Check which one your teams use: enterprise data belongs on Vertex AI under your organization's terms |
 
@@ -74,7 +76,7 @@ Egress from your own compute: VPC **firewall egress deny** rules, no Cloud NAT f
 | **Policy Denied** logs (VPC-SC violations) | On | Alert on them: they show exfiltration attempts and misconfigurations |
 | Request-response logging for endpoints | Off | If you enable it, the logs contain user data: restrict, retain, redact |
 
-Send everything through **aggregated log sinks** at organization or folder level to a **log bucket with a locked retention policy** and to your SIEM (for example Google Security Operations). **Security Command Center** adds posture findings and threat detection; check its current AI-specific features.
+Send everything through **aggregated log sinks** at organization or folder level to a **log bucket with a locked retention policy** and to your SIEM (for example Google Security Operations). **Security Command Center** adds posture findings and threat detection; its AI-specific part, **AI Protection**, is covered in section 2.8.
 
 ### 2.6 Guardrails: Model Armor and safety settings
 
@@ -85,6 +87,44 @@ Send everything through **aggregated log sinks** at organization or folder level
 ### 2.7 Data governance and retention
 
 Google documents that it does not use customer data to train its models without permission (the Vertex AI "training restriction"). Google also documents **data caching** for some Gemini models (which you can turn off per project) and **abuse-monitoring logging** in some cases. Read the current Vertex AI *generative AI and data governance* page, decide which settings you need (for example for a zero-data-retention requirement), and record the decision (`DATA-04`).
+
+### 2.8 AI Protection, Agent Runtime and Gemini Enterprise governance
+
+All three were checked on docs.cloud.google.com and the Google Cloud blog on 2026-12-30. Many sub-features are still marked Preview; the release stage is noted where the page states it.
+
+**Security Command Center AI Protection** is SCC's view of the AI estate, shown on the **AI Security** dashboard (organization or project scope).
+
+| Capability | What it gives the SOC / cloud admin | SCC tier |
+|---|---|---|
+| AI asset inventory | Models, endpoints, datasets, Gemini Enterprise apps, and MCP servers catalogued in Agent Registry | Standard and above |
+| Compliance Manager frameworks | *Security Essentials* on all tiers; *Google Recommended AI Essentials - Gemini Enterprise Agent Platform* on Premium/Enterprise (deployed in detective mode) | Standard / Premium |
+| Model Armor findings | Findings once Model Armor is enabled and integrated with your AI components | Standard and above |
+| AI Discovery | Finds AI models and checks whether Model Armor protects them | Premium |
+| Event Threat Detection rules for Agent Platform assets | Anomalous service account activity, sensitive permission changes, agentic identity abuse | Premium |
+| Agent Platform Threat Detection for Agent Runtime | Watches running agents for attacks (Preview) | Premium |
+| Agent Platform Vulnerability Assessment; Notebook Security Scanner | CVEs and plaintext secrets in agent container images; vulnerable packages in Colab Enterprise notebooks (Preview) | Premium |
+| Over-privileged agent detection, Risk Engine | Agents and MCP servers treated as high-value resources; attack paths and exposure scores | Premium |
+| Sensitive Data Protection | Discovery and classification of sensitive data used by AI | Premium |
+
+The page notes that the **Enterprise** tier is deprecated (shutting down 21 May 2027, organizations move to Premium) and that downgrading to Standard switches off the Premium-only detectors and frameworks. **Trap:** a Standard-tier dashboard looks quiet because the detectors are not there, not because the estate is safe.
+
+**Agent Runtime (formerly Vertex AI Agent Engine)** security settings to check, per the overview page:
+
+- **Identity:** IAM agent identity for each agent (plus service accounts where used). Give each agent its own identity and the smallest roles; never the default service account with *Editor*.
+- **Perimeter and keys:** VPC Service Controls and CMEK are supported for Agent Runtime, agent evaluation, Sessions, Memory Bank and Code Execution (not for Example Store). CMEK for deployed agents works only on single-region endpoints.
+- **Network:** a **Private Service Connect interface** connects the agent to your VPC and controls its internet access; **Agent Gateway** routes Agent Runtime traffic through a governed path.
+- **Memory:** Sessions and Memory Bank access can be restricted with IAM Conditions. Long-term memory is a poisoning target (see the memory lessons in [Module 05](../05-agent-security/)).
+- **Code execution:** runs in a managed, isolated sandbox. Still treat generated code as untrusted.
+- **Observability:** Cloud Trace, Cloud Logging and Cloud Monitoring. Send them to the central sink like any other log.
+
+**Agent governance on the Agent Platform** ("Govern your agents" page): **Agent Identity** (a unique SPIFFE-based ID per agent for authentication, access control and audit), **Agent Registry** (directory of approved agents, tools, MCP servers and endpoints; the gateway checks it before allowing connections), **Agent Gateway** (the policy enforcement point for agent traffic; the cross-cloud and GKE variants are Limited Preview / Preview per the release notes), **semantic governance policies** (plain-language rules that, for example, block unsafe tool combinations at runtime) and **Model Armor** attached to gateways. This is the same pattern as lesson [06](06-secure-llm-ai-gateway.md) and [07](07-centralized-ai-iam-and-zero-trust.md): one identity per agent, one registry, one gateway that enforces policy.
+
+**Gemini Enterprise** (the employee-facing assistant and agents) governance points:
+
+- **Model Armor integration.** A security admin creates a Model Armor template; a Gemini Enterprise admin applies it to the instance (template in the same project and matching location). Screening covers the assistant, employee-made agents and Google-made agents, and files and images uploaded directly to the assistant. **Custom agents your organization registers (ADK, A2A, Dialogflow) are not screened** by this integration, so they need their own controls. Matching content is **blocked, not masked**. Set `logSanitizeOperations` in the template if you want the sanitize operations in Cloud Logging.
+- **Agent lifecycle and sharing.** Admins manage agents from the Agents page of the Gemini Enterprise console. By default owners cannot share agents with groups; the admin can allow it, with or without admin approval. Managing an agent's sharing policy needs the Gemini Enterprise Admin role.
+
+> **From DBA to security.** The AI Security dashboard is your Enterprise Manager for the AI estate: one console, but only as good as the agents (here, SCC tier and integrations) you deployed. Agent Registry is the list of approved DB links; Agent Gateway is the listener with a valid-node checking list.
 
 ---
 
@@ -297,6 +337,16 @@ GR-01 is a soft, medium-severity control, so a time-bound exception is acceptabl
 "Even if someone steals a valid password for one of our systems, VPC Service Controls stops them from reading our AI data from outside our network or copying it to their own cloud account. It is a wall around our most sensitive data that the cloud provider enforces for us."
 </details>
 
+<details><summary><b>Q14. The AI Security dashboard in SCC shows no threats on our agents. Are we safe?</b></summary>
+
+Not necessarily. First check the SCC tier: on Standard you get inventory, Security Essentials and Model Armor findings, but not AI Discovery, Event Threat Detection rules for Agent Platform assets, Agent Runtime threat detection or the Risk Engine. Then check integrations: Model Armor only produces findings where it is enabled and wired in, and agent threat detection only sees agents on Agent Runtime. "No findings" from a detector that is not deployed is not evidence.
+</details>
+
+<details><summary><b>Q15. We turned on Model Armor for Gemini Enterprise. Which agents are still unscreened?</b></summary>
+
+Per the integration page, custom agents the organization registers (ADK, A2A, Dialogflow) are not screened by the Gemini Enterprise integration. They need Model Armor called in their own path (for example through Agent Gateway or the app's gateway) plus their own identity, tool and egress controls. Also note the integration blocks matching content rather than masking it, so tune templates to avoid blocking normal work.
+</details>
+
 ---
 
 ## 8. Checklist (definition of done)
@@ -305,6 +355,7 @@ GR-01 is a soft, medium-severity control, so a time-bound exception is acceptabl
 - [ ] I can explain PSC vs VPC-SC and when to use dry-run mode.
 - [ ] I fixed the drifted design so the gate passes with only the valid exception accepted.
 - [ ] I know which audit logs are off by default and how to turn them on.
+- [ ] I can say which AI Protection capabilities need SCC Premium, and which agents the Gemini Enterprise Model Armor integration does not screen (section 2.8).
 - [ ] Week 27 journal entry: GCP reference design, three ADRs, residual risks, and how it differs from AWS and Azure.
 
 ## 9. References
@@ -321,3 +372,8 @@ Always check the current version of these pages.
 - Organization policy constraints, https://cloud.google.com/resource-manager/docs/organization-policy/org-policy-constraints
 - Shared responsibility and shared fate on Google Cloud, https://cloud.google.com/architecture/framework/security/shared-responsibility-shared-fate
 - Google Secure AI Framework (SAIF), https://saif.google/
+- AI Protection overview (Security Command Center), https://docs.cloud.google.com/security-command-center/docs/ai-protection-overview
+- Agent Runtime overview (formerly Agent Engine), https://docs.cloud.google.com/vertex-ai/generative-ai/docs/agent-engine/overview
+- Govern your agents (Agent Platform), https://docs.cloud.google.com/gemini-enterprise-agent-platform/govern
+- Integrate Model Armor with Gemini Enterprise, https://docs.cloud.google.com/model-armor/model-armor-gemini-enterprise-integration
+- Introducing Gemini Enterprise Agent Platform (Google Cloud blog, April 2026), https://cloud.google.com/blog/products/ai-machine-learning/introducing-gemini-enterprise-agent-platform

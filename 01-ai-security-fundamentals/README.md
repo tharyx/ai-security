@@ -14,11 +14,16 @@ Why start here? Because most AI security failures are not clever model attacks. 
 
 New to Python? Every lab in this repo is Python. If you know SQL, PL/SQL and shell but not Python, start with the **[Python for Security](../python-for-security-course/README.md)** course. Its chapters 00–08 are this module's pre-module (about four weeks at 8–9 hours a week): setup, strings, loops, collections, functions, files/JSON/CSV, exceptions and `sqlite3` bind variables, regex/hashing/secrets, and pytest with `load_lab_module`, each compared with what you already know and each with a mini-project and tests. It ends with calling `MockLLM`, spotting an injection in its output and building your own small lab. Chapters 09–20 (classes, CLI tools, APIs, networking, detection scripts, databases, cloud checks, cryptography, Python for AI security, secure coding, capstone) can run alongside the rest of the plan. Skip it if you can already explain every line of a lab's test file.
 
+## Optional pre-module, part 2: machine learning from zero
+
+Then, before lesson 01, spend a week on **[Machine learning from zero](00b-machine-learning-from-zero/README.md)** (days 08–14, about an hour a day). You build a spam filter as a hand-written rule and as two learned models in plain Python, measure it honestly (precision, recall, the imbalance and leakage traps), compute neurons and gradient-descent steps by hand, and then poison it with flipped labels and a backdoor trigger and catch that with a dataset hash, canaries and a label audit. Every day has a Colab notebook that repeats the lab with scikit-learn. Skip it if you can already explain a confusion matrix, a gradient step and a label-flipping attack.
+
 ## Learning path
 
 | # | Lesson | Weeks | You will be able to… | Lab |
 |---|---|---|---|---|
 | 00 (optional) | [Python for Security, chapters 00–08](../python-for-security-course/README.md) | "weeks −4 to 0" (about 36 hours) | Read, run and change the repo's labs: strings, loops, collections, functions, files/JSON/CSV, exceptions and validation, `sqlite3` bind variables, regex, `hashlib`/`hmac`/`secrets`, pytest and `load_lab_module` | Exercises plus a mini-project per chapter, with tests in each chapter folder: log pipeline, spray detection, privilege diff, rule engine, safe user API, secret scanner, vulnerable/secure pairs, MockLLM injection spotting |
+| 00b (optional) | [Machine learning from zero, days 08–14](00b-machine-learning-from-zero/README.md) | "week 0" (about 8 hours) | Explain rules vs learned models; build datasets, features and labels; train naive Bayes and logistic regression; evaluate with a confusion matrix, precision, recall and F1 and avoid the imbalance and leakage traps; compute a neuron, a forward pass and gradient descent by hand; poison a classifier and defend it | Pure-Python spam filter (`demo.py day08` … `day14`) with tests; seven Colab notebooks using scikit-learn; label flipping, a backdoor trigger, dataset hash, canaries and a label audit |
 | 01 | [AI, ML and LLM basics for security engineers](01-ai-ml-llm-basics-for-security.md) | 1–2 | Explain the lifecycle, assets and actors; tokens, context windows, embeddings, transformers, fine-tuning vs RAG, tool calling and agents, each with its security implication | Tiny embeddings: similarity is not authorization; context window and cost |
 | 01b | [Inside the LLM: neural networks, transformers, inference and training](01b-inside-the-llm-transformers-inference-and-training.md) | 1–2 | Explain neural networks, attention, the inference lifecycle (prefill, decode, KV cache, sampling), and training vs fine-tuning (LoRA/QLoRA) vs deployment with the risks of each | Tiny attention: an injected token takes over; sampling rates; LoRA arithmetic |
 | 01c | [Inference and training at scale, through a security lens](01c-inference-and-training-at-scale.md) | 1–2 | Explain KV and prefix caches, continuous batching, paged and flash attention, speculative decoding, quantization, distillation and MoE, and data/tensor/pipeline parallelism, ZeRO/FSDP, mixed precision, checkpoints and NCCL fabrics, each with its security note; do GPU memory maths by hand | Scale calculator: weights, KV cache, ZeRO, checkpoint transfer time and cost |
@@ -33,7 +38,7 @@ Everything runs offline with no API keys. From the repository root:
 
 ```powershell
 python 01-ai-security-fundamentals/lab/demo.py                    # scorecard, parts A to E
-python -m pytest 01-ai-security-fundamentals -v                   # 127 tests, all in lab/ (the Python course has its own: python-for-security-course/)
+python -m pytest 01-ai-security-fundamentals -v                   # 127 tests in lab/, plus 65 in 00b-machine-learning-from-zero/lab/ (the Python course has its own: python-for-security-course/)
 python 01-ai-security-fundamentals/lab/threat_model.py 01-ai-security-fundamentals/lab/designs/vulnerable_design.yaml
 ```
 

@@ -4,8 +4,11 @@
 
 This is a teaching tool: the rules are simple and the mapping is a starting point for a human review,
 not an authoritative classification. Check atlas.mitre.org and genai.owasp.org ("verify at source").
-Tactic names follow the course list; ATLAS 2026 renamed "ML Model Access" to "AI Model Access" and
-"ML Attack Staging" to "AI Attack Staging" (and maybe again; unconfirmed).
+Tactic names follow the course list of 14. ATLAS 2026.12 (23 Dec 2026) has 17 tactics and other
+names: "ML Model Access" -> "AI Model Access" (April 2025); "ML Attack Staging" -> "AI Attack Staging"
+(April 2025) -> "AI Attack Adaptation" (2026.08); "Defense Evasion" -> "Stealth" (2026.12), with the
+safeguard-breaking techniques moved to the new "Defense Impairment". RENAMED maps current names back to
+the course names so either can be used.
 """
 
 from __future__ import annotations
@@ -21,7 +24,13 @@ COURSE_TACTICS = [
     "Persistence", "Privilege Escalation", "Defense Evasion", "Credential Access", "Discovery",
     "Collection", "ML Attack Staging", "Exfiltration", "Impact",
 ]
-RENAMED = {"AI Model Access": "ML Model Access", "AI Attack Staging": "ML Attack Staging"}
+RENAMED = {
+    "AI Model Access": "ML Model Access",
+    "AI Attack Staging": "ML Attack Staging",
+    "AI Attack Adaptation": "ML Attack Staging",  # ATLAS 2026.08
+    "Stealth": "Defense Evasion",  # ATLAS 2026.12
+    "Defense Impairment": "Defense Evasion",  # new in 2026.12, split out of Defense Evasion
+}
 ASI_IDS = [f"ASI{n:02d}" for n in range(1, 11)]
 KNOWN_CONTROLS = {"approval", "allowlist", "sandbox", "schema_validation", "signing", "provenance", "budget",
                   "logging", "egress_filter", "scoped_credentials", "dlp"}

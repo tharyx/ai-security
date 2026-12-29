@@ -235,6 +235,8 @@ domain:captum.ai
 domain:kubernetes.io
 domain:k8s.io
 domain:opentelemetry.io
+domain:n8n.io
+domain:metr.org
 domain:openpolicyagent.org
 domain:conftest.dev
 domain:kyverno.io
@@ -286,6 +288,16 @@ domain:kodekloud.com
 domain:udemy.com
 domain:medium.com
 domain:substack.com
+# threat-intel reporters, advisories and research sites cited in cybersecurity-track/14 lesson 06/08 and
+# the AI-infrastructure lesson (public references only)
+domain:cert.gov.ua
+domain:eset.com
+domain:nx.dev
+domain:stepsecurity.io
+domain:checkpoint.com
+domain:c2pa.org
+domain:gpuhammer.com
+domain:deepmind.google
 
 # --- shared cloud and hosting suffixes: exact hosts only (a subdomain can name a tenant)
 host:s3.amazonaws.com
@@ -301,6 +313,7 @@ host:cloudfront.amazonaws.com
 host:boto3.amazonaws.com
 host:botocore.amazonaws.com
 host:aiplatform.googleapis.com
+host:generativelanguage.googleapis.com
 host:storage.googleapis.com
 host:ajax.googleapis.com
 host:token.actions.githubusercontent.com
@@ -330,8 +343,15 @@ host:falcosecurity.github.io
 host:lolbas-project.github.io
 host:virustotal.github.io
 host:jeremylong.github.io
+host:genai-security-project.github.io
 # AWS documentation account id inside an ECR host (111122223333 is the documented example)
 host:111122223333.dkr.ecr.eu-west-1.amazonaws.com
+
+# Official certification and vendor-research sites cited as references (added 2026-12-30)
+domain:sans.org
+domain:giac.org
+domain:hiddenlayer.com
+domain:paloaltonetworks.com
 
 # --- well-known public IPs used as references
 ip:8.8.8.8

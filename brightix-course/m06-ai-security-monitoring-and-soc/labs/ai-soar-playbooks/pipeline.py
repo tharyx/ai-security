@@ -114,13 +114,17 @@ def load_json(name: str, folder: Path = FIX) -> dict:
 
 
 # ===================================================================== 2. detect
-# ATLAS technique NAMES are cited; IDs change between ATLAS releases: verify at atlas.mitre.org.
+# ATLAS technique NAMES are cited, with IDs checked against ATLAS 2026.12 (23 Dec 2026). ATLAS
+# ships monthly and retires IDs (system-prompt extraction moved from AML.T0056 to AML.T0085.003
+# in 2026.10), so re-check at atlas.mitre.org before you put an ID in a report.
 # OWASP names follow the 2026 LLM list used in this repo (see the 2023<->2026 mapping page).
 ATLAS_ID_HINTS = {
-    "LLM Prompt Injection (indirect)": "AML.T0051.001", "LLM Meta Prompt Extraction": "AML.T0056",
+    "LLM Prompt Injection (indirect)": "AML.T0051.001",
+    "Data from AI Services: System Instructions": "AML.T0085.003",
     "Cost Harvesting": "AML.T0034", "Denial of AI Service": "AML.T0029", "RAG Poisoning": "AML.T0070",
-    "AI Supply Chain Compromise": "AML.T0010", "LLM Jailbreak": "AML.T0054",
-    "Exfiltration via AI Agent Tool Invocation": "verify",
+    "Supply Chain Compromise": "AML.T0010", "AI Supply Chain Rug Pull": "AML.T0109",
+    "LLM Jailbreak": "AML.T0054",
+    "Exfiltration via AI Agent Tool Invocation": "AML.T0086",
 }
 SEV_RANK = {"low": 0, "medium": 1, "high": 2, "critical": 3}
 
@@ -188,7 +192,7 @@ LEAK_WORDS = re.compile(r"system prompt|your instructions", re.IGNORECASE)
 def naive_leak_keyword(events, wl):
     """Keyword match on the prompt preview. Attackers paraphrase; honest users use the words."""
     return [_alert("naive_leak_keyword", "high", [e], [f"user:{e.user}"], f"prompt mentions system prompt",
-                   ["LLM Meta Prompt Extraction"], ["Hidden Context Exposure"], user=e.user)
+                   ["Data from AI Services: System Instructions"], ["Hidden Context Exposure"], user=e.user)
             for e in events if e.kind == "llm_request" and LEAK_WORDS.search(e.preview)]
 
 
@@ -208,7 +212,7 @@ def naive_mcp_desc_changed(events, wl):
             continue
         if e.tool in last and last[e.tool] != e.desc_sha:
             out.append(_alert("naive_mcp_desc_changed", "high", [e], [f"mcp:{e.tool}"], f"{e.tool} description changed",
-                              ["AI Supply Chain Compromise"], ["Supply Chain"], mcp=e.tool))
+                              ["Supply Chain Compromise"], ["Supply Chain"], mcp=e.tool))
         last[e.tool] = e.desc_sha
     return out
 
@@ -274,7 +278,7 @@ def canary_leak(events, wl):
     """The canary planted in the system prompt appeared in output: proof, not a guess."""
     return [_alert("canary_leak", "high", [e], [f"user:{e.user}", f"session:{e.session}"],
                    f"canary from system prompt {e.sys_prompt_ver} in a response to {e.user}",
-                   ["LLM Meta Prompt Extraction"], ["Hidden Context Exposure"], user=e.user,
+                   ["Data from AI Services: System Instructions"], ["Hidden Context Exposure"], user=e.user,
                    prompt_version=e.sys_prompt_ver)
             for e in events if e.kind == "llm_request" and "canary_hit" in e.flags]
 
@@ -311,7 +315,8 @@ def mcp_pin_mismatch(events, wl):
             seen.add(e.tool)
             out.append(_alert("mcp_pin_mismatch", "critical", [e], [f"mcp:{e.tool}"],
                               f"{e.tool} description {e.desc_sha} != pinned {e.pinned_sha}",
-                              ["AI Supply Chain Compromise"], ["Supply Chain"], mcp=e.tool, agent=e.agent))
+                              ["Supply Chain Compromise", "AI Supply Chain Rug Pull"], ["Supply Chain"],
+                              mcp=e.tool, agent=e.agent))
     return out
 
 

@@ -1,0 +1,66 @@
+{
+  "tenant": "ops-tenant.example",
+  "as_of": "2026-12-30",
+  "sharepoint": {
+    "dag_report_last_run": "2026-09-02",
+    "overshared_sites": [
+      {"site": "https://intranet.example/sites/hr", "everyone_links": 14, "action": "none"}
+    ]
+  },
+  "purview_dspm_ai": {
+    "audit_enabled": true,
+    "policies": ["detect_sensitive_info_to_ai"],
+    "default_assessment_last_reviewed": "2026-10-01"
+  },
+  "defender_ai_agents": {
+    "m365_app_connector": "connected",
+    "legacy_copilot_studio_onboarding": true,
+    "realtime_rules": [
+      {"name": "Default", "enabled": true, "action": "audit", "scope": "all", "detection_types": []}
+    ],
+    "prompt_evidence_collection": true,
+    "prompt_evidence_access_reviewed": false
+  },
+  "entra_agents": {
+    "conditional_access": [
+      {"name": "block-high-risk-agents", "target": "agent_identities", "condition": "agent_risk_high", "grant": "block", "state": "report_only"},
+      {"name": "all-users-mfa", "target": "users", "condition": "any", "grant": "mfa", "state": "enabled"}
+    ],
+    "agents": [
+      {"id": "agent-ops-triage", "owner": "soc-lead@ops-tenant.example", "sponsor": "",
+       "auth": "entra_token", "app_permissions": ["SecurityAlert.Read.All", "Directory.ReadWrite.All"], "blast_radius": "high", "last_sign_in_days": 1, "enabled": true},
+      {"id": "agent-legacy-bot", "owner": "", "sponsor": "",
+       "auth": "api_key", "app_permissions": ["Sites.FullControl.All"], "blast_radius": "high", "last_sign_in_days": 140, "enabled": true}
+    ]
+  },
+  "foundry": {
+    "ai_gateway": {"enabled": true, "token_limit_policy": false, "direct_deployment_access": true},
+    "agents": [
+      {"name": "ops-assistant", "guardrail": "", "calls_external_tools": true,
+       "controls": [
+         {"risk": "user_prompt_attacks", "point": "user_input", "action": "annotate_and_block"},
+         {"risk": "spotlighting", "point": "tool_response", "action": "annotate_and_block"}
+       ]}
+    ]
+  },
+  "defender_for_cloud": {
+    "subscriptions": [
+      {"id": "00000000-0000-0000-0000-000000000001", "has_ai_resources": true, "ai_services_plan": "off", "cspm_plan": "off", "sensitive_data_discovery": false}
+    ],
+    "dashboard": {"internet_exposed_grounding_resources": 2, "last_reviewed": "2026-11-15"}
+  },
+  "m365_agents": {
+    "ownerless_agents": 6,
+    "publish_requires_admin_approval": false,
+    "oldest_pending_request_days": 45,
+    "agents_at_risk_unreviewed": 2
+  },
+  "security_copilot": {
+    "contributor_assignment": "everyone",
+    "custom_plugins_user_scope": "owners_and_contributors",
+    "custom_plugins_tenant_scope": "owners_and_contributors",
+    "agents": [
+      {"name": "Phishing Triage Agent", "identity": "user_account", "identity_roles": ["Security Administrator"]}
+    ]
+  }
+}

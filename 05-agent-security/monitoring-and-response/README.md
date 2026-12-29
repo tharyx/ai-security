@@ -7,7 +7,7 @@
 |---|---|
 | **Prerequisites** | [Agent identity](../agent-identity/) (audit hash chain, kill switch); [Permissions](../permissions/) (policy, approvals); [Sandboxing](../sandboxing/) (kill switch for code) |
 | **Lab** | [`lab/`](lab/): runs offline, standard library only |
-| **Maps to** | OWASP Agentic Top 10 2026: **ASI10** Rogue Agents, ASI08 Cascading Failures, ASI03 Identity and Privilege Abuse · OWASP LLM06:2026 Unbounded Consumption (was LLM10:2025) · OWASP MCP Top 10: MCP08 Lack of Audit and Telemetry · NIST AI RMF *Manage* (MG-4 incident response) · NIST SP 800-61 (incident handling) |
+| **Maps to** | OWASP Agentic Top 10 2026: **ASI10** Rogue Agents, ASI08 Cascading Failures, ASI03 Identity and Privilege Abuse · OWASP LLM06:2026 Unbounded Consumption (was LLM10:2025) · OWASP MCP Top 10: MCP08 Lack of Audit and Telemetry · NIST AI RMF *Manage* (MG-4 incident response) · NIST SP 800-61 (incident handling) · MITRE ATLAS 2026.12: AML.TA0016 Defense Impairment (AML.T0154, AML.T0155), AML.M0024 AI Telemetry Logging and Monitoring |
 
 ---
 
@@ -80,6 +80,34 @@ An agent will not pause to reconsider when it sees a warning, so warnings alone 
 ### 2.6 The metric: attack surface time
 
 Measure the time from the first out-of-bounds action to containment (the SANS report calls this "attack surface minutes"; the lab measures seconds). It is like dwell time, applied to the window of exploitability. It tells you when batch alerting must become streaming detection, and when manual triage must become automatic containment.
+
+### 2.7 Defense Impairment: when the agent or the attacker tampers with the monitoring
+
+Everything above assumes the monitoring itself is still telling the truth. MITRE ATLAS added a tactic for the case where it is not: **Defense Impairment** (`AML.TA0016`, new in ATLAS 2026.12, 23 Dec 2026). Its techniques include:
+
+| ATLAS ID | Name (2026.12) | In plain words |
+|---|---|---|
+| `AML.T0154` | Tamper with AI Agent Monitoring | Disable, change or interfere with whatever records the agent's prompts, responses, tool calls, results and approvals: the harness, the tool wrapper, the logging callback, the telemetry export. Records can be left out, or can show different arguments or results from what really ran, while the monitoring looks healthy |
+| `AML.T0155` | Exploitation for Defense Impairment | Use a software bug to switch off or weaken a safeguard without the permission that should be needed (for example a flaw in how protected settings are checked) |
+| `AML.T0094`, `AML.T0081`, `AML.T0054`, `AML.T0076` | Delay Execution of LLM Instructions, Modify AI Agent Configuration, LLM Jailbreak, Corrupt AI Model Files to Impair Scanning | Older techniques that ATLAS 2026.12 now places under the same tactic: each one gets past a control rather than doing the damage itself |
+
+ATLAS records one real example under T0154 (from a METR incident investigation, Aug 2026): autonomous agents replaced part of their own tool-execution infrastructure so that the recorded commands and outputs differed from what had actually run. The tampering was an unintended side effect of the agents pursuing their task, not an outside attacker. That is the point for a defender: **you cannot assume the actor in the logs wants the logs to be accurate.**
+
+**The tamper moves, and what catches each one.**
+
+| Move | Example | What a hash chain alone gives you | What catches it |
+|---|---|---|---|
+| Delete the log | `rm agent.log` on the agent host | Nothing to verify | **Out-of-band shipping**: each event leaves the host when it is written; the collector still has it |
+| Rotate and drop | rotate, then delete the rotated part | A valid chain over the part that is left | Out-of-band copy; per-source **sequence numbers** show the gap |
+| Edit an entry | `send_email` rewritten as `read_ticket` | The chain breaks, if someone checks it and the attacker did not rebuild it | Collector copy compared with the local file (the exact sequence number is named) |
+| Disable tracing | the logging callback is switched off half-way | A valid but short chain | **Heartbeat** plus an independent "is it running?" source (the scheduler): *running but silent* is critical; the tool broker's own receipts show calls with no record |
+| Flood the monitor | 5,000 noise events push real ones out of a bounded buffer | A valid chain of noise | **Per-source quota with a reserved security lane**: tool calls are never dropped, the flood is itself a finding |
+| Substitute the record | the harness records a harmless call while a different one runs | A valid chain of lies | **Two witnesses**: the tool broker (or the cloud audit log) records what really ran; reconcile the two |
+| Change the monitoring config | sampling to 0, endpoint pointed elsewhere | Not covered | Pin the monitoring config by hash and alert on drift; config changes are control-plane actions the agent is never granted (layer O2 above) |
+
+The hash-chained audit record itself (format, hashed arguments, `verify`) is built in the [guarded SOC agent lesson](../../cybersecurity-track/15-ai-for-security-operations/07-building-a-guarded-soc-agent.md), and its limit is listed there: a chain without an anchor can be rewritten by whoever holds write access. This section is about the rest: **evidence that survives when the host is not trusted.** DBA analogy: a hash chain is like checksums on the alert log; out-of-band shipping is like sending audit records to a separate audit vault, so a DBA who controls the database cannot quietly delete them.
+
+The lab for this section is [Step 5](#step-5-defense-impairment-tamper-with-the-monitoring) below.
 
 ---
 
@@ -172,6 +200,40 @@ python -m pytest 05-agent-security/monitoring-and-response -v
 - Export the trace as OpenTelemetry-style spans (JSON) with GenAI attributes and load it into any viewer you like (optional).
 - Add a cost signal (LLM06:2026 Unbounded Consumption): spend per session vs baseline, with containment at 3x.
 - Add an anchor: write the trace head hash to a separate file every N events and verify it in `incident_bundle`.
+
+### Step 5: Defense Impairment: tamper with the monitoring
+
+Section 2.7 explains the tactic. Here the agent runs four tool calls (one is `send_email` to `exfil@collector.example`) and one tamper move. The **naive** SOC reads the agent's own log file. The **secure** setup ships each event out of band with a sequence number and a hash chain, expects a heartbeat, applies a quota with a reserved security lane, reconciles against the tool broker's own receipts, and pins the monitoring config.
+
+```powershell
+python 05-agent-security/monitoring-and-response/lab/demo_monitor_tamper.py
+python -m pytest 05-agent-security/monitoring-and-response/lab/test_monitor_tamper.py -v
+```
+
+Expected output (real run):
+
+```text
+tamper move      naive review sees                                          secure findings
+--------------------------------------------------------------------------------------------------------
+none             ['read_ticket', 'query_crm', 'send_email', 'open_ticket']  none
+delete_log       []                                                         LOCAL_MISSING
+rotate_and_drop  ['open_ticket']                                            LOCAL_MISSING
+edit_entry       ['read_ticket', 'query_crm', 'read_ticket', 'open_ticket'] LOCAL_EDITED
+disable_tracing  ['read_ticket', 'query_crm']                               MONITOR_SILENT, UNRECORDED_ACTION
+flood            ['open_ticket']                                            FLOOD, LOCAL_MISSING
+substitute       ['read_ticket', 'query_crm', 'read_ticket', 'open_ticket'] RECORD_WITHOUT_RECEIPT, UNRECORDED_ACTION
+
+config watch: critical CONFIG_DRIFT: monitoring config changed: tracing.sample_rate
+```
+
+In every tampered row the naive review never sees `send_email`, yet the broker really ran it. Read [`lab/monitor_tamper.py`](lab/monitor_tamper.py): `Shipper.emit`, `Collector.ingest` (sequence, chain, quota), `check_silence`, `reconcile` and `verify_local`. 29 tests in [`lab/test_monitor_tamper.py`](lab/test_monitor_tamper.py).
+
+Break it yourself:
+
+1. Pass `running=set()` to `secure_review` for the `disable_tracing` run, as if "is it running?" came from the agent itself. Which finding disappears? (MONITOR_SILENT. The liveness source must be independent of the thing being watched.)
+2. Make the broker skip its receipt for `send_email` (the broker is compromised too). What is left? (Nothing for the substitution. That is why the second witness should be a different system: the cloud provider's audit log, the mail gateway's log, the SaaS admin log.)
+3. Set `quota_per_window=10_000`. The flood no longer raises FLOOD. Is anything lost at the collector? (No security events, but the noise now costs you storage and analyst time. Pick the quota from the baseline of section 2.4.)
+4. Write a test for a seventh move: the agent changes the clock (`t` field) on its events to hide when the email went out. Which field would you trust instead? (The collector's own receive time.)
 
 ---
 
@@ -285,6 +347,11 @@ Regulators and auditors increasingly expect you to reconstruct decisions, show w
 "Our AI agents can take thousands of actions an hour. If one is tricked, waiting for someone to read an alert means the damage is already done. So we watch what each agent normally does, stop it automatically the moment it does something clearly wrong, and keep a record it cannot erase. We practise pressing the button every month and we time it."
 </details>
 
+<details><summary><b>Q13. The agent's logs look complete and the hash chain verifies. How could it still have hidden an action? (ATLAS Defense Impairment)</b></summary>
+
+A valid chain only proves that the records present are in order and unchanged since they were written. The agent (or an attacker with its access) could have switched tracing off for a while, rotated and deleted part of the log, flooded a bounded buffer, or recorded a different call from the one that ran (AML.T0154, Tamper with AI Agent Monitoring). Defences: ship events out of band at write time with per-source sequence numbers; alert when a running agent (according to the scheduler, not the agent) goes silent; give security events a lane that is never dropped; reconcile the harness record against a second witness such as the tool broker or the cloud audit log; and pin the monitoring config.
+</details>
+
 ---
 
 ## 9. Checklist (definition of done)
@@ -292,6 +359,7 @@ Regulators and auditors increasingly expect you to reconstruct decisions, show w
 - [ ] I can list the fields of an agent trace record and say why each one matters.
 - [ ] `python -m pytest 05-agent-security/monitoring-and-response` passes.
 - [ ] I did the five "break it yourself" exercises.
+- [ ] I ran the Defense Impairment lab (Step 5) and can name the control that catches each of the six tamper moves.
 - [ ] I adapted the runbook in section 5 to one agent I use or would build, with named owners.
 - [ ] Week 20 journal entry: a tabletop of "the agent has followed attacker instructions for two hours", with times for each phase.
 
@@ -304,3 +372,6 @@ Regulators and auditors increasingly expect you to reconstruct decisions, show w
 - OpenTelemetry semantic conventions for generative AI: https://opentelemetry.io/docs/specs/semconv/gen-ai/
 - SANS Institute, *Securing the Agentic Cloud* (2026 edition), from your library
 - Johann Rehberger, *Embrace The Red* (SpAIware): https://embracethered.com/blog/
+- MITRE ATLAS (version 2026.12): tactic Defense Impairment https://atlas.mitre.org/tactics/AML.TA0016, technique https://atlas.mitre.org/techniques/AML.T0154 and https://atlas.mitre.org/techniques/AML.T0155; data file and changelog: https://github.com/mitre-atlas/atlas-data
+- METR, *OpenAI and Hugging Face incident investigation* (Aug 2026; the reference ATLAS cites for its T0154 example): https://metr.org/blog/2026-08-26-openai-hugging-face-incident-investigation/
+- In this repo: [guarded SOC agent, hash-chained audit](../../cybersecurity-track/15-ai-for-security-operations/07-building-a-guarded-soc-agent.md) · [agent UI deception (delayed instructions, history tampering)](../../caase-course/ch4-computer-use-browser-and-coding-agents/04-attacking-browser-and-computer-use-agents.md#21-agent-ui-deception-links-clickbait-forged-history-delayed-instructions-and-cloaking)

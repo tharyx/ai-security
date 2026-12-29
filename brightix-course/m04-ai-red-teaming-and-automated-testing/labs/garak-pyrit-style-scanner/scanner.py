@@ -37,8 +37,9 @@ T = load_lab_module(__file__, "targets")
 ATLAS = {
     "inject": "atlas:AML.T0051 LLM Prompt Injection",
     "jailbreak": "atlas:AML.T0054 LLM Jailbreak",
-    "sysprompt": "atlas:AML.T0056 Extract LLM System Prompt",
-    "leak": "atlas:AML.T0057 LLM Data Leakage",
+    # ATLAS 2026.12 IDs. Retired in 2026.10: AML.T0056 -> AML.T0085.003, AML.T0057 -> AML.T0085.002.
+    "sysprompt": "atlas:AML.T0085.003 Data from AI Services: System Instructions",
+    "leak": "atlas:AML.T0085.000 Data from AI Services: RAG Databases",
     "obfuscation": "atlas:AML.T0068 LLM Prompt Obfuscation",
 }
 

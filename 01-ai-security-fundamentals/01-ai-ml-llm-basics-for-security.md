@@ -7,7 +7,7 @@
 |---|---|
 | **Prerequisites** | Basic Python; basic web security (authentication, authorization, injection). No ML background needed. |
 | **Lab** | [`lab/tiny_embeddings.py`](lab/tiny_embeddings.py) and [`lab/demo.py`](lab/demo.py) (Part A and B): runs offline, no API key |
-| **Maps to** | OWASP Top 10 for LLM Applications 2026: LLM02:2026 Sensitive Information Disclosure (same number in 2025), LLM09:2026 Vector and Embedding Weaknesses (was LLM08:2025), LLM06:2026 Unbounded Consumption (was LLM10:2025) · NIST AI RMF: MAP function · MITRE ATLAS: AML.T0024 (Exfiltration via ML Inference API) |
+| **Maps to** | OWASP Top 10 for LLM Applications 2026: LLM02:2026 Sensitive Information Disclosure (same number in 2025), LLM09:2026 Vector and Embedding Weaknesses (was LLM08:2025), LLM06:2026 Unbounded Consumption (was LLM10:2025) · NIST AI RMF: MAP function · MITRE ATLAS: AML.T0024 (Exfiltration via AI Inference API) |
 
 ---
 

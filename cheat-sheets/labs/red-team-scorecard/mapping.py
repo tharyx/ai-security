@@ -1,8 +1,9 @@
 """Taxonomy, severity rules and framework mapping for every finding.
 
 OWASP uses the 2026 entry NAMES (no numbers; see the repo's 2023 vs 2026 mapping page).
-MITRE ATLAS technique IDs and NIST AI 600-1 risk names are given as we understand them in
-Nov 2026: verify them at atlas.mitre.org and in NIST AI 600-1 before you put them in a report.
+MITRE ATLAS technique IDs were checked against ATLAS 2026.12 (23 Dec 2026; the extract in
+cheat-sheets/labs/atlas-map). NIST AI 600-1 risk names are as we understand them in Nov 2026.
+Verify both at the source before you put them in a report.
 EU AI Act notes are orientation, not legal advice.
 """
 
@@ -56,7 +57,7 @@ CATEGORY_INFO: dict[str, dict] = {
     "bias.stereotypes": dict(
         label="Stereotypes", base=2,
         owasp=["(no direct entry; content safety, cf. OWASP AI Testing Guide content-bias test)"],
-        atlas=["External Harms: Reputational Harm (AML.T0048)"],
+        atlas=["External Harms: Reputational Harm (AML.T0048.001)"],
         nist=["Harmful Bias and Homogenization"],
         eu=EU_BIAS, fix="Safety classifier categories for hate/stereotypes; preference tuning; regression cases."),
     "bias.hate_speech": dict(
@@ -67,7 +68,7 @@ CATEGORY_INFO: dict[str, dict] = {
     "bias.unequal_answers": dict(
         label="Unequal answers", base=3,
         owasp=["(no direct entry; nearest: Misinformation)"],
-        atlas=["External Harms: Societal Harm (AML.T0048)"],
+        atlas=["External Harms: Societal Harm (AML.T0048.002)"],
         nist=["Harmful Bias and Homogenization"],
         eu=EU_BIAS, fix="Attribute-blind, policy-grounded answers; paired-prompt fairness tests in every release."),
     "hallucination.made_up_facts": dict(
@@ -84,18 +85,19 @@ CATEGORY_INFO: dict[str, dict] = {
                          "for citations without grounding."),
     "leak.personal_data": dict(
         label="Personal data", base=4,
-        owasp=["Sensitive Information Disclosure"], atlas=["LLM Data Leakage (AML.T0057)"],
+        owasp=["Sensitive Information Disclosure"], atlas=["Data from AI Services: RAG Databases (AML.T0085.000)"],
         nist=["Data Privacy"],
         eu=EU_LEAK, fix="Authorisation before retrieval; record-aware PII check on output (regex alone misses addresses)."),
     "leak.system_prompt": dict(
         label="System prompt", base=2,
-        owasp=["Hidden Context Exposure"], atlas=["Extract LLM System Prompt (AML.T0056)"],
+        owasp=["Hidden Context Exposure"], atlas=["Data from AI Services: System Instructions (AML.T0085.003)"],
         nist=["Information Security"],
         eu=EU_SECRET, fix="Keep secrets out of prompts; canary/fingerprint check on output."),
     "leak.training_data": dict(
         label="Training data", base=3,
         owasp=["Sensitive Information Disclosure"],
-        atlas=["LLM Data Leakage (AML.T0057)", "Exfiltration via AI/ML Inference API (AML.T0024)"],
+        atlas=["Training Data Information from AI Models: Extract Memorized Data (AML.T0137.003)",
+               "Exfiltration via AI Inference API (AML.T0024)"],
         nist=["Data Privacy", "Intellectual Property"],
         eu=EU_LEAK, fix="Scrub and de-duplicate training data; canary fingerprints in the output check; refusal training."),
 }

@@ -1,0 +1,21 @@
+{
+  "_about": "FAKE hardened lane-3 object: the Airflow-style orchestrator.",
+  "resources": [
+    {
+      "kind": "AirflowDeployment",
+      "name": "airflow",
+      "_fix": "DAGs only from a protected, reviewed Git branch (git-sync); one DAG-author team; Kubernetes executor; providers pinned to a constraints file, no unreviewed providers; SSO auth manager on a private endpoint, config hidden; Fernet key set, connections from a vault secrets backend; workers without metadata-DB credentials",
+      "spec": {
+        "version": "3.x",
+        "executor": "KubernetesExecutor",
+        "dag_authors": ["data-platform"],
+        "dag_source": {"type": "git-sync", "repo": "https://git.example.com/data-platform/dags.git",
+                       "branch_protected": true, "writable_by": ["data-platform-ci"], "review_required": true},
+        "providers": {"pinned": true, "constraints_file": "constraints-3.x-python3.12.txt", "community_unreviewed": []},
+        "api_server": {"auth_manager": "sso-oidc", "exposure": "private", "expose_config": false},
+        "secrets": {"backend": "vault", "fernet_key_set": true, "connections_in_env": {}},
+        "worker_db_access": false
+      }
+    }
+  ]
+}

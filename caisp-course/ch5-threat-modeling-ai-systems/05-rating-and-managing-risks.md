@@ -126,7 +126,7 @@ A **risk register** is the table where decisions live. Minimum columns (the lab'
 | Where (element / flow) | `ticket_tool` |
 | STRIDE class | E |
 | Threat | Tool runs with more rights than the user who asked |
-| Mapping | OWASP LLM07, LLM08; ATLAS "LLM Plugin Compromise" |
+| Mapping | OWASP LLM07, LLM08; ATLAS "AI Agent Tool Invocation" (AML.T0053, called "LLM Plugin Compromise" until 2025) |
 | Likelihood / impact / severity | 7.5 / 7.25 / CRITICAL |
 | Existing controls / missing controls | none / authn, human_approval, tool_authz |
 | Treatment and owner | Mitigate: add user-scoped tool auth and approval (platform team) |

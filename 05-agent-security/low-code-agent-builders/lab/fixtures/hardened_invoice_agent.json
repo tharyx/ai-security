@@ -1,0 +1,30 @@
+{
+  "name": "Invoice helper (rebuilt with the platform team)",
+  "owner": "team:finance-automation",
+  "owner_status": "active",
+  "environment": "production",
+  "shared_with": ["group:finance-ap"],
+  "run_as": "service:svc-invoice-bot",
+  "change_control": {"reviewed": true, "version_pinned": true, "approver": "team:platform-security", "version": "1.4.2"},
+  "logging": {"execution_history": "full_redacted", "retain_days": 90},
+  "trigger": {"type": "webhook", "path": "/invoice", "auth": "header", "ip_allowlist": ["198.51.100.10"]},
+  "connections": [
+    {"id": "c-sharepoint", "connector": "sharepoint", "owner": "service:svc-invoice-bot",
+     "group": "business", "scopes": ["Sites.Selected"]},
+    {"id": "c-mail", "connector": "outlook", "owner": "service:svc-invoice-bot",
+     "group": "business", "scopes": ["Mail.Send"]}
+  ],
+  "nodes": [
+    {"id": "n-validate", "type": "schema_validate", "schema": "invoice-v2"},
+    {"id": "n-agent", "type": "ai_agent", "model": "any-llm", "reads_untrusted": true,
+     "tools": ["lookup_vendor", "draft_reply", "send_email"], "approval_required": true},
+    {"id": "n-read", "type": "read", "connection": "c-sharepoint", "path": "/sites/finance/vendors.xlsx"},
+    {"id": "n-ocr", "type": "http_request", "url": "https://ocr.corp.example/api",
+     "params": {"api_key": "{{ $credentials.ocrApi }}"}},
+    {"id": "n-approve", "type": "human_approval", "approvers": ["group:finance-ap-leads"]},
+    {"id": "n-mail", "type": "send_email", "connection": "c-mail", "to": "ap-team@corp.example"},
+    {"id": "n-pdf", "type": "pdf_render", "package": "n8n-nodes-community-pdf", "version": "2.3.1"}
+  ],
+  "edges": [["trigger", "n-validate"], ["n-validate", "n-agent"], ["n-agent", "n-read"],
+            ["n-read", "n-ocr"], ["n-ocr", "n-approve"], ["n-approve", "n-mail"], ["n-mail", "n-pdf"]]
+}

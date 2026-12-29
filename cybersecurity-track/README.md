@@ -45,10 +45,10 @@ Your **job** needs SOC, SIEM and cloud security now, so modules 05, 06 and 10 st
 | CompTIA A+ (220-1201/1202) | Current | Study the topics; the exam is optional with your experience |
 | CompTIA Network+ (N10-009) | Current | Worth it if networking is your weakest area |
 | ISC2 CC | **Paid now**: the free program closed to new people in May 2026 | Good first security cert; cheap and quick |
-| CompTIA Security+ | **SY0-801 launched 17 Nov 2026**; SY0-701 available until about mid-2027 | Core cert for SOC jobs |
+| CompTIA Security+ | **SY0-801 launched 17 Nov 2026**; SY0-701 retires 11 Jun 2027 (English) | Core cert for SOC jobs |
 | Microsoft SC-200 | Current | Best match for a Sentinel / Defender SOC job |
 | Splunk Core Certified User / Power User | Verify current names | If your SOC uses Splunk |
-| CySA+ / SC-500 / AWS Security Specialty | Verify current versions | Next step after Security+ |
+| CySA+ / SC-500 / AWS Security Specialty | CySA+ **CS0-004** (V4) current; English CS0-003 retired 22 Dec 2026. AWS Security Specialty **SCS-C03** (since Dec 2025). SC-500 (Cloud and AI Security Engineer; reported on Microsoft Q&A as the AZ-500 successor, verify on Microsoft Learn) | Next step after Security+ |
 
 ## How every module works
 

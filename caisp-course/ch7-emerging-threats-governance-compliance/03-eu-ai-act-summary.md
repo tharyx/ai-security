@@ -36,7 +36,7 @@ Regulation (EU) 2024/1689 is the first broad, binding AI law. It is a **law** (n
 | **2 Dec 2027** | Stand-alone high-risk systems (Annex III) apply | Moved by the Omnibus |
 | **2 Aug 2028** | High-risk AI embedded in regulated products (Annex I) applies | Moved by the Omnibus |
 
-Prohibitions and GPAI obligations were not changed by the Omnibus. Other dates (for example transparency obligations and penalties) have their own rules: **check the current consolidated text and [08 lesson 01](../../08-ai-compliance/01-eu-ai-act.md)** instead of relying on a memorized table.
+GPAI obligations were not changed by the Omnibus, but it **added two prohibited practices** (AI systems that generate non-consensual intimate imagery or child sexual abuse material, Art 5(1)(ba) and (bb), applying from 2 Dec 2026); see [08 lesson 01 §2.7](../../08-ai-compliance/01-eu-ai-act.md#27-what-the-digital-omnibus-changed-verified-on-eur-lex). Other dates (for example transparency obligations and penalties) have their own rules: **check the current consolidated text and [08 lesson 01](../../08-ai-compliance/01-eu-ai-act.md)** instead of relying on a memorized table.
 
 ## 4. Penalties (maximums; verify at source)
 

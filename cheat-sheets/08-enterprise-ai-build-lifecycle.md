@@ -252,4 +252,4 @@ Different roles, which is the point. The AI Product Owner owns the brief, the ex
 - OWASP Top 10 for LLM Applications and for Agentic Applications: https://genai.owasp.org/ (verify current names and numbers)
 - The "How enterprises actually build AI" infographic (a popular social-media graphic). The phases and step order follow it; the gates, evidence, failures, owners, loops and lab are this repo's.
 
-[← 07 AI security decision tree by asset](07-ai-security-decision-tree-by-asset.md) · [Cheat sheets home](README.md)
+[← 07 AI security decision tree by asset](07-ai-security-decision-tree-by-asset.md) · [Cheat sheets home](README.md) · Next: [09 MITRE ATLAS map →](09-mitre-atlas-map.md)

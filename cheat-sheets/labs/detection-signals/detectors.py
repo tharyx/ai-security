@@ -1099,7 +1099,7 @@ def r_poison(ds, c):
 
 @rule("model_theft", "Model theft", "AI threats",
       "Bulk model-weight downloads far above the identity's baseline; with inference logs, extraction-style querying",
-      ["mlops"], ["ATLAS AML.T0025", "AML.T0024.002"], "Cloud storage data events, egress bytes, DLP on model files",
+      ["mlops"], ["ATLAS AML.T0025", "AML.T0005.001"], "Cloud storage data events, egress bytes, DLP on model files",
       optional=["inference"])
 def r_model_theft(ds, c):
     out = []

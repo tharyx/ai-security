@@ -61,5 +61,5 @@
   <text x="60" y="508" font-size="14" font-weight="700" fill="#0f172a">Lesson:</text>
   <text x="130" y="508" font-size="14" fill="#334155">API controls slow down theft and searches, but even a rough stolen copy can still transfer an attack to a weak model.</text>
   <text x="60" y="534" font-size="14" fill="#334155">A robust model is what makes the transferred attack fail. Use all three: protected weights, a hardened API, and adversarial training.</text>
-  <text x="60" y="558" font-size="12" fill="#64748b">MITRE ATLAS: Craft Adversarial Data (AML.T0043), Exfiltration via AI Inference API (AML.T0024). Verify the IDs at atlas.mitre.org.</text>
+  <text x="60" y="558" font-size="12" fill="#64748b">MITRE ATLAS 2026.12: Craft Adversarial Data (AML.T0043), Replicate Behavior from Model Outputs (AML.T0005.001), Exfiltration via AI Inference API (AML.T0024).</text>
 </svg>

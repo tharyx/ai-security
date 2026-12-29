@@ -85,7 +85,7 @@ Use cases (column "Applies to"): `internal_chatbot` = Internal Q&A chatbot for e
 |---|---|---|---|---|---|---|---|
 | GR-IN-001 | Prompt Injection | ASI01 Agent Goal Hijack | LLM Prompt Injection; LLM Jailbreak | Measure, Manage | A.6 AI system life cycle | – | `internal_chatbot`, `customer_chatbot`, `rag_confidential`, `agent_write_tools`, `untrusted_content_batch`, `regulated_personal_data` |
 | GR-IN-002 | Prompt Injection | ASI01 Agent Goal Hijack | LLM Prompt Obfuscation | Manage | A.6 AI system life cycle | – | `internal_chatbot`, `customer_chatbot`, `rag_confidential`, `agent_write_tools`, `untrusted_content_batch`, `regulated_personal_data`, `coding_assistant` |
-| GR-IN-003 | Sensitive Information Disclosure | – | LLM Data Leakage | Map, Manage | A.7 Data for AI systems; A.5 Assessing impacts of AI systems | – | `customer_chatbot`, `regulated_personal_data`, `internal_chatbot`, `untrusted_content_batch`, `agent_write_tools` |
+| GR-IN-003 | Sensitive Information Disclosure | – | Data from AI Services | Map, Manage | A.7 Data for AI systems; A.5 Assessing impacts of AI systems | – | `customer_chatbot`, `regulated_personal_data`, `internal_chatbot`, `untrusted_content_batch`, `agent_write_tools` |
 | GR-IN-004 | Misinformation | – | External Harms | Map, Manage | A.9 Use of AI systems | – | `customer_chatbot`, `internal_chatbot`, `regulated_personal_data` |
 | GR-IN-005 | Prompt Injection | – | LLM Jailbreak; External Harms | Measure, Manage | A.9 Use of AI systems | – | `customer_chatbot`, `internal_chatbot`, `regulated_personal_data` |
 | GR-IN-006 | Unbounded Consumption | – | Denial of AI Service; Cost Harvesting | Manage | A.6 AI system life cycle | – | `internal_chatbot`, `customer_chatbot`, `rag_confidential`, `agent_write_tools`, `untrusted_content_batch`, `regulated_personal_data` |
@@ -119,12 +119,12 @@ Use cases (column "Applies to"): `internal_chatbot` = Internal Q&A chatbot for e
 
 | ID | OWASP LLM 2026 | OWASP Agentic | MITRE ATLAS | NIST AI RMF | ISO/IEC 42001 | Cloud control | Applies to |
 |---|---|---|---|---|---|---|---|
-| GR-RAG-001 | Vector and Embedding Weaknesses; Sensitive Information Disclosure | ASI03 Identity and Privilege Abuse | LLM Data Leakage | Manage | A.7 Data for AI systems; A.6 AI system life cycle | – | `rag_confidential`, `internal_chatbot`, `customer_chatbot`, `regulated_personal_data` |
+| GR-RAG-001 | Vector and Embedding Weaknesses; Sensitive Information Disclosure | ASI03 Identity and Privilege Abuse | Data from AI Services | Manage | A.7 Data for AI systems; A.6 AI system life cycle | – | `rag_confidential`, `internal_chatbot`, `customer_chatbot`, `regulated_personal_data` |
 | GR-RAG-002 | Data and Model Poisoning; Vector and Embedding Weaknesses | ASI06 Memory and Context Poisoning | RAG Poisoning | Map, Manage | A.7 Data for AI systems | – | `rag_confidential`, `internal_chatbot`, `customer_chatbot`, `untrusted_content_batch` |
-| GR-RAG-003 | Vector and Embedding Weaknesses | – | LLM Data Leakage | Map | A.7 Data for AI systems | – | `rag_confidential`, `regulated_personal_data` |
+| GR-RAG-003 | Vector and Embedding Weaknesses | – | Data from AI Services | Map | A.7 Data for AI systems | – | `rag_confidential`, `regulated_personal_data` |
 | GR-RAG-004 | Prompt Injection; Vector and Embedding Weaknesses | ASI06 Memory and Context Poisoning | RAG Poisoning; LLM Prompt Injection | Measure, Manage | A.6 AI system life cycle | – | `rag_confidential`, `customer_chatbot`, `untrusted_content_batch` |
 | GR-RAG-005 | Misinformation | – | Discover LLM Hallucinations; Publish Hallucinated Entities | Measure | A.6 AI system life cycle | – | `rag_confidential`, `customer_chatbot`, `regulated_personal_data` |
-| GR-RAG-006 | Vector and Embedding Weaknesses; Sensitive Information Disclosure | – | LLM Data Leakage | Manage | A.7 Data for AI systems | – | `rag_confidential`, `regulated_personal_data` |
+| GR-RAG-006 | Vector and Embedding Weaknesses; Sensitive Information Disclosure | – | Data from AI Services | Manage | A.7 Data for AI systems | – | `rag_confidential`, `regulated_personal_data` |
 | GR-RAG-007 | Sensitive Information Disclosure | ASI03 Identity and Privilege Abuse | Exfiltration via AI Inference API | Measure | Clause 9 Performance evaluation | – | `rag_confidential`, `customer_chatbot` |
 
 ## GR-OUT: AI output
@@ -157,8 +157,8 @@ Use cases (column "Applies to"): `internal_chatbot` = Internal Q&A chatbot for e
 
 | ID | OWASP LLM 2026 | OWASP Agentic | MITRE ATLAS | NIST AI RMF | ISO/IEC 42001 | Cloud control | Applies to |
 |---|---|---|---|---|---|---|---|
-| GR-OUT-001 | Sensitive Information Disclosure | – | LLM Data Leakage | Manage | A.7 Data for AI systems; A.9 Use of AI systems | – | `customer_chatbot`, `internal_chatbot`, `rag_confidential`, `regulated_personal_data`, `agent_write_tools`, `untrusted_content_batch` |
-| GR-OUT-002 | Hidden Context Exposure; Sensitive Information Disclosure | – | Extract LLM System Prompt; LLM Data Leakage | Manage | A.6 AI system life cycle | – | `internal_chatbot`, `customer_chatbot`, `rag_confidential`, `agent_write_tools`, `untrusted_content_batch`, `regulated_personal_data` |
+| GR-OUT-001 | Sensitive Information Disclosure | – | Data from AI Services | Manage | A.7 Data for AI systems; A.9 Use of AI systems | – | `customer_chatbot`, `internal_chatbot`, `rag_confidential`, `regulated_personal_data`, `agent_write_tools`, `untrusted_content_batch` |
+| GR-OUT-002 | Hidden Context Exposure; Sensitive Information Disclosure | – | Data from AI Services: System Instructions; Data from AI Services | Manage | A.6 AI system life cycle | – | `internal_chatbot`, `customer_chatbot`, `rag_confidential`, `agent_write_tools`, `untrusted_content_batch`, `regulated_personal_data` |
 | GR-OUT-003 | Prompt Injection | – | LLM Jailbreak; External Harms | Measure, Manage | A.9 Use of AI systems | – | `customer_chatbot`, `internal_chatbot`, `regulated_personal_data` |
 | GR-OUT-004 | Improper Output Handling | ASI05 Unexpected Code Execution | Exfiltration via AI Inference API | Manage | A.6 AI system life cycle | – | `internal_chatbot`, `customer_chatbot`, `rag_confidential`, `agent_write_tools`, `untrusted_content_batch`, `regulated_personal_data` |
 | GR-OUT-005 | Improper Output Handling; Sensitive Information Disclosure | ASI01 Agent Goal Hijack | Exfiltration via AI Inference API | Manage | A.6 AI system life cycle | – | `customer_chatbot`, `rag_confidential`, `untrusted_content_batch`, `agent_write_tools` |
@@ -206,7 +206,7 @@ Use cases (column "Applies to"): `internal_chatbot` = Internal Q&A chatbot for e
 | GR-AGT-006 | Unbounded Consumption; Excessive Agency | ASI08 Cascading Failures; ASI10 Rogue Agents | Denial of AI Service; Cost Harvesting | Manage | A.6 AI system life cycle | – | `agent_write_tools`, `untrusted_content_batch`, `coding_assistant` |
 | GR-AGT-007 | Prompt Injection; Excessive Agency | ASI01 Agent Goal Hijack; ASI02 Tool Misuse | LLM Prompt Injection; AI Agent Tool Invocation | Manage | A.6 AI system life cycle | – | `agent_write_tools`, `untrusted_content_batch` |
 | GR-AGT-008 | Data and Model Poisoning | ASI06 Memory and Context Poisoning | AI Agent Context Poisoning | Manage | A.6 AI system life cycle | – | `agent_write_tools`, `customer_chatbot` |
-| GR-AGT-009 | Supply Chain; Excessive Agency | ASI04 Agentic Supply Chain | AI Supply Chain Compromise | Manage | A.10 Third-party and customer relationships | – | `agent_write_tools`, `coding_assistant` |
+| GR-AGT-009 | Supply Chain; Excessive Agency | ASI04 Agentic Supply Chain | Supply Chain Compromise | Manage | A.10 Third-party and customer relationships | – | `agent_write_tools`, `coding_assistant` |
 
 ## GR-CODE: AI coding assistant
 
@@ -238,14 +238,14 @@ Use cases (column "Applies to"): `internal_chatbot` = Internal Q&A chatbot for e
 
 | ID | OWASP LLM 2026 | OWASP Agentic | MITRE ATLAS | NIST AI RMF | ISO/IEC 42001 | Cloud control | Applies to |
 |---|---|---|---|---|---|---|---|
-| GR-CODE-001 | Supply Chain; Prompt Injection | ASI01 Agent Goal Hijack; ASI04 Agentic Supply Chain | AI Supply Chain Compromise | Govern, Manage | A.6 AI system life cycle | – | `coding_assistant` |
+| GR-CODE-001 | Supply Chain; Prompt Injection | ASI01 Agent Goal Hijack; ASI04 Agentic Supply Chain | Supply Chain Compromise | Govern, Manage | A.6 AI system life cycle | – | `coding_assistant` |
 | GR-CODE-002 | Prompt Injection; Supply Chain | ASI01 Agent Goal Hijack; ASI04 Agentic Supply Chain | LLM Prompt Obfuscation | Manage | A.6 AI system life cycle | – | `coding_assistant` |
-| GR-CODE-003 | Supply Chain; Excessive Agency | ASI04 Agentic Supply Chain; ASI02 Tool Misuse | AI Supply Chain Compromise | Manage | A.10 Third-party and customer relationships | – | `coding_assistant` |
+| GR-CODE-003 | Supply Chain; Excessive Agency | ASI04 Agentic Supply Chain; ASI02 Tool Misuse | Supply Chain Compromise | Manage | A.10 Third-party and customer relationships | – | `coding_assistant` |
 | GR-CODE-004 | Excessive Agency | ASI05 Unexpected Code Execution; ASI02 Tool Misuse | AI Agent Tool Invocation | Manage | A.9 Use of AI systems | – | `coding_assistant` |
-| GR-CODE-005 | Sensitive Information Disclosure | – | LLM Data Leakage | Manage | A.7 Data for AI systems | – | `coding_assistant` |
+| GR-CODE-005 | Sensitive Information Disclosure | – | Data from AI Services | Manage | A.7 Data for AI systems | – | `coding_assistant` |
 | GR-CODE-006 | Prompt Injection | – | – | Govern | A.3 Internal organization; A.6 AI system life cycle | – | `coding_assistant` |
 | GR-CODE-007 | Excessive Agency | ASI09 Human-Agent Trust Exploitation | – | Govern, Manage | A.6 AI system life cycle | – | `coding_assistant` |
-| GR-CODE-008 | Supply Chain | ASI04 Agentic Supply Chain | Publish Hallucinated Entities; AI Supply Chain Compromise | Manage | A.10 Third-party and customer relationships | – | `coding_assistant` |
+| GR-CODE-008 | Supply Chain | ASI04 Agentic Supply Chain | Publish Hallucinated Entities; Supply Chain Compromise | Manage | A.10 Third-party and customer relationships | – | `coding_assistant` |
 
 ## GR-PIPE: CI/CD pipeline
 
@@ -282,7 +282,7 @@ Use cases (column "Applies to"): `internal_chatbot` = Internal Q&A chatbot for e
 | GR-PIPE-003 | Supply Chain | ASI09 Human-Agent Trust Exploitation | – | Govern, Manage | A.6 AI system life cycle | – | `internal_chatbot`, `customer_chatbot`, `rag_confidential`, `agent_write_tools`, `coding_assistant`, `untrusted_content_batch`, `regulated_personal_data`, `training_pipeline` |
 | GR-PIPE-004 | Sensitive Information Disclosure; Supply Chain | – | Unsecured Credentials | Manage | A.6 AI system life cycle | CIS-style: no secrets in code | `internal_chatbot`, `customer_chatbot`, `rag_confidential`, `agent_write_tools`, `coding_assistant`, `untrusted_content_batch`, `regulated_personal_data`, `training_pipeline` |
 | GR-PIPE-005 | Supply Chain | – | – | Manage | A.6 AI system life cycle | CIS-style: AI endpoints private, encrypted, logged | `internal_chatbot`, `customer_chatbot`, `rag_confidential`, `agent_write_tools`, `coding_assistant`, `untrusted_content_batch`, `regulated_personal_data`, `training_pipeline` |
-| GR-PIPE-006 | Supply Chain; Data and Model Poisoning | ASI04 Agentic Supply Chain | AI Supply Chain Compromise; Backdoor ML Model | Manage | A.10 Third-party and customer relationships; A.7 Data for AI systems | – | `training_pipeline`, `rag_confidential`, `coding_assistant` |
+| GR-PIPE-006 | Supply Chain; Data and Model Poisoning | ASI04 Agentic Supply Chain | Supply Chain Compromise; Poison AI Model | Manage | A.10 Third-party and customer relationships; A.7 Data for AI systems | – | `training_pipeline`, `rag_confidential`, `coding_assistant` |
 | GR-PIPE-007 | Prompt Injection; Misinformation | ASI01 Agent Goal Hijack | LLM Jailbreak; LLM Prompt Injection | Measure | A.6 AI system life cycle; Clause 9 Performance evaluation | – | `internal_chatbot`, `customer_chatbot`, `rag_confidential`, `agent_write_tools`, `untrusted_content_batch`, `regulated_personal_data` |
 | GR-PIPE-008 | Improper Output Handling; Supply Chain | ASI05 Unexpected Code Execution | – | Measure, Manage | A.6 AI system life cycle | – | `internal_chatbot`, `customer_chatbot`, `rag_confidential`, `agent_write_tools`, `coding_assistant`, `untrusted_content_batch`, `regulated_personal_data`, `training_pipeline` |
 
@@ -316,7 +316,7 @@ Use cases (column "Applies to"): `internal_chatbot` = Internal Q&A chatbot for e
 
 | ID | OWASP LLM 2026 | OWASP Agentic | MITRE ATLAS | NIST AI RMF | ISO/IEC 42001 | Cloud control | Applies to |
 |---|---|---|---|---|---|---|---|
-| GR-CLD-001 | Supply Chain | ASI04 Agentic Supply Chain | AI Supply Chain Compromise | Govern, Manage | A.10 Third-party and customer relationships; A.4 Resources for AI systems | CIS-style: restrict service usage to approved services | `internal_chatbot`, `customer_chatbot`, `rag_confidential`, `agent_write_tools`, `coding_assistant`, `untrusted_content_batch`, `regulated_personal_data`, `training_pipeline` |
+| GR-CLD-001 | Supply Chain | ASI04 Agentic Supply Chain | Supply Chain Compromise | Govern, Manage | A.10 Third-party and customer relationships; A.4 Resources for AI systems | CIS-style: restrict service usage to approved services | `internal_chatbot`, `customer_chatbot`, `rag_confidential`, `agent_write_tools`, `coding_assistant`, `untrusted_content_batch`, `regulated_personal_data`, `training_pipeline` |
 | GR-CLD-002 | Sensitive Information Disclosure | – | – | Govern | A.7 Data for AI systems | CIS-style: restrict regions | `internal_chatbot`, `customer_chatbot`, `rag_confidential`, `agent_write_tools`, `coding_assistant`, `untrusted_content_batch`, `regulated_personal_data`, `training_pipeline` |
 | GR-CLD-003 | Sensitive Information Disclosure | – | Exploit Public-Facing Application | Manage | A.6 AI system life cycle | CIS-style: no public endpoints for data services | `internal_chatbot`, `customer_chatbot`, `rag_confidential`, `agent_write_tools`, `coding_assistant`, `untrusted_content_batch`, `regulated_personal_data`, `training_pipeline` |
 | GR-CLD-004 | Sensitive Information Disclosure | ASI03 Identity and Privilege Abuse | Valid Accounts; Unsecured Credentials | Manage | A.4 Resources for AI systems | CIS-style: prefer identity-based auth over keys | `internal_chatbot`, `customer_chatbot`, `rag_confidential`, `agent_write_tools`, `coding_assistant`, `untrusted_content_batch`, `regulated_personal_data`, `training_pipeline` |
@@ -354,10 +354,10 @@ Use cases (column "Applies to"): `internal_chatbot` = Internal Q&A chatbot for e
 | ID | OWASP LLM 2026 | OWASP Agentic | MITRE ATLAS | NIST AI RMF | ISO/IEC 42001 | Cloud control | Applies to |
 |---|---|---|---|---|---|---|---|
 | GR-DATA-001 | Sensitive Information Disclosure | – | – | Map | A.7 Data for AI systems | – | `internal_chatbot`, `customer_chatbot`, `rag_confidential`, `agent_write_tools`, `coding_assistant`, `untrusted_content_batch`, `regulated_personal_data`, `training_pipeline` |
-| GR-DATA-002 | Sensitive Information Disclosure | – | LLM Data Leakage | Map, Manage | A.7 Data for AI systems; A.5 Assessing impacts of AI systems | – | `training_pipeline` |
+| GR-DATA-002 | Sensitive Information Disclosure | – | Data from AI Services | Map, Manage | A.7 Data for AI systems; A.5 Assessing impacts of AI systems | – | `training_pipeline` |
 | GR-DATA-003 | Sensitive Information Disclosure | – | – | Govern, Map | A.5 Assessing impacts of AI systems; A.7 Data for AI systems | – | `regulated_personal_data`, `training_pipeline`, `customer_chatbot` |
 | GR-DATA-004 | Sensitive Information Disclosure | – | – | Manage | A.7 Data for AI systems | – | `internal_chatbot`, `customer_chatbot`, `rag_confidential`, `agent_write_tools`, `coding_assistant`, `untrusted_content_batch`, `regulated_personal_data`, `training_pipeline` |
-| GR-DATA-005 | Data and Model Poisoning | – | Poison Training Data; Publish Poisoned Datasets | Map, Measure | A.7 Data for AI systems | – | `training_pipeline` |
+| GR-DATA-005 | Data and Model Poisoning | – | Training Data Poisoning; Publish Poisoned AI Artifacts: Datasets | Map, Measure | A.7 Data for AI systems | – | `training_pipeline` |
 | GR-DATA-006 | Sensitive Information Disclosure | – | Exfiltration via AI Inference API | Manage | A.9 Use of AI systems; A.7 Data for AI systems | – | `internal_chatbot`, `coding_assistant`, `regulated_personal_data` |
 | GR-DATA-007 | Sensitive Information Disclosure | – | – | Govern | A.10 Third-party and customer relationships; A.7 Data for AI systems | – | `regulated_personal_data`, `training_pipeline`, `customer_chatbot` |
 
@@ -449,7 +449,7 @@ Confirm it is not an existing rule with a new product. Add it to the JSON with e
 ## References
 
 - OWASP Top 10 for LLM Applications (repo uses the 2026 names; see [the 2023 vs 2026 mapping](../caisp-course/ch3-llm-top-10-vulnerabilities/owasp-llm-2023-vs-2026.md)) and OWASP Top 10 for Agentic Applications (ASI01–ASI10): https://genai.owasp.org/ (verify)
-- MITRE ATLAS: https://atlas.mitre.org/ (verify technique names)
+- MITRE ATLAS: https://atlas.mitre.org/ (technique names checked against ATLAS 2026.12; see [cheat sheet 09](../cheat-sheets/09-mitre-atlas-map.md))
 - NIST AI RMF 1.0 and NIST AI 600-1: https://www.nist.gov/itl/ai-risk-management-framework
 - ISO/IEC 42001:2023 (Annex A control areas): https://www.iso.org/standard/42001 (verify clause numbers against your copy)
 - CIS Benchmarks (cloud control wording is "CIS-style", not quoted): https://www.cisecurity.org/cis-benchmarks

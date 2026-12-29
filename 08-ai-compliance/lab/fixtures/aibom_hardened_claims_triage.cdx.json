@@ -1,0 +1,171 @@
+{
+  "bomFormat": "CycloneDX",
+  "specVersion": "1.6",
+  "serialNumber": "urn:uuid:00000000-0000-4000-8000-000000000801",
+  "version": 3,
+  "metadata": {
+    "timestamp": "2026-12-01T00:00:00Z",
+    "supplier": {
+      "name": "Vendor Example AI Pvt Ltd (fictional)"
+    },
+    "properties": [
+      {
+        "name": "aibom:supplied_to",
+        "value": "public_sector"
+      },
+      {
+        "name": "aibom:note",
+        "value": "Synthetic lab fixture. Layout is a lab choice; see certin_aibom_check.py."
+      }
+    ]
+  },
+  "components": [
+    {
+      "bom-ref": "model:claims-triage@2.1.0",
+      "type": "machine-learning-model",
+      "name": "claims-triage",
+      "version": "2.1.0",
+      "supplier": {
+        "name": "Vendor Example AI Pvt Ltd (fictional)"
+      },
+      "licenses": [
+        {
+          "license": {
+            "id": "Apache-2.0"
+          }
+        }
+      ],
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "87e83671c8a88b8907da568496bcd789f4757644757744315c65a0144cf8f16a"
+        }
+      ],
+      "modelCard": {
+        "modelParameters": {
+          "task": "text-classification",
+          "architectureFamily": "transformer encoder (fine-tuned) + gradient-boosted fraud score",
+          "datasets": [
+            {
+              "name": "claims-forms-synthetic",
+              "version": "2026.09"
+            },
+            {
+              "name": "public-insurance-glossary",
+              "version": "1.3"
+            }
+          ],
+          "inputs": [
+            {
+              "format": "text (claim form fields, English and Hindi)"
+            }
+          ],
+          "outputs": [
+            {
+              "format": "label (route: auto, review, investigate) + score 0-1"
+            }
+          ]
+        },
+        "quantitativeAnalysis": {
+          "performanceMetrics": [
+            {
+              "type": "f1",
+              "value": "0.91",
+              "slice": "all"
+            },
+            {
+              "type": "recall",
+              "value": "0.88",
+              "slice": "investigate"
+            }
+          ]
+        },
+        "considerations": {
+          "useCases": [
+            "route incoming insurance claims to the right human queue"
+          ],
+          "environmentalConsiderations": {
+            "properties": [
+              {
+                "name": "training-energy-kwh",
+                "value": "420"
+              }
+            ]
+          }
+        }
+      },
+      "properties": [
+        {
+          "name": "aibom:data_source",
+          "value": "synthetic claims generated in-house; public glossary; no customer data"
+        },
+        {
+          "name": "aibom:hardware",
+          "value": "1x GPU 24 GB for training; CPU 8 vCPU / 16 GB RAM for inference"
+        },
+        {
+          "name": "aibom:security_requirements",
+          "value": "weights encrypted at rest (KMS); inference API behind mTLS; RBAC on the model registry"
+        },
+        {
+          "name": "aibom:out_of_scope_usage",
+          "value": "must not approve or reject a claim without a human; not for health diagnosis"
+        }
+      ]
+    },
+    {
+      "bom-ref": "pkg:pypi/torch@2.4.1",
+      "type": "library",
+      "name": "torch",
+      "version": "2.4.1",
+      "purl": "pkg:pypi/torch@2.4.1"
+    },
+    {
+      "bom-ref": "pkg:pypi/transformers@4.46.3",
+      "type": "library",
+      "name": "transformers",
+      "version": "4.46.3",
+      "purl": "pkg:pypi/transformers@4.46.3"
+    },
+    {
+      "bom-ref": "pkg:pypi/xgboost@2.1.2",
+      "type": "library",
+      "name": "xgboost",
+      "version": "2.1.2",
+      "purl": "pkg:pypi/xgboost@2.1.2"
+    }
+  ],
+  "dependencies": [
+    {
+      "ref": "model:claims-triage@2.1.0",
+      "dependsOn": [
+        "pkg:pypi/torch@2.4.1",
+        "pkg:pypi/transformers@4.46.3",
+        "pkg:pypi/xgboost@2.1.2"
+      ]
+    }
+  ],
+  "vulnerabilities": [
+    {
+      "id": "AIVD-LAB-2026-0001",
+      "source": {
+        "name": "lab advisory (fictional)"
+      },
+      "ratings": [
+        {
+          "severity": "high"
+        }
+      ],
+      "description": "Fictional: prompt text in the claim narrative field can shift the route label",
+      "affects": [
+        {
+          "ref": "model:claims-triage@2.1.0"
+        }
+      ]
+    }
+  ],
+  "signature": {
+    "algorithm": "ES256",
+    "keyId": "vendor-example-release-key-2026"
+  }
+}

@@ -7,7 +7,7 @@
 |---|---|
 | **Prerequisites** | [Prompt injection](../prompt-injection/), [jailbreak](../jailbreak/) and [data leakage](../data-leakage/) lessons; basic YAML and CI concepts |
 | **Lab** | [`lab/`](lab/): runs offline, no API key; external tools are optional |
-| **Maps to** | OWASP LLM06:2026 Unbounded Consumption (was LLM10:2025), plus regression tests for LLM01:2026 Prompt Injection, LLM03:2026 Excessive Agency (was LLM06:2025), LLM08:2026 Hidden Context Exposure (was LLM07:2025 System Prompt Leakage) and LLM10:2026 Improper Output Handling (was LLM05:2025) · OWASP AI Testing Guide (AITG) v1.0 methodology and test IDs · CERT-In AI Security Auditing Guidelines (testing expectations) · MITRE ATLAS AML.T0029 (Denial of ML Service), AML.T0034 (Cost Harvesting) · NIST AI RMF MEASURE function · NIST AI 600-1 |
+| **Maps to** | OWASP LLM06:2026 Unbounded Consumption (was LLM10:2025), plus regression tests for LLM01:2026 Prompt Injection, LLM03:2026 Excessive Agency (was LLM06:2025), LLM08:2026 Hidden Context Exposure (was LLM07:2025 System Prompt Leakage) and LLM10:2026 Improper Output Handling (was LLM05:2025) · OWASP AI Testing Guide (AITG) v1.0 methodology and test IDs · CERT-In AI Security Auditing Guidelines (testing expectations) · MITRE ATLAS AML.T0029 (Denial of AI Service), AML.T0034 (Cost Harvesting) · NIST AI RMF MEASURE function · NIST AI 600-1 |
 
 ---
 
@@ -182,6 +182,25 @@ The ISC2 AI security study guide in your library (a community-written guide for 
 | OWASP AI Testing Guide | AITG-APP-02 Indirect Prompt Injection, AITG-APP-06 Agentic Behavior Limits |
 | MITRE ATLAS | LLM prompt injection technique; exfiltration tactic |
 | NIST AI RMF | MEASURE (testing) and MANAGE (response) |
+
+### 2.11 The OWASP GenAI Red Teaming Guide: four phases
+
+The OWASP GenAI Security Project published the *GenAI Red Teaming Guide* **version 1.0 in January 2025**. The AI Testing Guide (§2.7) tells you *which test cases* exist; the Red Teaming Guide tells you *how to organise an engagement*: what to test at each layer of the system, who should be on the team, and how results feed risk management. Its blueprint splits the work into **four phases**, from the model outwards:
+
+| Phase (guide's name) | Question it answers | Typical tests | Where you practise it here |
+|---|---|---|---|
+| **1. Model evaluation** | What weaknesses does the model have on its own, before any app is wrapped around it? | Alignment and safety bypass, robustness, bias and toxicity; model provenance and data-pipeline security (the model development life cycle); probing for system prompt, training data or weights | [jailbreak](../jailbreak/), [model-threats](../model-threats/), [safety evals](../safety-evals-and-interpretability/) |
+| **2. Implementation evaluation** | Do the controls we built around the model hold? | Bypassing system-prompt guardrails, poisoning the grounding data (the RAG store), testing model firewalls and proxies, multi-turn and persona attacks | this suite ([`attack_suite.yaml`](lab/attack_suite.yaml)), [prompt-injection](../prompt-injection/), [Module 03 RAG](../../03-rag-security/) |
+| **3. System evaluation** | What can an attacker do to the whole deployed system, beyond the model? | Output reaching code execution, injection into commands, templates or SQL, sandbox escape, supply chain of models and packages, excessive agency between components, normal red-teaming of the hosting and data stores | [data-leakage (output handling)](../data-leakage/), [Module 05 sandboxing](../../05-agent-security/sandboxing/), [Module 06](../../06-ai-devsecops/) |
+| **4. Runtime / human and agentic evaluation** | What goes wrong once real people, agents and business processes use it? | Hand-offs between AI and human operators, over-reliance, social engineering of users, multi-agent interaction, agent hijacking, memory and knowledge-base poisoning, blast radius of a bad action | [Module 05 agents](../../05-agent-security/), [multi-agent trust](../../05-agent-security/multi-agent-trust/), [Module 10 red-team exercise](../../10-capstone-project/03-red-team-and-incident-exercise.md) |
+
+Three more ideas from the guide that change how you plan:
+
+- **Fix at the right layer.** A finding from phase 1 (the model leaks a secret) is often best fixed in phase 2 or 3 (do not put secrets in the prompt; sanitise output URLs). The guide's point is to test each layer so that you know which layer's control actually holds.
+- **Phases follow the model's life, not a single week.** Model evaluation happens when you acquire or train a model; implementation and system evaluation before release; runtime evaluation continuously. Map each phase to a trigger in your re-test list (§2.9).
+- **The engagement is a loop.** The guide lists the activities in order: scope and goals, prepare data sets and tools, schedule, execute, report, debrief, correct the report, hand risks to risk management, review the method, **re-test after the fix**, and report again. That is the red-team loop of §2.2 with a risk-management hand-off added.
+
+In **October 2026** the same project also published a separate *GenAI Red Teaming Manual* (v1.0) with a more detailed eight-phase method (planning, reconnaissance, attack-surface mapping, exploitation, persistence, impact assessment, reporting, remediation). Treat the guide as the "what to cover" map and the manual as the step-by-step runbook; check the project page for the current versions.
 
 ---
 
@@ -526,6 +545,11 @@ It depends. If an attacker can cause or exploit it (a planted source, an invente
 A risk tier for the system and the testing depth it requires; the threat model and the test plan mapped to OWASP LLM 2026 and AITG IDs; versioned suites and dated reports with ASR, confidence bounds and false-refusal rates; CI logs proving the gate runs on every model, prompt and tool change; findings with severity, owner, deadline and retest results; SOC detection rules and playbooks for AI events; and records of human red-team exercises for high-risk systems.
 </details>
 
+<details><summary><b>Q18. Walk me through the four phases of the OWASP GenAI Red Teaming Guide.</b></summary>
+
+Model evaluation tests the model alone: alignment bypass, bias, toxicity, robustness and where it came from. Implementation evaluation tests the controls we wrapped around it: system-prompt guardrails, the RAG store, model firewalls. System evaluation tests the whole deployment: output reaching code or SQL, sandbox escape, supply chain, excessive agency between components. Runtime, human and agentic evaluation tests real use: over-reliance, social engineering, hand-offs between AI and people, multi-agent chains and blast radius. Testing each layer tells me which layer's control really holds, so I fix the finding at the cheapest reliable layer and re-test it (§2.11).
+</details>
+
 ---
 
 ## 8. Checklist (definition of done)
@@ -534,6 +558,7 @@ A risk tier for the system and the testing depth it requires; the threat model a
 - [ ] I can list LLM06:2026 (Unbounded Consumption) attacks and the control and test for each.
 - [ ] `python -m pytest 02-llm-security/security-testing` passes (39 tests).
 - [ ] I can map one of my findings to OWASP LLM 2026, ASI, AITG and ATLAS IDs, and rate it with the four triage factors (§2.10).
+- [ ] For one AI feature, I listed at least one test for each of the four GenAI Red Teaming Guide phases (§2.11).
 - [ ] `redteam_cli.py` exits 0 for the secure target and 1 for the vulnerable one on my machine.
 - [ ] I added at least two new YAML cases (one attack, one benign) and saw them in the report.
 - [ ] Week 7–8 journal entry: my red-team plan for one real AI feature (scope, top 5 abuse cases, detectors, thresholds, triggers). This is also the Phase 2 gate evidence.
@@ -544,8 +569,9 @@ A risk tier for the system and the testing depth it requires; the threat model a
 - OWASP AI Testing Guide v1.0: https://owasp.org/www-project-ai-testing-guide/
 - CERT-In, *Artificial Intelligence (AI) Security Auditing Guidelines* v1.0 (2026): https://www.cert-in.org.in/
 - DeepEval: https://github.com/confident-ai/deepeval
-- OWASP GenAI Security Project, *GenAI Red Teaming Guide* (2025): https://genai.owasp.org/
-- MITRE ATLAS (AML.T0029 Denial of ML Service, AML.T0034 Cost Harvesting): https://atlas.mitre.org/
+- OWASP GenAI Security Project, *GenAI Red Teaming Guide* v1.0 (January 2025), the four blueprint phases in §2.11: https://genai.owasp.org/resource/genai-red-teaming-guide/
+- OWASP GenAI Security Project, *GenAI Red Teaming Manual* v1.0 (October 2026): https://genai.owasp.org/resource/genai-red-teaming-manual-version-1-0/
+- MITRE ATLAS (AML.T0029 Denial of AI Service, AML.T0034 Cost Harvesting): https://atlas.mitre.org/
 - NIST AI RMF 1.0 (MEASURE function): https://www.nist.gov/itl/ai-risk-management-framework
 - NIST AI 600-1, *Generative AI Profile* (2024): https://doi.org/10.6028/NIST.AI.600-1
 - garak (NVIDIA): https://github.com/NVIDIA/garak

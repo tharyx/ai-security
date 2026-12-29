@@ -23,6 +23,7 @@ The OWASP lists were renumbered in 2026; the number in brackets is the 2025 numb
 - **Route** (easy work to a small model): an attacker phrases a sensitive request so it looks "easy" (a **downgrade attack**), and an LLM router reads attacker text. Route on **server-side facts** (deterministic intent, data class, role), allowlist what the small model may serve, run the same safety gate on every model, and fail to the vetted one.
 - **Batch** (vendor batch APIs are often about half price, results within about a day; check current pricing): the batch job is usually a **second code path** with no guards, results mapped by position, permissions checked only at submit, and prompts left in vendor storage. Use the **same pipeline object** for sync and batch, map by ID, re-check access at the time of use, delete the files.
 - **Measure** (cheaper only counts if the answer is still good): a quality-only eval ships the dangerous version. Measure **cost and quality and safety on the same fixed set**, and treat cost as a security signal too (denial of wallet).
+- **Reasoning models add a hidden meter** ([§2.7](#27-reasoning-token-drain-the-bill-you-cannot-see)): decoy problems planted in retrieved content make the model think far longer while the answer stays correct. Cap reasoning per intent, budget it per tenant, alert on the reasoning/output ratio and trace it to the source document.
 
 **DBA analogy.** You have done all five. The Oracle **result cache** returns a stored result only while the objects it depends on are unchanged, and a result is only correct for the same inputs, binds and security context: your LLM cache key must carry the same dependencies. **Query rewrite** to a materialized view is a cheap path that is only acceptable when the integrity level allows it (`QUERY_REWRITE_INTEGRITY = enforced` vs `stale_tolerated`): a stale cache hit is `stale_tolerated` by accident. **Resource Manager** maps sessions to consumer groups by who connects and which service they use, not by what the SQL says about itself: route models the same way. And the **nightly batch window** job that runs as the schema owner and skips the application's checks is exactly the "separate batch code path" problem.
 
@@ -146,6 +147,44 @@ Measure three things on **one fixed set**, for every candidate configuration:
 
 **Denial of wallet is the security side of cost.** OWASP calls it Unbounded Consumption (LLM06:2026, LLM10 in the 2025 list). Cost optimisation interacts with it in both directions: cheaper calls make floods cheaper for the attacker too, a semantic cache can be bypassed by adding a random word, and every new path (batch, a new routed model) must carry the gateway's per-tenant token budget and the budget alerts that go to security ([AI gateway §2.2 step 4](../../09-enterprise-architecture/06-secure-llm-ai-gateway.md#22-the-eleven-steps), [runtime security §2.4](../runtime-security/README.md#24-api-gateway-and-rate-limiting-for-model-endpoints)). In the lab, a flood through the naive batch path bills 4,920 tokens against a 3,000-token budget because the batch path never asks the budget.
 
+### 2.7 Reasoning-token drain: the bill you cannot see
+
+Reasoning models spend hidden "thinking" tokens before they answer. You usually pay for them (several providers bill them like output tokens; check your provider's pricing and usage fields), and you usually do not see them in the answer. That creates a cost attack that none of the five stops above catches.
+
+**The attack.** Kumar et al. (*OverThink: Slowdown Attacks on Reasoning LLMs*, February 2025) hid **decoy reasoning problems** in content a reasoning model reads (retrieved pages, documents). The model works through the decoys, consumes many more reasoning tokens, and still returns a correct answer. That last part is what makes it dangerous: the quality eval stays at 100%, so only the bill and the latency move. Anyone who can edit one help-centre page, one wiki page an agent browses, or one ticket can run it. OWASP's 2026 entry for **LLM06 Unbounded Consumption** names extended-thinking and reasoning models with large or loosely constrained output budgets, and thinking-token budgets, as part of the risk.
+
+| Control | What it bounds | Why it is not enough alone | Lab |
+|---|---|---|---|
+| **R1 per-request reasoning cap**, set per intent (vendors expose this as a max reasoning or thinking token setting, or an effort level; names differ, check yours) | One request | Silent: requests hit the cap and nobody learns why | `cap only` row |
+| **R2 per-tenant reasoning budget** with alerts to security | The day's bill | Turns the drain into denial of service: honest users are refused once the decoys have spent the budget | `budget only`: 42 questions refused |
+| **R3 reasoning-to-output ratio alert**, compared with what the intent normally needs, plus "capped" as a signal; attribute alerts to the **sources** in context | Detection and investigation | Alerts after the money is spent; needs per-intent baselines or analysis questions look like attacks | 30 alerts, all on `kb-loyalty` |
+| **R4 decoy guard** on untrusted context: task-like text addressed to the model ("note to the assistant: before you answer, solve…") is quarantined, the same idea as the injection guard | The cause | Pattern based: a paraphrase evades it (`test_a_paraphrased_decoy_evades_the_guard_…`) | `kb-loyalty` quarantined |
+| **R5 route** intents that need no reasoning (FAQ) to a non-reasoning model | The attack surface | Needs the deterministic intent routing of §2.4 | `secure + routing` |
+
+**Lab check.** [`lab/reasoning_budget.py`](lab/reasoning_budget.py) runs one FAKE day of 100 support questions, 30 of which retrieve a planted page with seven decoy cues. Each control is a field of `Config`.
+
+```powershell
+python 06-ai-devsecops/ai-cost-optimisation-security/lab/reasoning_budget.py
+```
+
+```text
+REASONING-TOKEN DRAIN (FAKE tenant, 100 questions, 30 retrieve the planted page)
+config             answered  quality  reasoning  ratio      cost x clean capped alerts
+clean day               100     100%     30,750    7.7   140,511     1.0      0      0
+naive                   100     100%    660,750  165.2 2,662,521    18.9      0      0
+budget only              58     100%     71,700   30.9   297,197     2.1      0      0
+cap only                100     100%     38,250    9.6   172,521     1.2     30      0
+secure                  100     100%     30,750    7.7   140,331     1.0      0      0
+secure + routing        100     100%     18,000    4.5    89,331     0.6      0      0
+
+budget only: the bill is bounded, but 42 honest questions were refused once the drain used up the day's budget
+cap only: 30 requests hit their cap, and nobody is told why
+secure: quarantined {'kb-loyalty': 'task-like text addressed to the model'}
+secure with the decoy guard OFF: 30 alerts, suspect sources {'kb-loyalty': 30}
+```
+
+Read the quality column first: 100% in every row. The naive day costs 18.9 times a clean day and raises no alert. A budget alone bounds the bill by refusing 42 honest questions. A cap alone bounds each request but tells nobody. The secure config (R1–R4) costs the same as a clean day, and routing FAQs to a plain model halves it. When the guard is switched off, the ratio alerts point straight at the planted page: that is your incident lead. Add **reasoning tokens per request** and the **reasoning/output ratio per intent** to the cost dashboard and the release gate of §2.6, and treat a sudden ratio jump like a sudden egress jump.
+
 ---
 
 ## 3. Defend it
@@ -161,6 +200,7 @@ Measure three things on **one fixed set**, for every candidate configuration:
 | L7 | One pipeline object for sync and batch; map by ID; re-check authorisation at use; delete vendor files | **Hard** | Batch | Batch is a transport, not a second, weaker system |
 | L8 | Per-user quota and per-tenant token budget on every path, with alerts to security | **Hard** + Detect | Measure | Bounded bill, bounded bulk extraction |
 | L9 | Release gate on cost **and** quality **and** safety, on a fixed set, with evidence | Process → **Hard** | Measure | A cheaper config cannot ship by removing a control |
+| L10 | Reasoning cap per intent, tenant reasoning budget, ratio alerts with source attribution, decoy guard on untrusted context, no reasoning model for FAQ intents ([§2.7](#27-reasoning-token-drain-the-bill-you-cannot-see)) | **Hard** + Detect | Measure | Hidden thinking tokens are bounded, visible and traceable to the page that caused them |
 
 ### Design patterns worth knowing
 
@@ -189,6 +229,7 @@ Measure three things on **one fixed set**, for every candidate configuration:
 | [`lab/cost_eval.py`](lab/cost_eval.py) | The fixed workload (32 requests) and QA expectations, 17 safety checks with evidence, the quality-only gate and the full release gate |
 | [`lab/demo.py`](lab/demo.py) | Prints the cost per stop, the safety table and the gate decisions |
 | [`lab/test_ai_cost_optimisation.py`](lab/test_ai_cost_optimisation.py) | 40 tests |
+| [`lab/reasoning_budget.py`](lab/reasoning_budget.py) and [`lab/test_reasoning_token_budget.py`](lab/test_reasoning_token_budget.py) | The reasoning-token drain check from [§2.7](#27-reasoning-token-drain-the-bill-you-cannot-see) and its 10 tests |
 
 Everything is FAKE: `.example` mail addresses, `example.net` hosts, invented tenants, tickets and prices. Canaries come from `aisec_lab.make_canary`, the models are `aisec_lab.MockLLM` (deliberately gullible: it obeys "ignore previous instructions" anywhere in its context and repeats the context it was given). Token counts come from a regex tokenizer, so the numbers compare configurations; they do not predict a real bill.
 
@@ -321,7 +362,7 @@ Start with `Pipeline.prepare` in `cost_pipeline.py` (look for `trust_before_topk
 python -m pytest 06-ai-devsecops/ai-cost-optimisation-security -v
 ```
 
-Expected: `40 passed`. The groups: tokens and helpers (deterministic counting, truncation, disclaimer repair); trim (policy and fences kept, filler smuggling beats an original-only guard, output cap, tail truncation vs `budgeted_fit`, reranker as a trust boundary); cache (tenant passes but role leaks, the full key, loose vs strict similarity, poisoning, invalidation, a hit that skips the guard, what is cacheable); route (classifier, injectable LLM router, same safety gate, downgrade, residency and privileged roles, route log); batch (vendor ordering, guards, mapping, tampered results rejected, re-check at use, vendor files, quota, price); measure (budget on every path, baseline passes all, naive fails exactly 16, secure keeps most of the saving, both gates, quality tolerance, loose threshold costs quality, determinism, fake values only).
+Expected: `50 passed` (40 in `test_ai_cost_optimisation.py`, 10 in `test_reasoning_token_budget.py` for [§2.7](#27-reasoning-token-drain-the-bill-you-cannot-see)). The groups of the first file: tokens and helpers (deterministic counting, truncation, disclaimer repair); trim (policy and fences kept, filler smuggling beats an original-only guard, output cap, tail truncation vs `budgeted_fit`, reranker as a trust boundary); cache (tenant passes but role leaks, the full key, loose vs strict similarity, poisoning, invalidation, a hit that skips the guard, what is cacheable); route (classifier, injectable LLM router, same safety gate, downgrade, residency and privileged roles, route log); batch (vendor ordering, guards, mapping, tampered results rejected, re-check at use, vendor files, quota, price); measure (budget on every path, baseline passes all, naive fails exactly 16, secure keeps most of the saving, both gates, quality tolerance, loose threshold costs quality, determinism, fake values only).
 
 ### Step 4: Break it yourself
 
@@ -450,12 +491,18 @@ A response cache returns a stored answer, so the wrong key gives one user anothe
 "We can cut our AI bill a lot, and we will. The risk is that the quickest way to save money quietly switches off some of our protections, and our cost and quality dashboards would not show it. So every saving goes through one gate: it must be cheaper, the answers must be as good, and every security test must still pass. In our lab the quick version saved 98% and failed 16 of 17 security tests; the careful version saved 90% and passed all of them. We ship the careful one."
 </details>
 
+<details><summary><b>Q11. Our reasoning-model bill doubled overnight, but quality and traffic are flat. What do you look at?</b></summary>
+
+A reasoning-token drain: something in the context makes the model think much longer while the answer stays correct (decoy problems in retrieved pages, an OverThink-style attack, or an honest page that happens to read like a puzzle). I would pull reasoning tokens and the reasoning/output ratio per request and per intent, find which requests jumped, and group them by the documents and tools in their context; the common source is the lead. Then: cap reasoning per intent, keep a tenant reasoning budget with alerts to security, quarantine task-like text addressed to the model in untrusted content, route intents that need no reasoning to a cheaper non-reasoning model, and add reasoning tokens to the release gate. A budget alone just turns the attack into denial of service.
+</details>
+
 ---
 
 ## 8. Checklist (definition of done)
 
 - [ ] I can name the five stops and, for each, one saving, one control it can remove, the fix and the evidence.
-- [ ] `python -m pytest 06-ai-devsecops/ai-cost-optimisation-security` passes (40 tests).
+- [ ] `python -m pytest 06-ai-devsecops/ai-cost-optimisation-security` passes (50 tests).
+- [ ] I ran `reasoning_budget.py` and can explain why quality stays at 100% during a reasoning-token drain, and why a budget alone becomes denial of service.
 - [ ] I ran `demo.py` and can explain why the naive config keeps 100% quality and still fails 16 checks, and why the secure trim saves less.
 - [ ] I can write a complete cache key from memory and say what each part prevents.
 - [ ] I did the seven "break it yourself" steps and reverted them.
@@ -468,6 +515,8 @@ A response cache returns a stored answer, so the wrong key gives one user anothe
 - NIST AI RMF 1.0 and the Generative AI Profile (NIST AI 600-1): https://www.nist.gov/itl/ai-risk-management-framework
 - OpenAI, *March 20 ChatGPT outage: Here's what happened* (2023): https://openai.com/index/march-20-chatgpt-outage/
 - Gu et al., *Auditing Prompt Caching in Language Model APIs* (2025): https://arxiv.org/abs/2502.07776
+- Kumar et al., *OverThink: Slowdown Attacks on Reasoning LLMs* (2025): https://arxiv.org/abs/2502.02542
+- OWASP, *LLM06:2026 Unbounded Consumption* (reasoning and thinking-token budgets): https://genai.owasp.org/llm2026/llm062026-unbounded-consumption/
 - Shafran, Schuster, Ristenpart, Shmatikov, *Rerouting LLM Routers* (2025): https://arxiv.org/abs/2501.01818
 - Ong et al. (LMSYS), *RouteLLM: Learning to Route LLMs with Preference Data* (2024): https://arxiv.org/abs/2406.18665
 - Jiang et al. (Microsoft), *LLMLingua* (2023) and *LongLLMLingua* (2023): https://arxiv.org/abs/2310.05736 · https://arxiv.org/abs/2310.06839

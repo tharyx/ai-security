@@ -7,7 +7,7 @@
 |---|---|
 | **Prerequisites** | Docker basics (`FROM`, `RUN`, `COPY`, layers); Python; [Terraform lesson](../terraform/) helps but is not required |
 | **Lab** | [`lab/`](lab/): runs offline, no Docker install needed |
-| **Maps to** | OWASP LLM04:2026 Supply Chain [LLM03:2025] · OWASP LLM05:2026 Data and Model Poisoning [LLM04:2025] · OWASP Agentic ASI04 Agentic Supply Chain, ASI05 Unexpected Code Execution (pickle loading) · MITRE ATLAS AML.T0010 (ML Supply Chain Compromise) · NIST SP 800-190 (container security) · CIS Docker Benchmark |
+| **Maps to** | OWASP LLM04:2026 Supply Chain [LLM03:2025] · OWASP LLM05:2026 Data and Model Poisoning [LLM04:2025] · OWASP Agentic ASI04 Agentic Supply Chain, ASI05 Unexpected Code Execution (pickle loading) · MITRE ATLAS AML.T0010 (Supply Chain Compromise) · NIST SP 800-190 (container security) · CIS Docker Benchmark |
 
 ---
 
@@ -425,5 +425,5 @@ If it can't be loaded with an allowlist, it contains custom code, and that code 
 - JFrog, research on malicious models on Hugging Face (2024): https://jfrog.com/blog/
 - ReversingLabs, *nullifAI* research (2025): https://www.reversinglabs.com/blog
 - Snyk, *Leaky Vessels* (runc CVE-2024-21626): https://snyk.io/blog/leaky-vessels-docker-runc-container-breakout-vulnerabilities/
-- MITRE ATLAS, AML.T0010 ML Supply Chain Compromise: https://atlas.mitre.org/
+- MITRE ATLAS, AML.T0010 Supply Chain Compromise: https://atlas.mitre.org/
 - Tools: hadolint https://github.com/hadolint/hadolint · Trivy https://trivy.dev/ · ModelScan https://github.com/protectai/modelscan

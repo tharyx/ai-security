@@ -277,7 +277,7 @@ The OWASP Top 10 for Agentic Applications (ASI01–ASI10, published December 202
 | **NIST AI 100-2** | NIST's taxonomy and terminology of adversarial ML attacks. | Shared vocabulary for attack types. |
 | **ISO/IEC 42001** | A certifiable AI management-system standard. | Organizational controls and audits. Not a law. |
 | **ISO/IEC 23894** | Guidance on AI risk management, aligned with ISO 31000. | How to run AI risk management. |
-| **ISO/IEC 27090** | International guidance on security threats to AI systems (reported as published in 2026; verify the status). | Technical security reference to map controls to. |
+| **ISO/IEC 27090** | International guidance on security threats and compromises to AI systems (ISO/IEC 27090:2026, published October 2026; guidance, not certifiable). | Technical security reference to map controls to. |
 | **EU AI Act** | The EU law that regulates AI by risk level (Regulation (EU) 2024/1689, amended by the 2026 Digital Omnibus; verify dates at the source). | Legal duties for providers and deployers. |
 | **Provider and deployer** | EU AI Act roles: who places an AI system on the market vs who uses it. | Your duties depend on your role. |
 | **High-risk AI system** | EU AI Act category with strict duties (for example in employment or credit). | Triggers risk management, logging, human oversight and documentation. |

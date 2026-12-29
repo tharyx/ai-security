@@ -1,6 +1,6 @@
 # Chapter 4: Computer-Use, Browser and Coding Agents
 
-This chapter covers agents that **act on a computer**: coding agents in a terminal or editor, browser agents and computer-use agents. You learn the landscape (including the OpenClaw family), how each kind is attacked, the OpenClaw incidents as a case study, and how to defend them with sandboxes, containers, egress control, approvals and audit plugins. Eight labs run offline.
+This chapter covers agents that **act on a computer**: coding agents in a terminal or editor, browser agents and computer-use agents. You learn the landscape (including the OpenClaw family), how each kind is attacked, the OpenClaw incidents as a case study, and how to defend them with sandboxes, containers, egress control, approvals and audit plugins. Nine labs run offline.
 
 > **Safety.** Every lab is a simulation: a gateway bound to `127.0.0.1` (ephemeral port, started and stopped in tests), mock agents, fixtures, canary secrets, `.example` domains. No command is ever executed, nothing is fetched, and nothing touches a real OpenClaw instance. Never test systems you do not own.
 
@@ -28,7 +28,7 @@ This chapter covers agents that **act on a computer**: coding agents in a termin
 | Case study: OpenClaw's documented exposed-gateway and malicious-skill incidents | [Lesson 03](03-openclaw-case-study.md) | [openclaw-misconfiguration](labs/openclaw-misconfiguration/README.md), [skill-vetting](labs/skill-vetting/README.md) |
 | Attacking Browser and Computer-Use Agents | [Lesson 04](04-attacking-browser-and-computer-use-agents.md) | [browser-agent-page-injection](labs/browser-agent-page-injection/README.md) |
 | Malicious page content as an indirect prompt-injection vector | [04 section 1](04-attacking-browser-and-computer-use-agents.md#1-malicious-page-content-as-an-indirect-prompt-injection-vector) | [browser-agent-page-injection](labs/browser-agent-page-injection/README.md) |
-| Clickjacking and UI-manipulation attacks against visual/DOM-parsing agents | [04 section 2](04-attacking-browser-and-computer-use-agents.md#2-clickjacking-and-ui-manipulation-attacks) | [browser-agent-page-injection](labs/browser-agent-page-injection/README.md) (fake "Allow" overlay) |
+| Clickjacking and UI-manipulation attacks against visual/DOM-parsing agents | [04 section 2](04-attacking-browser-and-computer-use-agents.md#2-clickjacking-and-ui-manipulation-attacks), [2.1 agent UI deception](04-attacking-browser-and-computer-use-agents.md#21-agent-ui-deception-links-clickbait-forged-history-delayed-instructions-and-cloaking) | [browser-agent-page-injection](labs/browser-agent-page-injection/README.md) (fake "Allow" overlay), [agent-ui-deception](labs/agent-ui-deception/README.md) |
 | Credential and session exposure through agent-driven browsing | [04 section 3](04-attacking-browser-and-computer-use-agents.md#3-credential-and-session-exposure-through-agent-driven-browsing) | [browser-agent-page-injection](labs/browser-agent-page-injection/README.md) (autofill) |
 | Defending Computer-Use and Coding Agents | [Lesson 05](05-defending-computer-use-and-coding-agents.md) | all defense labs |
 | Workspace and filesystem sandboxing | [05 section 1](05-defending-computer-use-and-coding-agents.md#1-workspace-and-filesystem-sandboxing); repo [sandboxing](../../05-agent-security/sandboxing/README.md) | [workspace-escape](labs/workspace-escape/README.md) |
@@ -81,6 +81,7 @@ All labs run offline: `.venv/Scripts/python -m pytest caase-course/ch4-computer-
 | [skill-vetting](labs/skill-vetting/README.md) | Vetting a Marketplace Skill Before Installation | 11 |
 | [browser-agent-page-injection](labs/browser-agent-page-injection/README.md) | Attacking a Browser/Computer-Use Agent via Malicious Page Content | 16 |
 | [human-approval-checkpoints](labs/human-approval-checkpoints/README.md) | Enforcing Human-Approval Checkpoints for Destructive Agent Actions | 29 |
+| [agent-ui-deception](labs/agent-ui-deception/README.md) | Extra (not a syllabus exercise): assistant-link prefill, agent clickbait, forged history, delayed instructions, AI-targeted cloaking ([04 section 2.1](04-attacking-browser-and-computer-use-agents.md#21-agent-ui-deception-links-clickbait-forged-history-delayed-instructions-and-cloaking)) | 22 |
 
 ## Mapping to OWASP Agentic Top 10 2026 (verify at source)
 

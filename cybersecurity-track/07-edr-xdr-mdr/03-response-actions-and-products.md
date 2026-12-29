@@ -84,6 +84,53 @@ How to think about them:
 
 An attacker with admin rights will try to **disable the agent**. Turn on tamper protection, alert on "sensor stopped" or "host silent", and report agent coverage as a metric.
 
+### 2.6 Microsoft Defender XDR depth (SC-200)
+
+The SC-200 skills outline (study guide checked 2026-12-30; it lists skills "as of January 19, 2027") asks you to *configure* and *respond with* the features below. Names and preview status change often: re-check each Microsoft Learn page before an exam or a change.
+
+**2.6.1 Automatic attack disruption.** *SC-200:* "Configure automatic attack disruption in Microsoft Defender XDR" and "Investigate and remediate incidents identified by automatic attack disruption".
+- *What triggers it:* Defender correlates signals from endpoint, identity, email and SaaS into one **high-confidence incident** (ransomware, business email compromise and similar attacks in progress). It acts at the incident level, not on a single indicator.
+- *What it does:* **contain device** (block it from talking to all onboarded devices), **contain IP** (for devices that are not onboarded), **disable user** (Defender for Identity), **contain user** (endpoint-layer block of that user's communication), **revoke sessions / suspend user** in Entra ID, and OAuth-app actions. Automatic **isolate device** of workstations is marked *preview*; Okta and AWS actions through Sentinel are *preview*.
+- *Where you see it:* an **Attack Disruption** tag in the incident queue, a yellow banner on the incident, and an entry in the Action center. Every action can be undone by your team.
+- *Prerequisites:* a qualifying licence (for example Microsoft 365 E5 or Defender for Endpoint Plan 2), the Defender products deployed (each product runs its own actions), MDE device discovery set to **Standard**, device groups not set to "No automated response", the Defender for Identity sensor on the domain controllers plus working action accounts, the Microsoft 365 connector in Defender for Cloud Apps, and Exchange Online mailboxes with mailbox auditing (for example `MailItemsAccessed`, `UpdateInboxRules`).
+- *Common mistake:* a nightly HR script that "re-enables all active employees" silently undoes a disruption. Microsoft's own docs warn about this. Also: exclude break-glass and critical accounts deliberately (exclusions exist), not by turning automation off for everyone.
+
+**2.6.2 Automated investigation and response (AIR), device groups and automation levels.** *SC-200:* "Manage automated investigation and response capabilities" and "Configure and manage device groups, permissions, and automation levels".
+- Each **device group** has a remediation level: **Full - remediate threats automatically** (recommended, and the default for newer tenants), three **Semi** levels (approval for all folders / for core folders / for non-temp folders), or **No automated response** (not recommended).
+- Under semi-automation, pending actions wait in the Action center's **Pending** tab and **time out after seven days** (treated as rejected).
+- Use groups to give servers, VIP laptops and kiosks different levels, and to scope which analysts see which devices (RBAC).
+- *Change to know:* Microsoft's page says that from **September 1, 2026** AIR no longer runs as a separate investigation experience and cannot be triggered by hand. Its detection and response is built into the default antivirus stack. The SC-200 outline still names AIR, so learn both the concept and this change.
+- *Common mistake:* putting the "Servers" group on *No automated response* "to be safe". That also excludes those servers from automatic containment during attack disruption.
+
+**2.6.3 Attack surface reduction (ASR) rules.** *SC-200:* "Configure security policies for Microsoft Defender for Endpoint, including attack surface reduction (ASR) rules".
+- Modes: **Not configured**, **Off/Disabled**, **Audit**, **Warn** (user can unblock for 24 hours; newer platform versions need admin approval to unblock), **Block**.
+- Rollout: plan → **Audit** (read the ASR report and `DeviceEvents | where ActionType startswith "Asr"`) → add narrow exclusions → **Block** ring by ring → monitor. Microsoft calls three rules "standard protection" and says you can usually block them without long testing: *Block abuse of exploited vulnerable signed drivers*, *Block credential stealing from the Windows local security authority subsystem*, *Block persistence through WMI event subscription* (test the WMI rule first if you use Configuration Manager).
+- Rules you will see in most rollouts: *Block all Office applications from creating child processes*, *Block executable content from email client and webmail*, *Block execution of potentially obfuscated scripts*, *Block process creations originating from PSExec and WMI commands*, *Use advanced protection against ransomware*.
+- Requirements: Microsoft Defender Antivirus in **active** mode with real-time and cloud protection on. ASR is Windows only.
+- *Exclusions are risk:* an excluded file runs and produces **no event at all**, so you also lose visibility. Prefer a per-rule exclusion for one signed binary over a global folder exclusion like `C:\Tools\*`.
+
+**2.6.4 Custom detection rules from advanced hunting.** *SC-200:* "Create custom detection rules by using Advanced Hunting" and "Manage custom detection rules".
+
+```kusto
+// FAKE example: Office app starts PowerShell with an encoded command
+DeviceProcessEvents
+| where InitiatingProcessFileName in~ ("winword.exe", "excel.exe")
+| where FileName =~ "powershell.exe" and ProcessCommandLine has "-enc"
+| where DeviceName !startswith "lab-build-"   // documented exception, FAKE host prefix
+| project Timestamp, DeviceId, DeviceName, ReportId, AccountUpn, ProcessCommandLine
+```
+
+- Return `Timestamp`, `DeviceId` and `ReportId` (for MDE tables) so alerts get the right device scope and process tree.
+- Frequency: **Continuous (NRT)** (one table, no joins or unions), every 1, 3, 12 or 24 hours (fixed lookbacks of 4 h, 12 h, 48 h, 30 days). A rule produces at most **150 alerts per run**.
+- Actions: devices (isolate, collect investigation package, antivirus scan, initiate investigation, restrict app execution), files (allow/block, quarantine), users (mark compromised, disable, reset authentication), email (move or soft/hard delete; needs `NetworkMessageId` and `RecipientEmailAddress`). Turning on attack disruption for a custom rule is *preview* and needs **All devices** scope.
+- *Common mistake:* attaching **Isolate device** to a noisy rule on day one. Run it alert-only for a week, tune it, then add actions.
+
+**2.6.5 Live response safety.** *SC-200:* "Perform actions on the device, including live response and collecting investigation packages".
+- It is off until an admin enables it in **Advanced features** (servers are a separate switch). **Unsigned script execution** is a separate switch that Microsoft warns increases exposure: keep it off and sign your scripts.
+- RBAC splits **basic** commands (`processes`, `persistence`, `getfile`) from **advanced** ones (`run`, `putfile`, `remediate`). Give advanced rights to few people.
+- The session **command log** records each command. Sessions time out after 30 minutes idle, and a device can be in only one session at a time.
+- *Common mistake:* pressing Ctrl+C and assuming `remediate` stopped. It only cancels in the portal; the agent may finish the change.
+
 ---
 
 ## 3. From DBA to security
@@ -189,6 +236,14 @@ One credential-dump alert alone gives 60 (investigate). Add the Office and LOLBi
 
 <details><summary><b>Q11. Why log every response action?</b></summary>For audit, learning, and to prove who approved what. Also to avoid two analysts working against each other.</details>
 
+<details><summary><b>Q12. (SC-200) Attack disruption contained a user, but the help desk re-enabled the account an hour later. What went wrong and how do you fix it?</b></summary>Disruption is an incident-level containment. Someone undid it without checking the incident. Check the Action center and the incident's Attack Disruption tag. Re-contain the user, investigate and remediate (reset credentials, revoke sessions), then release on purpose. Also review any automation that re-enables accounts, and make undoing a disruption an incident-commander decision.</details>
+
+<details><summary><b>Q13. (SC-200) Full vs semi automation for a device group: which and why?</b></summary>Full automation is Microsoft's recommendation: remediation happens on verdicts without waiting. Semi automation sends actions to the Action center's Pending tab for approval, and they expire after seven days. Use full for workstations. Consider a semi level for sensitive servers if you have an on-call team that really approves within minutes. Avoid "No automated response", because it also blocks automatic containment.</details>
+
+<details><summary><b>Q14. (SC-200) How do you roll out ASR rules without breaking line-of-business apps?</b></summary>Put the three standard protection rules in Block. Run the others in Audit for a few weeks and read the ASR report and the audited events. Add narrow per-rule exclusions (one signed file, not a folder). Move rules to Block or Warn ring by ring, and keep monitoring. Remember that excluded files create no events.</details>
+
+<details><summary><b>Q15. (SC-200) Your custom detection never creates alerts with the right device scope. What do you check?</b></summary>Check that the query returns `Timestamp`, `DeviceId` and `ReportId` from the same event. Check that the frequency matches the lookback, and that you didn't add a `Timestamp` filter that fights the built-in lookback. If you want NRT, check that the query uses one table and no joins.</details>
+
 ---
 
 ## 9. Checklist
@@ -205,5 +260,11 @@ One credential-dump alert alone gives 60 (investigate). Add the Office and LOLBi
 - CrowdStrike and SentinelOne official documentation (check the vendor portals; access depends on your licence).
 - Atomic Red Team project: https://github.com/redcanaryco/atomic-red-team
 - MITRE ATT&CK Mitigations: https://attack.mitre.org/mitigations/enterprise/
+- SC-200 study guide (skills measured): https://learn.microsoft.com/en-us/credentials/certifications/resources/study-guides/sc-200
+- Automatic attack disruption: https://learn.microsoft.com/en-us/defender-xdr/automatic-attack-disruption · configure it: https://learn.microsoft.com/en-us/defender-xdr/configure-attack-disruption
+- AIR automation levels: https://learn.microsoft.com/en-us/defender-endpoint/automation-levels
+- ASR rules overview and deployment: https://learn.microsoft.com/en-us/defender-endpoint/attack-surface-reduction-rules-overview · https://learn.microsoft.com/en-us/defender-endpoint/attack-surface-reduction-rules-deployment
+- Custom detection rules: https://learn.microsoft.com/en-us/defender-xdr/custom-detection-rules
+- Live response: https://learn.microsoft.com/en-us/defender-endpoint/live-response
 
 Previous: [02](02-edr-telemetry-and-sysmon.md) · Next: [04. Investigating an EDR alert](04-investigating-an-edr-alert.md)

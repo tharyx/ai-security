@@ -120,6 +120,37 @@ Tools you will meet: SHAP, LIME, Captum (PyTorch, includes integrated gradients)
 - **Manipulated explanations.** A model can be built to behave unfairly while its LIME or SHAP explanations look clean (research has shown this "fooling" is possible). Test fairness on outcomes, not only on explanations.
 - **Proxy features.** If a protected attribute has zero weight but a postcode or name correlates with it, attributions will blame the proxy. Check correlations, not just weights.
 
+### 2.8 Machine unlearning: deleting from a trained model
+
+**The problem.** A person asks for erasure (GDPR Art 17; in India, the right to correction and erasure in section 12 of the DPDP Act, 2023). You delete their rows from the database, the vector index and the logs ([data leakage, Part C](../02-llm-security/data-leakage/README.md#part-c-retention-limits-you-can-prove); [erasure lab](02-privacy-gdpr-and-india-dpdp.md#4-hands-on-lab)). But a model was **trained** on those rows. Is their data still "in" the model? The EDPB's Opinion 28/2024 (17 December 2024) says a model trained on personal data cannot be assumed anonymous in all cases: it is anonymous only if the chance of extracting personal data about training subjects, directly or through queries, is negligible. If it is not anonymous, data-subject rights and the question of erasure reach the model too. Treat this as legal territory for your DPO; the engineering question is what you can actually do.
+
+**What machine unlearning is.** NIST's glossary (citing NIST AI 100-2 E2025) describes machine unlearning as selectively removing the influence of specific training data from a trained model, for example to honour a deletion request or remove unwanted knowledge, and notes that approximate methods can avoid retraining from scratch. In practice there are three families:
+
+| Approach | How it works | Guarantee | Cost and catch |
+|---|---|---|---|
+| **Retrain without the data** | Delete the records, retrain from the remaining data | Exact: the new model never saw them | Expensive for large models; you need the training pipeline, the data and the time. The baseline every other method is compared to |
+| **Sharded training (SISA)** | Bourtoule et al. (IEEE S&P 2021): train separate models on disjoint shards (and slices) of the data and combine them; to forget a record, retrain only its shard | Exact for that record | Must be designed in **before** training; some accuracy loss; the shard map is now a record of personal data |
+| **Approximate unlearning** | Change the trained weights so the model behaves as if it had not seen the data: fine-tune on the rest, push away from the forget set, edit specific weights | **None formal**: "behaves as if" is measured, not proven | Cheap; for LLMs, research benchmarks such as TOFU (fictitious authors to forget) and WMDP (hazardous knowledge) show forgotten content can often still be recovered with paraphrases, a little fine-tuning or a good probe |
+
+**Why verification is the hard part.** You cannot prove a negative by asking the model nicely. What you can measure:
+
+- **Canary exposure** before and after: plant fake secrets in the training data on purpose, and check that their exposure drops to random after unlearning ([data leakage, Part E](../02-llm-security/data-leakage/README.md#part-e-privacy-attacks-attribute-inference-and-memorised-canaries) computes it).
+- **Membership inference** on the forget set: after unlearning, the forgotten records should look like records the model never saw, not like training records.
+- **Extraction probes**: prompts, paraphrases and completions that tried to recover the data before; run them again, N times.
+- **Retain-set quality**: unlearning that wrecks everything else is not a success.
+
+A passing result is evidence, not proof. Record it like one: method, forget set, tests, thresholds, results, date, model version.
+
+**The copies problem.** The model you unlearned may not be the only one. Distilled students, fine-tunes, quantised variants, cached outputs, evaluation sets and backups all carry the same influence. Your AI-BOM and lineage records ([Module 06](../06-ai-devsecops/)) tell you which derivatives exist.
+
+**Design rules that make erasure possible.**
+
+1. **Keep personal data out of weights when you can.** Use RAG with access control for facts about people; deleting a document is a real deletion.
+2. **Scrub and deduplicate before training**, so there is less to forget (the exposure lab shows one copy is already risky).
+3. If a model must learn from personal data, **design for deletion**: SISA-style sharding or a retraining budget, and a documented trigger (how many erasure requests, or which kind, force a retrain).
+4. **DP training** limits how much any one record can influence the model, which is the property unlearning tries to restore after the fact.
+5. **Answer the data subject honestly**: what was deleted where, which model versions are affected, and when the next retrain without their data will ship.
+
 ---
 
 ## 3. Defend it
@@ -134,6 +165,7 @@ Tools you will meet: SHAP, LIME, Captum (PyTorch, includes integrated gradients)
 | Per-decision explanation and reason codes for significant decisions | Sample explanations, reviewer sign-off, logs to reconstruct |
 | Counterfactuals restricted to actionable, non-protected features | Config + test (`test_counterfactual_flips_the_decision_without_touching_immutables`) |
 | Explanation endpoints rate-limited and access-controlled | Gateway config |
+| Erasure path for trained models: retrain trigger or sharded training, unlearning method, and verification (canary exposure, membership tests on the forget set) | Unlearning record per request batch: method, tests, results, affected model versions and derivatives |
 
 ### What does NOT work on its own
 
@@ -304,6 +336,8 @@ python -m pytest 08-ai-compliance/lab/test_privacy_preserving_and_xai.py -v
 
 <details><summary><b>Q8. Which US AI policy documents would you not cite anymore?</b></summary>Executive Order 14110 (revoked on 20 January 2025) and the Blueprint for an AI Bill of Rights as current policy. Cite the current executive orders and OMB memos after checking them, and NIST AI RMF and the NCSC/CISA secure AI development guidelines as voluntary references.</details>
 
+<details><summary><b>Q9. A customer invokes the right to erasure. Their data was in a fine-tuning set. What do you do about the model?</b></summary>Delete the source records and every live copy first (database, index, logs, eval sets). For the model, the only exact options are retraining without the data, or retraining just the affected shard if it was trained SISA-style. Approximate unlearning is cheaper but has no formal guarantee, so I would only use it with verification: canary exposure and membership tests on the forget set, extraction probes, and a retain-set quality check, recorded with the model version. I would also list the derivatives (distilled or quantised variants, caches) and agree with the DPO what we tell the person and by when the retrained model ships. Long term: keep personal data in retrieval, not in weights.</details>
+
 ---
 
 ## 8. Checklist (definition of done)
@@ -313,6 +347,7 @@ python -m pytest 08-ai-compliance/lab/test_privacy_preserving_and_xai.py -v
 - [ ] I can explain why one poisoned client breaks the mean but not the median, and when the median fails.
 - [ ] I can produce reason codes and a counterfactual for one decision and justify the feature restrictions.
 - [ ] My DPIA lists PETs considered, chosen and rejected, with reasons.
+- [ ] I can explain exact vs approximate machine unlearning, and how I would verify an unlearning claim (exposure, membership, extraction probes).
 - [ ] `python -m pytest 08-ai-compliance` passes.
 
 ---
@@ -330,6 +365,11 @@ python -m pytest 08-ai-compliance/lab/test_privacy_preserving_and_xai.py -v
 - EU AI Act (Art 13, 14, 50, 86): https://eur-lex.europa.eu/eli/reg/2024/1689/oj
 - UK NCSC, CISA and partners, *Guidelines for Secure AI System Development* (Nov 2023): https://www.ncsc.gov.uk/collection/guidelines-secure-ai-system-development
 - NIST AI RMF (MEASURE 2.8–2.10): https://www.nist.gov/itl/ai-risk-management-framework
+- NIST CSRC glossary, *machine unlearning* (citing NIST AI 100-2 E2025): https://csrc.nist.gov/glossary/term/machine_unlearning
+- Bourtoule et al., *Machine Unlearning* (SISA training; IEEE S&P 2021): https://arxiv.org/abs/1912.03817
+- Maini et al., *TOFU: A Task of Fictitious Unlearning for LLMs* (2024): https://arxiv.org/abs/2401.06121 · Li et al., *The WMDP Benchmark* (2024): https://arxiv.org/abs/2403.03218
+- EDPB, Opinion 28/2024 on certain data protection aspects related to the processing of personal data in the context of AI models (17 December 2024): https://edpb.europa.eu/system/files/2024-12/edpb_opinion_202428_ai-models_en.pdf
+- GDPR Art 17 (right to erasure): https://eur-lex.europa.eu/eli/reg/2016/679/oj · India DPDP Act 2023, s.12 (correction and erasure): https://www.indiacode.nic.in/bitstream/123456789/22037/2/a2023-22.pdf
 
 ---
 

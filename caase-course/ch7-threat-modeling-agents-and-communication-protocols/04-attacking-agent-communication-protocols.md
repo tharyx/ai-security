@@ -152,6 +152,6 @@ They fail independently. Lab 6 shows each can be removed alone and exactly one f
 ## References
 
 * OWASP Top 10 for Agentic Applications 2026 (ASI03, ASI04, ASI06, ASI07)
-* MITRE ATLAS (Initial Access, Persistence, Privilege Escalation, Defense Evasion tactics; check current names)
+* MITRE ATLAS 2026.12 (Initial Access, Persistence, Privilege Escalation, Stealth and Defense Impairment tactics; Stealth was called Defense Evasion until December 2026)
 * Cohen, Bitton, Nassi, "Here Comes the AI Worm" (Morris II), 2024 (research setting)
 * [Multi-agent trust lab](../../05-agent-security/multi-agent-trust/)

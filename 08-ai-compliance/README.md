@@ -1,8 +1,8 @@
 # Module 08 — AI Compliance
 
-> **Weeks:** 31–32 · **Time:** ~44 hours · **Outcome:** you can work out which AI and privacy laws apply to a system and what they require by role, map one control set to several frameworks, prove each control with evidence an auditor accepts, handle AI incidents against several reporting clocks, and choose privacy-preserving techniques and explanations that meet privacy and transparency duties.
+> **Weeks:** 31–32 · **Time:** ~51 hours · **Outcome:** you can work out which AI and privacy laws apply to a system and what they require by role, map one control set to several frameworks, prove each control with evidence an auditor accepts, handle AI incidents against several reporting clocks, and choose privacy-preserving techniques and explanations that meet privacy and transparency duties.
 
-> **Educational, not legal advice.** This module teaches structure and engineering practice. Real compliance decisions need the official texts, current regulator guidance and qualified counsel. Laws in this area change fast: the EU AI Act was amended by the Digital Omnibus (Regulation (EU) 2026/1744, in force 27 July 2026: Annex III high-risk duties now from 2 December 2027, Annex I from 2 August 2028), and India's DPDP Rules 2025 commence in phases until about May 2027. **Check the current status and record the date you checked.**
+> **Educational, not legal advice.** This module teaches structure and engineering practice. Real compliance decisions need the official texts, current regulator guidance and qualified counsel. Laws in this area change fast: the EU AI Act was amended by the Digital Omnibus (Regulation (EU) 2026/1744, in force 27 July 2026: Annex III high-risk duties now from 2 December 2027, Annex I from 2 August 2028, two new prohibited practices from 2 December 2026), India's DPDP Rules 2025 commence in phases (consent managers since 13 November 2026, main duties 13 May 2027), and RBI issued AI model-risk and responsible-AI guidance in December 2026. **Check the current status and record the date you checked.**
 
 ## The one distinction to get right
 
@@ -41,7 +41,8 @@ The common failure is **checkbox compliance**: a document exists for each contro
 | 05 | [ISO standards and law vs standard](05-iso-standards-and-law-vs-standard.md) | 31 | Use ISO/IEC 23894 for the risk process; interpret ISO/IEC 27001 Annex A for AI; place 42001, 27701, 42005, 27090 |
 | 06 | [AI audit requirements: CERT-In AI Security Auditing Guidelines](06-cert-in-ai-security-audit.md) | 32 | Tier systems with eight factors, scope nine audit domains, meet evidence expectations, write findings and CAPs |
 | 07 | [Privacy-preserving AI and explainability](07-privacy-preserving-ai-and-explainability.md) | 31–32 | Choose between DP, federated learning, HE, SMPC, enclaves, synthetic data and k-anonymity; run a DP budget, a poisoned federation and an explainer with counterfactuals; meet GDPR, AI Act and DPDP explanation duties |
-| Lab | [`lab/`](lab/) | 31–32 | AI Act questionnaire engine, evidence-gap checker, erasure propagation, incident clocks, compliance matrix and dashboard, CERT-In tiering, DP budget, federated poisoning, explainers |
+| 08 | [India AI governance and sector rules: MeitY, RBI, SEBI and CERT-In's AIBOM](08-india-ai-governance-and-sector-rules.md) | 32 | Place a system under MeitY's AI Governance Guidelines, RBI's FREE-AI, MRM and responsible-AI guidance, SEBI reg. 16C and CERT-In's BOM guideline; tell law from guidance; check a vendor AIBOM against CERT-In's 19 minimum elements, VEX and freshness |
+| Lab | [`lab/`](lab/) | 31–32 | AI Act questionnaire engine, evidence-gap checker, erasure propagation, incident clocks, compliance matrix and dashboard, CERT-In tiering, DP budget, federated poisoning, explainers, CERT-In AIBOM checker |
 
 Week-plan deliverables ([36-week plan](../00-program/36-week-plan.md)): week 31 → **privacy impact and vendor assessment**; week 32 → **compliance applicability matrix** and the **Phase 8 gate**.
 
@@ -75,6 +76,9 @@ Week-plan deliverables ([36-week plan](../00-program/36-week-plan.md)): week 31 
 | **Epsilon (privacy budget)** | How much a differentially private output may depend on one person; spent by every query |
 | **Robust aggregation** | Median or trimmed mean of client updates, so a minority of poisoned clients cannot steer a federated model |
 | **Counterfactual explanation** | The smallest realistic change to the input that would change the decision (recourse) |
+| **Sutras (India)** | The seven principles shared by RBI's FREE-AI report and MeitY's AI Governance Guidelines (Trust, People First, Innovation over Restraint, Fairness and Equity, Accountability, Understandable by Design, Safety Resilience and Sustainability) |
+| **AIBOM** | AI bill of materials: model, data, software, hardware and known vulnerabilities of an AI system; CERT-In lists 19 minimum elements |
+| **VEX** | Vulnerability Exploitability eXchange: a statement that a product is Not Affected, Affected, Fixed or Under Investigation for a vulnerability |
 
 ## How the lessons connect
 
@@ -85,7 +89,8 @@ Week-plan deliverables ([36-week plan](../00-program/36-week-plan.md)): week 31 
 5. **Lesson 05** fixes the vocabulary: which instruments are law, which are certifiable standards, which are guidance, and how ISO/IEC 27001 controls extend to AI assets.
 6. **Lesson 06** turns it into an audit: CERT-In's tiering decides the audit depth, its nine domains are mapped onto the same control set, and its evidence rules match the evidence checker.
 7. **Lesson 07** adds the technical measures a DPIA should consider (privacy-enhancing technologies, with their costs and failure modes) and the explanations that GDPR Art 22, AI Act Art 13/14/86 and sector rules expect.
-7. Everything feeds back into Module 07: gaps and incidents become risk-register entries, and the release gate requires the controls.
+8. **Lesson 08** adds India's non-statutory AI layer (MeitY guidelines) and the sector rules that already bite (RBI, SEBI, CERT-In's AIBOM), mapped onto the same control set and inventory.
+9. Everything feeds back into Module 07: gaps and incidents become risk-register entries, and the release gate requires the controls.
 
 Links to other modules: logging and CI evidence come from [Module 06](../06-ai-devsecops/); human oversight and agent permissions from [Module 05](../05-agent-security/); RAG access control and deletion from [Module 03](../03-rag-security/); injection tests (Art 15 robustness and cybersecurity) from [Module 02](../02-llm-security/prompt-injection/); multi-cloud shared-responsibility controls from [Module 09](../09-enterprise-architecture/); the [capstone](../10-capstone-project/) needs your applicability matrix and evidence pack.
 
@@ -102,7 +107,8 @@ python 08-ai-compliance/lab/demo.py --section 5                        # complia
 python 08-ai-compliance/lab/certin_audit.py 08-ai-compliance/lab/fixtures/certin_audit.yaml
 python 08-ai-compliance/lab/build_dashboard.py --set vulnerable        # Portfolio Project 5 dashboard (Markdown)
 python 08-ai-compliance/lab/ppml_xai_demo.py                           # Lesson 07: DP budget, federated poisoning, explainers
-python -m pytest 08-ai-compliance -v                                   # 119 tests
+python 08-ai-compliance/lab/certin_aibom_check.py 08-ai-compliance/lab/fixtures/aibom_vendor_claims_triage.cdx.json   # Lesson 08
+python -m pytest 08-ai-compliance -v                                   # 163 tests
 ```
 
 | File | Role |
@@ -119,7 +125,8 @@ python -m pytest 08-ai-compliance -v                                   # 119 tes
 | `xai_explainer.py` | Tiny credit model: occlusion, exact Shapley, integrated gradients, reason codes, permutation importance, minimal actionable counterfactual |
 | `ppml_xai_demo.py` | Script: runs the three Lesson 07 experiments |
 | `certin_audit.py` | CERT-In style tiering (8 factors, 4 tiers, escalation, higher-tier rule), domain readiness, finding checks, remediation deadlines, re-audit rule |
-| `fixtures/` | 10 AI Act cases, a 10-control set mapped to 6 frameworks (incl. CERT-In domains), vulnerable and compliant evidence sets, 10 AI risks with OWASP 2026 / ASI / MCP IDs, CERT-In scoping data |
+| `certin_aibom_check.py` | CERT-In AIBOM checker (BOM guideline v2.0): 19 minimum elements, quality (pinned versions, hashes, dataset versions), MUST vs SHOULD by buyer, VEX statuses, freshness against production (Lesson 08) |
+| `fixtures/` | 10 AI Act cases, a 10-control set mapped to 6 frameworks (incl. CERT-In domains), vulnerable and compliant evidence sets, 10 AI risks with OWASP 2026 / ASI / MCP IDs, CERT-In scoping data, a vendor and a hardened AIBOM plus a VEX file |
 | `test_*.py` | Impact tests: wrong category, fails closed, stale or edited evidence caught, data no longer retrievable |
 
 ## Module mini-project: "compliance pack" = Portfolio Project 5, part 2
@@ -207,7 +214,7 @@ Rows are the top AI risks (with OWASP LLM 2026, Agentic and MCP IDs); each links
 
 <details><summary><b>Q12. An Indian SaaS company with EU customers asks what changed in 2026. What do you tell them?</b></summary>
 
-EU: the Digital Omnibus (Regulation (EU) 2026/1744, in force 27 July 2026) moved Annex III high-risk duties to 2 December 2027 and Annex I to 2 August 2028; prohibitions, GPAI duties and Art 50 transparency are unchanged. India: the DPDP Rules 2025 phase in, with most operational duties (notices, safeguards, breach reporting) around May 2027; CERT-In published AI Security Auditing Guidelines that tier AI systems and set audit depth, while the 6-hour incident reporting Directions still apply. Plan to the dates in force, build the controls now, and record sources and dates checked.
+EU: the Digital Omnibus (Regulation (EU) 2026/1744, in force 27 July 2026) moved Annex III high-risk duties to 2 December 2027 and Annex I to 2 August 2028, added two prohibited practices from 2 December 2026 (non-consensual intimate deep fakes and child sexual abuse material), softened the AI-literacy wording, and gave existing content generators until 2 December 2026 for Art 50(2) marking; GPAI duties are unchanged. India: consent managers went live on 13 November 2026 and most DPDP duties start 13 May 2027; RBI issued model risk management guidance covering AI and third-party models (3 December 2026) and voluntary responsible-AI guidance (10 December 2026); SEBI already holds regulated entities solely responsible for AI tool output; CERT-In published AI Security Auditing Guidelines and expects AIBOMs for supplies to the public sector, while the 6-hour incident reporting Directions still apply. Plan to the dates in force, build the controls now, and record sources and dates checked.
 </details>
 
 ## References
@@ -222,7 +229,11 @@ Verify current editions before use. For each source you rely on, record the edit
 - European Data Protection Board: https://www.edpb.europa.eu/
 - India Ministry of Electronics and IT (DPDP Act 2023 and DPDP Rules): https://www.meity.gov.in/
 - CERT-In (Directions of 28 April 2022; AI Security Auditing Guidelines v1.0, 2026): https://www.cert-in.org.in/
-- Digital Omnibus on AI, Regulation (EU) 2026/1744: search EUR-Lex for "2026/1744"
+- Digital Omnibus on AI, Regulation (EU) 2026/1744: https://eur-lex.europa.eu/eli/reg/2026/1744/oj
+- MeitY, India AI Governance Guidelines (5 November 2025): https://static.pib.gov.in/WriteReadData/specificdocs/documents/2025/nov/doc2025115685601.pdf
+- RBI (FREE-AI report 2025; Model Risk Management and Responsible Adoption of AI guidance, December 2026): https://www.rbi.org.in/
+- SEBI (Intermediaries) Regulations reg. 16C; AI/ML consultation (June 2025): https://www.sebi.gov.in/
+- CERT-In Technical Guidelines on SBOM, QBOM & CBOM, AIBOM and HBOM v2.0: https://www.cert-in.org.in/PDF/TechnicalGuidelines-on-SBOM,QBOM&CBOM,AIBOM_and_HBOM_ver2.0.pdf
 
 **Standards, frameworks and attestations**
 - ISO/IEC 42001: https://www.iso.org/standard/42001
@@ -271,6 +282,8 @@ Verify current editions before use. For each source you rely on, record the edit
 | Compliance priority table (NIST, GenAI Profile, 42001, 23894, OWASP GenAI and MCP Top 10, 27001, GDPR, DPDP, EU AI Act) | All of the above; OWASP 2026 / ASI / MCP IDs in `ai_risks.yaml` and Module 07's AI Security Standard |
 | Portfolio Project 5 (with Module 07) | Mini-project above |
 | Privacy-preserving AI (DP, federated learning, HE, enclaves, synthetic data) and explainable AI (SHAP, LIME, integrated gradients, counterfactuals) | Lesson 07, `dp_counting.py`, `fedavg_poisoning.py`, `xai_explainer.py` |
+| India AI governance (MeitY guidelines, IndiaAI Safety Institute) and sector rules (RBI FREE-AI, MRM and RAAI guidance; SEBI reg. 16C; CERT-In AIBOM) | Lesson 08, `certin_aibom_check.py`; cybersecurity-track 18 lesson 04 |
+| EU GPAI Code of Practice, Commission GPAI guidelines, training-content template | Lesson 01 section 2.6 |
 
 ## Further reading from your library
 

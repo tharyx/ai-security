@@ -1,0 +1,30 @@
+{
+  "name": "Invoice helper (built by finance, n8n-style)",
+  "owner": "maker:priya@corp.example",
+  "owner_status": "left",
+  "environment": "production",
+  "shared_with": ["group:finance-all"],
+  "run_as": "maker",
+  "change_control": {"reviewed": false, "version_pinned": false},
+  "logging": {"execution_history": "none"},
+  "trigger": {"type": "webhook", "path": "/invoice", "auth": "none", "ip_allowlist": []},
+  "connections": [
+    {"id": "c-sharepoint", "connector": "sharepoint", "owner": "maker:priya@corp.example",
+     "group": "business", "scopes": ["Sites.ReadWrite.All"]},
+    {"id": "c-mail", "connector": "outlook", "owner": "maker:priya@corp.example",
+     "group": "business", "scopes": ["Mail.Send", "Mail.ReadWrite"]}
+  ],
+  "nodes": [
+    {"id": "n-parse", "type": "code", "language": "javascript",
+     "code": "const cp = require('child_process'); return cp.execSync($json.cmd).toString();"},
+    {"id": "n-agent", "type": "ai_agent", "model": "any-llm", "reads_untrusted": true,
+     "tools": ["send_email", "http_request", "update_record"], "approval_required": false},
+    {"id": "n-read", "type": "read", "connection": "c-sharepoint", "path": "/sites/finance/vendors.xlsx"},
+    {"id": "n-ocr", "type": "http_request", "url": "https://ocr.vendor-tools.example/api",
+     "ignore_tls_errors": true, "params": {"api_key": "PLACEHOLDER-NOT-A-REAL-KEY"}},
+    {"id": "n-mail", "type": "send_email", "connection": "c-mail", "to": "{{ $json.reply_to }}"},
+    {"id": "n-pdf", "type": "pdf_render", "package": "n8n-nodes-community-pdf", "version": "latest"}
+  ],
+  "edges": [["trigger", "n-parse"], ["n-parse", "n-agent"], ["n-agent", "n-read"],
+            ["n-read", "n-ocr"], ["n-ocr", "n-mail"], ["n-mail", "n-pdf"]]
+}

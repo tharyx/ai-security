@@ -279,7 +279,7 @@ Attack surface minutes for findings, mean time to remediate by severity, regress
 ## 8. Checklist (definition of done)
 
 - [ ] I can explain the eight steps of the loop and the cadence table.
-- [ ] `python -m pytest 09-enterprise-architecture` passes (271 tests).
+- [ ] `python -m pytest 09-enterprise-architecture` passes (303 tests).
 - [ ] I did the three "break it" exercises and the SOC hand-off table.
 - [ ] My own design has an `assessment` block and passes OPS-02.
 - [ ] Journal entry: the three posture metrics I would report to a CISO each month.

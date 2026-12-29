@@ -13,7 +13,7 @@ It links rather than repeats: risk, ISO/IEC 27001, NIST CSF 2.0 and BIA/BCDR in 
 
 | # | Lesson | Certification objective |
 |---|---|---|
-| 01 | [Building a cybersecurity program](01-building-a-cybersecurity-program.md) | CISSP D1; ISO/IEC 27001 clauses 4 to 10; NIST CSF 2.0 GV |
+| 01 | [Building a cybersecurity program](01-building-a-cybersecurity-program.md) | CISSP D1; ISO/IEC 27001 clauses 4 to 10; NIST CSF 2.0 GV; NIST IR 8596 Cyber AI Profile (draft) |
 | 02 | [The policy hierarchy, and writing policy people follow (+ lab a)](02-policy-hierarchy-and-writing-policy.md) | CISSP D1; Security+ governance documents; ISO/IEC 29147 / 30111; RFC 9116 |
 | 03 | [Assets, classification, labeling, handling and DLP (+ lab b)](03-assets-classification-and-dlp.md) | CISSP D2; Security+ data protection; ISO/IEC 27001 A.5.9 to A.5.14, A.8.12 |
 | 04 | [People security: life cycle, agreements, awareness and NICE (+ lab c)](04-people-security-and-workforce.md) | CISSP D1/D5; ISO/IEC 27001 A.6; NIST SP 800-181 Rev. 1 |

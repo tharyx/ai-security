@@ -1,0 +1,8 @@
+[
+  {
+    "vulnerability": "AIVD-LAB-2026-0001",
+    "component": "claims-triage",
+    "status": "affected",
+    "action": "strip instructions from the narrative field before scoring; route score > 0.8 to human review; fix planned in 2.2.0"
+  }
+]

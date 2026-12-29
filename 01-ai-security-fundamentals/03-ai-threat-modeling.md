@@ -81,19 +81,21 @@ STRIDE is complete in theory but too generic to make you *think* of AI attacks. 
 
 **MITRE ATLAS** (Adversarial Threat Landscape for Artificial-Intelligence Systems) is an ATT&CK-style knowledge base of tactics and techniques used against AI systems, with real case studies. Use it to give abuse cases a **shared ID** that red teams, detection engineers and auditors all understand.
 
-Some commonly used techniques (IDs and names change as ATLAS evolves, so check the current matrix):
+Some commonly used techniques (names and IDs checked against ATLAS 2026.12, released 23 December 2026; ATLAS now ships monthly, so check the live matrix before you quote one):
 
 | ID | Technique | Example abuse case |
 |---|---|---|
 | AML.T0051 | LLM Prompt Injection (direct and indirect sub-techniques) | Email makes the assistant call `send_email` |
 | AML.T0054 | LLM Jailbreak | User bypasses safety behavior with role-play |
-| AML.T0020 | Poison Training Data | Attacker edits pages likely to be scraped for training |
-| AML.T0010 | ML Supply Chain Compromise | Malicious model file on a public hub |
-| AML.T0024 | Exfiltration via ML Inference API | Extracting training data or the model through queries |
+| AML.T0020 | Training Data Poisoning (older name: Poison Training Data) | Attacker edits pages likely to be scraped for training |
+| AML.T0010 | Supply Chain Compromise (older names: ML / AI Supply Chain Compromise) | Malicious model file on a public hub |
+| AML.T0024 | Exfiltration via AI Inference API | Data leaving through the model's own answers |
+| AML.T0137 | Training Data Information from AI Models | Membership inference, inversion or extraction of memorised training data |
+| AML.T0005.001 | Replicate AI Model Behavior: Replicate Behavior from Model Outputs | Copying the model ("model extraction") by training a clone on its answers |
 | AML.T0043 | Craft Adversarial Data | Evasion of a malware or fraud classifier |
-| AML.T0029 | Denial of ML Service | Flooding an inference endpoint |
+| AML.T0029 | Denial of AI Service (older name: Denial of ML Service) | Flooding an inference endpoint |
 
-**ATLAS in 2026 (verify at the source).** The ISC2 AI Security study guide (validated November 2026) describes the current ATLAS matrix as **16 tactics**: 14 reused from ATT&CK (including Lateral Movement) plus two specific to AI, **AI Model Access** (reaching the model through an API, a product or the artifact) and **AI Attack Staging** (preparing the attack, for example building a proxy model or crafting adversarial data). Older material calls them "ML Model Access" and "ML Attack Staging"; they are the same tactics. Technique IDs keep changing, so always copy them from the live matrix.
+**ATLAS in 2026: 17 tactics.** ATLAS 2026.12 has **17 tactics**. Fifteen are adapted from ATT&CK: Reconnaissance, Resource Development, Initial Access, Execution, Persistence, Privilege Escalation, **Stealth** (AML.TA0007, called *Defense Evasion* until December 2026), Credential Access, Discovery, Lateral Movement, Collection, Command and Control, Exfiltration, Impact and the new **Defense Impairment** (AML.TA0016, added in 2026.12; it holds LLM Jailbreak and other techniques that switch off safeguards or monitoring). Two are specific to AI: **AI Model Access** (AML.TA0000, reaching the model through an API, a product, the artifact or the physical world) and **AI Attack Adaptation** (AML.TA0001, turning capabilities into a target-ready attack, for example a replica model or crafted adversarial data; called *AI Attack Staging* until August 2026). Older material says "ML Model Access" and "ML Attack Staging" (the ML-to-AI rename was in April 2025) and counts 14 or 16 tactics; those are earlier versions of the same matrix. The full map with techniques, mitigations and case studies is [cheat sheet 09](../cheat-sheets/09-mitre-atlas-map.md).
 
 ### 2.5 OWASP Top 10 for LLM Applications (2026)
 

@@ -3,7 +3,7 @@
 > **Module:** 14 · Defending Against AI-Driven Attacks · **Week:** 17 · **Time:** ~5 hours
 > **You will:** name the main kinds of deepfake and how each reaches a victim; tell presentation attacks from injection attacks on face verification and video KYC; explain what deepfake detectors look for and why they cannot be the only control; describe liveness testing (ISO/IEC 30107-3, APCER and BPCER) and injection-attack detection; design process controls that stop a perfect fake; and run the first hours of a deepfake-fraud incident.
 > **Certification map:** Security+ (social engineering, impersonation, biometrics); CySA+ (incident response); ISO/IEC 30107-3 (PAD testing); CEN/TS 18099 (injection attack detection); NIST SP 800-63B (authenticators and biometrics); RBI KYC directions on V-CIP (India).
-> **Lab:** [`lab/deepfake_kyc_sessions.py`](lab/deepfake_kyc_sessions.py), [`lab/deepfake_pad_metrics.py`](lab/deepfake_pad_metrics.py), [`lab/deepfake_payment_controls.py`](lab/deepfake_payment_controls.py).
+> **Lab:** [`lab/deepfake_kyc_sessions.py`](lab/deepfake_kyc_sessions.py), [`lab/deepfake_pad_metrics.py`](lab/deepfake_pad_metrics.py), [`lab/deepfake_payment_controls.py`](lab/deepfake_payment_controls.py), [`lab/content_provenance.py`](lab/content_provenance.py) (content credentials and watermarks as one signal, section 2.8).
 
 Only test systems you own or have written permission to test. This lesson and its lab contain **no deepfake generation code** and process **no media**. The lab works on FAKE feature records and FAKE scores.
 
@@ -124,6 +124,41 @@ These do not try to decide "is this face or voice real?". They make the fake **u
 | **After** | Find the **process gap** (which rule was missing or bypassed), fix it, and add the scenario to the tabletop ([lesson 04, section 2.6](04-containment-and-recovery-at-ai-speed.md#26-designing-a-tabletop-exercise-for-ai-speed)) | Process owner |
 
 For a KYC fraud the steps are similar, plus: freeze accounts opened in the same pattern (same device signals, same virtual camera, same IP range), pull the session signals from the KYC vendor, and ask the vendor which layer failed.
+
+### 2.8 Content provenance and watermarking: one more signal, not a verdict
+
+Detectors guess whether media **looks** fake. Provenance and watermarks take the other route: the tool that made the content **says so**, in a way you can check. Both are growing fast because of regulation, and both are easy to misuse as proof.
+
+**Content credentials (C2PA).** The Coalition for Content Provenance and Authenticity publishes an open specification (version 2.2 of its explainer was current on spec.c2pa.org when checked; later versions are listed there). A capture device or editing tool attaches a signed **manifest** to the file:
+
+| Part | What it holds | What it lets you check |
+|---|---|---|
+| **Assertions** | Statements about the asset: created or captured, edited (which actions), with which tool, and whether AI generated it (C2PA uses the IPTC "digital source type" vocabulary, for example `trainedAlgorithmicMedia` for AI-generated media) | What the signer claims happened |
+| **Hard binding** | A cryptographic hash of the content | Any change to the pixels or the manifest after signing is detectable |
+| **Soft binding** (optional) | An invisible watermark or a fingerprint that points to the manifest | A way to find the manifest again in a cloud store after the file's metadata was stripped |
+| **Ingredients** | The manifests of the assets this one was made from | A provenance chain back to the original capture |
+| **Signature** | Made with the signer's key and an X.509 certificate | Who vouches for the claims, checked against a trust list |
+
+C2PA's own explainer is clear about the limits: provenance tells you where content came from and whether it changed, **not whether it is true**; adding it is **optional**, so a missing manifest should not on its own make content less trusted; and it complements detection and fact-checking rather than replacing them.
+
+**Watermarking AI output.** A generator can hide a signal in what it produces. Google's **SynthID** is one example: Google states it watermarks AI-generated images, audio, video and text from its models, adjusts token probabilities during generation for text, and offers detection through a SynthID Detector portal. Google has open-sourced **SynthID Text** (a production implementation ships in Hugging Face Transformers) and its own documentation lists limits: the text watermark survives light edits but detector confidence drops sharply when text is heavily rewritten or translated, it is weaker on factual answers, and it is not designed to stop determined adversaries. A detector only finds **its own vendor's** watermark.
+
+**The EU AI Act marking duty.** Article 50(2) requires providers of AI systems that generate synthetic audio, image, video or text to mark the output in a machine-readable format and make it detectable as artificially generated or manipulated, with effective, interoperable, robust and reliable solutions as far as technically feasible (exceptions include assistive editing that does not substantially change the input). Article 50(4) requires deployers to disclose deepfakes. The transparency duties apply from 2 August 2026; the Digital Omnibus gave generators already on the market until 2 December 2026 for paragraph 2 (see [08-ai-compliance lesson 01, section 2.7](../../08-ai-compliance/01-eu-ai-act.md#27-what-the-digital-omnibus-changed-verified-on-eur-lex) for the verified dates). The Commission published a voluntary **Code of Practice on marking and labelling of AI-generated content** on 10 June 2026 (digital-strategy.ec.europa.eu). Expect more signed and watermarked AI output from EU-facing providers, not all of it.
+
+**Limits that matter to a fraud team:**
+
+| Limit | Example | So what |
+|---|---|---|
+| **Stripping** | A screenshot, a re-encode, most messaging apps and many upload pipelines drop metadata | The KYC upload arrives with no manifest. That is **unknown**, not fake |
+| **Absence is normal** | Most genuine photos and videos today carry no credential | "No manifest" must never lower a genuine customer's score on its own |
+| **Signed is not true** | A trusted camera can photograph a screen showing a deepfake | VERIFIED says who signed what; liveness and replay layers still decide |
+| **Untrusted signers** | Anyone can sign a manifest that claims "captured" with their own certificate | Only signers on your trust list count; otherwise treat it as no provenance |
+| **Open-weight and non-compliant generators** | Attackers use models that never add a watermark | "No watermark detected" never means "made by a person" |
+| **False confidence** | A green badge in the review console | Reviewers stop checking the other layers |
+
+**How a SOC or fraud team uses it.** As one input next to the layers in section 2.4: a **verified manifest that declares AI generation**, or a detected watermark, is a strong reason to reject a "live selfie" or route it to review; a **tampered** credential (hash or signature mismatch) means the file was changed after signing, so ask for a fresh capture; **no credential** changes nothing. For incident evidence (a deepfake video of your CEO on social media), check whether it carries a credential or a known watermark and record the result, but base the case on the platform, account and distribution data. On your own side, sign official media (press photos, executive videos) so that customers and journalists can check what is real.
+
+The lab's `content_provenance.py` is a toy verifier with that logic. It keeps the manifest shape (assertions, a hash binding, ingredients, a signature, a trust list) and simplifies the crypto: an HMAC with a per-signer lab key stands in for C2PA's COSE signatures and certificates. Use a real C2PA SDK for real files. See [section 4.4](#44-part-i-content-provenance-as-one-signal) for the output.
 
 ---
 
@@ -254,12 +289,51 @@ How to read it:
 - **The callback number matters.** Calling the number the caller gave reaches the attacker, who "confirms". Only the new-payee hold is left standing. That is defence in depth working, but you do not want to rely on the last layer (`test_callback_to_the_number_in_the_request_is_worthless`).
 - **Dual approval must be two different people** and not the requester (`test_dual_approval_needs_two_distinct_approvers_other_than_the_requester`).
 
+### 4.4 Part (i): content provenance as one signal
+
+```bash
+.venv/Scripts/python cybersecurity-track/14-defending-against-ai-driven-attacks/lab/content_provenance.py
+.venv/Scripts/python -m pytest cybersecurity-track/14-defending-against-ai-driven-attacks -p no:cacheprovider -k provenance
+```
+
+Real output (`w` is the weight the fraud case gets from this signal, 0 to 3):
+
+```text
+=== (i) CONTENT PROVENANCE AS ONE SIGNAL (toy C2PA-style manifests, FAKE assets) ===
+asset                                                status             w  advice
+camera capture, signed                               VERIFIED           0  provenance supports the capture claim; still check liveness, device and replay layers
+                                                                           (signed by camera-maker.example with ExampleCam firmware 4.2; watermark: not_detected)
+cropped by a newsroom (ingredient chain)             VERIFIED           0  provenance supports the capture claim; still check liveness, device and replay layers
+                                                                           (signed by newsroom.example with Example Editor 9; watermark: not_detected)
+AI image, signed as AI                               VERIFIED           3  AI-generated per signed manifest or watermark: not a live capture; route to review
+                                                                           (signed by genai-studio.example with Example Image Model 3; watermark: not_checked)
+face swapped after signing                           TAMPERED           2  credential present but broken: edited after signing; ask for a fresh capture
+                                                                           (asset changed after signing (hash mismatch); watermark: not_detected)
+manifest text edited                                 TAMPERED           2  credential present but broken: edited after signing; ask for a fresh capture
+                                                                           (manifest signature does not match its contents; watermark: not_detected)
+AI image re-signed as 'captured' by unknown signer   UNTRUSTED_SIGNER   3  AI-generated per signed manifest or watermark: not a live capture; route to review
+                                                                           (signed by studio-unknown.example, not on the trust list; watermark: detected)
+trusted crop of an untrusted source                  BROKEN_CHAIN       1  signer is trusted, but an earlier source does not verify: find the original
+                                                                           (ingredient: signed by studio-unknown.example, not on the trust list; watermark: not_checked)
+screenshot (metadata stripped)                       NO_MANIFEST        0  no provenance: UNKNOWN; decide on the other layers (most genuine uploads look like this)
+                                                                           (no content credential: provenance unknown (not evidence of a fake); watermark: not_checked)
+```
+
+How to read it:
+
+- **One changed byte is caught.** The face swap keeps the camera's genuine manifest, but the hash no longer matches (`test_changing_one_byte_of_the_asset_is_detected`); editing the manifest's own text breaks the signature (`test_editing_the_manifest_text_breaks_the_signature`).
+- **No manifest scores 0, not 3.** The screenshot of an AI image has lost its credential; the verifier says UNKNOWN and leaves the decision to the other layers (`test_missing_manifest_is_unknown_not_fake`).
+- **Anyone can sign.** The AI image re-signed as "captured" by an unknown signer is well-formed but not trusted; here the **watermark** gives it away (`test_watermark_detected_flags_ai_even_when_the_manifest_lies`). Without that watermark it would be weight 1, which is why open-weight generators are a problem.
+- **A trusted signer can launder an untrusted source.** The newsroom's crop verifies at the top level, but its ingredient does not: BROKEN_CHAIN (`test_ingredient_chain_verifies_and_an_untrusted_ingredient_breaks_it`).
+- **VERIFIED is never "skip the other layers"** (`test_verified_is_never_advice_to_skip_the_other_layers`).
+
 ### Break it yourself
 
 1. Add a session "D5": a real-time face swap through an emulator on an `unverified` device. Predict the layered outcome before you run it. Is `review` good enough for this one?
 2. Lower `DETECTOR_THRESHOLD` to 0.2. How many genuine customers now go to review? Who pays for the extra officer time?
 3. In `deepfake_pad_metrics.py`, move the mask mean from 0.52 to 0.40. What happens to the threshold you need for a 5% worst-case APCER, and to BPCER?
 4. Add a `code_word_ok` field to `PaymentRequest` and a rule that an executive voice request needs it. Then write one sentence on why a code word kept in a shared chat channel adds little.
+5. In `content_provenance.py`, change `fraud_signal` so that `NO_MANIFEST` scores 2 ("suspicious"). Which test fails? Estimate what share of your genuine customers' uploads would now be "suspicious", and who would complain first.
 
 ---
 
@@ -310,6 +384,8 @@ How to read it:
 
 <details><summary><b>Q8. How would you test a KYC pipeline's defences in a red-team exercise?</b></summary>With written permission and only my own likeness or consenting staff: presentation attacks (photo, screen, mask) against PAD; injection attempts with a virtual camera and an emulator in a test environment to see if they are detected; a replay of a captured test session; then measure APCER per attack type and BPCER on genuine test users. Report which layer stopped each attempt, as in the lab ablation.</details>
 
+<details><summary><b>Q9. Can C2PA content credentials or AI watermarks tell you whether a KYC selfie is fake?</b></summary>Only partly. A verified credential that declares AI generation, or a detected watermark such as SynthID, is a strong signal to reject or review. A tampered credential means the file changed after signing. But most genuine uploads carry no credential, screenshots and re-encodes strip it, anyone can sign with their own certificate, and open-weight generators add no watermark. So a missing credential is "unknown", a verified one says who signed it rather than that it is true, and the liveness, injection and replay layers still decide. The EU AI Act (Art 50(2)) makes providers mark synthetic output, which will make the positive signal more common, not the negative one meaningful.</details>
+
 ---
 
 ## 9. Checklist
@@ -321,6 +397,7 @@ How to read it:
 - [ ] I can define APCER and BPCER and explain why the worst attack type is reported.
 - [ ] I can list the process controls that stop the voice-clone CFO, and why the callback number matters.
 - [ ] I can outline the first hour of a deepfake-fraud incident, including India reporting channels.
+- [ ] I can explain what a C2PA manifest proves and what it does not, why a missing credential is "unknown", and what the EU AI Act Art 50(2) marking duty asks of providers.
 
 ---
 
@@ -337,6 +414,9 @@ How to read it:
 - Reserve Bank of India, KYC directions and V-CIP amendments (2020, 2021; reorganised 2025): https://www.rbi.org.in/ (verify current text and paragraph numbers)
 - CERT-In directions (April 2022) and incident reporting: https://www.cert-in.org.in/ · National Cyber Crime Reporting Portal: https://cybercrime.gov.in/
 - Google Play Integrity API and Apple App Attest documentation (device integrity; verify current APIs): https://developer.android.com/google/play/integrity · https://developer.apple.com/documentation/devicecheck
+- C2PA specifications and explainer (content credentials; check the current version): https://spec.c2pa.org/ · https://c2pa.org/
+- Google DeepMind, SynthID: https://deepmind.google/technologies/synthid/ · SynthID Text for developers (limits, Hugging Face Transformers integration): https://ai.google.dev/responsible/docs/safeguards/synthid
+- EU AI Act, Article 50 (transparency obligations), AI Act Service Desk: https://ai-act-service-desk.ec.europa.eu/en/ai-act/article-50 · Commission, Code of Practice on marking and labelling of AI-generated content (10 June 2026): https://digital-strategy.ec.europa.eu/en/news/commission-publishes-code-practice-marking-and-labelling-ai-generated-content
 
 ---
 

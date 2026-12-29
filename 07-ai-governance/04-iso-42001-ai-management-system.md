@@ -7,7 +7,7 @@
 |---|---|
 | **Prerequisites** | Lessons [01](01-ai-inventory-and-system-register.md)–[03](03-ai-risk-management.md); basic idea of ISO/IEC 27001 helps |
 | **Lab** | [`lab/`](lab/): `demo.py` KPIs (`governance_kpis`, `register_kpis`) as clause-9 metrics; findings as nonconformities |
-| **Maps to** | ISO/IEC 42001:2023 clauses 4–10 and Annex A · ISO/IEC 27001 (same management-system structure) · NIST AI RMF GOVERN · EU AI Act Art 17 (quality management system for high-risk providers) |
+| **Maps to** | ISO/IEC 42001:2023 clauses 4–10 and Annex A · ISO/IEC 42005:2025, 42006:2025 and 5338:2023 (companion standards) · ISO/IEC 27001 (same management-system structure) · NIST AI RMF GOVERN · EU AI Act Art 17 (quality management system for high-risk providers) |
 
 > **Note on the standard text.** ISO standards are copyrighted. This lesson paraphrases the structure and ideas. It does not reproduce the standard. Use your organization's licensed copy for exact wording and numbering.
 
@@ -54,7 +54,7 @@ ISO/IEC 42001 uses the same high-level structure as ISO/IEC 27001 and ISO 9001 (
 | 10 Improvement | Handle nonconformities, corrective action, continual improvement | Corrective action log | This lesson's lab |
 
 Two AI-specific ideas stand out compared with ISO/IEC 27001:
-1. **AI system impact assessment:** assess the consequences of AI systems for **individuals, groups and society**, not only for the organization. (The separate standard ISO/IEC 42005 gives guidance on this; check its current status.)
+1. **AI system impact assessment:** assess the consequences of AI systems for **individuals, groups and society**, not only for the organization. (The separate guidance standard **ISO/IEC 42005:2025**, *AI system impact assessment*, published in May 2025, explains how to run these assessments across the life cycle and how to plug them into your AI risk process and your 42001 management system.)
 2. **Your role matters:** an organization may develop, provide or use AI, and the controls that apply differ.
 
 ### 2.3 Annex A: reference controls
@@ -87,6 +87,18 @@ Annex B gives implementation guidance for the controls. Annex C lists possible A
 
 **Integrate, don't duplicate.** If you already have ISO/IEC 27001, run one integrated management system: shared document control, internal audit, management review and corrective action. Add the AI-specific parts (impact assessment, AI lifecycle, data for AI, AI use).
 
+#### Companion standards around 42001 (and their status)
+
+| Standard | Status (checked on iso.org listings, Dec 2026) | What it gives you | Where it plugs into 42001 |
+|---|---|---|---|
+| **ISO/IEC 42005:2025** AI system impact assessment | Published May 2025 (guidance) | How to assess effects on individuals, groups and society, across the life cycle, and keep the assessment current | Clause 6.1.4, Annex A.5 |
+| **ISO/IEC 42006:2025** requirements for AIMS audit and certification bodies | Published July 2025 (requirements for auditors, not for you) | Extra rules on top of ISO/IEC 17021-1 for bodies that certify 42001, including auditor competence | Choosing and challenging your certification body (2.5) |
+| **ISO/IEC 5338:2023** AI system life cycle processes | Published December 2023 (process standard) | The AI life cycle written as processes, built on the software and systems life-cycle standards ISO/IEC/IEEE 12207 and 15288, with AI-specific processes added (its table of contents lists, among others, knowledge acquisition, AI data engineering and continuous validation) | Annex A.6 (AI system life cycle); your SDLC and model approval gates (Lesson 06) |
+| ISO/IEC 23894:2023 AI risk management | Published (guidance) | The AI risk process on ISO 31000 | Clause 6.1, 8.2 (Lesson 03) |
+| ISO/IEC 22989 / 23053 | Published | AI vocabulary; ML system framework | Shared terms in policy and audit |
+
+**ISO/IEC 5338 for a DBA.** Think of your change-management and release process for a production database: request, design, build, test, promote, monitor, retire. 5338 does the same for AI systems, but adds the parts a database release never had: the data itself is a build input, the model can **drift** after release, so "verification" is not a one-time gate but a continuous process. If your auditor asks "how do you run A.6?", a life-cycle procedure shaped like 5338, with the Lesson 06 approval gates as its control points, is a strong answer.
+
 ### 2.5 The certification journey
 
 | Step | What happens | Typical evidence |
@@ -100,7 +112,7 @@ Annex B gives implementation guidance for the controls. Annex C lists possible A
 | Certificate | Usually a three-year cycle | Certificate with scope |
 | Surveillance audits | Usually yearly | Ongoing records, corrective actions |
 
-Choose an accredited certification body. (ISO/IEC 42006 sets requirements for bodies that audit and certify AI management systems; check its current status.) **The scope statement is everything.** "AI-enabled customer support platform, EU operations" is very different from "the whole company".
+Choose an accredited certification body. (**ISO/IEC 42006:2025**, published in July 2025, sets the extra requirements for bodies that audit and certify AI management systems against 42001. It sits on top of ISO/IEC 17021-1, the general rulebook for management-system certification bodies. When you pick an auditor, ask whether they are accredited for 42001 and how they apply 42006, for example the AI competence of their audit team.) **The scope statement is everything.** "AI-enabled customer support platform, EU operations" is very different from "the whole company".
 
 ### 2.6 What a certificate does and does not tell you
 
@@ -306,6 +318,11 @@ Start where risk and customer demand meet: the AI systems customers ask about, p
 "It's the AI equivalent of the security certification we already have. An independent auditor checks that we have a working system for deciding which AI we use, managing its risks and fixing problems, every year. It helps us win customers who ask for it and prepares us for AI regulation. It doesn't make any single product safe on its own, so we still test the products."
 </details>
 
+<details><summary><b>Q13. What are ISO/IEC 42005, 42006 and 5338, and how do they relate to 42001?</b></summary>
+
+All three support 42001 rather than replace it. 42005 (2025) is guidance on AI system impact assessment, the "how" behind clause 6.1.4 and Annex A.5. 42006 (2025) is aimed at certification bodies: the extra requirements, on top of ISO/IEC 17021-1, for anyone who audits and certifies a 42001 system, so it tells you what to expect from your auditor. 5338 (2023) describes the AI system life cycle as processes, built on the software and systems life-cycle standards, and is a good shape for the life-cycle procedure behind Annex A.6. None of them is a certificate you hold yourself.
+</details>
+
 ---
 
 ## 8. Checklist (definition of done)
@@ -321,6 +338,8 @@ Start where risk and customer demand meet: the AI systems customers ask about, p
 - ISO/IEC 42001:2023, *Information technology — Artificial intelligence — Management system*: https://www.iso.org/standard/42001
 - ISO/IEC 27001, *Information security management systems*: https://www.iso.org/standard/27001
 - ISO/IEC 23894:2023, *AI — Guidance on risk management*: https://www.iso.org/standard/77304.html
-- ISO/IEC 42005 (AI system impact assessment) and ISO/IEC 42006 (requirements for bodies certifying AIMS): search https://www.iso.org/ for the current editions.
+- ISO/IEC 42005:2025, *AI system impact assessment* (published May 2025): https://www.iso.org/standard/42005
+- ISO/IEC 42006:2025, requirements for bodies providing audit and certification of AI management systems (published July 2025): https://www.iso.org/standard/42006
+- ISO/IEC 5338:2023, *AI system life cycle processes* (published December 2023): https://www.iso.org/standard/81118.html
 - NIST AI RMF crosswalks (including to ISO/IEC standards) on the NIST AI Resource Center: https://airc.nist.gov/
 - Regulation (EU) 2024/1689 (EU AI Act), Art 17 (quality management system) and Art 40 (harmonised standards): https://eur-lex.europa.eu/eli/reg/2024/1689/oj

@@ -7,7 +7,7 @@
 |---|---|
 | **Prerequisites** | [Module 07 Lesson 03](../07-ai-governance/03-ai-risk-management.md) (risk), [Lesson 04](../07-ai-governance/04-iso-42001-ai-management-system.md) (ISO/IEC 42001), [Lesson 03](03-control-mapping-and-evidence.md) (mapping) |
 | **Lab** | [`lab/fixtures/controls.yaml`](lab/fixtures/controls.yaml) (`iso_27001` and `iso_42001` columns), `evidence_checker.py` coverage, `compliance_matrix.py` |
-| **Maps to** | ISO/IEC 42001:2023 · ISO/IEC 23894:2023 · ISO/IEC 27001:2022 and 27002:2022 · ISO/IEC 27701 · ISO/IEC 42005 · ISO/IEC 27090 · NIST AI RMF GOVERN 1.1 |
+| **Maps to** | ISO/IEC 42001:2023 · ISO/IEC 23894:2023 · ISO/IEC 27001:2022 and 27002:2022 · ISO/IEC 27701 · ISO/IEC 42005:2025 · ISO/IEC 42006:2025 · ISO/IEC 27090:2026 · ISO/IEC 27091 (under publication) · ISO/IEC 5338:2023 · NIST AI RMF GOVERN 1.1 |
 
 > **Educational.** ISO standards are copyrighted and sold by ISO and national bodies. This lesson describes them at the level of public summaries and clause titles. Use your licensed copy for real work and verify editions (for example, check whether a newer edition or amendment exists).
 
@@ -17,7 +17,7 @@
 
 - **ISO/IEC 27001:2022** reorganized Annex A into 93 controls in four themes; certified organizations had to move to the 2022 version by October 2025. Most companies selling AI services already hold 27001, so AI controls are usually added *into* that system rather than built from zero.
 - **ISO/IEC 42001:2023** was the first certifiable AI management-system standard. Certification bodies began issuing certificates soon after publication, and customers now ask for it in AI vendor questionnaires (see the Module 07 [third-party questionnaire](../07-ai-governance/policies/05-ai-third-party-risk-assessment.md), Q6).
-- **ISO/IEC 27090** (cybersecurity guidance for AI systems) is reported as published in 2026 in the ISC2 AI Security study guide in your library. **Verify its status and edition on iso.org before citing it.**
+- **ISO/IEC 27090:2026** (*Cybersecurity — Artificial intelligence — Addressing security threats and compromises to AI systems*) is now published: ISO's catalogue lists edition 1 with a publication date of October 2026 (secondary sources give 14 October 2026; check the exact day on iso.org if you need it). It is guidance from the same committee that writes ISO/IEC 27001 (JTC 1/SC 27), so it is the natural AI add-on to an existing ISMS. Its privacy sibling **ISO/IEC 27091** was still at the "under publication" stage in December 2026.
 - Interviewers often ask, "Is NIST AI RMF mandatory?" or "Does ISO/IEC 42001 certification make us EU AI Act compliant?" The correct answers are "no" and "no", and you need to explain why.
 
 ---
@@ -36,8 +36,8 @@
 | **ISO/IEC 42001** | **Management-system standard** (requirements, "shall") | No, unless a contract or regulator requires it | **Yes** (accredited certification body) | Certification body | A running AI management system with an audit trail |
 | **ISO/IEC 27001** | Management-system standard | No, unless required by contract | **Yes** | Certification body | ISMS + Annex A controls |
 | **ISO/IEC 23894** | **Guidance** standard ("should") | No | **No** | – | AI risk-management process on ISO 31000 |
-| **ISO/IEC 27090** | Guidance standard (verify status) | No | No | – | AI-specific security threats and controls |
-| **NIST AI RMF 1.0 + AI 600-1 + Playbook** | **Voluntary framework** | **No** | **No** | Yourself, customers | Outcomes and vocabulary (Govern, Map, Measure, Manage) |
+| **ISO/IEC 27090:2026** | Guidance standard (published October 2026) | No | No | – | AI-specific security threats and controls |
+| **NIST AI RMF 1.0 + AI 600-1 + Playbook** (a backward-compatible 2.0 draft was published in December 2026; see [Module 07 Lesson 03](../07-ai-governance/03-ai-risk-management.md#23-nist-ai-rmf-govern-map-measure-manage)) | **Voluntary framework** | **No** | **No** | Yourself, customers | Outcomes and vocabulary (Govern, Map, Measure, Manage) |
 | **OWASP LLM / Agentic / MCP Top 10** | Community **awareness lists** | **No** | **No** | Yourself, testers | Threat catalogs for risk identification and testing |
 | **MITRE ATLAS** | Threat **knowledge base** | No | No | Red teams | Adversary tactics and techniques |
 | **SOC 2** | **Attestation** report (AICPA) | No, unless contract | Not a certificate: a CPA opinion | CPA firm | Report on controls over a period (Type II) |
@@ -92,8 +92,27 @@ Organizations certified to 27001 usually build an **integrated management system
 | ISO/IEC 27701 | Is personal data handled properly (privacy extension)? | DPO |
 | ISO/IEC 42001 | Is AI developed, provided and used responsibly? | Head of AI governance |
 | ISO/IEC 23894 / 42005 | How do we assess AI risks / AI system impacts? | Risk and governance teams |
-| ISO/IEC 27090 | Which AI-specific security threats and controls apply? (verify status) | Security architecture |
+| ISO/IEC 27090:2026 | Which AI-specific security threats and controls apply? | Security architecture |
+| ISO/IEC 27091 (under publication, Dec 2026) | Which AI-specific privacy risks apply across the AI life cycle? | DPO with security architecture |
+| ISO/IEC 5338:2023 | Which processes make up the AI system life cycle (from data to retirement)? | Engineering / MLOps leads |
+| ISO/IEC 42006:2025 | What must our certification body do to audit 42001? | Whoever selects the auditor |
 | ISO/IEC 22989 | What do the AI terms mean? | Everyone |
+
+#### ISO/IEC 27090 in practice: what to do with it
+
+27090 is guidance, so nobody certifies you against it. Use it like this:
+
+1. **Threat catalogue for the ISMS risk assessment.** When your 27001 risk assessment covers an AI service, use 27090's threat list (it names threats such as data poisoning, evasion, model inversion and membership inference, model exfiltration and prompt injection) as the AI rows of the threat catalogue. In this repo those threats are taught in [Module 02](../02-llm-security/) and mapped to MITRE ATLAS.
+2. **AI interpretation of Annex A.** Section 2.3 above is your AI reading of 27001 controls; 27090 is the published reference you cite next to it.
+3. **Supplier questions.** Ask AI vendors which 27090 threats their own testing covers, alongside the ISO/IEC 42001 certificate question.
+
+#### ISO/IEC 27091 (privacy for AI): watch, don't cite yet
+
+27091 gives guidance on privacy risks in AI systems and ML models across the life cycle. In December 2026 ISO's listing showed it at stage 60.00 ("International Standard under publication"), which means approved but not yet published. Until it is published, cite it as "under publication" and keep using ISO/IEC 27701 plus your DPIA process ([Lesson 02](02-privacy-gdpr-and-india-dpdp.md)) as the operative controls.
+
+#### ISO/IEC 5338: the life cycle you audit against
+
+ISO/IEC 5338:2023 describes the AI system life cycle as processes, built on the general software and systems life-cycle standards (ISO/IEC/IEEE 12207 and 15288) plus AI-specific processes. It answers the auditor's question "what is your AI life cycle, and where are the controls in it?". Pair it with the 42001 Annex A.6 controls and the model approval gates in [Module 07 Lesson 06](../07-ai-governance/06-model-approval-lifecycle-and-ai-incidents.md).
 
 ---
 
@@ -206,7 +225,7 @@ They are threat and vulnerability catalogs, not requirements. They feed risk ide
 
 <details><summary><b>Q7. What is ISO/IEC 27090?</b></summary>
 
-An ISO/IEC standard giving guidance on addressing security threats specific to AI systems. The ISC2 study guide in the library lists it as published in 2026; verify the edition and status on iso.org before relying on it. It is guidance, not a certifiable requirement.
+An ISO/IEC guidance standard (from JTC 1/SC 27, the 27001 committee) on understanding, detecting and mitigating security threats specific to AI systems across their life cycle. It was published as ISO/IEC 27090:2026, edition 1, in October 2026. It is guidance, not a certifiable requirement: you use it as the AI threat catalogue inside an existing 27001 risk assessment and as a reference for AI vendor questions. Its privacy companion, ISO/IEC 27091, was still under publication at the end of 2026.
 </details>
 
 <details><summary><b>Q8. How would you combine 27001, 27701 and 42001 in one company?</b></summary>
@@ -239,6 +258,10 @@ Explain that NIST AI RMF is voluntary and not certifiable, so "compliant" is the
 - ISO/IEC 23894 (AI risk management guidance): https://www.iso.org/standard/77304.html
 - ISO/IEC 27001 (information security management systems): https://www.iso.org/standard/27001
 - ISO 31000 (risk management): https://www.iso.org/iso-31000-risk-management.html
-- ISO/IEC 42005 (AI system impact assessment) and ISO/IEC 27090 (AI security): search https://www.iso.org/ and verify status
+- ISO/IEC 42005:2025 (AI system impact assessment, published May 2025): https://www.iso.org/standard/42005
+- ISO/IEC 42006:2025 (requirements for AIMS audit and certification bodies, published July 2025): https://www.iso.org/standard/42006
+- ISO/IEC 27090:2026 (addressing security threats and compromises to AI systems, published October 2026): https://www.iso.org/standard/27090
+- ISO/IEC 27091 (AI privacy protection; under publication in December 2026): https://www.iso.org/standard/56582.html
+- ISO/IEC 5338:2023 (AI system life cycle processes): https://www.iso.org/standard/81118.html
 - NIST AI RMF: https://www.nist.gov/itl/ai-risk-management-framework
 - AICPA SOC 2: https://www.aicpa-cima.com/

@@ -4,7 +4,7 @@
     {
       "kind": "LLMServer",
       "name": "vllm-shared",
-      "_vuln": ["AIINF-001", "AIINF-002", "AIINF-010", "AIINF-011", "AIINF-012", "AIINF-013", "AIINF-014", "AIINF-015", "AIINF-016", "AIINF-040", "AIINF-042"],
+      "_vuln": ["AIINF-001", "AIINF-002", "AIINF-010", "AIINF-011", "AIINF-012", "AIINF-013", "AIINF-014", "AIINF-015", "AIINF-016", "AIINF-017", "AIINF-040", "AIINF-042"],
       "spec": {
         "engine": "vllm",
         "host": "0.0.0.0",
@@ -17,6 +17,7 @@
         "limits": {"max_model_len": 131072},
         "enable_prefix_caching": true,
         "cache_isolation": "none",
+        "streaming": {"enabled": true, "tokens_per_chunk": 1, "padding": "none"},
         "tenants": [
           {"name": "support", "trust": "internal"},
           {"name": "sales", "trust": "internal"},

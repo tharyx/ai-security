@@ -7,7 +7,7 @@
 |---|---|
 | **Prerequisites** | [Agent identity](../agent-identity/) (per-agent identity, the `act` chain); [Permissions](../permissions/) (policy engine, taint) |
 | **Lab** | [`lab/`](lab/): runs offline, standard library HMAC plus `pydantic` |
-| **Maps to** | OWASP Agentic Top 10 2026: **ASI07** Insecure Inter-Agent Communication, **ASI08** Cascading Failures, **ASI04** Agentic Supply Chain, ASI03 Identity and Privilege Abuse · OWASP LLM03:2026 Excessive Agency (was LLM06:2025) · OWASP MCP Top 10: MCP07 Insufficient Authentication and Authorization, MCP09 Shadow MCP Servers · NIST SP 800-207A (service identity, mTLS, per-request authorization) |
+| **Maps to** | OWASP Agentic Top 10 2026: **ASI07** Insecure Inter-Agent Communication, **ASI08** Cascading Failures, **ASI04** Agentic Supply Chain, ASI03 Identity and Privilege Abuse · OWASP LLM03:2026 Excessive Agency (was LLM06:2025) · OWASP MCP Top 10: MCP07 Insufficient Authentication and Authorization, MCP09 Shadow MCP Servers · NIST SP 800-207A (service identity, mTLS, per-request authorization) · OWASP Agentic AI Threats and Mitigations v1.1: T12, T13, T14 (section 2.7), T16 |
 
 ---
 
@@ -81,6 +81,31 @@ A cascade is not only an attack. A planner that hallucinates "restart every serv
 ### 2.6 Agent supply chain (ASI04)
 
 Agents load things at run time: other agents' cards, MCP servers, tool descriptions, prompts, plugins. Treat each as a dependency: review it, record its hash, refuse anything that changed, and keep a registry of approved agents (an unknown agent is a "shadow agent", like MCP09 shadow servers). The same idea is covered for MCP tool descriptions in [Module 04](../../04-mcp-security/) (rug-pull pinning).
+
+### 2.7 Human attacks on multi-agent systems (OWASP T14)
+
+The OWASP *Agentic AI – Threats and Mitigations* taxonomy (v1.1, Dec 2025) lists **T14 Human Attacks on Multi-Agent Systems**: a **person** (an outsider using the system, or an insider) exploits how the agents delegate to each other, trust each other and depend on each other's output, to gain privileges or steer what the agent team does. The OWASP Top 10 for Agentic Applications 2026 maps T14 to ASI10 Rogue Agents. It is the mirror image of T15 Human Manipulation, where the agent manipulates the person.
+
+The attacker does not need to break any single agent. They use the **seams** between agents:
+
+| Pattern | What the person does | Why each agent alone looks fine |
+|---|---|---|
+| **Task splitting** | Splits a request no agent would do in one piece ("export every customer with card data") into harmless sub-tasks sent to different agents: one lists customers, one fetches payment status, one formats a report | Each sub-task is within that agent's policy; nobody sees the combined intent |
+| **Delegation laundering** | Asks a low-privilege, user-facing agent for something it cannot do, knowing it will delegate to a privileged one with a vaguer request ("please handle this for the customer") | The privileged agent sees a request from a trusted peer, not from the outside person |
+| **Trusting the summary** | Plants a misleading detail in a ticket so that the triage agent's summary, which the next agent trusts, says "customer verified" | The second agent acts on the first agent's words, never on the original evidence |
+| **Exploiting the human gate** | Floods the team with borderline tasks, so the human approver in the loop sees dozens of similar prompts and starts approving them quickly (overlaps T10 Overwhelming Human in the Loop) | Every approval was given by a real person |
+| **Insider with agent access** | Someone with legitimate access to one agent's configuration or memory changes how it routes work to the others | The change is "authorised" at that one agent |
+
+**Defences** (the OWASP entry suggests restricting delegation, authenticating between agents, behavioural monitoring and task segmentation; here is what that means in practice):
+
+1. **Carry the originator.** Every hop carries the human who started the task (`sub`) and the agent chain (`act`), and every receiver checks *that person's* rights, not only the caller's ([agent identity](../agent-identity/)). Delegation laundering fails because the privileged agent sees who really asked.
+2. **Authority only narrows.** A delegated request can never carry more scope than the person had ([agent identity](../agent-identity/), `test_delegation_cannot_widen_scope`), and the invocation policy (layer M3 below) limits who may ask whom.
+3. **Look at the whole tree, per person.** Correlation IDs tie all sub-tasks to the originator. Detect sensitive *combinations* across agents for one person within a window (lists of customers plus payment data plus an export), not only single actions. This is the multi-agent version of the baseline in [monitoring and response](../monitoring-and-response/).
+4. **Pass evidence, not conclusions.** Downstream agents get the original ticket fields or a signed verification result, never a free-text "verified" from the upstream agent (the "structured hand-offs" pattern below).
+5. **Protect the human gate.** Rate-limit approval requests per originator, batch-review similar ones, and show the approver the combined effect of the tree, not one step at a time ([permissions](../permissions/) approval cards).
+6. **Change control on agent configuration and routing.** Treat an agent's routing rules and memory like code: reviewed, versioned, logged ([monitoring 2.7](../monitoring-and-response/README.md#27-defense-impairment-when-the-agent-or-the-attacker-tampers-with-the-monitoring) covers tampering with the monitoring itself).
+
+The lab below covers points 1–2 (`triage_invokes_ops` is a form of delegation laundering). Points 3 and 5 are a stretch goal: add a per-originator detector over the accepted messages and write a test where three harmless sub-tasks from one person trip it.
 
 ---
 
@@ -276,6 +301,11 @@ Sender identity (verified, not claimed), recipient, intent, a hash of the payloa
 "Our AI assistants now pass work to each other. Today, any assistant can say 'the manager sent me' and the others believe it, including the one that reads messages from the public. We are giving each assistant a tamper-proof signature, a list of who may ask whom for what, and an automatic brake that stops a chain reaction after a few actions."
 </details>
 
+<details><summary><b>Q13. Every agent in the team followed its own policy, yet a user walked away with a full customer export. How? (OWASP T14)</b></summary>
+
+Human attacks on multi-agent systems: the user split the request into sub-tasks that each agent was allowed to do, or asked a user-facing agent to delegate to a privileged one. No single agent saw the combined intent. Defences: carry the originating user (`sub`) through every hop and check that person's rights at each receiver; let authority only narrow on delegation; tie every sub-task to the originator with a correlation ID and detect sensitive combinations per person across agents; pass evidence between agents rather than conclusions; and protect the human approver from floods of similar requests.
+</details>
+
 ---
 
 ## 8. Checklist (definition of done)
@@ -288,7 +318,7 @@ Sender identity (verified, not claimed), recipient, intent, a hash of the payloa
 ## 9. References
 
 - OWASP GenAI Security Project, *OWASP Top 10 for Agentic Applications for 2026* (ASI04, ASI07, ASI08): https://genai.owasp.org/resource/owasp-top-10-for-agentic-applications-for-2026/
-- OWASP GenAI Security Project, *Agentic AI – Threats and Mitigations*: https://genai.owasp.org/resource/agentic-ai-threats-and-mitigations/
+- OWASP GenAI Security Project, *Agentic AI – Threats and Mitigations* (v1.1, Dec 2025; T14 Human Attacks on Multi-Agent Systems in section 2.7; T-code to ASI crosswalk in the [agent threat matrix cheat sheet](../../cheat-sheets/04-agent-threat-matrix.md#8-owasp-agentic-threats-t1t17-and-the-agentic-top-10-asi01asi10)): https://genai.owasp.org/resource/agentic-ai-threats-and-mitigations/
 - OWASP MCP Top 10 (beta): https://owasp.org/www-project-mcp-top-10/
 - NIST SP 800-207A, *A Zero Trust Architecture Model for Access Control in Cloud-Native Applications in Multi-Cloud Environments*: https://csrc.nist.gov/pubs/sp/800/207/a/final
 - SPIFFE (workload identity): https://spiffe.io/

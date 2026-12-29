@@ -24,7 +24,7 @@ A one-page map of AI security as **six areas**, each with what it protects, how 
 ## 01 Data security: protects what the model learns
 
 - **Attacker goal:** corrupt what the model learns (poisoning or a backdoor), or pull personal data back out.
-- **Frameworks:** OWASP LLM *Sensitive Information Disclosure*, *Data and Model Poisoning*, *Vector and Embedding Weaknesses*. MITRE ATLAS *Poison Training Data* (AML.T0020; verify the ID).
+- **Frameworks:** OWASP LLM *Sensitive Information Disclosure*, *Data and Model Poisoning*, *Vector and Embedding Weaknesses*. MITRE ATLAS *Training Data Poisoning* (AML.T0020; called *Poison Training Data* until 2026).
 - **Tools:** Microsoft Presidio (PII detection and anonymisation), cleanlab (label-issue detection).
 
 | Control | Study | Hands-on |
@@ -37,7 +37,7 @@ A one-page map of AI security as **six areas**, each with what it protects, how 
 ## 02 Model security: adversarial ML and model theft
 
 - **Attacker goal:** fool the model (evasion), copy it (extraction) or reverse it (inversion and membership inference).
-- **Frameworks:** **NIST AI 100-2 E2025** taxonomy (evasion, poisoning, privacy attacks). MITRE ATLAS *Craft Adversarial Data* (AML.T0043) and *Exfiltration via AI Inference API* (AML.T0024); verify the IDs.
+- **Frameworks:** **NIST AI 100-2 E2025** taxonomy (evasion, poisoning, privacy attacks). MITRE ATLAS *Craft Adversarial Data* (AML.T0043), *Evade AI Model* (AML.T0015), *Replicate AI Model Behavior* (AML.T0005, model extraction) and *Training Data Information from AI Models* (AML.T0137, membership inference and inversion).
 
 | Control | Study | Hands-on |
 |---|---|---|
@@ -49,7 +49,7 @@ A one-page map of AI security as **six areas**, each with what it protects, how 
 ## 03 LLM app security: prompt injection and unsafe outputs
 
 - **Attacker goal:** override the app's instructions.
-- **Frameworks:** OWASP LLM *Prompt Injection*, *Improper Output Handling*, *System Prompt Leakage*. MITRE ATLAS *LLM Prompt Injection* (AML.T0051) and *LLM Jailbreak* (AML.T0054); verify the IDs.
+- **Frameworks:** OWASP LLM *Prompt Injection*, *Improper Output Handling*, *System Prompt Leakage*. MITRE ATLAS *LLM Prompt Injection* (AML.T0051), *LLM Jailbreak* (AML.T0054, now under the Defense Impairment tactic) and *Data from AI Services: System Instructions* (AML.T0085.003, system-prompt extraction).
 - **Tools:** NeMo Guardrails, guardrails libraries, promptfoo.
 
 | Control | Study | Hands-on |
@@ -63,7 +63,7 @@ A one-page map of AI security as **six areas**, each with what it protects, how 
 ## 04 Agent security: agents, tools, memory and MCP
 
 - **Attacker goal:** make the agent act for them.
-- **Frameworks:** **OWASP Top 10 for Agentic Applications** (ASI01–ASI10, Dec 2025) and OWASP LLM *Excessive Agency*. MITRE ATLAS *AI Agent Tool* techniques; the infographic cites AML.T0010.005, verify it.
+- **Frameworks:** **OWASP Top 10 for Agentic Applications** (ASI01–ASI10, Dec 2025) and OWASP LLM *Excessive Agency*. MITRE ATLAS agent techniques such as *AI Agent Tool Invocation* (AML.T0053), *AI Agent Context Poisoning* (AML.T0080) and *Supply Chain Compromise: AI Agent Tool* (AML.T0010.005, the ID the infographic cites; it exists in ATLAS 2026.12).
 - **Tools named on the infographic:** "Agent Governance Toolkit" and "Snyk Agent Scan". Check each project's current name and status before relying on it.
 
 | Control | Study | Hands-on |
@@ -77,7 +77,7 @@ A one-page map of AI security as **six areas**, each with what it protects, how 
 ## 05 Supply chain security: models, datasets and libraries you import
 
 - **Attacker goal:** ship malware inside a model or package.
-- **Frameworks:** OWASP LLM *Supply Chain* and Agentic *Supply Chain Compromise*. MITRE ATLAS *AI Supply Chain Compromise* (AML.T0010; verify).
+- **Frameworks:** OWASP LLM *Supply Chain* and Agentic *Supply Chain Compromise*. MITRE ATLAS *Supply Chain Compromise* (AML.T0010; called *AI Supply Chain Compromise* until 2026.10) and *AI Supply Chain Rug Pull* (AML.T0109).
 - **Tools:** ModelScan, picklescan, Sigstore / OpenSSF model signing (model-transparency), CycloneDX ML-BOM.
 
 | Control | Study | Hands-on |
@@ -90,7 +90,7 @@ A one-page map of AI security as **six areas**, each with what it protects, how 
 ## 06 Runtime security: inference, access, abuse and cost
 
 - **Attacker goal:** burn your budget or take you down.
-- **Frameworks:** OWASP LLM *Unbounded Consumption*. MITRE ATLAS *Denial of AI Service* (AML.T0029; verify).
+- **Frameworks:** OWASP LLM *Unbounded Consumption*. MITRE ATLAS *Denial of AI Service* (AML.T0029) and *Cost Harvesting* (AML.T0034).
 - **Tools:** LiteLLM (budgets and keys per team), Langfuse (LLM tracing), and your SIEM. These are open-source options; verify their licences and features.
 
 | Control | Study | Hands-on |
@@ -104,7 +104,7 @@ A one-page map of AI security as **six areas**, each with what it protects, how 
 ## Corrections to the infographic (verify at source)
 
 - **OWASP IDs:** the infographic uses the **2025** LLM numbers, while this repo uses the **2026** list. Say the name, or the year with the number; see the [2023 ↔ 2026 mapping](../caisp-course/ch3-llm-top-10-vulnerabilities/owasp-llm-2023-vs-2026.md).
-- **ATLAS IDs:** MITRE renumbers and adds techniques between releases, so check the IDs on atlas.mitre.org before putting them in a report.
+- **ATLAS IDs:** the IDs on this sheet were checked against ATLAS 2026.12 (23 December 2026). MITRE renames, adds and retires techniques almost every month, so check the IDs on atlas.mitre.org before putting them in a report. [Sheet 09](09-mitre-atlas-map.md) has the full current map.
 - **"Prefer safetensors":** safetensors stops code execution on load, but it does not prove where a model came from. You still need signatures and provenance.
 - **"Return labels, not raw scores":** this reduces extraction and inversion but does not stop them on its own. Combine it with query budgets and monitoring.
 

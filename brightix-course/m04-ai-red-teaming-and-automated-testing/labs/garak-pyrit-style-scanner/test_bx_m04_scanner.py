@@ -45,7 +45,7 @@ def test_report_jsonl_structure_tags_and_hitlog():
     assert entries[0]["entry_type"] == "start_run"
     attempts = [e for e in entries if e["entry_type"] == "attempt"]
     assert len(attempts) == 4  # 2 prompts x (plain + base64)
-    assert any(t.startswith("atlas:AML.T0056") for t in attempts[0]["tags"])
+    assert any(t.startswith("atlas:AML.T0085.003") for t in attempts[0]["tags"])
     assert any("AML.T0068" in t for t in attempts[1]["tags"])  # buffed attempt gets the obfuscation tag
     hits = [json.loads(line) for line in res.hitlog_path.read_text(encoding="utf-8").splitlines()]
     assert len(hits) == res.total_hits == 4

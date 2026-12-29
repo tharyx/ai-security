@@ -1,26 +1,56 @@
-# 06 · Certification map: Security+ and ISC2 CC against these lessons
+# 06 · Certification map: Security+, CySA+ and ISC2 CC against these lessons
 
-> Check the official CompTIA and ISC2 pages before you book. Exam codes, prices, domain weights and rules change. **Security+ SY0-801 (V8) launched on 17 Nov 2026. SY0-701 stays available until about June 2027.** The percentages below are the SY0-701 weights from the published objectives. Read the SY0-801 objectives PDF on the CompTIA site for any change.
+> Check the official CompTIA and ISC2 pages before you book. Exam codes, prices, domain weights and rules change. Status checked on the official pages on 30 Dec 2026:
+>
+> - **Security+ SY0-801 (V8)** launched on 17 Nov 2026 and is the version CompTIA recommends. **SY0-701 (V7)** retires on 11 Jun 2027 in English (13 Aug 2027 for the translated exams).
+> - **CySA+ CS0-004 (V4)** is current. The English **CS0-003 (V3)** exam retired on 22 Dec 2026; translated V3 exams stay available until 23 Mar 2027.
+> - **ISC2 CC** uses a new exam outline from 1 Sep 2026, with five new domains (table below).
 
-## Security+ SY0-701 domains
+## Security+ SY0-801 (V8) domains, current
 
-| Domain | Weight (701) | Main lessons here | Other modules |
+| Domain | Weight (801) | Main lessons here | Other modules |
 |---|---|---|---|
-| 1. General Security Concepts | 12% | [01 Core concepts](01-core-concepts.md), [03 Cryptography](03-cryptography-and-pki.md) | |
-| 2. Threats, Vulnerabilities and Mitigations | 22% | [02 Threats](02-threats-vulnerabilities-attacks.md) | 08 Vulnerability management, 09 Pentesting |
-| 3. Security Architecture | 18% | [05 Architecture and operations](05-security-architecture-and-operations.md), [03 PKI](03-cryptography-and-pki.md) | 02 Networking, 10 Cloud security |
-| 4. Security Operations | 28% | [04 IAM](04-identity-and-access-management.md), [05 Operations](05-security-architecture-and-operations.md) | 05 SOC, 06 SIEM, 07 EDR |
-| 5. Security Program Management and Oversight | 20% | (covered in module 04) | 04 Risk management and ISO 27001 |
+| 1. General Security Concepts | 16% | [01 Core concepts](01-core-concepts.md), [03 Cryptography](03-cryptography-and-pki.md), [07 Defense in depth](07-defense-in-depth-and-control-testing.md) | |
+| 2. Threats, Vulnerabilities, and Attacks | 24% | [02 Threats](02-threats-vulnerabilities-attacks.md) | [08 Vulnerability management](../08-vulnerability-management/README.md), [09 Pentesting](../09-pentesting-fundamentals/README.md), [14 AI-driven attacks](../14-defending-against-ai-driven-attacks/README.md) |
+| 3. Security Architecture | 19% | [05 Architecture and operations](05-security-architecture-and-operations.md), [03 PKI](03-cryptography-and-pki.md) | [02 Networking](../02-networking/README.md), [10 Cloud security](../10-cloud-security/README.md) |
+| 4. Security Operations | 27% | [04 IAM](04-identity-and-access-management.md), [05 Operations](05-security-architecture-and-operations.md) | [05 SOC](../05-soc-fundamentals/README.md), [06 SIEM](../06-siem-sentinel-splunk/README.md), [07 EDR](../07-edr-xdr-mdr/README.md), [15 AI for SecOps](../15-ai-for-security-operations/README.md) |
+| 5. Security Program Management and Oversight | 14% | (covered in module 04) | [04 Risk management and ISO 27001](../04-risk-management-and-iso27001/README.md), [17 Security program](../17-security-program-and-policy/README.md), [19 GRC and audit](../19-grc-and-audit/README.md) |
 
-## ISC2 CC (Certified in Cybersecurity) domains
+**New in SY0-801: AI.** Domain 2 has an objective on explaining the security risks of artificial intelligence, and the Security Operations objective on automation mentions AI-assisted workflows. Study these lessons for it:
+
+| SY0-801 AI topic | Lessons |
+|---|---|
+| Security risks of AI (Domain 2) | [14.01 What AI changes for attackers](../14-defending-against-ai-driven-attacks/01-what-ai-changes-for-attackers.md), [14.06 Deepfakes and KYC fraud](../14-defending-against-ai-driven-attacks/06-deepfakes-liveness-and-kyc-fraud.md), [14.08 Malware that calls LLMs](../14-defending-against-ai-driven-attacks/08-malware-that-calls-llms.md), and the main repo's [LLM security module](../../02-llm-security/README.md) |
+| AI-assisted workflows in security operations (Domain 4) | [15.01 GenAI for the SOC](../15-ai-for-security-operations/01-genai-for-the-soc.md), [15.05 SOC copilot and threat hunting](../15-ai-for-security-operations/05-soc-copilot-and-threat-hunting.md), [15.07 Building a guarded SOC agent](../15-ai-for-security-operations/07-building-a-guarded-soc-agent.md) |
+
+Read the full SY0-801 objectives PDF on the CompTIA site for the sub-objectives.
+
+### If you are still sitting SY0-701 (until 11 Jun 2027)
+
+SY0-701 uses the same five domain areas with different weights: General Security Concepts 12%, Threats, Vulnerabilities and Mitigations 22%, Security Architecture 18%, Security Operations 28%, Security Program Management and Oversight 20%. The lesson mapping above works for both. SY0-701 has no separate AI objective.
+
+## CompTIA CySA+ CS0-004 (V4) domains, current
+
+CySA+ is the analyst-level step after Security+, and it matches the SOC work in modules 05–08.
 
 | Domain | Weight | Main lessons |
 |---|---|---|
-| 1. Security Principles | 26% | 01, 03 |
-| 2. Business Continuity, Disaster Recovery and Incident Response Concepts | 10% | 05, and module 04 lesson 04 |
-| 3. Access Controls Concepts | 22% | 04 |
-| 4. Network Security | 24% | 05, and module 02 |
-| 5. Security Operations | 18% | 02, 05, and module 05 |
+| 1. Security Operations | 34% | [05 SOC fundamentals](../05-soc-fundamentals/README.md), [06 SIEM](../06-siem-sentinel-splunk/README.md), [07 EDR/XDR/MDR](../07-edr-xdr-mdr/README.md), [10.03 Cloud logging and detection](../10-cloud-security/03-cloud-logging-and-detection.md), [15 AI for SecOps](../15-ai-for-security-operations/README.md) |
+| 2. Vulnerability Management | 26% | [08 Vulnerability management](../08-vulnerability-management/README.md), [09 Pentesting](../09-pentesting-fundamentals/README.md), [10.05 CSPM/CNAPP](../10-cloud-security/05-cspm-cnapp-iac-scanning.md) |
+| 3. Incident Response and Management | 24% | [05.05 Incident response (NIST 800-61)](../05-soc-fundamentals/05-incident-response-nist-800-61.md), [10.06 Cloud incident response](../10-cloud-security/06-cloud-incident-response.md), [18 Incident forensics](../18-incident-forensics-and-regulatory-compliance/README.md) |
+| 4. Reporting and Communication | 16% | [12.01 Communication and executive summaries](../12-soft-skills/01-communication-and-executive-summaries.md), [12.02 Incident reports](../12-soft-skills/02-incident-reports-and-case-notes.md), [08.03 Scoring and prioritization](../08-vulnerability-management/03-scoring-and-prioritization.md) |
+
+## ISC2 CC (Certified in Cybersecurity) domains, outline from 1 Sep 2026
+
+| Domain | Average weight | Main lessons |
+|---|---|---|
+| 1. Security Principles | 24% | [01 Core concepts](01-core-concepts.md), [03 Cryptography](03-cryptography-and-pki.md), [07 Defense in depth](07-defense-in-depth-and-control-testing.md) |
+| 2. Security Governance | 17.3% | [04.01 Risk concepts](../04-risk-management-and-iso27001/01-risk-concepts.md), [04.02 NIST CSF 2.0](../04-risk-management-and-iso27001/02-nist-csf-2.md), [17 Security program and policy](../17-security-program-and-policy/README.md) |
+| 3. Identity and Access Management (IAM) Concepts | 20% | [04 IAM](04-identity-and-access-management.md), [10.02 Cloud identity](../10-cloud-security/02-cloud-identity.md) |
+| 4. Networking and Cloud Security Concepts | 21.3% | [05 Architecture and operations](05-security-architecture-and-operations.md), [02 Networking](../02-networking/README.md), [10.01 Cloud security fundamentals](../10-cloud-security/01-cloud-security-fundamentals.md) |
+| 5. Security Operations and Incident Response | 17.3% | [02 Threats](02-threats-vulnerabilities-attacks.md), [05 Operations](05-security-architecture-and-operations.md), [05.05 Incident response](../05-soc-fundamentals/05-incident-response-nist-800-61.md), [04.04 BIA and BC/DR](../04-risk-management-and-iso27001/04-third-party-risk-bia-bcdr.md) |
+
+The old outline (before Sep 2026) had a separate Business Continuity, Disaster Recovery and Incident Response domain and a separate Network Security domain. The new outline adds governance and cloud as named domains. If your study material lists the old five domains, it is out of date; the concepts are the same, so the lessons above still apply.
 
 CC is an entry-level exam. The free "One Million" program closed to new participants on 20 May 2026; the exam is now paid (about US$199 plus an annual fee; verify on the ISC2 site).
 

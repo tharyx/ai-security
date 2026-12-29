@@ -7,7 +7,7 @@
 |---|---|
 | **Prerequisites** | [01 Reference architecture](01-enterprise-ai-reference-architecture.md); basic Azure (Entra ID, VNets, RBAC) |
 | **Lab** | [`lab/`](lab/) with [`architectures/secure_azure.yaml`](lab/architectures/secure_azure.yaml) |
-| **Maps to** | OWASP LLM Top 10 2026: LLM01, LLM02, LLM03 Excessive Agency [2025: LLM06], LLM06 Unbounded Consumption [2025: LLM10] · OWASP Agentic ASI03 · CIS Controls v8 (3, 5, 6, 8, 12) · Microsoft AI shared responsibility model · NIST AI RMF MANAGE |
+| **Maps to** | OWASP LLM Top 10 2026: LLM01, LLM02, LLM03 Excessive Agency [2025: LLM06], LLM06 Unbounded Consumption [2025: LLM10] · OWASP Agentic ASI03 · CIS Controls v8 (3, 5, 6, 8, 12) · Microsoft AI shared responsibility model · NIST AI RMF MANAGE · **Microsoft SC-500** skill "Implement security for AI" and "Implement Microsoft Security Copilot" ([section 2.8](#28-sc-500-implement-security-for-ai-the-microsoft-ai-security-control-plane)) |
 
 > **Names change often on Azure.** "Azure AI Studio" became "Azure AI Foundry", and Microsoft continues to rename parts of this product family. Policy names, log categories and features also change. Check the current Microsoft Learn documentation before you rely on any detail here.
 
@@ -45,7 +45,7 @@
 - **RBAC with narrow roles:** for example *Cognitive Services OpenAI User* to call deployments, not *Contributor* or *Owner*. Scope assignments to the resource, not the subscription.
 - **Humans who administer** use **Privileged Identity Management (PIM)** for just-in-time elevation.
 - **CI/CD** uses **workload identity federation** (for example GitHub Actions OIDC to a federated credential) instead of client secrets.
-- **Agents** should have their own identities. Microsoft has announced **Entra Agent ID** for agent identities; check its current status.
+- **Agents** should have their own identities. **Microsoft Entra Agent ID** gives each agent an *agent identity* (created from an *agent identity blueprint*), optionally an *agent user* account, plus owners and sponsors. Microsoft Learn says Agent ID itself is available to all Entra customers, while Conditional Access and ID Protection for agents need extra licences (checked 2026-12-30). Section 2.8 covers what to configure.
 
 ### 2.3 Private networking
 
@@ -70,7 +70,7 @@
 | Data-plane requests | **Diagnostic settings** on the AI resource (resource logs) to Log Analytics | Choose the log categories you need; check the current list |
 | Prompts and completions, token usage | **APIM** logging and token-metric policies | This stores content: restrict, retain, redact |
 | SIEM and detections | **Microsoft Sentinel** | Correlate APIM, AI resource, Entra sign-in and Activity logs |
-| Posture and AI threat alerts | **Microsoft Defender for Cloud** (including threat protection for AI workloads; check current coverage) | Alerts can use Prompt Shields signals |
+| Posture and AI threat alerts | **Microsoft Defender for Cloud** (including the **Defender for AI services** plan, GA; see section 2.8) | Alerts can use Prompt Shields signals |
 | Evidence that cannot be changed | **Immutable blob storage** for archives | WORM retention |
 | Configuration drift | **Azure Policy** (audit/deny effects) | Built-ins exist for private link, local auth, CMK on AI services |
 
@@ -84,6 +84,49 @@
 ### 2.7 Data retention and use
 
 According to Microsoft's documentation at the time of writing: prompts and completions sent to Azure OpenAI are not used to train models and are not available to OpenAI; Microsoft may store data for **abuse monitoring** for a limited period (documented as up to 30 days) unless your organization is approved for **modified abuse monitoring**; stateful features (for example stored files for fine-tuning, batch jobs or agent threads) keep data in your resource. Verify the current terms and record your decision (`DATA-04`).
+
+### 2.8 SC-500 Implement security for AI: the Microsoft AI security control plane
+
+Sections 2.1 to 2.7 secure **your own AI app** on Azure (the model endpoint, network, keys). The SC-500 exam ("Implementing End-to-End Security Controls for Cloud and AI Workloads", certification "Microsoft Certified: Cloud and AI Security Engineer Associate") goes further. Under *Secure compute* it has a skill group **"Implement security for AI"**, and under *Manage and monitor security posture* a group **"Implement Microsoft Security Copilot"**. Those skills are about the **tenant-wide AI estate**: Microsoft 365 Copilot reading SharePoint, citizen-built Copilot Studio agents, agent identities in Entra, Foundry agents, and Security Copilot itself.
+
+> **From DBA to security.** Sections 2.1 to 2.7 are like hardening one Oracle instance (listener, TDE, auditing). Section 2.8 is like running the whole database estate: who owns each schema, which service accounts exist, which DB links reach production, and a central audit vault that watches all of them. Agents are the new "service accounts that can think".
+
+The official skill list (study guide checked on learn.microsoft.com on 2026-12-30; the guide says most questions cover GA features, with some commonly used preview features) and what each one means in practice:
+
+| # | SC-500 skill (study guide wording) | What you configure | Evidence that proves it | Lab check |
+|---|---|---|---|---|
+| 1 | Identify overexposure of data in SharePoint | SharePoint Advanced Management **data access governance (DAG) reports**; start **site access reviews** for overshared sites; **Restricted Content Discovery** (keeps a site out of Copilot and org-wide search) or **Restricted Access Control** while the review runs | Recent DAG report export; list of overshared sites with an action each | `AZAI-01` |
+| 2 | Identify risks related to Microsoft Copilot and AI apps by using Purview DSPM | **Purview Audit** on; DSPM for AI one-click policies (detect sensitive data sent to AI apps, risky AI usage); DLP policy that stops Copilot and agents from processing items with chosen **sensitivity labels**; review the weekly **default data risk assessment** (top 100 SharePoint sites by usage) | DSPM reports and Activity explorer; policy list; assessment export | `AZAI-02` |
+| 3 | Enable and configure real-time protection for Copilot Studio agents | Defender portal: **Settings > Security for AI**, Microsoft 365 app connector, then **Policies & rules > Real-time protection** rules that **block** (the built-in *Default* rule only audits) | Rule list with action = block, scope and detection types; `BehaviorInfo` block events | `AZAI-03` |
+| 4 | Implement Conditional Access for Microsoft Entra Agent ID | CA policies with assignment **Agents**: target agent identities or a **blueprint** (covers all its identities), and separately **agent users**; block on **agent risk** | Policy JSON, state *enabled* (not report-only); sign-in logs for agents | `AZAI-04` |
+| 5 | Analyze blast radius for security risks related to Entra Agent ID by using Defender XDR | Defender **Assets > AI agents**, incident graph, and Entra ID Protection **Risky agents** (Dynamic agent risk = exposure + blast radius + runtime risk) | Agent list with permissions, reachable data and tools, risk level | `AZAI-05` |
+| 6 | Manage Entra Agent ID access | **Owners and sponsors** for every agent, access packages, the default **inactivity policy**, least-privilege permissions | Agent inventory with sponsor, auth method, last sign-in | `AZAI-06` |
+| 7 | Configure and deploy AI Gateway in Azure API Management for Microsoft Foundry | APIM (or the newer **Azure AI Gateway** resource) as a hub; Foundry projects consume models as **connected models**; token-limit policy | Gateway policy XML; proof that apps cannot reach deployments directly | `AZAI-07` |
+| 8 | Enable Defender for AI Service in Cloud Workload Protection in Defender for Cloud | Defender plan **AI services** on each subscription with AI resources; decide on **prompt evidence** in alerts | Plan status per subscription | `AZAI-08` |
+| 9 | Configure guardrails for agent security in Foundry | Foundry **guardrails** (named sets of controls): risk + intervention point + action; for agents use *User prompt attacks* at user input and *Indirect attacks* at **tool response** with **Annotate and block** | Guardrail assigned to each agent; control list | `AZAI-09` |
+| 10 | Monitor AI security by using the Data and AI security dashboard in Defender for Cloud | Turn on what the dashboard needs (Defender CSPM + sensitive data discovery, Defender for Storage, Defender for Databases, AI threat protection); review *AI closer look* | Weekly review note; count of internet-exposed grounding resources | `AZAI-10` |
+| 11 | Manage agents in Microsoft 365 admin center | **Agents** workload: Overview, Registry, Requests (approve publishing), Settings (agent management rules); assign owners to ownerless agents; block risky agents | Registry export; pending-request age; ownerless count | `AZAI-11` |
+| SC1 | Configure workspaces for Security Copilot | Workspaces with their own capacity and settings; separate production and sandbox | Workspace list and capacity assignment | (lesson only) |
+| SC2 | Manage permissions and roles in Security Copilot | **Copilot owner / Copilot contributor** roles (not Entra roles); replace the *Everyone* group with *Recommended Microsoft Security roles* or a role-assignable group | Role assignment list | `AZAI-12` |
+| SC3 | Enable and configure plugins | **Owner > Plugin settings**: who may add custom plugins for themselves and who may publish them for everyone; restrict preinstalled plugins if needed | Plugin settings screenshot/export | `AZAI-13` |
+| SC4 | Enable and configure Microsoft agents and Security Store agents | Agent setup picks an **identity** (a new agent identity via Entra Agent ID for Microsoft-built agents, or an existing user account) and its permissions | Agent identity and its roles | `AZAI-14` |
+
+What each area means, in plain words, with the trap to avoid:
+
+- **SharePoint oversharing (skill 1).** Copilot does not break permissions: it uses the permissions the user already has. The problem is that many sites are shared with "Everyone except external users" or org-wide links, and Copilot makes that content *easy to find*. Fix the permissions; Restricted Content Discovery is a stop-gap, not a fix (it hides the site from Copilot and org-wide search, but everyone who already has access can still open it). Repo link: the RAG permission lessons in [Module 03](../03-rag-security/) teach the same idea for your own RAG apps.
+- **Purview DSPM for AI (skill 2).** Microsoft Learn now labels the original page "DSPM for AI (classic)" and points to a newer unified **Data Security Posture Management** experience that covers AI apps and agents. Use whichever your tenant shows; the skills are the same: audit on, see who sends what sensitive data to which AI app, and block Copilot from summarising your most sensitive labels. Third-party AI sites need the Purview browser extension and device onboarding.
+- **Real-time protection for agents (skill 3).** Before each tool, topic or knowledge action, the agent platform calls Defender and Defender can block it. Microsoft Learn lists four threat scenarios for blocking rules: **secret exfiltration, malicious content propagation, evasion techniques, unsafe email domain**. Coverage today: Agent 365 tooling servers GA; Foundry agents and Copilot Studio agents preview (Copilot Studio: tool invocations only, standard agent harness only). **Date to know:** the old Copilot Studio onboarding (Defender as a threat detection provider in the Power Platform admin center) retired on **23 December 2026**; existing blocking settings did not migrate, and agents not covered by an enabled blocking rule run in audit mode. If your tenant used the old flow, recreate the rules.
+- **Conditional Access for agents (skill 4).** An agent can call resources three ways, and each needs its own policy: *on behalf of a user* (user policies apply), *as itself* (target the agent identity or its blueprint), or *as its own agent user* (target **Agent users**; policies scoped to "Users" do **not** apply to agent user accounts). CA never sees an agent that calls a resource with an **API key**, because no Entra token is issued. Licensing on the page (2026-12-30): Microsoft 365 E7, or Agent 365 plus Entra ID P1 / Microsoft 365 E3. Start new policies in report-only, then enforce.
+- **Blast radius (skill 5).** Microsoft's *Dynamic agent risk* (preview) combines **exposure** (how the agent is configured), **blast radius** (identities, tools, data, connected agents it can reach) and **runtime risk** (alerts). Exposure and blast radius alone cap an agent at *medium*; *high* needs runtime evidence or an admin confirming compromise. In Defender XDR, AI agent detection and investigation is in public preview; the advanced hunting tables include `AgentsInfo`, `CloudAppEvents`, `BehaviorInfo` and `AlertEvidence`. Containment from Entra ID Protection: **Confirm compromise**, **Disable** the agent.
+- **Agent ID access (skill 6).** Treat agents like privileged service accounts: an owner who runs it, a sponsor who is accountable, the smallest Graph permissions, access packages with expiry, and the inactivity policy so idle agents stop. The repo's NHI material in [lesson 07](07-centralized-ai-iam-and-zero-trust.md) is the design side of this.
+- **AI gateway (skill 7).** Microsoft Learn now describes two gateway options for Foundry: **Azure API Management** and a separate **Azure AI Gateway** resource (rolling out). In both, Foundry projects use **connected models**, and only requests that use the gateway-backed model pass through it. A direct call to the deployment bypasses every gateway policy, so close that path. Lesson [06](06-secure-llm-ai-gateway.md) builds a gateway from scratch.
+- **Defender for AI services (skill 8).** GA threat protection for Azure OpenAI and Azure AI model inference models; works with Prompt Shields and Microsoft threat intelligence; alerts flow to Defender XDR; text tokens only (image and audio are not scanned). Enabling needs subscription Owner (or equivalent data actions). Prompt evidence in alerts helps investigation but is sensitive data: decide who can read it.
+- **Foundry guardrails (skill 9).** A guardrail is a named set of controls; each control = risk + intervention point (**user input, tool call, tool response, output**; tool call and tool response are agent-only and preview) + action (agents support only **Annotate and block**). Traps from Microsoft Learn: for prompt agents the agent's guardrail fully overrides the model's; *Spotlighting* and *Groundedness* do not take effect for agents; guardrails do not apply to bring-your-own models reached through an AI gateway connection.
+- **Data and AI security dashboard (skill 10).** Enabled per subscription; it shows the estate overview, top issues (alerts, recommendations, attack paths), *Data closer look* and *AI closer look* (AI discovery, prompts scanned and alerts, internet-exposed resources used for grounding). Without the prerequisite plans it is only partly filled, which looks like "all good" when it is really "no data".
+- **Microsoft 365 admin center agents (skill 11).** The **Agents** workload shows every agent (Copilot Studio, Agent Builder, SharePoint, Foundry, Agents Toolkit and connected third-party platforms), who published and owns it, and pending publish requests. Approving requests and assigning owners needs **AI Administrator** or **Global Administrator**. Ownerless agents are the AI version of orphaned schemas.
+- **Security Copilot (SC1 to SC4).** Security Copilot uses **on-behalf-of** authentication: a contributor still needs the product role (for example Microsoft Sentinel Reader) to see that product's data through a plugin. Two owners are always kept. Custom plugins are code from outside: vet them at user scope before anyone publishes them tenant-wide. Agents run on their own identity: give each a dedicated identity with the smallest roles, never a human admin account.
+
+Evidence pack, the auditor's view: for each row of the table keep **one export or screenshot with a date**, the owner, and the next review date. The lab below turns that evidence pack into an automatic gate.
 
 ---
 
@@ -182,10 +225,69 @@ az monitor diagnostic-settings list --resource <ai-resource-id>
 
 Map each result to a control id in [`control_matrix.yaml`](lab/control_matrix.yaml).
 
+### Step 6: SC-500 AI posture review (offline)
+
+The reviewer above checks **one app's architecture**. The posture review in [`lab/ai_posture/`](lab/ai_posture/) checks the **tenant's AI security settings** from section 2.8: 14 checks (`AZAI-01` to `AZAI-14`), one per SC-500 skill, over a JSON export of a FAKE tenant. Same rules as the reviewer: unknown keys are rejected, a missing section is `NO_EVIDENCE` (never a pass), and critical/high findings fail the gate.
+
+```powershell
+python 09-enterprise-architecture/lab/ai_posture/microsoft_ai_posture.py 09-enterprise-architecture/lab/ai_posture/fixtures/hardened_tenant.json
+```
+
+Expected:
+
+```text
+AI posture review: ops-tenant.example (as of 2026-12-30)
+------------------------------------------------------------------------------
+------------------------------------------------------------------------------
+passed: 14/14 | open: 0 critical, 0 high, 0 medium, 0 low
+GATE: PASS
+```
+
+Add `--all` to also print the `PASS` lines. Now run the [`vulnerable_tenant.json`](lab/ai_posture/fixtures/vulnerable_tenant.json) fixture. Before you run it, read the file and predict which check is `critical`. The last lines are:
+
+```text
+passed: 0/14 | open: 1 critical, 8 high, 5 medium, 0 low
+GATE: FAIL (open critical/high findings)
+```
+
+The critical one is `AZAI-05`: an agent with `Directory.ReadWrite.All` and no sponsor. If that agent is hijacked by prompt injection, it can change the directory, and nobody is on the hook to notice.
+
+**Break it yourself.** Copy `hardened_tenant.json` to `lab/ai_posture/my_tenant.json` and set `security_copilot.custom_plugins_tenant_scope` to `"owners_and_contributors"`. Expected:
+
+```text
+AI posture review: ops-tenant.example (as of 2026-12-30)
+------------------------------------------------------------------------------
+FAIL         high     AZAI-13  Only owners can publish custom plugins for the whole tenant
+                       why: contributors can publish custom plugins for everyone in the tenant
+                       evidence: Security Copilot > Owner > Plugin settings
+------------------------------------------------------------------------------
+passed: 13/14 | open: 0 critical, 1 high, 0 medium, 0 low
+GATE: FAIL (open critical/high findings)
+```
+
+Then restore the value and add a misspelled key `"direct_deployment_acess": false` inside `foundry.ai_gateway`. Expected (exit code 2):
+
+```text
+INVALID export 09-enterprise-architecture/lab/ai_posture/my_tenant.json:
+  foundry.ai_gateway.direct_deployment_acess: unknown key (typo?)
+GATE: FAIL (fix the export first)
+```
+
+More "predict, then run" exercises:
+
+1. Set the first Conditional Access policy's `state` to `"report_only"`. Which check fails, and why is report-only a finding even though the policy "exists"?
+2. Change `agent-hr-faq` to `"auth": "api_key"`. Two things are now wrong: the check names one of them. What is the other (hint: skill 4)?
+3. Set `as_of` to `"2027-06-30"`. Which checks fail only because time passed? What does that tell you about evidence that has no review date?
+4. Remove the whole `security_copilot` section. Why is `NO_EVIDENCE` safer than `PASS` here?
+
+Tests: `python -m pytest 09-enterprise-architecture/lab/ai_posture -v` (32 tests: fixtures, one-setting mutations, fail-closed cases).
+
 ### Stretch goals
 
 - Write an Azure Policy assignment plan (which built-in definitions, which effect, which scope) that would make `NET-01`, `IAM-01` and `DATA-01` impossible to break in production subscriptions.
 - Extend the reviewer with a `local_auth_disabled` field for Azure model endpoints, and a check that applies only when `cloud == "azure"`. Add a mutation test.
+- Add an `AZAI-15` check for Security Copilot **workspaces** (skill SC1): for example "production and sandbox are separate workspaces, and custom plugins are tested in the sandbox first". Extend `SCHEMA`, both fixtures and the tests.
+- Write down, for each `AZAI-*` check, which read-only Microsoft Graph, ARM or portal export would fill that part of the JSON in a real tenant (check the current API reference; several agent APIs are still beta).
 
 ---
 
@@ -288,6 +390,26 @@ It splits AI responsibilities across platform (model, infrastructure), applicati
 "A key is like a password that anyone holding it can use, from anywhere, and keys get copied into code and chat messages. Attackers have used stolen AI keys to run up bills and produce harmful content in other companies' names. With keys turned off, only our approved applications and people, checked by our identity system, can use the AI."
 </details>
 
+<details><summary><b>Q14. (SC-500) You created a Conditional Access policy that blocks high-risk agents, scoped to "All users". A compromised agent user account still signs in. Why?</b></summary>
+
+Policies scoped through the *Users* assignment do not apply to agent user accounts. Agents can get tokens three ways: on behalf of a user (user policies apply), as the agent identity (target the agent identity or its blueprint) and as an agent user (target *Agents > agent users*). I need a policy per token subject. I would also check that the policy is enabled, not report-only, and that the agent does not use an API key, which bypasses Entra token issuance and so bypasses Conditional Access completely.
+</details>
+
+<details><summary><b>Q15. (SC-500) Real-time protection is "on" for Copilot Studio, but a test exfiltration through a tool call was not blocked. What do you check?</b></summary>
+
+First, whether any enabled rule has the action *block*: the built-in Default rule only audits. Second, whether the rule's detection types include secret exfiltration and its scope includes this agent (only agents with an Entra agent ID can be scoped). Third, whether the tenant was still on the old Copilot Studio onboarding, which retired on 23 December 2026 without migrating blocking settings. Fourth, that the Microsoft 365 app connector is connected so the alerts reach Defender. Then I re-run the test and look for the block event in `BehaviorInfo`.
+</details>
+
+<details><summary><b>Q16. (SC-500) Users ask why Copilot showed them a salary file. Which tools do you use, in order?</b></summary>
+
+Copilot only shows what the user can already open, so this is an oversharing problem. I check the Purview DSPM for AI activity explorer for the interaction and the file, then the SharePoint data access governance reports for the site (org-wide or "Everyone" sharing). Short term: Restricted Content Discovery or Restricted Access Control on the site, and a DLP policy that stops Copilot from processing that sensitivity label. Long term: a site access review by the owner, auto-labelling, and fixing the sharing links.
+</details>
+
+<details><summary><b>Q17. (SC-500) A Foundry agent has a guardrail with Spotlighting on tool responses. Is it protected against indirect prompt injection?</b></summary>
+
+Not by that control: Microsoft Learn says Spotlighting (and Groundedness) do not take effect for agents, only for models. For agents I add an *Indirect attacks* control at the **tool response** intervention point with *Annotate and block*, plus *User prompt attacks* at user input. And because guardrails are a soft layer, the tool permissions, approvals and egress limits behind the agent still have to stop a harmful action.
+</details>
+
 ---
 
 ## 8. Checklist (definition of done)
@@ -296,6 +418,8 @@ It splits AI responsibilities across platform (model, infrastructure), applicati
 - [ ] I can explain why `disableLocalAuth` and `publicNetworkAccess: Disabled` are both needed.
 - [ ] I ran the two break exercises and saw the reviewer fail closed on the typo.
 - [ ] I can design APIM as an AI gateway and name its key policies (checked against current docs).
+- [ ] For each of the 11 SC-500 "Implement security for AI" skills and the 4 Security Copilot skills, I can say what to configure and what evidence proves it (section 2.8).
+- [ ] I ran the AI posture review (Step 6) on both fixtures, broke one setting, and saw the typo rejected with exit code 2.
 - [ ] Week 26 journal entry: Azure reference design, three ADRs, residual risks, and differences from my AWS design.
 
 ## 9. References
@@ -309,5 +433,20 @@ Always check the current version of these pages.
 - AI gateway capabilities in Azure API Management, https://learn.microsoft.com/azure/api-management/genai-gateway-capabilities
 - AI shared responsibility model, https://learn.microsoft.com/azure/security/fundamentals/shared-responsibility-ai
 - Azure security baseline for Azure OpenAI, https://learn.microsoft.com/security/benchmark/azure/baselines/azure-openai-security-baseline
+- SC-500 study guide (skills measured), https://learn.microsoft.com/en-us/credentials/certifications/resources/study-guides/sc-500
+- AI threat protection in Defender for Cloud, https://learn.microsoft.com/en-us/azure/defender-for-cloud/ai-threat-protection
+- Data and AI security dashboard, https://learn.microsoft.com/en-us/azure/defender-for-cloud/data-aware-security-dashboard-overview
+- Protect AI agents in real time using Microsoft Defender, https://learn.microsoft.com/en-us/defender-xdr/security-for-ai/ai-agent-real-time-protection
+- Detect and investigate threats to AI agents (Defender XDR), https://learn.microsoft.com/en-us/defender-xdr/security-for-ai/ai-agent-detection-protection
+- What is Microsoft Entra Agent ID?, https://learn.microsoft.com/en-us/entra/agent-id/what-is-microsoft-entra-agent-id
+- Conditional Access for agents, https://learn.microsoft.com/en-us/entra/identity/conditional-access/agent-id
+- Risky agents (Entra ID Protection), https://learn.microsoft.com/en-us/entra/id-protection/concept-risky-agents
+- Purview DSPM for AI, https://learn.microsoft.com/en-us/purview/dspm-for-ai
+- SharePoint data access governance reports, https://learn.microsoft.com/sharepoint/data-access-governance-reports
+- Guardrails and controls in Microsoft Foundry, https://learn.microsoft.com/en-us/azure/foundry/guardrails/guardrails-overview
+- Configure an AI gateway for Foundry, https://learn.microsoft.com/en-us/azure/foundry/configuration/enable-ai-api-management-gateway-portal
+- Agent overview in the Microsoft 365 admin center, https://learn.microsoft.com/en-us/microsoft-agent-365/admin/agent-365-overview
+- Security Copilot authentication and roles, https://learn.microsoft.com/en-us/copilot/security/authentication
+- Manage plugins in Security Copilot, https://learn.microsoft.com/en-us/copilot/security/manage-plugins
 - Wiz Research, *38TB of data accidentally exposed by Microsoft AI researchers* (2023), https://www.wiz.io/blog/38-terabytes-of-private-data-accidentally-exposed-by-microsoft-ai-researchers
 - Cyber Safety Review Board, review of the Summer 2023 Microsoft Exchange Online intrusion (2024), published by CISA: https://www.cisa.gov/

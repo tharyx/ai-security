@@ -2,7 +2,7 @@
 
 > **Module:** 17 · Security Program and Policy · **Time:** ~4 hours
 > **You will:** tell governance from management, link security objectives to business goals, name who authorises policy, choose between central and distributed governance, write a one-page program charter, pick metrics that drive decisions, and anchor all of it in the NIST CSF 2.0 Govern function.
-> **Certification map:** CISSP Domain 1 (security and risk management); Security+ (governance, policies, roles); ISO/IEC 27001:2022 clauses 4, 5, 6.2 and 9; NIST CSF 2.0 GV.
+> **Certification map:** CISSP Domain 1 (security and risk management); Security+ (governance, policies, roles); ISO/IEC 27001:2022 clauses 4, 5, 6.2 and 9; NIST CSF 2.0 GV; NIST IR 8596 Cyber AI Profile (draft).
 > **Lab:** the whole [`lab/`](lab/) produces the numbers that feed the program metrics in section 2.7.
 
 ---
@@ -141,6 +141,31 @@ Avoid vanity metrics ("we blocked 4 million attacks"). They do not lead to any d
 - **Maturity scoring** (CSF tiers, or a simple 0 to 5 scale per GV category) shows direction year to year. Score honestly; a maturity jump with no evidence is a finding.
 - **Management review** (ISO 27001 clause 9.3) is where results become decisions. Write the decisions down.
 
+### 2.9 The NIST Cyber AI Profile: CSF 2.0 for AI
+
+If your program already speaks CSF 2.0, you do not need a second framework for AI. NIST is writing a **Community Profile** that says how CSF 2.0 outcomes change when AI is involved: **NIST IR 8596, *Cybersecurity Framework Profile for Artificial Intelligence (Cyber AI Profile)***. Status on csrc.nist.gov in December 2026: **initial preliminary draft** of 16 December 2025, comments closed 30 January 2026; NIST's next step is an initial public draft (not yet published at the time of writing). Cite it as a draft.
+
+It looks at AI from three sides, called focus areas:
+
+| Focus area | Plain meaning | Who in your team cares |
+|---|---|---|
+| **Secure** (securing AI system components) | AI is a new asset class in the estate: models, prompts, agents, vector stores, AI APIs, AI-BOMs | Cloud security, AppSec, data owners |
+| **Defend** (conducting AI-enabled cyber defence) | Using AI inside the SOC and security tools, and managing the risks of doing so | SOC, detection engineering |
+| **Thwart** (thwarting AI-enabled cyber attacks) | Attackers using AI: phishing at scale, deepfakes, faster exploitation, malware that calls models | SOC, fraud, awareness, IR |
+
+It is organised by the CSF 2.0 Functions, Categories and Subcategories, so it plugs into the same current/target profile you build for the rest of the program ([module 04, lesson 02](../04-risk-management-and-iso27001/02-nist-csf-2.md#23-profiles)). Our own short version, by function, with where this repo teaches each concern:
+
+| CSF 2.0 function | AI concern for a SOC / cloud learner | Where to learn and practise it |
+|---|---|---|
+| **Govern (GV)** | AI inventory and owners; AI acceptable use and approved tools; AI risk appetite; AI suppliers in GV.SC | [07-ai-governance lessons 01–03](../../07-ai-governance/), [approved AI tools egress policy](../../07-ai-governance/README.md#approved-ai-tools-allow-redirect-or-block) |
+| **Identify (ID)** | Find shadow AI and AI features inside SaaS; AI-BOM for models and datasets; AI threat modelling | [AI register](../../07-ai-governance/01-ai-inventory-and-system-register.md), [06-ai-devsecops CI/CD (AI-BOM)](../../06-ai-devsecops/cicd/README.md), [AI threat modelling](../../01-ai-security-fundamentals/03-ai-threat-modeling.md) |
+| **Protect (PR)** | Least privilege for agents and AI service identities; prompt-injection defences; guardrails; an AI gateway; data rules for prompts | [Agent permissions](../../05-agent-security/permissions/README.md), [prompt injection](../../02-llm-security/prompt-injection/README.md), [guardrails](../../guardrails/), [secure AI gateway](../../09-enterprise-architecture/06-secure-llm-ai-gateway.md) |
+| **Detect (DE)** | Log prompts, tool calls and agent actions; detect AI-enabled attacks; watch the AI tools you run in the SOC | [Agent monitoring and response](../../05-agent-security/monitoring-and-response/README.md), [detection engineering with AI](../15-ai-for-security-operations/04-detection-engineering-with-ai.md), [module 14](../14-defending-against-ai-driven-attacks/) |
+| **Respond (RS)** | AI incidents (model misbehaviour, leaked prompts, rogue agent actions); containment at machine speed; guarded SOC agents | [AI incidents](../../07-ai-governance/06-model-approval-lifecycle-and-ai-incidents.md), [containment at AI speed](../14-defending-against-ai-driven-attacks/04-containment-and-recovery-at-ai-speed.md), [guarded SOC agent](../15-ai-for-security-operations/07-building-a-guarded-soc-agent.md) |
+| **Recover (RC)** | Roll back to an approved model or prompt version; revoke and re-issue AI keys; restore poisoned data stores from trusted snapshots | [Model approval and rollback](../../07-ai-governance/06-model-approval-lifecycle-and-ai-incidents.md), [containment and recovery](../14-defending-against-ai-driven-attacks/04-containment-and-recovery-at-ai-speed.md) |
+
+**How to use it in the program:** add "AI" rows to your current and target profiles (for example "GV.OC: AI uses and obligations listed", "DE.CM: agent tool calls logged centrally"), score them like any other subcategory, and report them in the same metrics pack (2.7). The control-level companion for organizations on NIST SP 800-53 is the AI overlay series (NIST IR 8605 drafts), covered in [08-ai-compliance lesson 03](../../08-ai-compliance/03-control-mapping-and-evidence.md#28-nist-sp-800-53-control-overlays-for-ai-cosais-now-cosis).
+
 ---
 
 ## 3. Hands-on
@@ -209,6 +234,8 @@ Note what is **not** in the first ninety days: buying tools. Tools come after th
 
 <details><summary><b>Q8. What is the three lines model?</b></summary>First line (business and IT) owns and manages risk; second line (security, risk, compliance) sets the frame and challenges; third line (internal audit) gives independent assurance to the board.</details>
 
+<details><summary><b>Q9. How would you bring AI into a CSF 2.0-based program?</b></summary>Use NIST's Cyber AI Profile (IR 8596, still a draft: preliminary draft December 2025). It keeps the CSF 2.0 structure and looks at AI three ways: securing AI components (Secure), using AI in defence (Defend) and countering AI-enabled attacks (Thwart). I add AI rows to the current and target profiles per function, for example AI inventory under Govern and Identify, agent least privilege under Protect, tool-call logging under Detect, and model rollback under Recover, and I report them in the normal metrics pack.</details>
+
 ---
 
 ## 7. Checklist
@@ -216,6 +243,7 @@ Note what is **not** in the first ninety days: buying tools. Tools come after th
 - [ ] I can explain governance vs management with a DBA example.
 - [ ] I wrote an alignment table with at least four rows.
 - [ ] I can list the six CSF 2.0 Govern categories and a program artefact for each.
+- [ ] I can name the three Cyber AI Profile focus areas and add one AI row per CSF function to a target profile.
 - [ ] I drafted a one-page charter and a five-metric status report.
 
 ---
@@ -223,6 +251,8 @@ Note what is **not** in the first ninety days: buying tools. Tools come after th
 ## 8. References
 
 - NIST Cybersecurity Framework 2.0 (Govern function): https://www.nist.gov/cyberframework
+- NIST IR 8596 (initial preliminary draft, 16 December 2025), *Cybersecurity Framework Profile for Artificial Intelligence (Cyber AI Profile)*: https://csrc.nist.gov/pubs/ir/8596/iprd
+- NIST news, "Draft NIST Guidelines Rethink Cybersecurity for the AI Era" (December 2025): https://www.nist.gov/news-events/news/2025/12/draft-nist-guidelines-rethink-cybersecurity-ai-era
 - ISO/IEC 27001:2022, clauses 4 to 10 (purchase from ISO or BIS)
 - The IIA Three Lines Model (2020): https://www.theiia.org/
 - CERT-In Directions under section 70B(6), 28 April 2022: https://www.cert-in.org.in/

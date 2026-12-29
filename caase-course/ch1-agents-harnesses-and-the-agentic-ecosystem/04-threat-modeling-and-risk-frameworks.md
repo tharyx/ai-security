@@ -50,7 +50,7 @@ Mapping notes: Insecure Plugin Design (2023) folded into Excessive Agency and Im
 
 ### 2.2 OWASP Agentic Security Initiative (ASI)
 
-The **Agentic Security Initiative** works under the OWASP GenAI Security Project. It produced "Agentic AI: Threats and Mitigations" and the **OWASP Top 10 for Agentic Applications 2026** (ASI01 to ASI10, published around December 2025; verify the current text). Some of the project's notes also mention an **Agent Control Standard** donated to OWASP in 2026 (hedge; check the project page).
+The **Agentic Security Initiative** works under the OWASP GenAI Security Project. It produced "Agentic AI: Threats and Mitigations" and the **OWASP Top 10 for Agentic Applications 2026** (ASI01 to ASI10, published around December 2025; verify the current text). On 1 Sep 2026, together with the 2026 LLM Top 10, the project announced the **OWASP Agent Control Standard (ACS)**, donated to it as a runtime-enforcement standard: a specification for the lifecycle hooks an agent platform exposes (for example before a tool call and after its result) so that a separate guardian can allow, deny, modify, ask or defer each action, with tracing and an agent bill of materials as optional profiles (repository release 0.1.6, specification v0.1.0, checked 30 Dec 2026; https://genai.owasp.org/resource/agent-control-standard-acs/). The same announcement introduced the **GenAI Security Industry Framework Crosswalk**, an open resource that links OWASP GenAI guidance to other security, risk and compliance frameworks (https://genai-security-project.github.io/crosswalk/). The Threats and Mitigations taxonomy is now v1.1 (Dec 2025, threats T1 to T17); a T-code to ASI crosswalk is in the [agent threat matrix cheat sheet](../../cheat-sheets/04-agent-threat-matrix.md#8-owasp-agentic-threats-t1t17-and-the-agentic-top-10-asi01asi10).
 
 | ID | Risk | One line | Where in this course |
 |---|---|---|---|
@@ -71,7 +71,7 @@ Every item has a lab test in [05-agent-security](../../05-agent-security/README.
 
 ATLAS has the same structure as ATT&CK: tactics (the attacker's goal), techniques (how), case studies, mitigations. The course lists 14 tactics: Reconnaissance, Resource Development, Initial Access, ML Model Access, Execution, Persistence, Privilege Escalation, Defense Evasion, Credential Access, Discovery, Collection, ML Attack Staging, Exfiltration, Impact.
 
-> **Outdated in the syllabus?** ATLAS has about 16 tactics in 2026 (the 14 above adapted from ATT&CK plus AI-specific ones), and renamed "ML Model Access" to **"AI Model Access"** and "ML Attack Staging" to **"AI Attack Staging"** (data version 2026.07; secondary sources report a further rename to "AI Attack Adaptation", unconfirmed). Tactic IDs differ between sources. Use the course names for the exam and the live matrix at <https://atlas.mitre.org> for real reports. Full lesson: [ATT&CK vs ATLAS and the 14 tactics](../../caisp-course/ch2-understanding-and-attacking-llms/02-attck-vs-atlas-and-the-14-tactics.md).
+> **Outdated in the syllabus?** Yes. ATLAS 2026.12 (23 December 2026) has **17 tactics**. "ML Model Access" is now **AI Model Access** (AML.TA0000) and "ML Attack Staging" is now **AI Attack Adaptation** (AML.TA0001; "AI Attack Staging" from April 2025 to August 2026). "Defense Evasion" is now **Stealth** (AML.TA0007). Three tactics were added after the course list: Command and Control (AML.TA0014), Lateral Movement (AML.TA0015) and **Defense Impairment** (AML.TA0016, December 2026), which matters most for agents: it holds LLM Jailbreak, Modify AI Agent Configuration, Delay Execution of LLM Instructions and Tamper with AI Agent Monitoring. Use the course names for the exam and the live matrix at <https://atlas.mitre.org> for real reports. Full lesson: [ATT&CK vs ATLAS and the 14 tactics](../../caisp-course/ch2-understanding-and-attacking-llms/02-attck-vs-atlas-and-the-14-tactics.md); current map with IDs, mitigations and case studies: [cheat sheet 09](../../cheat-sheets/09-mitre-atlas-map.md).
 
 Agent reading of the tactics:
 
@@ -84,11 +84,11 @@ Agent reading of the tactics:
 | Execution | The agent runs the attacker's tool call or code |
 | Persistence | Poison memory or notes; add a scheduled task or a skill |
 | Privilege Escalation | Use the agent's broader credentials than the user has |
-| Defense Evasion | Hide instructions; make the agent skip approval or logging |
+| Defense Evasion (now Stealth, plus Defense Impairment) | Hide instructions (Stealth); make the agent skip approval, change its own configuration or stop logging (Defense Impairment) |
 | Credential Access | Read tokens from config files, environment, memory |
 | Discovery | Make the agent list files, tools, other agents |
 | Collection | Gather data through the agent's read tools |
-| ML (AI) Attack Staging | Build proxy models, craft the adversarial content |
+| ML Attack Staging (now AI Attack Adaptation) | Build replica models, craft the adversarial content |
 | Exfiltration | Send data out through an allowed tool (mail, web, DNS) |
 | Impact | Delete data, spend money, send harmful messages, disrupt service |
 
@@ -167,7 +167,7 @@ AI system type, lifecycle (learning) stage, attacker goals and objectives, attac
 </details>
 
 <details><summary><b>Q3. How is MITRE ATLAS different from ATT&CK, and what changed from the course wording?</b></summary>
-ATLAS applies the tactic and technique model to AI systems and adds AI-specific tactics (model access and attack staging). The course's "ML Model Access" and "ML Attack Staging" are now "AI Model Access" and "AI Attack Staging" in current ATLAS data. Check atlas.mitre.org for the current list and IDs.
+ATLAS applies the tactic and technique model to AI systems and adds AI-specific tactics (model access and attack adaptation). The course's "ML Model Access" and "ML Attack Staging" are now "AI Model Access" and "AI Attack Adaptation" in ATLAS 2026.12, which has 17 tactics: Defense Evasion became Stealth, and Command and Control, Lateral Movement and Defense Impairment were added. For agents I point at Defense Impairment: jailbreaks, configuration changes and monitoring tampering are now tagged there.
 </details>
 
 <details><summary><b>Q4. Which factors make an agent risk higher than the same risk in a chatbot?</b></summary>
@@ -177,7 +177,7 @@ Autonomy, irreversibility of actions, blast radius, privileges of the agent's cr
 ## 7. References
 
 - OWASP GenAI Security Project, LLM Top 10 and the Agentic Security Initiative: <https://genai.owasp.org> (verify).
-- MITRE ATLAS: <https://atlas.mitre.org> (verify the version).
+- MITRE ATLAS: <https://atlas.mitre.org> (this lesson checked against ATLAS 2026.12; changelog: <https://github.com/mitre-atlas/atlas-data/blob/main/CHANGELOG.md>).
 - NIST AI RMF 1.0 (AI 100-1) and the Generative AI Profile (AI 600-1): <https://www.nist.gov/itl/ai-risk-management-framework>.
 - NIST AI 100-2 E2025, Adversarial Machine Learning taxonomy (March 2025): search at <https://csrc.nist.gov> and verify the edition.
 - CISA and partners, "Careful Adoption of Agentic AI Services" (1 May 2026): verify title, date and categories at the agency sites.

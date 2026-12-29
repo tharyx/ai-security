@@ -49,5 +49,5 @@
   <text x="660" y="492" font-size="13" fill="#0f172a">Late (13-14): egress filtering, DLP, budgets and kill switches.</text>
   <text x="40" y="480" font-size="14" fill="#475569">Order is typical, not strict: attackers loop (for example Discovery, then Collection,</text>
   <text x="40" y="502" font-size="14" fill="#475569">then more Discovery) and some tactics appear several times in one incident.</text>
-  <text x="40" y="560" font-size="14" fill="#475569">Newer ATLAS data renames 4 to "AI Model Access" and 12 to "AI Attack Staging" (a later rename was reported). Verify at atlas.mitre.org.</text>
+  <text x="40" y="560" font-size="14" fill="#475569">ATLAS 2026.12 names: 4 = AI Model Access, 12 = AI Attack Adaptation, 8 = Stealth (+ new Defense Impairment). 17 tactics in all.</text>
 </svg>

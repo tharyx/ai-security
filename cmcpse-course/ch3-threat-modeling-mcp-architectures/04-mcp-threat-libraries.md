@@ -14,7 +14,7 @@ A library answers "what else could go wrong?" and gives findings a shared name. 
 
 ## 1. MITRE ATLAS for agentic systems
 
-ATLAS is the ATT&CK-style knowledge base of attacker tactics and techniques against AI systems (atlas.mitre.org). It describes **what an attacker does, step by step** (reconnaissance, initial access, execution, persistence, and so on, through exfiltration and impact). The tactic list in the course is in [CAISP ch2](../../caisp-course/ch2-understanding-and-attacking-llms/README.md). Tactic names have been renamed ("ML Model Access" became "AI Model Access"); verify at the site.
+ATLAS is the ATT&CK-style knowledge base of attacker tactics and techniques against AI systems (atlas.mitre.org). It describes **what an attacker does, step by step** (reconnaissance, initial access, execution, persistence, and so on, through exfiltration and impact). The tactic list in the course is in [CAISP ch2](../../caisp-course/ch2-understanding-and-attacking-llms/README.md). Tactic names have been renamed ("ML Model Access" became "AI Model Access", "Defense Evasion" became "Stealth") and ATLAS 2026.12 has 17 tactics; see [cheat sheet 09](../../cheat-sheets/09-mitre-atlas-map.md) and verify at the site.
 
 Using it for MCP:
 

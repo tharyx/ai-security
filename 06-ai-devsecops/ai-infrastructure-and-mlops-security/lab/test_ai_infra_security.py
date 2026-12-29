@@ -333,6 +333,71 @@ def test_gateway_bypass_and_golden_path():
     assert ids(res) == {"AIINF-040", "AIINF-041"}
 
 
+def test_streamed_output_to_external_clients_needs_padding():
+    res = hard_copy()
+    acme = get(res, "vllm-acme")["spec"]
+    assert "AIINF-017" not in ids(res)                     # padded chunks
+    acme["streaming"]["padding"] = "none"
+    assert "AIINF-017" in ids(res)
+    acme["streaming"]["enabled"] = False                     # no streaming: nothing to measure per token
+    assert "AIINF-017" not in ids(res)
+
+
+def test_unpadded_streaming_for_internal_teams_only_is_not_flagged():
+    res = hard_copy()
+    get(res, "vllm-internal")["spec"]["streaming"] = {"enabled": True, "tokens_per_chunk": 1, "padding": "none"}
+    assert "AIINF-017" not in ids(res)
+
+
+def test_airflow_dag_folder_writable_by_everyone_is_code_execution():
+    res = hard_copy()
+    af = get(res, "airflow")["spec"]
+    af["dag_source"]["writable_by"].append("all-authenticated")
+    msgs = [f.message for f in C.check(res) if f.rule_id == "AIINF-028"]
+    assert len(msgs) == 1 and "runs code on every worker" in msgs[0]
+
+
+def test_airflow_git_sync_needs_a_protected_branch_and_providers_need_constraints():
+    res = hard_copy()
+    af = get(res, "airflow")["spec"]
+    af["dag_source"]["branch_protected"] = False
+    assert ids(res) == {"AIINF-028"}
+    af["dag_source"]["branch_protected"] = True
+    af["providers"]["constraints_file"] = None
+    assert ids(res) == {"AIINF-028"}
+
+
+def test_airflow_local_executor_is_fine_for_one_team_not_for_many():
+    res = hard_copy()
+    af = get(res, "airflow")["spec"]
+    af["executor"] = "LocalExecutor"
+    assert "AIINF-028" not in ids(res)
+    af["dag_authors"].append("contractors")
+    assert "AIINF-028" in ids(res)
+
+
+def test_airflow_simple_auth_manager_and_literal_connection_secrets_are_caught():
+    res = hard_copy()
+    af = get(res, "airflow")["spec"]
+    af["api_server"]["auth_manager"] = "simple"
+    assert ids(res) == {"AIINF-029"}
+    af["api_server"]["auth_manager"] = "sso-oidc"
+    af["secrets"]["connections_in_env"]["AIRFLOW_CONN_DW"] = "postgresql://etl:" + make_canary("PW") + "@192.0.2.5/dw"
+    msgs = [f.message for f in C.check(res) if f.rule_id == "AIINF-029"]
+    assert len(msgs) == 1 and "AIRFLOW_CONN_DW" in msgs[0]
+    af["secrets"]["connections_in_env"]["AIRFLOW_CONN_DW"] = "postgresql://192.0.2.5/dw"   # no credential in the URI
+    assert "AIINF-029" not in ids(res)
+
+
+def test_airflow_workers_with_db_credentials_and_no_fernet_key_are_caught():
+    res = hard_copy()
+    af = get(res, "airflow")["spec"]
+    af["worker_db_access"] = True
+    af["secrets"]["fernet_key_set"] = False
+    msgs = [f.message for f in C.check(res) if f.rule_id == "AIINF-029"]
+    assert len(msgs) == 2
+
+
 def test_fixtures_hold_only_fake_values():
     text = "".join(p.read_text(encoding="utf-8") for p in (LAB / "fixtures").rglob("*.json"))
     for ip in re.findall(r"\b\d{1,3}(?:\.\d{1,3}){3}\b", text):

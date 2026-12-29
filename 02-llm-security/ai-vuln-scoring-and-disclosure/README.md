@@ -90,9 +90,9 @@ A severity number alone does not tell the reader *what kind* of problem it is. E
 |---|---|---|
 | **OWASP LLM Top 10 2026** ([module §4](../README.md#4-owasp-top-10-for-llm-applications-2026-where-each-risk-is-covered)) | The application risk category; coverage reports | F1 → LLM01, LLM03, LLM02; F3 → LLM09, LLM02 |
 | **OWASP Agentic Top 10 (ASI01–ASI10)** | Agent-specific failure: goal hijack, tool misuse, memory poisoning, cascades | F1 → ASI01, ASI02; F7 → ASI06, ASI08 |
-| **MITRE ATLAS** | The attacker technique, for threat intel and detection engineering | F1 → AML.T0051.001 (indirect prompt injection); F6 → AML.T0024.002 (model extraction) |
+| **MITRE ATLAS** | The attacker technique, for threat intel and detection engineering | F1 → AML.T0051.001 (indirect prompt injection); F6 → AML.T0005.001 Replicate Behavior from Model Outputs (model extraction by cloning) |
 
-ATLAS technique IDs and names change between releases. Check them at atlas.mitre.org before you put them in a report. The lab marks one newer ID as "verify".
+ATLAS technique IDs and names change between releases (it now ships monthly). The lab's IDs were checked against ATLAS 2026.12. Two changes that break older reports: system-prompt extraction (old AML.T0056) is now AML.T0085.003 *Data from AI Services: System Instructions*, and "Extract AI Model" (old AML.T0024.002) no longer exists; copying a model from its answers is AML.T0005.001. Check IDs at atlas.mitre.org before you put them in a report; [cheat sheet 09](../../cheat-sheets/09-mitre-atlas-map.md) has the current map.
 
 ### 2.5 Coordinated vulnerability disclosure (CVD) for AI
 
@@ -136,6 +136,15 @@ For AI products, add an **AI section to the policy** that answers the questions 
 | **Model vendor's AI bounty or safety channel** | Jailbreaks and harmful-output findings in a third-party model you use | You do not control the fix; keep your own mitigation (output moderation) |
 
 The lab's `disclosure_route()` encodes this as a heuristic: F4 (MCP server package) is a **CVE candidate**, F5 (jailbreak) goes to the **vendor AI report + AVID**, and the hosted-app findings get a **service advisory**.
+
+**The CVE AI Working Group (CVEAI): who decides what is "CVE-able" in AI.** The CVE Board set up a sanctioned AI working group in **August 2024** (charter v1.1, in effect from 30 September 2024). Its job is to define the "swim lanes" for AI vulnerability disclosure: which AI issues the CVE Program should take, and which belong to other efforts. It is advisory: it makes recommendations, and the CVE Board decides. What the program has said publicly so far, in its AI blog series (July 2024, and a February 2025 post that the program itself calls pre-decisional):
+
+- **Model vs AI system.** The program separates the **model** (architecture plus learned parameters) from the **AI system** (the software product that uses one or more models). A record must name the product the way customers know it, and a supplier CNA should publish when installing or using the product as intended puts the customer at risk.
+- **A plain guardrail bypass is "probably not CVE-able".** The CNA rules treat detection bypasses as not a vulnerability unless the product explicitly claims to detect that pattern. A prompt that slips past a topic filter is such a bypass, which matches the F5 route above.
+- **Injection that defeats the system's design is "potentially CVE-able".** If the prompt makes the system do something its design should have fixed regardless of the model (the post's example: switching the allowed download source to an attacker's site), a CNA may assign a CVE.
+- **Injection that reaches another weakness is "likely CVE-able".** When the prompt is the way in to a classic flaw in the AI system (for example code or command execution), it is a normal software vulnerability.
+
+Two 2026 developments show where this is heading: in July 2026 the program started a closed, six-month **Frontier AI Researcher CNA pilot** (two AI labs may assign CVE IDs for flaws their AI-driven research finds in widely used products that no other CNA covers), and it held a public conference on how AI-enabled vulnerability discovery affects CVE volume and quality. Check cve.org for the working group's current guidance before you argue a case with a CNA. CompTIA SecAI+ objective 2.1 names this group ([study map](../../certification-maps/SECAI-PLUS-MAP.md)).
 
 ### 2.7 One finding, two reports
 
@@ -504,6 +513,8 @@ The AI Vulnerability Database: an open, community-run knowledge base of AI failu
 - CERT/CC, *The CERT Guide to Coordinated Vulnerability Disclosure*: https://certcc.github.io/CERT-Guide-to-CVD/
 - RFC 9116, *A File Format to Aid in Security Vulnerability Disclosure* (security.txt): https://www.rfc-editor.org/rfc/rfc9116
 - CVE Program, CNA rules: https://www.cve.org/
+- CVE AI Working Group (CVEAI) charter v1.1 (2024): https://www.cve.org/Resources/Roles/WorkingGroups/CVEAIWG/CVEAIWG-Charter.pdf
+- CVE Program blog, *CVE and AI-related Vulnerabilities* (9 July 2024) and *CVE ID Assignment and CVE Record Publication for AI-Related Vulnerabilities* (18 February 2025): https://www.cve.org/Media/News/item/blog/2024/07/09/CVE-and-AIrelated-Vulnerabilities
 - AVID, AI Vulnerability Database: https://avidml.org/
 - disclose.io safe harbour templates: https://disclose.io/
 - US Department of Justice, 2022 policy on charging under the CFAA (good-faith security research): https://www.justice.gov/

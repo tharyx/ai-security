@@ -159,3 +159,71 @@ def test_obligations_in_force_on_a_date():
     c = act.classify(CASES["cv-screening-provider"])
     now, later = act.obligations_in_force(c, date(2025, 6, 1))
     assert [o.ref for o in now] == ["Art 4"] and len(later) == 13
+
+
+# ---------- Part 3: Digital Omnibus changes (Regulation (EU) 2026/1744, checked on EUR-Lex) ----------
+
+def _image_generator(**over):
+    # A provider of an image generator: reuse the chatbot answers, change what matters.
+    return case("support-chatbot", case="image-generator", system="Image generator sold in the EU",
+                interacts_with_people=False, **over)
+
+
+@pytest.mark.parametrize("practice", ["non_consensual_intimate_imagery", "child_sexual_abuse_material"])
+def test_omnibus_added_two_prohibited_practices_from_2_dec_2026(practice):
+    c = act.classify(_image_generator(prohibited_practices=[practice]))
+    assert c.categories == ["prohibited"]
+    ban = next(o for o in c.obligations if o.ref == "Art 5")
+    assert ban.applies_from == date(2026, 12, 2)
+    assert any("Art 5(1a)" in q for q in c.open_questions)
+
+
+def test_new_bans_apply_on_todays_date_but_not_before_2_dec_2026():
+    c = act.classify(_image_generator(prohibited_practices=["non_consensual_intimate_imagery"]))
+    before, _ = act.obligations_in_force(c, date(2026, 11, 30))
+    after, _ = act.obligations_in_force(c, date(2026, 12, 30))
+    assert "Art 5" not in {o.ref for o in before} and "Art 5" in {o.ref for o in after}
+
+
+def test_mixed_old_and_new_bans_keep_the_older_date_too():
+    c = act.classify(_image_generator(prohibited_practices=["harmful_manipulation",
+                                                            "non_consensual_intimate_imagery"]))
+    dates = sorted(o.applies_from for o in c.obligations if o.ref == "Art 5")
+    assert dates == [date(2025, 2, 2), date(2026, 12, 2)]
+
+
+def test_old_bans_have_no_omnibus_question():
+    c = act.classify(CASES["meeting-mood-monitor"])
+    assert not any("Art 5(1a)" in q for q in c.open_questions)
+
+
+def test_art_50_2_grace_period_for_generators_already_on_the_market():
+    legacy = act.classify(_image_generator(placed_on_market_before_2026_08_02=True))
+    new = act.classify(_image_generator(placed_on_market_before_2026_08_02=False))
+    assert next(o for o in legacy.obligations if o.ref == "Art 50(2)").applies_from == date(2026, 12, 2)
+    assert next(o for o in new.obligations if o.ref == "Art 50(2)").applies_from == date(2026, 8, 2)
+
+
+def test_market_date_answer_is_required():
+    raw = case("support-chatbot")
+    del raw["placed_on_market_before_2026_08_02"]
+    with pytest.raises(ValueError, match="placed_on_market_before_2026_08_02"):
+        act.classify(raw)
+
+
+def test_ai_literacy_uses_the_omnibus_wording():
+    art4 = next(o for o in act.classify(CASES["support-chatbot"]).obligations if o.ref == "Art 4")
+    assert "support" in art4.text and "sufficient" not in art4.text
+    assert art4.applies_from == date(2025, 2, 2)
+
+
+def test_omnibus_dates_pinned():
+    assert act.D_OMNIBUS_BANS == date(2026, 12, 2)
+    assert act.D_ART50_2_LEGACY == date(2026, 12, 2)
+    assert act.D_SANDBOX == date(2027, 8, 2)
+    assert (act.D_ANNEX_III, act.D_ANNEX_I) == (date(2027, 12, 2), date(2028, 8, 2))
+
+
+def test_exception_question_says_registration_still_applies():
+    c = act.classify(CASES["hr-document-router"])
+    assert any("Art 49(2) registration still applies" in q for q in c.open_questions)

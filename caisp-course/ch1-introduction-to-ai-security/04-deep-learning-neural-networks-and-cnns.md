@@ -9,7 +9,7 @@
 | **Lab** | [`../labs/cnn-convolution`](labs/cnn-convolution/): convolution, ReLU, pooling and a toy adversarial perturbation in pure Python. |
 | **Go deeper** | [Repo lesson 01b](../../01-ai-security-fundamentals/01b-inside-the-llm-transformers-inference-and-training.md): neural networks, backpropagation, transformers, LoRA. This lesson adds the vision side (CNNs). |
 | **Syllabus lines** | Basics of Deep Learning: What is Deep Learning? · Introduction to Neural Networks · Brief overview of Convolutional Neural Networks (CNNs) |
-| **Maps to** | OWASP LLM Top 10 2023: LLM03 Training Data Poisoning, LLM10 Model Theft · MITRE ATLAS: ML Attack Staging, Defense Evasion, Impact · NIST AI 100-2 (adversarial ML) |
+| **Maps to** | OWASP LLM Top 10 2023: LLM03 Training Data Poisoning, LLM10 Model Theft · MITRE ATLAS: ML Attack Staging, Defense Evasion, Impact (course names; ATLAS 2026.12: AI Attack Adaptation, Stealth, Impact) · NIST AI 100-2 (adversarial ML) |
 
 ---
 

@@ -32,10 +32,13 @@ DATES_NOTE = ("Dates: Regulation (EU) 2024/1689 as amended by the Digital Omnibu
 
 # Key application dates (Article 113 as amended by Regulation (EU) 2026/1744).
 D_PROHIBITED = date(2025, 2, 2)    # Chapters I-II: definitions, AI literacy, prohibited practices
+D_OMNIBUS_BANS = date(2026, 12, 2)  # Art 5(1)(ba), (bb), 5(1a), 5(1b) added by the Omnibus (Art 113 third para (a))
 D_GPAI = date(2025, 8, 2)          # GPAI obligations, governance, penalties (unchanged by the Omnibus)
-D_TRANSPARENCY = date(2026, 8, 2)  # Art 50 transparency (not delayed; check marking grace periods)
+D_TRANSPARENCY = date(2026, 8, 2)  # Art 50 transparency (not delayed)
+D_ART50_2_LEGACY = date(2026, 12, 2)  # Art 111(4): Art 50(2) marking for generators placed on the market before 2 Aug 2026
 D_ANNEX_III = date(2027, 12, 2)    # stand-alone (Annex III) high-risk duties - was 2 Aug 2026 before the Omnibus
 D_ANNEX_I = date(2028, 8, 2)       # Art 6(1): high-risk AI embedded in Annex I products - was 2 Aug 2027
+D_SANDBOX = date(2027, 8, 2)       # Art 57(1): at least one national AI regulatory sandbox per Member State
 
 PROHIBITED = {
     "harmful_manipulation": "subliminal, manipulative or deceptive techniques causing significant harm",
@@ -47,6 +50,16 @@ PROHIBITED = {
     "biometric_categorisation_sensitive": "biometric categorisation to infer sensitive traits such as race or religion",
     "realtime_remote_biometric_id_law_enforcement": "real-time remote biometric identification in public "
                                                     "spaces for law enforcement (narrow exceptions)",
+    # Added by the Digital Omnibus, Regulation (EU) 2026/1744 (apply from 2 December 2026):
+    "non_consensual_intimate_imagery": "generating or manipulating realistic intimate or sexually explicit "
+                                       "images, video or audio of an identifiable person without their "
+                                       "explicit consent (Art 5(1)(ba))",
+    "child_sexual_abuse_material": "generating or manipulating child sexual abuse material (Art 5(1)(bb))",
+}
+# When each ban applies (Art 113 as amended). Anything not listed here applies from 2 Feb 2025.
+PROHIBITED_FROM = {
+    "non_consensual_intimate_imagery": D_OMNIBUS_BANS,
+    "child_sexual_abuse_material": D_OMNIBUS_BANS,
 }
 AnnexIII = Literal["none", "biometrics", "critical_infrastructure", "education", "employment",
                    "essential_services", "law_enforcement", "migration_border", "justice_democracy"]
@@ -72,6 +85,7 @@ class Answers(BaseModel):
     profiling: bool
     interacts_with_people: bool
     generates_synthetic_content: bool
+    placed_on_market_before_2026_08_02: bool  # decides the Art 50(2) date (Art 111(4) as amended)
     emotion_or_biometric_categorisation: bool
     deep_fake: bool
     public_interest_text: bool
@@ -144,15 +158,23 @@ def classify(raw: dict) -> Classification:
         return c
 
     if a.role in {"provider", "deployer"}:
-        add(_ob("Art 4", "AI literacy: staff who operate or use AI have sufficient AI literacy", D_PROHIBITED))
+        # Wording as replaced by the Omnibus: "take measures to support" AI literacy (no guaranteed level).
+        add(_ob("Art 4", "AI literacy: take measures to support the AI literacy of staff who operate or use AI",
+                D_PROHIBITED))
 
     # 2. Prohibited practices --------------------------------------------------------
     if a.prohibited_practices:
         c.categories = ["prohibited"]
         for p in a.prohibited_practices:
             why(f"Art 5 prohibited practice: {PROHIBITED[p]}")
-        add(_ob("Art 5", "Do not place on the market, put into service or use this practice "
-                         "(fines up to EUR 35m or 7% of worldwide turnover, Art 99)", D_PROHIBITED))
+        # One obligation per application date: older bans since 2 Feb 2025, Omnibus bans from 2 Dec 2026.
+        for ban_from in sorted({PROHIBITED_FROM.get(p, D_PROHIBITED) for p in a.prohibited_practices}):
+            add(_ob("Art 5", "Do not place on the market, put into service or use this practice "
+                             "(fines up to EUR 35m or 7% of worldwide turnover, Art 99)", ban_from))
+        if any(p in PROHIBITED_FROM for p in a.prohibited_practices):
+            c.open_questions.append("Omnibus bans (Art 5(1)(ba)/(bb)): providers are liable when the system is "
+                                    "intended for this or the outcome is reasonably foreseeable without adequate "
+                                    "safeguards (Art 5(1a)). Which safeguards stop it, and how are they tested?")
         return c
 
     # 3. High-risk ---------------------------------------------------------------------
@@ -171,7 +193,8 @@ def classify(raw: dict) -> Classification:
                 add(_ob("Art 49(2)", "Register the system in the EU database even though it is not high-risk",
                         D_ANNEX_III))
             c.open_questions.append("Does the Art 6(3) exception really fit? Ask counsel to review the record. "
-                                    "Also check whether the Omnibus changed the Art 49(2) registration duty.")
+                                    "Art 49(2) registration still applies; the Omnibus streamlined the content "
+                                    "required (Annex VIII), so use the current form.")
         else:
             high_risk = True
             if a.art6_3_exception != "none" and a.profiling:
@@ -188,8 +211,10 @@ def classify(raw: dict) -> Classification:
         transparency.append(_ob("Art 50(1)", "Tell people they are interacting with an AI system "
                                              "(unless obvious)", D_TRANSPARENCY))
     if a.role == "provider" and a.generates_synthetic_content:
+        # Art 111(4) as amended: generators already on the market before 2 Aug 2026 had until 2 Dec 2026.
+        marking_from = D_ART50_2_LEGACY if a.placed_on_market_before_2026_08_02 else D_TRANSPARENCY
         transparency.append(_ob("Art 50(2)", "Mark synthetic audio, image, video or text in a "
-                                             "machine-readable way", D_TRANSPARENCY))
+                                             "machine-readable way", marking_from))
     if a.role == "deployer" and a.emotion_or_biometric_categorisation:
         transparency.append(_ob("Art 50(3)", "Inform people exposed to emotion recognition or "
                                              "biometric categorisation", D_TRANSPARENCY))
@@ -204,8 +229,10 @@ def classify(raw: dict) -> Classification:
         why("Art 50 transparency duties apply")
         c.obligations.extend(transparency)
         if any(o.ref == "Art 50(2)" for o in transparency):
-            c.open_questions.append("Art 50(2) marking: the Omnibus gives some systems already on the market a "
-                                    "short grace period (around 2 Dec 2026). Verify which date applies to you.")
+            c.open_questions.append("Art 50(2) marking: generators placed on the market before 2 Aug 2026 had a "
+                                    "grace period to 2 Dec 2026 (Art 111(4)); new ones from 2 Aug 2026. Which "
+                                    "marking method (metadata, watermark, provenance manifest) do you use, and "
+                                    "is it tested against stripping?")
 
     # 5. General-purpose AI models (a separate track, at model level) ------------------
     if a.gpai_model_provider:
@@ -217,8 +244,9 @@ def classify(raw: dict) -> Classification:
                 D_GPAI))
         add(_ob("Art 53(1)(d)", "Publish a summary of the content used for training (Commission template)",
                 D_GPAI))
-        c.open_questions.append("Models placed on the market before 2 Aug 2025 have a transition period; "
-                                "check which applies. Consider the GPAI Code of Practice.")
+        c.open_questions.append("Models placed on the market before 2 Aug 2025 have until 2 Aug 2027; "
+                                "check which applies. Consider signing the GPAI Code of Practice (10 Jul 2025: "
+                                "Transparency and Copyright chapters; Safety and Security for systemic risk).")
         if a.gpai_systemic_risk:
             why("GPAI model with systemic risk (Art 51)")
             add(_ob("Art 52", "Notify the Commission that the model meets the systemic-risk threshold", D_GPAI))

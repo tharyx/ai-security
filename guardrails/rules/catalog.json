@@ -209,7 +209,7 @@
         ],
         "owasp_agentic": [],
         "mitre_atlas": [
-          "LLM Data Leakage"
+          "Data from AI Services"
         ],
         "nist_ai_rmf": [
           "Map",
@@ -459,7 +459,7 @@
           "ASI03"
         ],
         "mitre_atlas": [
-          "LLM Data Leakage"
+          "Data from AI Services"
         ],
         "nist_ai_rmf": [
           "Manage"
@@ -556,7 +556,7 @@
         ],
         "owasp_agentic": [],
         "mitre_atlas": [
-          "LLM Data Leakage"
+          "Data from AI Services"
         ],
         "nist_ai_rmf": [
           "Map"
@@ -696,7 +696,7 @@
         ],
         "owasp_agentic": [],
         "mitre_atlas": [
-          "LLM Data Leakage"
+          "Data from AI Services"
         ],
         "nist_ai_rmf": [
           "Manage"
@@ -785,7 +785,7 @@
         ],
         "owasp_agentic": [],
         "mitre_atlas": [
-          "LLM Data Leakage"
+          "Data from AI Services"
         ],
         "nist_ai_rmf": [
           "Manage"
@@ -835,8 +835,8 @@
         ],
         "owasp_agentic": [],
         "mitre_atlas": [
-          "Extract LLM System Prompt",
-          "LLM Data Leakage"
+          "Data from AI Services: System Instructions",
+          "Data from AI Services"
         ],
         "nist_ai_rmf": [
           "Manage"
@@ -1549,7 +1549,7 @@
           "ASI04"
         ],
         "mitre_atlas": [
-          "AI Supply Chain Compromise"
+          "Supply Chain Compromise"
         ],
         "nist_ai_rmf": [
           "Manage"
@@ -1597,7 +1597,7 @@
           "ASI04"
         ],
         "mitre_atlas": [
-          "AI Supply Chain Compromise"
+          "Supply Chain Compromise"
         ],
         "nist_ai_rmf": [
           "Govern",
@@ -1692,7 +1692,7 @@
           "ASI02"
         ],
         "mitre_atlas": [
-          "AI Supply Chain Compromise"
+          "Supply Chain Compromise"
         ],
         "nist_ai_rmf": [
           "Manage"
@@ -1781,7 +1781,7 @@
         ],
         "owasp_agentic": [],
         "mitre_atlas": [
-          "LLM Data Leakage"
+          "Data from AI Services"
         ],
         "nist_ai_rmf": [
           "Manage"
@@ -1912,7 +1912,7 @@
         ],
         "mitre_atlas": [
           "Publish Hallucinated Entities",
-          "AI Supply Chain Compromise"
+          "Supply Chain Compromise"
         ],
         "nist_ai_rmf": [
           "Manage"
@@ -2213,8 +2213,8 @@
           "ASI04"
         ],
         "mitre_atlas": [
-          "AI Supply Chain Compromise",
-          "Backdoor ML Model"
+          "Supply Chain Compromise",
+          "Poison AI Model"
         ],
         "nist_ai_rmf": [
           "Manage"
@@ -2369,7 +2369,7 @@
           "ASI04"
         ],
         "mitre_atlas": [
-          "AI Supply Chain Compromise"
+          "Supply Chain Compromise"
         ],
         "nist_ai_rmf": [
           "Govern",
@@ -2819,7 +2819,7 @@
         ],
         "owasp_agentic": [],
         "mitre_atlas": [
-          "LLM Data Leakage"
+          "Data from AI Services"
         ],
         "nist_ai_rmf": [
           "Map",
@@ -2954,8 +2954,8 @@
         ],
         "owasp_agentic": [],
         "mitre_atlas": [
-          "Poison Training Data",
-          "Publish Poisoned Datasets"
+          "Training Data Poisoning",
+          "Publish Poisoned AI Artifacts: Datasets"
         ],
         "nist_ai_rmf": [
           "Map",

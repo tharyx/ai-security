@@ -33,7 +33,7 @@ entries:
     applies_to: [process]
     when_tags: [llm, tool, orchestrator]
     owasp_llm: [LLM05 Supply Chain Vulnerabilities]
-    atlas: [ML Supply Chain Compromise]
+    atlas: [Supply Chain Compromise]
     biml: {component: model, theme: a copy of the model or tool is not the real one}
     factors: {agent: 5, vuln: 5, tech: 6, business: 6}
     mitigated_by: [tls, integrity_check, authn]
@@ -69,7 +69,7 @@ entries:
     applies_to: [data_store, process]
     when_tags: [vector_store, rag]
     owasp_llm: [LLM03 Training Data Poisoning]
-    atlas: [Poison Training Data]
+    atlas: [Training Data Poisoning]
     biml: {component: dataset assembly, theme: poisoned or low-quality data in the pipeline}
     factors: {agent: 6, vuln: 7, tech: 6, business: 6}
     mitigated_by: [integrity_check, authn, audit_log]
@@ -105,7 +105,7 @@ entries:
     applies_to: [process]
     when_tags: [orchestrator, tool]
     owasp_llm: [LLM08 Excessive Agency]
-    atlas: [Impair Defenses]
+    atlas: [Tamper with AI Agent Monitoring]
     biml: {component: evaluation, theme: weak traceability of model decisions}
     factors: {agent: 5, vuln: 6, tech: 4, business: 5}
     mitigated_by: [audit_log]
@@ -117,7 +117,7 @@ entries:
     applies_to: [data_store]
     when_tags: [log, pii]
     owasp_llm: [LLM06 Sensitive Information Disclosure]
-    atlas: [Impair Defenses]
+    atlas: [Indicator Removal]
     biml: {component: datasets, theme: records without integrity protection}
     factors: {agent: 4, vuln: 6, tech: 4, business: 5}
     mitigated_by: [audit_log, integrity_check]
@@ -129,7 +129,7 @@ entries:
     applies_to: [process, data_store]
     when_tags: [rag, vector_store]
     owasp_llm: [LLM06 Sensitive Information Disclosure]
-    atlas: [Exfiltration via ML Inference API]
+    atlas: ["Data from AI Services: RAG Databases"]
     biml: {component: datasets, theme: sensitive data mixed into one store}
     factors: {agent: 6, vuln: 7, tech: 7, business: 8}
     mitigated_by: [acl_filter, tenant_filter, redaction]
@@ -141,7 +141,7 @@ entries:
     applies_to: [process]
     when_tags: [llm, orchestrator]
     owasp_llm: [LLM06 Sensitive Information Disclosure]
-    atlas: [LLM Meta Prompt Extraction]
+    atlas: ["Data from AI Services: System Instructions"]
     biml: {component: inference algorithm, theme: hidden instructions can be recovered}
     factors: {agent: 7, vuln: 7, tech: 4, business: 4}
     mitigated_by: [redaction]
@@ -153,7 +153,7 @@ entries:
     applies_to: [data_flow]
     when_tags: []
     owasp_llm: [LLM06 Sensitive Information Disclosure]
-    atlas: [Exfiltration via ML Inference API]
+    atlas: [Exfiltration via AI Inference API]
     biml: {component: inference algorithm, theme: data shared outside our boundary}
     factors: {agent: 5, vuln: 5, tech: 6, business: 7}
     mitigated_by: [redaction, tls]
@@ -165,7 +165,7 @@ entries:
     applies_to: [process]
     when_tags: [llm]
     owasp_llm: [LLM10 Model Theft]
-    atlas: [Exfiltration via ML Inference API]
+    atlas: [Training Data Information from AI Models, Replicate AI Model Behavior]
     biml: {component: model, theme: the model leaks what it learned}
     factors: {agent: 5, vuln: 5, tech: 5, business: 6}
     mitigated_by: [rate_limit, authn]
@@ -189,7 +189,7 @@ entries:
     applies_to: [process]
     when_tags: [orchestrator, llm]
     owasp_llm: [LLM04 Model Denial of Service]
-    atlas: [Denial of ML Service]
+    atlas: [Denial of AI Service]
     biml: {component: inference algorithm, theme: resource use is easy to inflate}
     factors: {agent: 7, vuln: 7, tech: 4, business: 6}
     mitigated_by: [rate_limit, token_budget]
@@ -201,7 +201,7 @@ entries:
     applies_to: [data_flow, data_store]
     when_tags: []
     owasp_llm: [LLM04 Model Denial of Service]
-    atlas: [Denial of ML Service]
+    atlas: [Denial of AI Service]
     biml: {component: inference algorithm, theme: shared components are single points of failure}
     factors: {agent: 5, vuln: 5, tech: 4, business: 4}
     mitigated_by: [rate_limit]
@@ -213,7 +213,7 @@ entries:
     applies_to: [process]
     when_tags: [tool, orchestrator]
     owasp_llm: [LLM07 Insecure Plugin Design, LLM08 Excessive Agency]
-    atlas: [LLM Plugin Compromise]
+    atlas: [AI Agent Tool Invocation]
     biml: {component: inference algorithm, theme: model decisions turn into privileged actions}
     factors: {agent: 7, vuln: 8, tech: 8, business: 7}
     mitigated_by: [tool_authz, human_approval, authn]
@@ -225,7 +225,7 @@ entries:
     applies_to: [process]
     when_tags: [llm]
     owasp_llm: [LLM09 Overreliance]
-    atlas: [Erode ML Model Integrity]
+    atlas: [Erode AI Model Integrity]
     biml: {component: evaluation, theme: nobody checks model output quality}
     factors: {agent: 4, vuln: 6, tech: 5, business: 6}
     mitigated_by: [human_approval, schema_validation]
@@ -237,7 +237,7 @@ entries:
     applies_to: [process, external_entity]
     when_tags: [llm, rag]
     owasp_llm: [LLM05 Supply Chain Vulnerabilities]
-    atlas: [ML Supply Chain Compromise]
+    atlas: [Supply Chain Compromise]
     biml: {component: model, theme: trust in a model you did not build}
     factors: {agent: 5, vuln: 6, tech: 8, business: 7}
     mitigated_by: [integrity_check]
@@ -249,7 +249,7 @@ entries:
     applies_to: [external_entity]
     when_tags: [untrusted_content]
     owasp_llm: [LLM03 Training Data Poisoning, LLM01 Prompt Injection]
-    atlas: [Poison Training Data]
+    atlas: [Training Data Poisoning]
     biml: {component: raw data in the world, theme: the world is not a trusted data source}
     factors: {agent: 6, vuln: 7, tech: 6, business: 6}
     mitigated_by: [integrity_check]

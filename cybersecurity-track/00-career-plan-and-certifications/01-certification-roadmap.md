@@ -108,6 +108,20 @@ The order below follows your list, but every step has a "do I need the exam?" an
 - **AWS Certified Security - Specialty:** IAM, logging and monitoring, infrastructure security, data protection, incident response. About US$300 (verify). AWS suggests prior experience, and you have DevOps experience.
 - **Time:** 6-8 weeks each, with free-tier hands-on. Module 10 is your core.
 
+### 7.5 AI security certifications
+
+Your AI security track (modules 01-10 of the main repo) is the study material for these. Each has a **study map** that lists every official objective with the lesson and lab that teach it, and marks the gaps. Take them **after** Security+ and your cloud exam: they assume that base.
+
+| Certification | Who sets it | Status and format (checked 30 Dec 2026; verify) | Fit for you | Study map |
+|---|---|---|---|---|
+| **CompTIA SecAI+** (CY0-001) | CompTIA | Live since 17 Feb 2026; up to 60 questions, 60 minutes, pass 600/900; CompTIA recommends 3-4 years of IT and about 2 years of hands-on security experience | **Best first AI exam**: broad, practitioner level, 40% on securing AI systems | [SecAI+ map](../../certification-maps/SECAI-PLUS-MAP.md) |
+| **ISC2 AI security certification** (name to be announced) | ISC2 | **Pilot** from 14 Dec 2026 to 24 Jan 2027 for selected volunteers; 160 items, 3 hours; launch expected in 2027 if the pilot succeeds; needs 4 years of experience (or an active CISSP, CCSP, CSSLP and some others) | Later: strong on AI operations, IR and identity, which suits a SOC and cloud engineer | [ISC2 AI map](../../certification-maps/ISC2-AI-MAP.md) |
+| **ISC2 Building AI Strategy** certificate | ISC2 | Six on-demand courses, 16 hours, 16 CPEs; a learning badge, not a certification | Optional; cheap CPEs if your employer pays | [ISC2 AI map](../../certification-maps/ISC2-AI-MAP.md#isc2-building-ai-strategy-certificate) |
+| **GIAC GAIPS** (with SANS SEC545) | GIAC / SANS | 54 questions, 2 hours, 65% to pass, includes hands-on CyberLive items | The closest GIAC match to securing AI platforms; expensive, so ask for employer funding | [GIAC and SANS map](../../certification-maps/GIAC-SANS-AI-MAP.md) |
+| **GIAC GASAE** (SEC598), **GAIPT** (SEC536), **GOAA** (SEC535) | GIAC / SANS | GASAE 82 questions, 3 hours, 70%; GAIPT in presale (general purchase from 9 Feb 2027); GOAA 56 questions, 2 hours, 67% | GASAE for automation and detection engineers; GAIPT and GOAA are offensive | [GIAC and SANS map](../../certification-maps/GIAC-SANS-AI-MAP.md) |
+
+**A practical order:** SecAI+ about two months after your cloud exam → GAIPS if a SANS budget appears → the ISC2 AI certification once it is operational and you meet its experience rule. Whatever you choose, the [OWASP AISVS map](../../certification-maps/AISVS-MAP.md) is worth reading: interviewers for AI security roles increasingly ask how you would verify an AI system before go-live.
+
 ## 8. How to study each one (the same loop)
 
 1. **Objectives first.** Download the official objectives. Make a checklist. Colour each line red, amber, green.
@@ -131,6 +145,7 @@ The order below follows your list, but every step has a "do I need the exam?" an
 | CySA+ | 05, 06, 07, 08 | Analyst skills, vulnerability management, IR |
 | SC-500 | 10 Cloud security, 11 Database security | Azure identity, network, data protection, Defender for Cloud |
 | AWS Security Specialty | 10 Cloud security | IAM, logging, VPC security, KMS |
+| SecAI+, ISC2 AI security, GIAC AI (GAIPS, GASAE, GAIPT, GOAA) | Main repo modules 01-10; track modules 14-16 | Every objective mapped in the [certification maps](../../certification-maps/README.md) |
 
 **Practice platform alignment (verified Nov 2026):**
 
@@ -220,6 +235,9 @@ Consistent 80-85% on full timed practice exams from different sources, and green
 - Microsoft Learn: SC-200, SC-500 exam pages and free learning paths: https://learn.microsoft.com/credentials/
 - AWS Certified Security - Specialty: https://aws.amazon.com/certification/
 - Splunk training and certification: https://www.splunk.com/en_us/training.html
+- CompTIA SecAI+: https://www.comptia.org/en-us/certifications/secai/
+- ISC2 AI security certification (pilot): https://www.isc2.org/new-ai-certification · Building AI Strategy certificate: https://www.isc2.org/professional-development/certificates/build-ai-strategy
+- GIAC AI certifications: https://www.giac.org/focus-areas/artificial-intelligence
 - HTB Academy and CDSA: https://academy.hackthebox.com · TryHackMe SOC Level 1 / 2: https://tryhackme.com
 - Course-library notes used (paraphrased): Security+ SY0-601 notes (concepts only, old version), SOC Analyst End-to-End (2026)
 - Next: [From DBA to security](02-from-dba-to-security.md)

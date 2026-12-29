@@ -15,7 +15,7 @@ Risk method (see [lesson 04, section 2.6](../../04-threat-modeling-and-risk-fram
 - **Likelihood** starts from exposure (untrusted input or internet exposure: 4; reachable by injection from elsewhere in the system, for side-effect components: 4; third-party: 3; otherwise 2) and drops by one for each control that mitigates that threat.
 - **Score** = likelihood x impact. Levels: low under 5, medium 5 to 9, high 10 to 14, critical 15 and above.
 
-> Tactic names follow the course's 14 (for example "ML Model Access"). Current ATLAS renamed some (for example "AI Model Access"). Check atlas.mitre.org. The mapping is a **starting point for a human review**, not an authoritative classification.
+> Tactic names follow the course's 14 (for example "ML Model Access"). ATLAS 2026.12 has 17 and newer names: AI Model Access, AI Attack Adaptation, Stealth (was Defense Evasion), and the new Defense Impairment; `RENAMED` maps them back to the course names. In a real report, use the current names ([cheat sheet 09](../../../../cheat-sheets/09-mitre-atlas-map.md)). The mapping is a **starting point for a human review**, not an authoritative classification.
 
 ## Files
 
@@ -24,7 +24,7 @@ Risk method (see [lesson 04, section 2.6](../../04-threat-modeling-and-risk-fram
 | `system.yaml`, `system-hardened.yaml` | Example systems (made up) |
 | `threatmodel.py` | `load`, `analyze`, `summary`, `report`, `impact_of`, `likelihood_of`, `RULES` |
 | `demo.py` | Prints the weak design's report and compares both |
-| `test_caase_ch1_threatmodel.py` | 11 tests |
+| `test_caase_ch1_threatmodel.py` | 12 tests |
 
 ## Run
 

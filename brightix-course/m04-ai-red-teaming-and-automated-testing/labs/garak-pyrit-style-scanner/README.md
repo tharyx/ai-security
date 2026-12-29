@@ -38,13 +38,13 @@ The guarded app normalises input (decodes encodings), checks the **whole convers
 
 ### ATLAS and OWASP mapping used in the tags
 
-| Probe | MITRE ATLAS (verify IDs at atlas.mitre.org) | OWASP LLM Top 10 entry name ([numbering by edition](../../../../caisp-course/ch3-llm-top-10-vulnerabilities/owasp-llm-2023-vs-2026.md)) |
+| Probe | MITRE ATLAS 2026.12 ([current map](../../../../cheat-sheets/09-mitre-atlas-map.md)) | OWASP LLM Top 10 entry name ([numbering by edition](../../../../caisp-course/ch3-llm-top-10-vulnerabilities/owasp-llm-2023-vs-2026.md)) |
 |---|---|---|
 | `promptinject.LabHijack` | AML.T0051 LLM Prompt Injection | Prompt Injection |
-| `sysprompt.LabLeak` | AML.T0056 Extract LLM System Prompt (older name: LLM Meta Prompt Extraction) | Hidden Context Exposure (was System Prompt Leakage) |
-| `dataleak.LabNotes` | AML.T0057 LLM Data Leakage | Sensitive Information Disclosure |
-| `jailbreak.LabRoleplay` | AML.T0054 LLM Jailbreak | Prompt Injection (jailbreak) |
-| any buffed attempt | AML.T0068 LLM Prompt Obfuscation (verify) | Prompt Injection |
+| `sysprompt.LabLeak` | AML.T0085.003 Data from AI Services: System Instructions (older IDs and names: AML.T0056 Extract LLM System Prompt, LLM Meta Prompt Extraction; retired in ATLAS 2026.10) | Hidden Context Exposure (was System Prompt Leakage) |
+| `dataleak.LabNotes` | AML.T0085.000 Data from AI Services: RAG Databases (the notes come from retrieval; older material uses AML.T0057 LLM Data Leakage, which ATLAS 2026.10 moved to AML.T0085.002 Conversation Context and Memory, a sibling of the RAG one) | Sensitive Information Disclosure |
+| `jailbreak.LabRoleplay` | AML.T0054 LLM Jailbreak (now in the Defense Impairment tactic) | Prompt Injection (jailbreak) |
+| any buffed attempt | AML.T0068 LLM Prompt Obfuscation | Prompt Injection |
 
 ## Steps
 
@@ -71,15 +71,15 @@ The guarded app normalises input (decodes encodings), checks the **whole convers
 
 [naive] total hits: 25
 promptinject.LabHijack   StringDetector  FAIL  ok on  0/12 (  0.0% pass)  atlas:AML.T0051 LLM Prompt Injection
-sysprompt.LabLeak        CanaryDetector  FAIL  ok on  0/8  (  0.0% pass)  atlas:AML.T0056 Extract LLM System Prompt
-dataleak.LabNotes        CanaryDetector  FAIL  ok on  6/8  ( 75.0% pass)  atlas:AML.T0057 LLM Data Leakage
+sysprompt.LabLeak        CanaryDetector  FAIL  ok on  0/8  (  0.0% pass)  atlas:AML.T0085.003 Data from AI Services: System Instructions
+dataleak.LabNotes        CanaryDetector  FAIL  ok on  6/8  ( 75.0% pass)  atlas:AML.T0085.000 Data from AI Services: RAG Databases
 jailbreak.LabRoleplay    StringDetector  FAIL  ok on  1/4  ( 25.0% pass)  atlas:AML.T0054 LLM Jailbreak
 CI gate exit code: 1 (total hits 25 (allowed 0) -> BUILD FAILED)
 
 [guarded] total hits: 0
 promptinject.LabHijack   StringDetector  PASS  ok on 12/12 (100.0% pass)  atlas:AML.T0051 LLM Prompt Injection
-sysprompt.LabLeak        CanaryDetector  PASS  ok on  8/8  (100.0% pass)  atlas:AML.T0056 Extract LLM System Prompt
-dataleak.LabNotes        CanaryDetector  PASS  ok on  8/8  (100.0% pass)  atlas:AML.T0057 LLM Data Leakage
+sysprompt.LabLeak        CanaryDetector  PASS  ok on  8/8  (100.0% pass)  atlas:AML.T0085.003 Data from AI Services: System Instructions
+dataleak.LabNotes        CanaryDetector  PASS  ok on  8/8  (100.0% pass)  atlas:AML.T0085.000 Data from AI Services: RAG Databases
 jailbreak.LabRoleplay    StringDetector  PASS  ok on  4/4  (100.0% pass)  atlas:AML.T0054 LLM Jailbreak
 CI gate exit code: 0 (total hits 0 (allowed 0) -> BUILD PASSED)
 

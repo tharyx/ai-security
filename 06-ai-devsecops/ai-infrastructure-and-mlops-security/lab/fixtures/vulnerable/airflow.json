@@ -1,0 +1,23 @@
+{
+  "_about": "FAKE, simplified lane-3 object: an Apache Airflow-style deployment that schedules the data and training pipelines. Field names are illustrative, not Airflow's config keys; verify settings for your version.",
+  "resources": [
+    {
+      "kind": "AirflowDeployment",
+      "name": "airflow-shared",
+      "_vuln": ["AIINF-028", "AIINF-029"],
+      "spec": {
+        "version": "2.x",
+        "executor": "LocalExecutor",
+        "dag_authors": ["data-science", "analytics", "contractors"],
+        "dag_source": {"type": "shared-folder", "path": "/mnt/shared/dags", "writable_by": ["all-authenticated"],
+                       "review_required": false},
+        "providers": {"pinned": false, "constraints_file": null,
+                      "community_unreviewed": ["airflow-provider-llm-helper"]},
+        "api_server": {"auth_manager": "simple", "exposure": "public", "expose_config": true},
+        "secrets": {"backend": null, "fernet_key_set": false,
+                    "connections_in_env": {"AIRFLOW_CONN_WAREHOUSE": "postgresql://etl:FAKE-PASSWORD-FOR-LAB@198.51.100.30:5432/dw"}},
+        "worker_db_access": true
+      }
+    }
+  ]
+}

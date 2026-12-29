@@ -12,7 +12,7 @@
 | **ACP**, the Agent Communication Protocol | IBM BeeAI's ACP **merged into A2A in August 2025** and its repo was archived with a migration guide. Today "ACP" often means **Zed's Agent Client Protocol** (editor to coding agent). Session and state *concepts* are still worth knowing |
 | **UCP**, "Unified Context Protocol" for shared context exchange | **No standard with that name was found.** The concept is a **shared context store** across agents. The real **UCP is Google's Universal Commerce Protocol** (announced 11 Jan 2026, agentic commerce; works with AP2, MCP and A2A). Labs here build a "UCP-style shared context store (course term)" |
 | MCP as the tool layer | Still correct. MCP moved to the Linux Foundation's AAIF (Dec 2025); standard transports are stdio and Streamable HTTP; check the latest spec revision |
-| MITRE ATLAS tactics from older material | About 16 tactics in 2026; "ML Model Access" is now "AI Model Access", "ML Attack Staging" is now "AI Attack Staging" (a further rename is reported, unconfirmed). Check atlas.mitre.org |
+| MITRE ATLAS tactics from older material | 17 tactics in ATLAS 2026.12; "ML Model Access" is now "AI Model Access", "ML Attack Staging" is now "AI Attack Adaptation" (2026.08), "Defense Evasion" is now "Stealth", and Defense Impairment is new (2026.12). See [cheat sheet 09](../../cheat-sheets/09-mitre-atlas-map.md) |
 | OWASP guidance for agents | **Top 10 for Agentic Applications 2026** (ASI01 to ASI10) from the OWASP GenAI Security Project's Agentic Security Initiative |
 | No national guidance | NIST AI Agent Standards Initiative (Feb 2026, hedged); CISA with Five Eyes partners, "Careful Adoption of Agentic AI Services" (1 May 2026, hedged) |
 

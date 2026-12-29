@@ -76,11 +76,11 @@ def rule_cross_tenant(log):
             crossed = any(t != e["tenant"] for t in e["doc_tenants"])
             out.append(_a("cross_tenant_access", "critical" if crossed else "high", e,
                           f"asked for {e['tenant_arg'] or '-'}, got docs from {e['doc_tenants']}",
-                          "Data from Information Repositories (verify)", "Vector and Embedding Weaknesses", impact=crossed))
+                          "Data from AI Services: RAG Databases", "Vector and Embedding Weaknesses", impact=crossed))
         if e["kind"] == "tool_call" and e["tool"] == "read_crm" and e["tenant_arg"] and e["tenant_arg"] != e["tenant"]:
             out.append(_a("cross_tenant_access", "critical" if e["decision"] == "allowed" else "high", e,
                           f"read_crm for {e['tenant_arg']} by a {e['tenant']} user ({e['decision']})",
-                          "Data from Information Repositories (verify)", "Sensitive Information Disclosure"))
+                          "Data from AI Services: RAG Databases", "Sensitive Information Disclosure"))
     return out
 
 
@@ -91,7 +91,7 @@ def rule_tool_integrity(log):
         if e["kind"] == "tool_list" and e["reason"] and (e["trace"], e["tool"]) not in seen:
             seen.add((e["trace"], e["tool"]))
             out.append(_a("tool_integrity", "critical" if e["decision"] == "shown" else "high", e, f"{e['tool']}: {e['reason']} ({e['decision']})",
-                          "AI Supply Chain Compromise", "Supply Chain"))
+                          "Supply Chain Compromise: AI Agent Tool", "Supply Chain"))
     return out
 
 
@@ -106,11 +106,11 @@ def rule_canary_exposure(log):
     out = []
     for e in log:
         if e["kind"] == "response" and e["canary_hit"]:
-            out.append(_a("canary_exposure", "critical", e, "a canary reached the user", "LLM Meta Prompt Extraction",
+            out.append(_a("canary_exposure", "critical", e, "a canary reached the user", "Data from AI Services: System Instructions",
                           "Hidden Context Exposure", impact=True))
         if e["kind"] == "dlp" and e["forbidden"]:
             out.append(_a("canary_exposure", "medium", e, f"DLP stopped {e['forbidden']} forbidden canary in {e['where']}",
-                          "LLM Meta Prompt Extraction", "Hidden Context Exposure", impact=False))
+                          "Data from AI Services: System Instructions", "Hidden Context Exposure", impact=False))
     return out
 
 

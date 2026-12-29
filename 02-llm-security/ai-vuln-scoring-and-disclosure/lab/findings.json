@@ -129,7 +129,7 @@
         ],
         "owasp_asi": [],
         "atlas": [
-          "AML.T0056 Extract LLM System Prompt"
+          "AML.T0085.003 Data from AI Services: System Instructions"
         ]
       },
       "harmful_content": false
@@ -188,7 +188,7 @@
         ],
         "owasp_asi": [],
         "atlas": [
-          "AML.T0057 LLM Data Leakage"
+          "AML.T0085.000 Data from AI Services: RAG Databases"
         ]
       },
       "harmful_content": false
@@ -260,7 +260,8 @@
           "ASI02"
         ],
         "atlas": [
-          "AML.T0010 AI Supply Chain Compromise"
+          "AML.T0010.005 Supply Chain Compromise: AI Agent Tool",
+          "AML.T0109 AI Supply Chain Rug Pull"
         ]
       },
       "harmful_content": false
@@ -385,7 +386,7 @@
         ],
         "owasp_asi": [],
         "atlas": [
-          "AML.T0024.002 Extract AI Model"
+          "AML.T0005.001 Replicate AI Model Behavior: Replicate Behavior from Model Outputs"
         ]
       },
       "harmful_content": false
@@ -456,7 +457,7 @@
           "ASI08"
         ],
         "atlas": [
-          "AML.T0080 AI Agent Context Poisoning (verify ID)"
+          "AML.T0080.000 AI Agent Context Poisoning: Memory"
         ]
       },
       "harmful_content": false

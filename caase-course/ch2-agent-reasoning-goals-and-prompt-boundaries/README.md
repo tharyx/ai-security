@@ -50,7 +50,7 @@ Every line of the chapter syllabus appears below, in order. Topics are in bold; 
 | "Guardrail frameworks" as a fixed list | The tooling changes quickly (NeMo Guardrails, Guardrails AI, LLM Guard, Llama Guard and Prompt Guard families, cloud prompt-shield services). Learn the **stages and the fail-closed contract**, then check the current tools. |
 | Agent hijacking as a research term | NIST has evaluated agent hijacking, and the NIST AI Agent Standards Initiative (launched Feb 2026) and the Five Eyes guidance "Careful Adoption of Agentic AI Services" (1 May 2026) treat agent goal and privilege abuse as core risks. Hedge details. |
 | Local models and "agents" on a laptop | Open-source harnesses such as **Hermes Agent** (Nous Research, 2026) and **OpenClaw** exist, with their own incidents (see Chapter 1 and Chapter 4). Small 1-4B models run on CPU for practice; their safety is thin. |
-| MITRE ATLAS tactic names | ATLAS renamed "ML Model Access" and "ML Attack Staging" to **AI** Model Access and AI Attack Staging; check atlas.mitre.org for the current tactic list. |
+| MITRE ATLAS tactic names | ATLAS 2026.12 has 17 tactics: "ML Model Access" is now **AI Model Access**, "ML Attack Staging" is now **AI Attack Adaptation**, "Defense Evasion" is now **Stealth**, and LLM Jailbreak moved to the new **Defense Impairment** tactic. See [cheat sheet 09](../../cheat-sheets/09-mitre-atlas-map.md). |
 
 ## Lab index
 

@@ -95,7 +95,7 @@ The full checklist is in [**mcp-compliance-checklist.md**](mcp-compliance-checkl
 
 - *Is an MCP server an AI system under the EU AI Act?* Usually it is a component of one; it can be part of or contain an AI system if it embeds a model. Classify per deployment and document why.
 - *When can obligations reach an MCP server vendor?* When the vendor's server is a component of a customer's high-risk system (contract and cooperation duties), when it embeds a model or generates content that triggers transparency duties, or under other law (GDPR, CRA, NIS2).
-- *What changed with the Digital Omnibus?* It moved the application dates of high-risk obligations (stand-alone to 2 Dec 2027, embedded to 2 Aug 2028); prohibitions and GPAI obligations were not changed. Verify the current text.
+- *What changed with the Digital Omnibus?* It moved the application dates of high-risk obligations (stand-alone to 2 Dec 2027, embedded to 2 Aug 2028); GPAI obligations were not changed, but it added two prohibited practices (AI-generated non-consensual intimate imagery and child sexual abuse material, Art 5(1)(ba) and (bb), applying from 2 Dec 2026). Details: [08 lesson 01 §2.7](../../08-ai-compliance/01-eu-ai-act.md#27-what-the-digital-omnibus-changed-verified-on-eur-lex).
 - *Is there a US federal AI law?* No comprehensive one. Executive orders, agency action, sector law and many state laws apply; an executive order cannot repeal state law.
 
 ## 7. References

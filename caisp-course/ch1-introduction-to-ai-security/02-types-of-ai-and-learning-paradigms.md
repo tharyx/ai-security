@@ -9,7 +9,7 @@
 | **Lab** | [`../labs/learning-paradigms`](labs/learning-paradigms/): supervised, unsupervised and reinforcement toys. Offline. |
 | **Go deeper** | [Repo lesson 01b, section 2.1](../../01-ai-security-fundamentals/01b-inside-the-llm-transformers-inference-and-training.md) (the AI family tree and paradigms) |
 | **Syllabus lines** | Types of AI: Narrow AI vs. General AI · Supervised Learning · Unsupervised Learning · Reinforcement Learning · Natural Language Processing (NLP) · Computer Vision |
-| **Maps to** | OWASP LLM Top 10 2023: LLM03 Training Data Poisoning (2026: LLM05 Data and Model Poisoning) · MITRE ATLAS: ML Attack Staging, Defense Evasion |
+| **Maps to** | OWASP LLM Top 10 2023: LLM03 Training Data Poisoning (2026: LLM05 Data and Model Poisoning) · MITRE ATLAS: ML Attack Staging, Defense Evasion (course names; ATLAS 2026.12: AI Attack Adaptation, Stealth) |
 
 ---
 

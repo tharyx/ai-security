@@ -1,0 +1,70 @@
+{
+  "tenant": "ops-tenant.example",
+  "as_of": "2026-12-30",
+  "sharepoint": {
+    "dag_report_last_run": "2026-12-21",
+    "overshared_sites": [
+      {"site": "https://intranet.example/sites/hr", "everyone_links": 14, "action": "site_access_review"},
+      {"site": "https://intranet.example/sites/finance-archive", "everyone_links": 3, "action": "restricted_content_discovery"}
+    ]
+  },
+  "purview_dspm_ai": {
+    "audit_enabled": true,
+    "policies": ["detect_sensitive_info_to_ai", "dlp_copilot_label_restriction", "risky_ai_usage"],
+    "default_assessment_last_reviewed": "2026-12-22"
+  },
+  "defender_ai_agents": {
+    "m365_app_connector": "connected",
+    "legacy_copilot_studio_onboarding": false,
+    "realtime_rules": [
+      {"name": "block-agent-threats", "enabled": true, "action": "block", "scope": "all",
+       "detection_types": ["secret_exfiltration", "malicious_content_propagation", "evasion_techniques", "unsafe_email_domain"]}
+    ],
+    "prompt_evidence_collection": true,
+    "prompt_evidence_access_reviewed": true
+  },
+  "entra_agents": {
+    "conditional_access": [
+      {"name": "block-high-risk-agents", "target": "agent_identities", "condition": "agent_risk_high", "grant": "block", "state": "enabled"},
+      {"name": "agent-users-compliant-device", "target": "agent_users", "condition": "any", "grant": "compliant_device", "state": "enabled"}
+    ],
+    "agents": [
+      {"id": "agent-ops-triage", "owner": "soc-lead@ops-tenant.example", "sponsor": "ciso-office@ops-tenant.example",
+       "auth": "entra_token", "app_permissions": ["SecurityAlert.Read.All"], "blast_radius": "medium", "last_sign_in_days": 1, "enabled": true},
+      {"id": "agent-hr-faq", "owner": "hr-it@ops-tenant.example", "sponsor": "hr-head@ops-tenant.example",
+       "auth": "entra_token", "app_permissions": ["Sites.Selected"], "blast_radius": "low", "last_sign_in_days": 4, "enabled": true}
+    ]
+  },
+  "foundry": {
+    "ai_gateway": {"enabled": true, "token_limit_policy": true, "direct_deployment_access": false},
+    "agents": [
+      {"name": "ops-assistant", "guardrail": "ops-guardrail", "calls_external_tools": true,
+       "controls": [
+         {"risk": "user_prompt_attacks", "point": "user_input", "action": "annotate_and_block"},
+         {"risk": "indirect_attacks", "point": "tool_response", "action": "annotate_and_block"},
+         {"risk": "personally_identifiable_information", "point": "output", "action": "annotate_and_block"}
+       ]}
+    ]
+  },
+  "defender_for_cloud": {
+    "subscriptions": [
+      {"id": "00000000-0000-0000-0000-000000000001", "has_ai_resources": true, "ai_services_plan": "on", "cspm_plan": "on", "sensitive_data_discovery": true},
+      {"id": "00000000-0000-0000-0000-000000000002", "has_ai_resources": false, "ai_services_plan": "off", "cspm_plan": "on", "sensitive_data_discovery": true}
+    ],
+    "dashboard": {"internet_exposed_grounding_resources": 0, "last_reviewed": "2026-12-29"}
+  },
+  "m365_agents": {
+    "ownerless_agents": 0,
+    "publish_requires_admin_approval": true,
+    "oldest_pending_request_days": 3,
+    "agents_at_risk_unreviewed": 0
+  },
+  "security_copilot": {
+    "contributor_assignment": "recommended_security_roles",
+    "custom_plugins_user_scope": "owners_and_contributors",
+    "custom_plugins_tenant_scope": "owners_only",
+    "agents": [
+      {"name": "Phishing Triage Agent", "identity": "agent_identity", "identity_roles": ["Security Reader"]}
+    ]
+  }
+}

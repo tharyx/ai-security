@@ -81,7 +81,7 @@ protocol_models:
       attack_class: replay_downgrade_mitm
       stride: T
       title: Captured session message replayed or handshake downgraded
-      atlas: Defense Evasion
+      atlas: Defense Impairment
       asi: ASI07
       inherent:
         likelihood: 3
@@ -96,7 +96,7 @@ protocol_models:
       attack_class: spoofing_identity_forgery
       stride: R
       title: No record of which agent acted in a session
-      atlas: Defense Evasion
+      atlas: Stealth
       asi: ASI10
       inherent:
         likelihood: 3

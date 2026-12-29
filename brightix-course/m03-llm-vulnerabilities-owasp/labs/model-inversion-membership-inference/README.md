@@ -28,7 +28,7 @@ Prove, with numbers, that a model which only returns predictions can still leak 
 
 Why it matters for privacy law: "was this person in a medical or HR dataset?" is itself personal data. A successful MIA or inversion against a model trained on personal data is a data breach question under GDPR and India's DPDP Act (see the [privacy lesson](../../../../08-ai-compliance/02-privacy-gdpr-and-india-dpdp.md)).
 
-MITRE ATLAS calls this family **Exfiltration via AI Inference API** (AML.T0024), with sub-techniques for **membership inference** and **model inversion** (IDs and names change between ATLAS releases; verify at atlas.mitre.org).
+MITRE ATLAS calls this family **Training Data Information from AI Models** (AML.T0137, a Collection technique), with sub-techniques **Infer Membership** (AML.T0137.000) and **Invert AI Model** (AML.T0137.002). Until ATLAS 2026.10 they were sub-techniques of Exfiltration via AI Inference API (AML.T0024.000 and AML.T0024.001), which older material still quotes. Checked against ATLAS 2026.12; see [cheat sheet 09](../../../../cheat-sheets/09-mitre-atlas-map.md).
 
 ### The toy system
 

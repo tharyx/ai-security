@@ -91,3 +91,11 @@ def test_report_is_markdown_with_the_findings():
 def test_renamed_atlas_tactics_map_back_to_the_course_names():
     assert tm.RENAMED["AI Model Access"] in tm.COURSE_TACTICS
     assert tm.RENAMED["AI Attack Staging"] in tm.COURSE_TACTICS
+
+
+def test_atlas_2026_12_names_map_back_to_the_course_names():
+    # AI Attack Adaptation (2026.08); Stealth and Defense Impairment (2026.12).
+    assert tm.RENAMED["AI Attack Adaptation"] == "ML Attack Staging"
+    assert tm.RENAMED["Stealth"] == "Defense Evasion"
+    assert tm.RENAMED["Defense Impairment"] == "Defense Evasion"
+    assert all(course in tm.COURSE_TACTICS for course in tm.RENAMED.values())

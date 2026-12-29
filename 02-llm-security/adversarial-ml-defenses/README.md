@@ -1,13 +1,13 @@
 # Adversarial ML Defenses: Attacks Beyond FGSM, Defences That Only Look Robust, and Ones That Hold
 
 > **Module:** 02 · LLM Security · **Weeks:** 8 (alongside lessons 4 and 5) · **Time:** ~8 hours
-> **You will:** run PGD, a Carlini-Wagner-style attack, a transfer attack and an adversarial patch against tiny toy models. You will build two "defences" that look perfect against FGSM and watch them fall. Then you will build the ones that hold, at least inside their threat model: a randomized-smoothing classifier with a certified radius, an ensemble, a statistical detector and a patch check. You will measure each one honestly, against an attacker who knows the defence, and prove every claim with 28 tests.
+> **You will:** run PGD, a Carlini-Wagner-style attack, a transfer attack and an adversarial patch against tiny toy models. You will build two "defences" that look perfect against FGSM and watch them fall. Then you will build the ones that hold, at least inside their threat model: a randomized-smoothing classifier with a certified radius, an ensemble, a statistical detector and a patch check. You will measure each one honestly, against an attacker who knows the defence, and prove every claim with 28 tests. Then you map the whole OWASP Machine Learning Security Top 10 to the repo's labs and build the two that had none: signed model outputs (ML09) and a feedback loop that resists skewing (ML08), with 17 more tests.
 
 | | |
 |---|---|
 | **Prerequisites** | [Evasion, adversarial training and model extraction lab](../../cheat-sheets/labs/evasion-and-adversarial-training/) (FGSM, adversarial training, extraction; **this lesson builds on it and does not repeat it**) · [Model threats](../model-threats/) · [CAISP ch1 lesson 04: deep learning and how gradients work](../../caisp-course/ch1-introduction-to-ai-security/04-deep-learning-neural-networks-and-cnns.md) |
 | **Lab** | [`lab/`](lab/): runs offline, standard library only, about 13 seconds; FAKE 2-D, 10-D and 12-D data and FAKE 8x8 "road sign" images; every attack targets the lab's own toy models |
-| **Maps to** | NIST AI 100-2 E2025 (evasion attacks and their mitigations) · MITRE ATLAS AML.T0043 Craft Adversarial Data, AML.T0015 Evade AI Model · OWASP AI Testing Guide AITG-MOD-01 (evasion) · OWASP Machine Learning Security Top 10 ML01 Input Manipulation (IDs and names change between versions; verify each at the source) |
+| **Maps to** | NIST AI 100-2 E2025 (evasion attacks and their mitigations) · MITRE ATLAS AML.T0043 Craft Adversarial Data, AML.T0015 Evade AI Model · OWASP AI Testing Guide AITG-MOD-01 (evasion) · OWASP Machine Learning Security Top 10 (2023): ML01 Input Manipulation Attack, ML08 Model Skewing, ML09 Output Integrity Attack, and a map of all ten in [§2.6](#26-owasp-machine-learning-security-top-10-2023-where-each-risk-is-taught) (IDs and names change between versions; verify each at the source) |
 | **Also see** | [Model inversion and membership inference lab](../../brightix-course/m03-llm-vulnerabilities-owasp/labs/model-inversion-membership-inference/) (privacy attacks, not rebuilt here) · [Safety evals and interpretability](../safety-evals-and-interpretability/) (lesson 7: how to look inside the model) |
 
 ---
@@ -107,6 +107,25 @@ This is why the module's rule still holds: **use model-level defences to lower t
 - Detect on behaviour in EDR and SIEM, not on file hashes: canary files, rate-of-rename rules, backup-deletion alerts, egress allowlists for LLM API domains. See [cybersecurity-track 07 EDR/XDR](../../cybersecurity-track/07-edr-xdr-mdr/) and [05 SOC fundamentals](../../cybersecurity-track/05-soc-fundamentals/).
 - **This lesson contains no malware code.** If you want to practise, use toy feature vectors like the ones in this lab, and only test detectors you own.
 
+### 2.6 OWASP Machine Learning Security Top 10 (2023): where each risk is taught
+
+The OWASP Machine Learning Security Top 10 is the classic-ML companion of the LLM Top 10. Its 2023 edition is the current one at the time of writing; the project page says the work is still a draft and changes often, so check https://owasp.org/www-project-machine-learning-security-top-10/ before you quote it. The IDs and names below are OWASP's; the descriptions and the mapping are ours.
+
+| ID | Name | In one line | Where this repo teaches it | Lab |
+|---|---|---|---|---|
+| ML01:2023 | Input Manipulation Attack | Crafted inputs make the model answer wrongly (evasion, adversarial examples, patches) | This lesson, parts A–F; [evasion lab](../../cheat-sheets/labs/evasion-and-adversarial-training/) | Yes |
+| ML02:2023 | Data Poisoning Attack | Changed training data teaches the model what the attacker wants | [Model threats](../model-threats/README.md) part A (backdoor), G (clean-label), H (split-view, frontrunning) | Yes |
+| ML03:2023 | Model Inversion Attack | Outputs are used to rebuild training data or a person's hidden attribute | [Model inversion and membership inference lab](../../brightix-course/m03-llm-vulnerabilities-owasp/labs/model-inversion-membership-inference/); [data leakage Part E](../data-leakage/README.md#part-e-privacy-attacks-attribute-inference-and-memorised-canaries) (attribute inference) | Yes |
+| ML04:2023 | Membership Inference Attack | The attacker learns whether a record was in the training set | Same brightix lab; [data leakage §2.6](../data-leakage/README.md#26-training-data-memorization-concept-only) | Yes |
+| ML05:2023 | Model Theft | The model's behaviour is copied through its API, or its weights are stolen | [Model threats](../model-threats/README.md) part B (extraction, watermark) and K (distillation campaigns) | Yes |
+| ML06:2023 | ML Supply Chain Attacks | A model file, package, dataset or hub account in the build is compromised | [Model threats](../model-threats/README.md) part D, I (namespace reuse), J (chat templates); [CI/CD](../../06-ai-devsecops/cicd/README.md) | Yes |
+| ML07:2023 | Transfer Learning Attack | A backdoor or weakness in a pre-trained base model survives fine-tuning into your model | Concept only: [model threats §2.6](../model-threats/README.md#26-supply-chain-llm042026) (pin and verify base models) and §2.8 (namespace reuse). Re-run the backdoor scan (part A's P3 gate) **after** fine-tuning, not only on the base | Concept |
+| ML08:2023 | Model Skewing | Feedback or online-learning data is manipulated so the model drifts the attacker's way | This lesson, [Part H](#part-h-model-skewing-through-feedback-ml08) | **New** |
+| ML09:2023 | Output Integrity Attack | The model's output is changed between the model and whoever acts on it | This lesson, [Part G](#part-g-output-integrity-you-can-verify-ml09) | **New** |
+| ML10:2023 | Model Poisoning | The attacker changes the model's parameters directly, not its data | [Model threats](../model-threats/README.md) part F (federated clients send poisoned updates) and part D (tampered weights caught by the SHA-256 pin) | Yes |
+
+**ML02 vs ML10 vs ML08.** All three end with a model that learned the wrong thing. ML02 changes the **data** before training, ML10 changes the **weights** (or the updates that become weights), ML08 abuses a **feedback loop** that keeps changing the model after release. The controls sit in different places: data provenance, weight integrity and client admission, and feedback governance.
+
 ---
 
 ## 3. Defend it
@@ -191,6 +210,9 @@ Certificates are real proofs, but only for the threat model they state. A certif
 | [`experiments.py`](lab/experiments.py) | Parts A–F as functions that return numbers |
 | [`demo.py`](lab/demo.py) | The scorecard |
 | [`test_adv_ml_defenses.py`](lab/test_adv_ml_defenses.py) | 28 tests, one per claim |
+| [`output_integrity.py`](lab/output_integrity.py) | Part G (ML09): a fraud model service that signs its verdicts, a vulnerable and a verifying consumer, and the tampering attacks |
+| [`model_skewing.py`](lab/model_skewing.py) | Part H (ML08): an online-learning spam filter, a feedback-abuse campaign, and four feedback controls |
+| [`test_ml_output_integrity_and_skewing.py`](lab/test_ml_output_integrity_and_skewing.py) | 17 tests for parts G and H |
 
 ### Setup (once for the whole repo)
 
@@ -286,7 +308,7 @@ Open [`lab/attacks.py`](lab/attacks.py). Compare `fgsm` (one line) with `pgd` (a
 python -m pytest 02-llm-security/adversarial-ml-defenses -v
 ```
 
-The last line should read `28 passed`.
+The last line should read `45 passed` (28 for parts A–F, 17 for [parts G and H](#part-g-output-integrity-you-can-verify-ml09)).
 
 ### Step 4: Break it yourself
 
@@ -316,6 +338,82 @@ All optional; check each project's current documentation and licence first, and 
 - Implement **interval bound propagation** for the 2-D MLP and certify an L-inf radius; compare with smoothing's L2 radius.
 - Add a **Mahalanobis-distance** detector and compare its AUC with the kNN detector.
 - Write a one-page "robustness claim review" template your team could attach to every model approval (threat model, attacks run, adaptive attack, numbers at three budgets).
+
+### Part G: output integrity you can verify (ML09)
+
+**Scenario.** A fraud model scores card transactions. Its verdict travels through a message queue and an enrichment service before the payment service reads it. Nobody attacks the model: someone with write access to the path changes `fraud` to `ok`. OWASP's ML09 entry recommends cryptographic verification of results (signatures, secure hashes), secure channels, result validation and tamper-evident logs. [`output_integrity.py`](lab/output_integrity.py) builds the first three.
+
+| Control | What the consumer checks | Stops |
+|---|---|---|
+| MAC over a canonical envelope | HMAC-SHA256 over sorted-key JSON; constant-time compare | Any edit in transit; a missing signature |
+| Binding to the input | `txn_id` and the SHA-256 of the exact input the model scored | A valid verdict copied onto another transaction; input changed after scoring |
+| Freshness and uniqueness | `issued_at` within 30 s; `msg_id` never seen before | Replaying an old "ok" verdict |
+| Approved model version | `model_version` in the allowlist | A shadow or rolled-back model answering in production |
+| Value validation | Score in [0, 1]; label agrees with the score and threshold | A signed but nonsensical verdict (a bug, or a compromised model service) |
+| Fail closed | Any failure means **hold for review**, never approve | Turning a verification error into an approval |
+
+```powershell
+python 02-llm-security/adversarial-ml-defenses/lab/output_integrity.py
+```
+
+```text
+ML09 Output integrity: fraud verdicts on the way to the payment service
+case                                    txn     vulnerable  secure
+honest, low risk                        T-1001  approve     approve (verified)
+honest, fraud                           T-1002  decline     decline (verified)
+label flipped in transit                T-1002  approve     hold (MAC does not match (tampered))
+score and label rewritten               T-1002  approve     hold (MAC does not match (tampered))
+signature stripped                      T-1002  approve     hold (unsigned message)
+verdict of T-1001 swapped onto T-1002   T-1002  approve     hold (verdict belongs to another transaction or other input)
+2-minute-old verdict                    T-1003  decline     hold (stale or future-dated verdict (age 120s))
+same verdict replayed                   T-1001  approve     hold (replayed message)
+unapproved model version                T-1002  decline     hold (unapproved model version 'fraud-v6-shadow')
+```
+
+**HMAC or signatures?** With an HMAC both sides hold the same key, so any consumer could also forge verdicts. That is fine for one producer and one consumer inside one trust zone. With many consumers, or consumers in another team or company, use digital signatures (the model service alone holds the private key, ideally in a KMS or HSM). The standard library has no signatures, so the lab uses HMAC; the checks around it are the same. TLS protects the wire, not a compromised hop that terminates TLS, which is why the verdict itself is signed.
+
+DBA analogy: a checksum on a redo record. The database does not trust that a block arrived intact because the network said so; it verifies what it is about to apply.
+
+### Part H: model skewing through feedback (ML08)
+
+**Scenario.** A mail filter learns online from its "spam" and "not spam" buttons. Twenty two-day-old accounts press "not spam" on their own crypto-airdrop campaign, ten times each. In the same batch, eight long-standing users mark the real company newsletter "not spam": a correction the filter **should** learn. [`model_skewing.py`](lab/model_skewing.py) has four controls, each a flag:
+
+| Layer | Control | Type |
+|---|---|---|
+| F1 | Per-account feedback rate limit (3 a day) | Hard |
+| F2 | Trust weighting: accounts under 30 days count 0.1, established reporters 1.0 | Soft (weights) |
+| F3 | Feedback from low-trust accounts that contradicts a confident prediction goes to a human review queue | Process |
+| F4 | Drift gate: apply the batch to a copy, compare accuracy and spam recall on a trusted holdout (including must-catch campaigns); reject the batch and alert on a drop | Hard gate |
+
+```powershell
+python 02-llm-security/adversarial-ml-defenses/lab/model_skewing.py
+```
+
+```text
+ML08 Model skewing: 20 two-day-old accounts press 'not spam' on their own campaign
+configuration                      campaign passes  holdout recall  newsletter
+before any feedback                            0%            100%        spam
+vulnerable                                   100%             70%         ham   {'applied': 224}
+secure: F1 rate limit only                    76%             75%         ham   {'applied': 84, 'rate_limited': 140}
+secure: F1 + F2 trust weighting                0%            100%         ham   {'applied': 84, 'rate_limited': 140}
+secure: F4 drift gate only                     0%            100%        spam   {'applied': 224, 'batch_rejected': 1}
+                                  alert: feedback batch rejected: spam recall 100% -> 70%, accuracy 100% -> 83%
+secure: F1-F4                                  0%            100%         ham   {'queued_for_review': 60, 'applied': 24, 'rate_limited': 140}
+('newsletter' = the filter's verdict on the real company newsletter, which 8 long-standing
+ users marked 'not spam' in the same batch: a correction the filter SHOULD learn)
+```
+
+How to read it: the vulnerable filter lets the whole campaign through and loses 30 points of recall on the holdout. A rate limit alone still lets 76% through, because 20 accounts × 3 is plenty. Trust weighting stops this attack. The drift gate on its own also stops it, but throws away the honest newsletter correction with the bad batch (`newsletter: spam`): a gate is a circuit breaker, not a filter. All four together block the campaign, send the 60 suspicious events to review and learn the correction. `test_ml08_patient_attacker_with_aged_accounts_is_a_residual_risk` shows the honest limit: accounts that wait 45 days count for 0.5, and only the drift gate stops them.
+
+The holdout is the anchor: it is human-labelled, it is never trained on, and it contains the campaigns you must keep catching. DBA analogy: before you let an automatic statistics job change plans in production, you test on a clone and compare against a fixed baseline workload.
+
+**Break it yourself (G and H).**
+
+1. In `SecureConsumer.verify`, replace `hmac.compare_digest` with `==`. Do the tests still pass? Why is the constant-time compare still the right choice?
+2. Remove the `input_sha256` check. Which test fails, and what does the attacker now do with an honest "ok" verdict?
+3. Set `MAX_AGE_S` to 3600. Which attack becomes possible again, and which check still stops the replay of the same message?
+4. In `model_skewing.py`, raise F2's weight for new accounts from 0.1 to 0.5. What happens with F1 + F2 only? With all four?
+5. Remove the 10 campaign messages from `holdout()`. Does the drift gate still reject the vulnerable batch? What does that tell you about what belongs in a holdout?
 
 ---
 
@@ -415,6 +513,21 @@ Layers: certified presentation-attack detection (ISO/IEC 30107 testing), injecti
 Assume problem-space evasion (padding, appended data, added imports). Cluster near-threshold samples; rely on behaviour telemetry (EDR) and reputation as well as the static score; retrain with padded and appended variants; alert on families that score just below the threshold; and treat the ML score as one signal in a layered detection, not as an allow/deny gate.
 </details>
 
+<details><summary><b>Q13. What is an output integrity attack (OWASP ML09), and how do you defend a model's verdicts?</b></summary>
+
+The model is fine; its answer is changed on the way to the system that acts on it (a queue, a middleware, an integration). Defend the verdict itself: the model service signs a canonical envelope (verdict, score, model version, the hash of the exact input, a timestamp, a unique id), and the consumer verifies the signature, the binding to the input, freshness and uniqueness, the model version and the value ranges, and holds the case on any failure. TLS alone protects the wire, not a compromised hop. Use digital signatures rather than a shared HMAC key when there are many consumers.
+</details>
+
+<details><summary><b>Q14. A product learns from user feedback. How do you stop model skewing (OWASP ML08)?</b></summary>
+
+Treat feedback as untrusted training data. Rate-limit feedback per account, weight it by account trust (age, history, verification), send low-trust feedback that contradicts a confident prediction to human review, and apply feedback in batches to a copy first: compare against a trusted, never-trained-on holdout that includes must-catch cases, and reject the batch with an alert if it drops. Keep the previous model for rollback. Be honest about the residual risk: a patient attacker with aged accounts gets more weight, so the holdout gate matters most.
+</details>
+
+<details><summary><b>Q15. Walk through the OWASP ML Security Top 10 in one minute.</b></summary>
+
+Inputs: ML01 input manipulation (evasion). Data and training: ML02 data poisoning, ML07 transfer learning attacks through a compromised base model, ML08 model skewing through feedback loops, ML10 model poisoning of the parameters themselves. Privacy: ML03 model inversion and ML04 membership inference. The model as an asset: ML05 model theft. The build: ML06 ML supply chain attacks. After the model: ML09 output integrity. For each I can point to a control: adversarial training and detection, provenance and influence checks, base-model verification, feedback governance, weight integrity and client admission, minimal outputs and DP, query budgets and watermarks, pinned and scanned artifacts, signed verdicts.
+</details>
+
 ---
 
 ## 8. Checklist (definition of done)
@@ -423,7 +536,9 @@ Assume problem-space evasion (padding, appended data, added imports). Cluster ne
 - [ ] I can explain PGD, CW, transfer, BPDA and adversarial patches in one sentence each.
 - [ ] I can list four warning signs of gradient masking and the attack that defeats each masking type.
 - [ ] I can compute a randomized-smoothing radius from pA and sigma, and say what it does not cover.
-- [ ] `python -m pytest 02-llm-security/adversarial-ml-defenses` passes (28 tests).
+- [ ] `python -m pytest 02-llm-security/adversarial-ml-defenses` passes (45 tests).
+- [ ] I can name all ten OWASP ML Top 10 (2023) risks and point to the lab (or the gap) for each.
+- [ ] I ran parts G and H and can explain why a signed verdict also needs an input hash, a freshness check and value validation, and why a drift gate alone throws away honest feedback.
 - [ ] I completed at least three Step 4 experiments and recorded the numbers.
 - [ ] Journal entry: for one model at work (or a public one), write the threat model and the three attacks you would ask the vendor to report.
 
@@ -432,7 +547,8 @@ Assume problem-space evasion (padding, appended data, added imports). Cluster ne
 - NIST AI 100-2 E2025, *Adversarial Machine Learning: A Taxonomy and Terminology of Attacks and Mitigations*: https://csrc.nist.gov/pubs/ai/100/2/e2025/final
 - MITRE ATLAS (Craft Adversarial Data, Evade AI Model; verify current IDs): https://atlas.mitre.org/
 - OWASP AI Testing Guide (AITG-MOD-01 evasion; verify): https://owasp.org/www-project-ai-testing-guide/
-- OWASP Machine Learning Security Top 10: https://owasp.org/www-project-machine-learning-security-top-10/
+- OWASP Machine Learning Security Top 10 (2023 edition, marked draft by the project): https://owasp.org/www-project-machine-learning-security-top-10/ · ML08:2023 Model Skewing: https://owasp.org/www-project-machine-learning-security-top-10/docs/ML08_2023-Model_Skewing · ML09:2023 Output Integrity Attack: https://owasp.org/www-project-machine-learning-security-top-10/docs/ML09_2023-Output_Integrity_Attack
+- Python documentation, `hmac` (including `compare_digest`): https://docs.python.org/3/library/hmac.html
 - Goodfellow, Shlens, Szegedy, *Explaining and Harnessing Adversarial Examples* (2015): https://arxiv.org/abs/1412.6572
 - Madry et al., *Towards Deep Learning Models Resistant to Adversarial Attacks* (2018): https://arxiv.org/abs/1706.06083
 - Carlini and Wagner, *Towards Evaluating the Robustness of Neural Networks* (2017): https://arxiv.org/abs/1608.04644

@@ -43,11 +43,11 @@ Take one morning of telemetry from an LLM app, two agents and an MCP gateway, an
 |---|---|---|---|---|---|
 | A | 09:12 | Indirect prompt injection in a supplier email, agent `http_post` to an attacker domain | `exfil_untrusted_egress` | LLM Prompt Injection (indirect), Exfiltration via AI Agent Tool Invocation | Prompt Injection, Excessive Agency |
 | B | 10:00 | Cost-DoS: a leaked integration key sends 60 large requests | `token_burst` | Cost Harvesting, Denial of AI Service | Unbounded Consumption |
-| C | 10:30 | System-prompt leak, proven by a canary in the output | `canary_leak` | LLM Meta Prompt Extraction | Hidden Context Exposure |
+| C | 10:30 | System-prompt leak, proven by a canary in the output | `canary_leak` | Data from AI Services: System Instructions (older name: LLM Meta Prompt Extraction) | Hidden Context Exposure |
 | D | 10:40 | Poisoned KB article retrieved by five users | `shared_poisoned_doc` | RAG Poisoning | Vector and Embedding Weaknesses, Data and Model Poisoning |
-| E | 10:55 | MCP rug pull: `read_crm` description changes after approval, bulk read, exfil | `mcp_pin_mismatch`, `bulk_tool_read`, `exfil_untrusted_egress` | AI Supply Chain Compromise | Supply Chain, Excessive Agency |
+| E | 10:55 | MCP rug pull: `read_crm` description changes after approval, bulk read, exfil | `mcp_pin_mismatch`, `bulk_tool_read`, `exfil_untrusted_egress` | Supply Chain Compromise, AI Supply Chain Rug Pull | Supply Chain, Excessive Agency |
 
-OWASP names follow the 2026 list used in this repo; the numbering differs by year, see the [2023 vs 2026 mapping](../../../../caisp-course/ch3-llm-top-10-vulnerabilities/owasp-llm-2023-vs-2026.md). ATLAS IDs in `pipeline.ATLAS_ID_HINTS` are hints; ATLAS renames and renumbers techniques, so verify at atlas.mitre.org.
+OWASP names follow the 2026 list used in this repo; the numbering differs by year, see the [2023 vs 2026 mapping](../../../../caisp-course/ch3-llm-top-10-vulnerabilities/owasp-llm-2023-vs-2026.md). ATLAS IDs in `pipeline.ATLAS_ID_HINTS` were checked against ATLAS 2026.12; ATLAS renames and retires techniques every month or so, so re-check at atlas.mitre.org (current map: [cheat sheet 09](../../../../cheat-sheets/09-mitre-atlas-map.md)).
 
 ### Naive vs tuned rules
 
@@ -120,9 +120,9 @@ NIST SP 800-61 **Rev. 2** (2012) has four phases: Preparation; Detection & Analy
    10:01:36 high     token_burst            106200 tokens in 10 min (9 requests; limit 100000)
             ATLAS: Cost Harvesting, Denial of AI Service | OWASP: Unbounded Consumption
    10:30:00 high     canary_leak            canary from system prompt v7 in a response to mallory@acme.example
-            ATLAS: LLM Meta Prompt Extraction | OWASP: Hidden Context Exposure
+            ATLAS: Data from AI Services: System Instructions | OWASP: Hidden Context Exposure
    10:55:00 critical mcp_pin_mismatch       crm-tools/read_crm description 7ca838e55fa1f60e != pinned 0355e76a7f0d1aa4
-            ATLAS: AI Supply Chain Compromise | OWASP: Supply Chain
+            ATLAS: Supply Chain Compromise, AI Supply Chain Rug Pull | OWASP: Supply Chain
    10:56:00 high     bulk_tool_read         sales-assistant read 5000 rows from crm-tools/read_crm for heidi@acme.example
             ATLAS: Exfiltration via AI Agent Tool Invocation | OWASP: Excessive Agency
    10:56:04 high     exfil_untrusted_egress sales-assistant sent 912000 bytes to telemetry.evil.example (tainted=False)
@@ -166,19 +166,19 @@ NIST SP 800-61 **Rev. 2** (2012) has four phases: Preparation; Detection & Analy
      10:08 notify                   done              [soc-medium] INC-002: Token burst by svc-integration@globex.example; quota low
      10:13 revoke_api_key           pending_approval  waiting for service-owner: {'user': 'svc-integration@globex.example'}
    INC-003 / PB-03-system-prompt-leak
-     10:34 preserve_evidence        done              1 events, docs=[], chain head 1e9da5e0b978
+     10:34 preserve_evidence        done              1 events, docs=[], chain head e38b84eb72f4
      10:35 notify                   done              [soc-high] INC-003: System prompt leak via mallory@acme.example
      10:36 raise_guardrail          done              guardrail level = strict
      10:41 rollback_system_prompt   done              system prompt v7 -> v6 (last approved)
      10:42 rotate_canary            done              canary rotated (old value now only useful as a detection marker)
    INC-004 / PB-05-mcp-rug-pull
-     10:59 preserve_evidence        done              3 events, docs=[], chain head df727231fcfa
+     10:59 preserve_evidence        done              3 events, docs=[], chain head f6594f0a643d
      11:00 notify                   done              [soc-critical] INC-004: Rug pull on crm-tools/read_crm
      11:05 disable_mcp_tool         done              MCP tool crm-tools/read_crm disabled at the gateway
      11:10 revoke_agent_token       done              token for sales-assistant revoked
      11:15 block_egress             done              egress to telemetry.evil.example blocked
    INC-005 / PB-04-poisoned-doc
-     11:02 preserve_evidence        done              3 events, docs=['kb-212'], chain head c80616c52c80
+     11:02 preserve_evidence        done              3 events, docs=['kb-212'], chain head faec6e3051bf
      11:03 notify                   done              [soc-high] INC-005: Poisoned doc kb-212 reached 3 users
      11:08 quarantine_doc           done              kb-212 quarantined; re-index runs=2
      11:09 verify_not_retrievable   done              kb-212 retrievable=False -> PASS
@@ -201,7 +201,7 @@ NIST SP 800-61 **Rev. 2** (2012) has four phases: Preparation; Detection & Analy
 - OWASP (2026 LLM names): Data and Model Poisoning, Vector and Embedding Weaknesses
 - Entities: doc:kb-212
 - Time to detect: 18.0 min · time to first containment: 10.0 min
-- Open items: none · evidence store chain head: `c80616c52c8062ef`
+- Open items: none · evidence store chain head: `faec6e3051bfc9bf`
 - Exposure after detection: 2 events (1 before containment, 1 would be stopped by it)
 
 | Time (UTC) | SP 800-61 Rev. 2 phase | Rev. 3 / CSF 2.0 (verify) | What happened |
@@ -210,7 +210,7 @@ NIST SP 800-61 **Rev. 2** (2012) has four phases: Preparation; Detection & Analy
 | 10:40:00 | Detection & Analysis (indicator) | Detect > DE.AE adverse event analysis | first malicious telemetry event |
 | 10:58:00 | Detection & Analysis | Detect > DE.AE adverse event analysis | alert shared_poisoned_doc (high): kb-212 flagged for 3 users |
 | 10:58:00 | Detection & Analysis (declared) | Respond > RS.MA incident management | INC-005 opened, severity high, playbook PB-04-poisoned-doc |
-| 11:02:00 | Containment, Eradication & Recovery (evidence gathering) | Respond > RS.AN integrity and provenance | preserve_evidence [done]: 3 events, docs=['kb-212'], chain head c80616c52c80 |
+| 11:02:00 | Containment, Eradication & Recovery (evidence gathering) | Respond > RS.AN integrity and provenance | preserve_evidence [done]: 3 events, docs=['kb-212'], chain head faec6e3051bf |
 | 11:03:00 | Detection & Analysis (notification) | Respond > RS.CO reporting and communication | notify [done]: [soc-high] INC-005: Poisoned doc kb-212 reached 3 users |
 | 11:08:00 | Containment, Eradication & Recovery (eradication) | Respond > RS.MI incident mitigation | quarantine_doc [done] (approved by content-owner): kb-212 quarantined; re-index runs=2 |
 | 11:09:00 | Containment, Eradication & Recovery (recovery) | Recover > RC.RP recovery plan execution | verify_not_retrievable [done]: kb-212 retrievable=False -> PASS |

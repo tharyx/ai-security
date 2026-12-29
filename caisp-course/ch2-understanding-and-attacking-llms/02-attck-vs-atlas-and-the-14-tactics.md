@@ -10,7 +10,9 @@
 | **Syllabus lines** | Attack Tactics and Techniques: Mitre ATT&CK · Mitre ATLAS matrix · the 14 tactics from Reconnaissance to Impact |
 | **Maps to** | MITRE ATT&CK (Enterprise) · MITRE ATLAS · OWASP LLM Top 10 2023 (all ten, in the examples) · NIST AI RMF (Map and Measure) |
 
-> **Verify at source.** ATLAS changes often: tactic and technique names, IDs and counts are updated several times a year. This lesson describes ideas and uses technique **names** as commonly seen; it does **not** quote technique IDs, because IDs differ between versions and secondary sources. Copy IDs from <https://atlas.mitre.org> when you write a report.
+> **Verify at source.** ATLAS changes often: since May 2026 it ships a new content release every month. The names here were checked against **ATLAS 2026.12** (23 December 2026). This lesson teaches the course's 14 tactics and uses technique **names**; for current IDs see [cheat sheet 09, the ATLAS map](../../cheat-sheets/09-mitre-atlas-map.md), and copy IDs from <https://atlas.mitre.org> when you write a report.
+>
+> **Why "14 tactics"?** The file name and the syllabus say 14 because that was the ATLAS matrix when the course was written: 12 tactics adapted from ATT&CK plus the two AI-specific ones (ATLAS 4.5.0, October 2023, added Privilege Escalation and Credential Access to reach 14). The link name stays the same so that other pages keep working. The current matrix has **17** (section 2.2).
 
 ---
 
@@ -46,15 +48,25 @@ It is used for threat modelling, red-team planning, detection coverage maps and 
 | | **ATT&CK** | **ATLAS** |
 |---|---|---|
 | **Target** | IT systems: endpoints, servers, cloud, identities | AI-enabled systems: data, models, ML pipelines, LLM apps, agents |
-| **Tactics** | About 14 enterprise tactics | About 16 in 2026 per the brief: 14 adapted from ATT&CK plus 2 AI-specific (verify) |
-| **AI-specific tactics** | None | **Model Access** (reaching the model through API, product or artifact) and **Attack Staging** (preparing the attack: proxy models, crafted data) |
-| **Typical techniques** | Phishing, PowerShell, credential dumping | Poison training data, craft adversarial data, prompt injection, model extraction, meta-prompt extraction |
+| **Tactics** | The enterprise tactics (ATT&CK also renamed Defense Evasion to Stealth and added Defense Impairment in 2026) | **17** in ATLAS 2026.12: 15 adapted from ATT&CK plus 2 AI-specific |
+| **AI-specific tactics** | None | **AI Model Access** (reaching the model through API, product or artifact) and **AI Attack Adaptation** (turning capabilities into a target-ready attack: replica models, crafted data) |
+| **Typical techniques** | Phishing, PowerShell, credential dumping | Training data poisoning, craft adversarial data, prompt injection, replicating a model from its outputs (model extraction), collecting system instructions (system-prompt extraction) |
 | **Case studies** | Groups and software | AI incidents and red-team exercises |
 | **Use together** | The classic IT part of an AI attack (a stolen key, a cloud misconfiguration) | The AI-specific part (poisoned data, model theft, injection) |
 
 Most real AI incidents **mix both**: a prompt injection (ATLAS) leads to a stolen cloud credential (ATT&CK).
 
-**Renames and counts (verify at atlas.mitre.org).** The course lists the tactics as "ML Model Access" and "ML Attack Staging". Newer ATLAS data renamed them **"AI Model Access"** and **"AI Attack Staging"** (data version 2026.07). Some secondary sources report that "AI Attack Staging" was renamed again to **"AI Attack Adaptation"** in v2026.08; this is unconfirmed here. Tactic IDs also differ across sources. For the exam, use the course's names; in real work, use the live matrix and write the version you used. The lab accepts both names.
+**Renames and counts (checked against the ATLAS changelog).** How the course's 14 became today's 17:
+
+| ATLAS release | Change | Tactic count |
+|---|---|---|
+| 4.5.0 (Oct 2023) | Privilege Escalation and Credential Access added: the course's 14 | 14 |
+| 4.9.0 (Apr 2025) | Command and Control added; names switch from "ML" to "AI": **ML Model Access → AI Model Access**, **ML Attack Staging → AI Attack Staging** | 15 |
+| 5.1.0 (Nov 2025) | Lateral Movement added | 16 |
+| 2026.08 (Aug 2026) | **AI Attack Staging → AI Attack Adaptation** (AML.TA0001) | 16 |
+| 2026.12 (Dec 2026) | **Defense Evasion → Stealth** (AML.TA0007); new **Defense Impairment** (AML.TA0016), and LLM Jailbreak, Corrupt AI Model Files to Impair Scanning, Modify AI Agent Configuration and Delay Execution of LLM Instructions moved into it | 17 |
+
+For the exam, use the course's names. In real work, use the live matrix and write the version you used ("ATLAS 2026.12"). The lab accepts the old and the new names, files Defense Impairment under the course's Defense Evasion, and tells you when a current tactic (Command and Control, Lateral Movement) has no place in the course's 14.
 
 ### 2.3 The 14 tactics in the course order
 
@@ -92,7 +104,7 @@ For each tactic below: **Meaning**, **Techniques** (in words, IDs omitted), **Ex
 ### Tactic 4: ML Model Access (newer name: AI Model Access)
 
 - **Meaning for AI:** *AI-specific.* Getting access to the model itself, at some level: from calling its API up to holding the whole model.
-- **Techniques:** access through the **inference API** (query it as a customer); through an **ML-enabled product or service** (the chat widget); gaining access to the physical environment the model senses; obtaining the **full model** (weights).
+- **Techniques:** access through the **inference API** (query it as a customer); through an **AI-enabled product or service** (the chat widget); gaining access to the physical environment the model senses; obtaining the **full model** (weights).
 - **Example:** the attacker signs up for a trial of Example Corp's chat API and sends thousands of probing queries to learn behaviour, or finds a model file on an exposed storage bucket.
 - **Detect and defend:** authentication and quotas for every model endpoint; per-key monitoring of volume, diversity and patterns typical of probing or extraction; minimal output detail (do not return raw scores or token probabilities if not needed); access control and encryption for model files; logging of model downloads.
 
@@ -117,8 +129,9 @@ For each tactic below: **Meaning**, **Techniques** (in words, IDs omitted), **Ex
 - **Example:** with a role-play prompt the attacker makes the copilot run a tool in "admin" mode; or over-permissive cloud roles let a stolen notebook token become platform admin.
 - **Detect and defend:** the model must never be the authority on permissions; enforce authorisation per call in code using the real user's identity; least-privilege cloud roles; separate environments for training and production; alert on role changes and unusual admin API calls.
 
-### Tactic 8: Defense Evasion
+### Tactic 8: Defense Evasion (current names: Stealth, plus the new Defense Impairment)
 
+- **Current ATLAS split (2026.12).** *Stealth* (AML.TA0007) is hiding or disguising activity (obfuscated prompts, evading a classifier, masquerading). *Defense Impairment* (AML.TA0016) is weakening the safeguards themselves: jailbreaking the model's safety behaviour, corrupting model files so scanners fail, changing an agent's configuration, tampering with agent monitoring. The course keeps both under Defense Evasion.
 - **Meaning for AI:** avoiding detection by security controls, filters, scanners and monitoring, or fooling the model's own detector.
 - **Techniques:** **evading the ML model** itself (adversarial examples against a fraud or malware classifier); **prompt obfuscation** (encodings, typos, splitting words, other languages) to pass input filters; jailbreak framing; hiding malicious model code from scanners.
 - **Example:** the attacker encodes a forbidden request in base64 or uses odd Unicode so the keyword filter misses it; or tweaks a transaction so the fraud model scores it as normal.
@@ -145,24 +158,24 @@ For each tactic below: **Meaning**, **Techniques** (in words, IDs omitted), **Ex
 - **Example:** the copilot is made to gather customer records via the CRM tool that match the attacker's request, or an attacker with storage access gathers datasets and prompt logs from a data lake.
 - **Detect and defend:** data classification and DLP; least-privilege, per-user data access (permission-aware retrieval); limits on result sizes; alerts on bulk reads and unusual tool-call volume; protect logs as sensitive data.
 
-### Tactic 12: ML Attack Staging (newer name: AI Attack Staging; a later rename is reported)
+### Tactic 12: ML Attack Staging (newer names: AI Attack Staging, then AI Attack Adaptation since ATLAS 2026.08)
 
 - **Meaning for AI:** *AI-specific.* Preparing and tuning the actual attack against the model, usually offline, before the final strike.
-- **Techniques:** **creating a proxy model** (a stand-in trained on the target's outputs) to practise on; **crafting adversarial data** against the proxy; building and testing a **backdoor**; verifying the attack works before using it on the real target.
+- **Techniques:** **replicating the model's behaviour** (a stand-in trained on the target's outputs; older material says "creating a proxy model") to practise on; **crafting adversarial data** against the proxy; building and testing a **backdoor**; verifying the attack works before using it on the real target.
 - **Example:** the attacker trains a proxy of Example Corp's fraud model from API responses, finds perturbations that evade it offline, then replays them against the real API. (Chapter 2 [lab 07](labs/07-textattack-adversarial/) shows the idea with TextAttack.)
 - **Detect and defend:** you mainly see its footprints in the earlier tactic (many probing queries), so monitor and limit queries; return less detail; add randomness or detection of query-based attacks; test your own models with the same techniques; robust training. Include this stage in red-team plans.
 
 ### Tactic 13: Exfiltration
 
 - **Meaning for AI:** moving stolen data or the model out of the environment.
-- **Techniques:** exfiltration **through the inference API** (extracting the model or training data by querying); **LLM data leakage** through answers, markdown images or links rendered by the client that carry data in the URL; classic **cyber exfiltration** (copy weights from a bucket); leaking the system prompt.
+- **Techniques:** exfiltration **through the inference API** (extracting the model or training data by querying); data leakage through answers (ATLAS now files the gathering under Collection as *Data from AI Services*), markdown images or links rendered by the client that carry data in the URL; classic **cyber exfiltration** (copy weights from a bucket); leaking the system prompt.
 - **Example:** the copilot renders a markdown image whose URL contains the stolen records and sends them to a server the attacker controls; or weights are copied from an unprotected storage bucket.
 - **Detect and defend:** egress filtering and domain allow-lists (including for image and link rendering); output filtering and DLP; do not auto-render external URLs; bucket and network controls; alerts on large downloads; watermarking and query monitoring for model theft.
 
 ### Tactic 14: Impact
 
 - **Meaning for AI:** the final harm: disrupting, degrading, destroying or misusing the system or its decisions.
-- **Techniques:** **denial of ML service** (overload; "denial of wallet" by cost harvesting); **eroding model integrity** (poisoning so decisions are wrong); evading the model at scale (fraud passes); spamming with chaff data; **external harms** (financial loss, reputational harm, safety, privacy and legal harm).
+- **Techniques:** **denial of AI service** (overload; "denial of wallet" by cost harvesting); **eroding model integrity** (poisoning so decisions are wrong); evading the model at scale (fraud passes); spamming with chaff data; **external harms** (financial loss, reputational harm, safety, privacy and legal harm).
 - **Example:** a stolen key is used to send long prompts in a loop and exhaust the monthly budget; or a poisoned model approves fraudulent loans.
 - **Detect and defend:** budgets, quotas and kill switches; autoscaling limits; anomaly detection on cost and latency; model and decision monitoring with human review of high-impact outcomes; incident response and rollback plans (versioned models, signed artifacts); insurance and legal review.
 
@@ -196,7 +209,7 @@ Lab folder: [`labs/00-atlas-mapping`](labs/00-atlas-mapping/). It contains four 
 .venv/Scripts/python caisp-course/ch2-understanding-and-attacking-llms/labs/00-atlas-mapping/demo.py
 ```
 
-Real output of the tests: `8 passed, 1 skipped` (the skipped test turns on when your mapping file is complete). Start of the demo output:
+Real output of the tests: `10 passed, 1 skipped` (the skipped test turns on when your mapping file is complete). Start of the demo output:
 
 ```text
 step      keyword classifier     answer key             ok
@@ -215,7 +228,7 @@ tactics covered by the exercise: 14 of 14
 **Exercise (mapping):**
 
 1. Read [`incidents.json`](labs/00-atlas-mapping/incidents.json). **Do not open `answer_key.json`.**
-2. In [`my_mapping.json`](labs/00-atlas-mapping/my_mapping.json) map each step id to one tactic name (course names or the newer "AI ..." names both work). Three steps are pre-filled.
+2. In [`my_mapping.json`](labs/00-atlas-mapping/my_mapping.json) map each step id to one tactic name (course names or the current ATLAS names such as "AI Model Access", "AI Attack Adaptation" and "Stealth" all work). Three steps are pre-filled.
 3. Run `.venv/Scripts/python caisp-course/ch2-understanding-and-attacking-llms/labs/00-atlas-mapping/check_mapping.py` to see your score and the steps you got wrong. The pytest file also fails if any step you wrote is wrong or has an unknown name.
 4. When all 28 are filled, the full-score test runs and must pass.
 
@@ -231,7 +244,7 @@ Break it yourself:
 
 1. **Cloud bill spike on an LLM key.** Tactics: Credential Access then Impact. How to investigate: gateway logs by key and IP, repo secret scan. Fix: rotate the key, budgets and alerts, secrets manager.
 2. **Customer data in an assistant's answers days after a document upload.** Tactics: Initial Access (poisoned document), Execution, Collection, Exfiltration. Investigate: which chunk carried instructions; tool-call logs. Fix: ingestion scanning, no external URL rendering, permission-aware retrieval.
-3. **Model registry shows an unknown model version.** Tactics: Initial Access, Persistence, Defense Evasion. Investigate: who pushed it, hash and signature, provenance. Fix: signed artifacts, restricted registry writes, deployment gate.
+3. **Model registry shows an unknown model version.** Tactics: Initial Access, Persistence, Defense Evasion (current ATLAS: Stealth, or Defense Impairment if the file was built to break your model scanner). Investigate: who pushed it, hash and signature, provenance. Fix: signed artifacts, restricted registry writes, deployment gate.
 
 ## 6. Common mistakes
 
@@ -250,7 +263,7 @@ A knowledge base of real attacker tactics (goals) and techniques (methods), used
 
 <details><summary><b>Q2. What is MITRE ATLAS and how does it differ?</b></summary>
 
-The same style of knowledge base for attacks on AI systems, with AI-specific tactics (Model Access and Attack Staging, renamed from "ML ..." to "AI ...") and techniques such as data poisoning, adversarial data, prompt injection and model extraction, with case studies. It is cross-linked with ATT&CK.
+The same style of knowledge base for attacks on AI systems, with AI-specific tactics (AI Model Access and AI Attack Adaptation; the course calls them ML Model Access and ML Attack Staging) and techniques such as data poisoning, adversarial data, prompt injection and model extraction, with case studies. It is cross-linked with ATT&CK.
 </details>
 
 <details><summary><b>Q3. Tactic versus technique?</b></summary>
@@ -260,7 +273,7 @@ A tactic is the goal at a step (for example Exfiltration). A technique is how th
 
 <details><summary><b>Q4. Name the 14 tactics in order.</b></summary>
 
-Reconnaissance, Resource Development, Initial Access, ML Model Access, Execution, Persistence, Privilege Escalation, Defense Evasion, Credential Access, Discovery, Collection, ML Attack Staging, Exfiltration, Impact. (Newer ATLAS names: AI Model Access, AI Attack Staging; verify at source.)
+Reconnaissance, Resource Development, Initial Access, ML Model Access, Execution, Persistence, Privilege Escalation, Defense Evasion, Credential Access, Discovery, Collection, ML Attack Staging, Exfiltration, Impact. Then add: "That is the course's list. ATLAS 2026.12 has 17: the two AI-specific ones are now AI Model Access and AI Attack Adaptation, Defense Evasion is now Stealth, and Command and Control, Lateral Movement and Defense Impairment were added."
 </details>
 
 <details><summary><b>Q5. Which two tactics are AI-specific?</b></summary>
@@ -295,7 +308,7 @@ Likely Execution after Initial Access by indirect prompt injection (a document o
 
 <details><summary><b>Q11. How do you handle the ATLAS tactic renames in documents?</b></summary>
 
-State the ATLAS version you used, use the live names (AI Model Access, AI Attack Staging), note older names in brackets, and do not copy IDs from older material.
+State the ATLAS version you used ("ATLAS 2026.12"), use the live names (AI Model Access, AI Attack Adaptation, Stealth, Defense Impairment), note older names in brackets, and do not copy IDs from older material. Some technique IDs were retired, not just renamed: system-prompt extraction moved from AML.T0056 to AML.T0085.003, so an old ID in a report can point to nothing.
 </details>
 
 ## 8. Checklist
@@ -307,7 +320,7 @@ State the ATLAS version you used, use the live names (AI Model Access, AI Attack
 
 ## 9. References
 
-- MITRE ATLAS: <https://atlas.mitre.org> (matrix, techniques, case studies, data releases).
+- MITRE ATLAS: <https://atlas.mitre.org> (matrix, techniques, case studies, data releases). Data and changelog: <https://github.com/mitre-atlas/atlas-data/blob/main/CHANGELOG.md>. Repo map of all 17 tactics, mitigations and case studies: [cheat sheet 09](../../cheat-sheets/09-mitre-atlas-map.md).
 - MITRE ATT&CK: <https://attack.mitre.org>.
 - Wiz Research, Hugging Face disclosure (April 2024) and "SAPwned" (July 2024).
 - Cohen, Bitton, Nassi, "Here Comes The AI Worm" (2024), the Morris II research.

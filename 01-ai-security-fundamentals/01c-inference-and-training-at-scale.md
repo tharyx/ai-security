@@ -8,7 +8,7 @@
 | **Prerequisites** | [Lesson 01b](01b-inside-the-llm-transformers-inference-and-training.md) §2.3 (transformer), §2.6 (prefill, decode, KV cache), §2.7 (training stages, quantization, LoRA) |
 | **Lab** | [`lab/scale_calculator.py`](lab/scale_calculator.py) and [`lab/test_scale_calculator.py`](lab/test_scale_calculator.py): memory, KV cache, ZeRO, checkpoint and cost maths. Offline, stdlib only. |
 | **Operational controls** | This lesson explains the concepts. The configs, policy rules and lab for running this infrastructure securely are in [06 · AI infrastructure and MLOps security](../06-ai-devsecops/ai-infrastructure-and-mlops-security/README.md) (lesson 8 of Module 06). |
-| **Maps to** | OWASP Top 10 for LLM Applications 2026: LLM02:2026 Sensitive Information Disclosure, LLM04:2026 Supply Chain (was LLM03:2025), LLM05:2026 Data and Model Poisoning (was LLM04:2025), LLM06:2026 Unbounded Consumption (was LLM10:2025) · MITRE ATLAS: AML.T0010 ML Supply Chain Compromise, AML.T0024 Exfiltration via AI Inference API (verify IDs at the source) · ISC2 AI Security Domain 1 |
+| **Maps to** | OWASP Top 10 for LLM Applications 2026: LLM02:2026 Sensitive Information Disclosure, LLM04:2026 Supply Chain (was LLM03:2025), LLM05:2026 Data and Model Poisoning (was LLM04:2025), LLM06:2026 Unbounded Consumption (was LLM10:2025) · MITRE ATLAS: AML.T0010 Supply Chain Compromise, AML.T0024 Exfiltration via AI Inference API (checked against ATLAS 2026.12) · ISC2 AI Security Domain 1 |
 
 **Product names, defaults and research results in this lesson change fast. Treat each as an example and verify it at the source for the version you run.**
 

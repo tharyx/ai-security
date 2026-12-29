@@ -37,7 +37,7 @@ Every line of the chapter syllabus, in order. Lab folders in `labs/` hold offlin
 | &nbsp;&nbsp;Credential access tactic | [02](02-attck-vs-atlas-and-the-14-tactics.md), Tactic 9 | [`labs/00-atlas-mapping`](labs/00-atlas-mapping/) |
 | &nbsp;&nbsp;Discovery tactic | [02](02-attck-vs-atlas-and-the-14-tactics.md), Tactic 10 | [`labs/00-atlas-mapping`](labs/00-atlas-mapping/) |
 | &nbsp;&nbsp;Collection tactic | [02](02-attck-vs-atlas-and-the-14-tactics.md), Tactic 11 | [`labs/00-atlas-mapping`](labs/00-atlas-mapping/) |
-| &nbsp;&nbsp;ML attack staging | [02](02-attck-vs-atlas-and-the-14-tactics.md), Tactic 12 (newer name: AI Attack Staging; a later rename is reported, verify) | [`labs/00-atlas-mapping`](labs/00-atlas-mapping/) · [`labs/07-textattack-adversarial`](labs/07-textattack-adversarial/) · [`labs/09-backdoor-attacks`](labs/09-backdoor-attacks/) |
+| &nbsp;&nbsp;ML attack staging | [02](02-attck-vs-atlas-and-the-14-tactics.md), Tactic 12 (newer names: AI Attack Staging, then AI Attack Adaptation since ATLAS 2026.08) | [`labs/00-atlas-mapping`](labs/00-atlas-mapping/) · [`labs/07-textattack-adversarial`](labs/07-textattack-adversarial/) · [`labs/09-backdoor-attacks`](labs/09-backdoor-attacks/) |
 | &nbsp;&nbsp;Exfiltration tactic | [02](02-attck-vs-atlas-and-the-14-tactics.md), Tactic 13 | [`labs/00-atlas-mapping`](labs/00-atlas-mapping/) |
 | &nbsp;&nbsp;Impact tactic | [02](02-attck-vs-atlas-and-the-14-tactics.md), Tactic 14 | [`labs/00-atlas-mapping`](labs/00-atlas-mapping/) |
 | Real-World LLM attack tools on the internet | [03 Malicious LLM tools: threat-intel briefing](03-malicious-llm-tools-threat-intel.md) | n/a (briefing and action-plan exercise) |
@@ -77,7 +77,7 @@ Run the tests of the lesson lab:
 ## Exam tips for this chapter
 
 - **Memorise the 14 tactics in order** (Reconnaissance to Impact) and have one AI-flavoured example per tactic ready. A good memory hook: *find, build, get in, reach the model, run, stay, rise, hide, steal keys, look around, gather, prepare, take out, harm*.
-- Know the **two AI-specific tactics** (Model Access and Attack Staging) and the rename to "AI ...". Say "verify at atlas.mitre.org" when you are unsure about IDs; do not invent technique IDs.
+- Know the **two AI-specific tactics** (Model Access and Attack Staging), their current names (AI Model Access, AI Attack Adaptation) and that ATLAS 2026.12 has 17 tactics, not 14. Say "verify at atlas.mitre.org" when you are unsure about IDs; do not invent technique IDs.
 - Know the difference **tactic (goal) versus technique (method)**, and **ATT&CK versus ATLAS**.
 - Be able to compare **GPT versus BERT** and **fine-tuning versus RAG** in a table from memory.
 - For the malicious LLM tools, answer in a **defender** frame: what they are, what they change (phishing quality and scale), what controls help. Do not describe usage.
@@ -118,7 +118,7 @@ A knowledge base of tactics, techniques and case studies for attacks on AI syste
 
 <details><summary><b>Q7. Which ATLAS tactics are AI-specific and what are their newer names?</b></summary>
 
-ML Model Access and ML Attack Staging, renamed AI Model Access and AI Attack Staging in newer data; a further rename of the staging tactic is reported (verify at the source).
+ML Model Access and ML Attack Staging. ATLAS renamed them AI Model Access and AI Attack Staging in April 2025, and the staging tactic became **AI Attack Adaptation** in ATLAS 2026.08. In 2026.12 Defense Evasion also became Stealth and a new Defense Impairment tactic was added, for 17 tactics in all.
 </details>
 
 <details><summary><b>Q8. Give one example for each of Initial Access, Execution and Persistence against an LLM app.</b></summary>

@@ -13,8 +13,8 @@ Every resource is a dict: {"kind": ..., "name": ..., "spec": {...}}. Files are p
 json.loads: data only, never code. Rules are grouped by the five "lanes" of AI infrastructure:
 
     lane 1  model deployment         AIINF-001 ... 005
-    lane 2  serving and inference    AIINF-010 ... 016
-    lane 3  MLOps platform           AIINF-020 ... 027
+    lane 2  serving and inference    AIINF-010 ... 017   (017: token-length side channel on streamed output)
+    lane 3  MLOps platform           AIINF-020 ... 029   (028, 029: Apache Airflow-style orchestrator)
     lane 4  GPU and AI cluster       AIINF-030 ... 039   (035 ... 039: GPU sharing modes and the scheduler)
     lane 5  platform engineering     AIINF-040 ... 042
 """
@@ -39,7 +39,7 @@ LANES = {
 }
 KINDS = {"InferenceService", "LLMServer", "TritonServer", "ModelRegistry", "MLflowServer", "Notebook",
          "Pipeline", "FeatureStore", "GPUNodePool", "GPUOperator", "ClusterQueue", "RDMANetwork",
-         "GoldenPathTemplate", "PriorityClass"}
+         "GoldenPathTemplate", "PriorityClass", "AirflowDeployment"}
 SERVING_KINDS = ("InferenceService", "LLMServer", "TritonServer")
 
 DIGEST = re.compile(r"@sha256:[0-9a-f]{64}$")
@@ -67,6 +67,9 @@ SHARING_MODES = {
 CROSS_DOMAIN_SHARING = {"exclusive", "mig", "vgpu"}   # vgpu: only with a MIG-backed profile and a patched host
 HIGH_PRIORITY_VALUE = 100_000                          # lab threshold: classes at or above this can preempt "normal" work
 GPU_SCRUB_METHODS = {"gpu-reset", "mig-reconfigure", "node-reimage", "vm-reprovision"}
+STREAM_PADDING = {"random", "bucket"}                  # hides per-token sizes in streamed chunks (README §2.5)
+DEV_ONLY_AUTH = {"none", "simple"}                     # Airflow's Simple Auth Manager is for development and testing
+LITERAL_CONN_SECRET = re.compile(r"://[^:/@\s]+:[^@\s]+@")   # user:password@ inside a connection URI
 
 
 @dataclass(frozen=True)
@@ -239,6 +242,18 @@ def rate_limits(inv: Inventory):
             yield ref(r), "no per-tenant request and token limits: one key can take all capacity"
 
 
+@rule("AIINF-017", "MEDIUM", 2, "Streamed output to external clients leaks token lengths")
+def stream_side_channel(inv: Inventory):
+    for r in inv.of("LLMServer"):
+        s = spec(r)
+        stream = s.get("streaming") or {}
+        external = any(t.get("trust") != "internal" for t in s.get("tenants") or [])
+        if stream.get("enabled") and external and stream.get("padding") not in STREAM_PADDING:
+            yield ref(r), (f"streams {stream.get('tokens_per_chunk', 1)} token(s) per chunk with padding="
+                           f"{stream.get('padding')!r}: an observer of the encrypted traffic can read token lengths "
+                           "and infer the topic or text (pad chunks, or batch tokens and pad; see README §2.5)")
+
+
 # =========================================================================== lane 3: MLOps platform
 
 @rule("AIINF-020", "CRITICAL", 3, "MLflow tracking server without authentication")
@@ -325,6 +340,59 @@ def notebook_idle_culling(inv: Inventory):
         if gpus > 0 and not s.get("idle_cull_minutes"):
             yield ref(r), (f"holds {gpus} GPU(s) while nobody uses it: no idle culling (a cost and availability "
                            "control; keep work on persistent storage, cull after a set idle time)")
+
+
+@rule("AIINF-028", "CRITICAL", 3, "Airflow DAG code or providers can change without review")
+def airflow_dag_code(inv: Inventory):
+    """In Airflow, DAG authors run arbitrary code on workers (and DAG parsing) and can read the connections
+    their tasks use: whoever can change a DAG file or a provider package can run code there."""
+    for r in inv.of("AirflowDeployment"):
+        s = spec(r)
+        src = s.get("dag_source") or {}
+        if set(src.get("writable_by") or []) & WIDE_PRINCIPALS:
+            yield ref(r), (f"DAG folder {src.get('path') or src.get('repo')} is writable by "
+                           f"{sorted(set(src['writable_by']) & WIDE_PRINCIPALS)}: anyone there runs code on every "
+                           "worker and reaches its connections")
+        if src.get("review_required") is not True or (src.get("type") == "git-sync"
+                                                      and src.get("branch_protected") is not True):
+            yield ref(r), (f"DAG source '{src.get('type')}' has no enforced review (protected branch + review, "
+                           "git-sync only from it)")
+        if s.get("executor") == "LocalExecutor" and len(s.get("dag_authors") or []) > 1:
+            yield ref(r), ("LocalExecutor with several DAG-author teams: their code runs next to the scheduler "
+                           "(separate workers: Celery or Kubernetes executor; verify for your version)")
+        prov = s.get("providers") or {}
+        if prov.get("pinned") is not True or not prov.get("constraints_file"):
+            yield ref(r), "provider packages not pinned to a constraints file: an upstream release changes running code"
+        if prov.get("community_unreviewed"):
+            yield ref(r), (f"unreviewed third-party providers {prov['community_unreviewed']}: they run inside "
+                           "Airflow components and are outside the Apache release process")
+
+
+@rule("AIINF-029", "HIGH", 3, "Airflow UI/API or connection secrets not protected")
+def airflow_ui_and_secrets(inv: Inventory):
+    for r in inv.of("AirflowDeployment"):
+        s = spec(r)
+        api = s.get("api_server") or {}
+        if api.get("auth_manager", "none") in DEV_ONLY_AUTH:
+            yield ref(r), (f"auth manager '{api.get('auth_manager', 'none')}': the Simple Auth Manager is for "
+                           "development and testing only (use SSO through a production auth manager)")
+        if api.get("exposure") in PUBLIC:
+            yield ref(r), "UI / API is reachable from the internet (private endpoint behind SSO)"
+        if api.get("expose_config"):
+            yield ref(r), "configuration is exposed in the UI (turn expose_config off; verify the section name)"
+        sec = s.get("secrets") or {}
+        if sec.get("fernet_key_set") is not True:
+            yield ref(r), "no Fernet key: connections and variables are stored unencrypted in the metadata database"
+        literal = sorted(k for k, v in (sec.get("connections_in_env") or {}).items()
+                         if isinstance(v, str) and LITERAL_CONN_SECRET.search(v))
+        if literal:
+            yield ref(r), (f"literal credentials in {literal}: visible in the deployment manifest and to any DAG "
+                           "that reads the environment (use a secrets backend)")
+        if not sec.get("backend") and not literal:
+            yield ref(r), "no secrets backend: every connection secret lives in the metadata database"
+        if s.get("worker_db_access"):
+            yield ref(r), ("workers hold metadata-database credentials: any task can read every connection "
+                           "(Airflow 3 workers can use the Task Execution API without database credentials; verify)")
 
 
 # =========================================================================== lane 4: GPU and AI cluster

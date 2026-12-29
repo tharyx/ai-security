@@ -86,6 +86,82 @@ Typical automatic actions: isolate device, disable user, revoke sessions, soft-d
 - Automation can break the business (disabling a CEO or a service account by mistake). Use *approval levels* and exclude critical accounts.
 - Automated actions need **audit logs** and a human review of the first weeks.
 
+### 2.6 Responding across Defender XDR workloads (SC-200)
+
+These map to the SC-200 sections "Respond to alerts and incidents in Microsoft Defender XDR" and "Investigate Microsoft 365 activities to identify threats" (study guide checked 2026-12-30). All names, addresses and IDs below are FAKE.
+
+**2.6.1 Defender for Office 365: Threat Explorer, ZAP, email remediation.** *SC-200:* "Investigate and remediate threats by using Microsoft Defender for Office 365, including automatic attack disruption".
+- **Threat Explorer** (Plan 2) shows delivered, blocked and post-delivery email. Select messages and use **Take action**: move to Junk/Inbox/Deleted Items, **soft delete** (user and admin can recover it), **hard delete** (admins can recover it with single-item recovery). Approving needs the *Search and Purge* role. Two-step approval sends the request to the Action center **Pending** tab, and every action appears under **History**.
+- **Zero-hour auto purge (ZAP)** moves or quarantines already-delivered mail that is later found to be malware, phishing or spam. It looks back **48 hours**, works only for Exchange Online mailboxes, and can be overridden by allow lists and mail flow rules. To see what ZAP did, filter Threat Explorer's **Additional action** column to *ZAP*.
+
+```kusto
+// FAKE: scope a phishing campaign before remediation
+EmailEvents
+| where SenderFromAddress == "billing@invoices.example" and Subject has "Invoice Nov"
+| project Timestamp, NetworkMessageId, RecipientEmailAddress, DeliveryAction, LatestDeliveryLocation
+```
+
+- *Common mistake:* remediating only the reported mailbox. Scope by sender, URL and attachment hash across all recipients first. And remember that an allow-list entry for that sender can stop ZAP from acting.
+
+**2.6.2 Defender for Identity: lateral movement, honeytokens, sensor coverage.** *SC-200:* "Investigate and remediate security alerts from Microsoft Defender for Identity" and "Investigate complex attacks, such as ... lateral movement".
+- **Lateral movement paths** show how a non-sensitive account can reach a sensitive one through local-admin and session exposure. *Verify:* the standalone Defender for Identity article on lateral movement paths now redirects to the product index. Check the current Learn docs (identity inventory or Microsoft Security Exposure Management attack paths) for where this view lives today.
+- **Honeytoken** tag (Settings → Identities): a dormant decoy user or device. Any sign-in from it raises an alert. **Sensitive** tags (Domain Admins and similar groups are tagged automatically) make detections such as "sensitive group change" work.
+- **Sensor coverage:** the disable-user action for Active Directory accounts runs through the sensor on a domain controller. A DC without a sensor is a blind spot and also a place where you cannot respond. Watch the **Health issues** page.
+
+```kusto
+// FAKE: any activity by the decoy account is an incident
+IdentityLogonEvents
+| where AccountUpn == "svc-legacy-backup@corp.example"
+| project Timestamp, ActionType, DeviceName, IPAddress, LogonType
+```
+
+- *Common mistake:* naming the honeytoken "honeytoken-admin" or giving it real privileges. Make it look like a forgotten service account that has no rights.
+
+**2.6.3 Defender for Cloud Apps: OAuth app governance and session policies.** *SC-200:* "Investigate and remediate security risks identified by Microsoft Defender for Cloud Apps".
+- **App governance** lists OAuth apps registered in Entra ID, Google and Salesforce, with their permissions, the users who consented, and flags such as *Highly privileged*, *Overprivileged*, *Unused* and *External unverified publishers*. Its alerts appear in Defender with detection source *App Governance*. Attack disruption can also act on a compromised OAuth app.
+- **Session policies** (Conditional Access app control) let a user in while monitoring or controlling the session: *Monitor only*, *Block activities*, *Control file download (with inspection)*, *Control file upload (with inspection)*, with actions Audit / Block / Protect. They need Entra ID P1 and an Entra Conditional Access policy set to *Use Conditional Access App Control*.
+- *Example action (FAKE):* the app "PDF-Helper-Pro" from an unverified publisher holds `Mail.ReadWrite` on 40 users → disable the app, remove the consents, review what its service principal did (see 2.6.5).
+- *Common mistake:* a session policy that blocks downloads in the browser while the desktop sync client is still allowed. Pair it with an access policy for mobile and desktop apps.
+
+**2.6.4 Microsoft Purview Audit and eDiscovery content search.** *SC-200:* "Investigate threats by using Microsoft Purview Audit" and "... by using Content search in Microsoft Purview eDiscovery".
+- **Audit** answers "who did what": inbox rules, `MailItemsAccessed`, SharePoint downloads, admin changes. Audit (Standard) keeps **180 days**. E5 or audit add-on users get **one year** for Entra ID, Exchange and SharePoint by default. Records usually show up 60–90 minutes after the event, with no guaranteed time. You need the *Audit Logs* or *View-Only Audit Logs* role.
+
+```powershell
+# FAKE values; Exchange Online PowerShell
+Search-UnifiedAuditLog -StartDate 2026-12-01 -EndDate 2026-12-08 `
+  -UserIds "asha.k@corp.example" -Operations "New-InboxRule","UpdateInboxRules" -ResultSize 5000
+```
+
+- **Content search** answers "where does this content exist": find every mailbox or site that holds the phishing subject or a leaked file name, to scope the incident.
+- *Common mistake:* starting the audit search the day after a 200-day-old compromise is found, on Standard retention. Retention is decided before the incident.
+
+**2.6.5 Microsoft Graph activity logs.** *SC-200:* "Investigate threats by using Microsoft Graph activity logs".
+- An audit trail of **every HTTP request** that Microsoft Graph received for your tenant: `AppId`, `ServicePrincipalId`, `UserId`, `IPAddress`, `RequestMethod`, `RequestUri`, `ResponseStatusCode`, `Scopes`, `Roles`, `SignInActivityId` (joins to sign-in logs). You turn it on with **diagnostic settings** to Log Analytics, Storage or Event Hubs. It needs Entra ID **P1/P2**. Events usually arrive within 30 minutes (sometimes up to 2 hours). It costs money at scale, and you cannot filter it in the diagnostic setting.
+
+```kusto
+// FAKE: what did the suspicious app or user change?
+MicrosoftGraphActivityLogs
+| where TimeGenerated > ago(2d)
+| where AppId == "00000000-0000-0000-0000-0000000000a1" or IPAddress == "203.0.113.50"
+| where RequestMethod in ("POST", "PATCH", "DELETE")
+| summarize Calls = count() by UserId, RequestMethod, RequestUri, ResponseStatusCode
+```
+
+- *Common mistake:* assuming the Entra **audit** log already shows Graph reads (for example mass `GET /users` or mailbox reads by an OAuth app). Reads like these show up in Graph activity logs, and only if you turned them on before the incident.
+
+**2.6.6 Entra ID Protection: risky users and risky sign-ins.** *SC-200:* "Investigate and remediate compromised identities that are identified by Microsoft Entra ID".
+- **Self-remediation** through risk-based Conditional Access: MFA clears sign-in risk, and a **secure password change** (MFA first, then change) clears user risk. Full features need Entra ID **P2** (or Entra Suite).
+- **Admin actions:** reset password (temporary password), require a password change, **Dismiss** (risk only, the password stays unchanged), **Confirm compromised** (marks the user as confirmed compromised and gives feedback to ID Protection), then block the user if needed, **revoke refresh tokens** and disable compromised devices. Token-theft-type detections (for example *Anomalous token*, *Attacker in the Middle*) are no longer auto-remediated by MFA.
+
+```kusto
+// FAKE: risky sign-ins for one user in Sentinel / Log Analytics
+SigninLogs
+| where UserPrincipalName == "asha.k@corp.example" and RiskLevelDuringSignIn in ("medium", "high")
+| project TimeGenerated, IPAddress, Location, AppDisplayName, RiskLevelDuringSignIn, ConditionalAccessStatus
+```
+
+- *Common mistake:* **dismissing** risk to "unblock" a user without resetting credentials or revoking sessions. If the attacker holds a stolen token, they stay in.
+
 ---
 
 ## 3. From DBA to security
@@ -178,6 +254,14 @@ The lab joins events by **host** and scores per host. Try to extend it: in a scr
 
 <details><summary><b>Q11. Scenario: your CISO asks "XDR or SIEM?". What do you say?</b></summary>Ask what we need to cover. XDR for fast detection and response on our main stack, SIEM for broad logs, retention and compliance. Plan to use both and send XDR incidents to the SIEM.</details>
 
+<details><summary><b>Q12. (SC-200) A phishing mail reached 300 mailboxes two hours ago. ZAP moved some of them. How do you finish the cleanup?</b></summary>In Threat Explorer (or `EmailEvents`), scope by sender, subject, URL and attachment hash. Check the Additional action column for ZAP to see what is already handled. Select the rest and Take action → soft delete (recoverable). Get approval if you lack Search and Purge. Track it in the Action center History. Then find who clicked (`UrlClickEvents`) and move to the identity and endpoint side for those users.</details>
+
+<details><summary><b>Q13. (SC-200) A user is "High risk" in Entra ID Protection. Is dismissing the risk a remediation?</b></summary>No. Dismiss only changes the risk state. The password and sessions stay the same. Real remediation is a secure password change or admin reset, plus revoking refresh tokens, and confirm compromised if you believe it. Use dismiss only after an investigation shows a false positive.</details>
+
+<details><summary><b>Q14. (SC-200) An OAuth app is suspected of reading mail. Which logs prove what it did?</b></summary>App governance shows its permissions and consenting users. Microsoft Graph activity logs (if turned on) show each API call by `AppId` / `ServicePrincipalId`, with URI, method, IP and status. Purview Audit (`MailItemsAccessed` with the right licence) shows mailbox access. Then disable the app and remove the consents.</details>
+
+<details><summary><b>Q15. (SC-200) What is a honeytoken account in Defender for Identity, and how do you design one?</b></summary>A decoy user or device tagged Honeytoken. Nobody should ever use it, so any sign-in raises an alert. Make it believable (an old service-account style name, maybe in a group that looks interesting) but with no real rights. Keep it out of automation, and document it so your own admins don't trip it.</details>
+
 ---
 
 ## 9. Checklist
@@ -193,5 +277,12 @@ The lab joins events by **host** and scores per host. Try to extend it: in a scr
 - Microsoft Learn: SC-200 study guide (check the official page for the current skills outline): https://learn.microsoft.com/credentials/certifications/security-operations-analyst/
 - NIST SP 800-61 Rev. 3 (detection and analysis).
 - MITRE ATT&CK: https://attack.mitre.org/
+- SC-200 study guide (skills measured): https://learn.microsoft.com/en-us/credentials/certifications/resources/study-guides/sc-200
+- Remediate malicious email (Threat Explorer actions): https://learn.microsoft.com/en-us/defender-office-365/remediate-malicious-email-delivered-office-365 · ZAP: https://learn.microsoft.com/en-us/defender-office-365/zero-hour-auto-purge
+- Defender for Identity entity tags (sensitive, honeytoken): https://learn.microsoft.com/en-us/defender-for-identity/entity-tags
+- App governance: https://learn.microsoft.com/en-us/defender-cloud-apps/app-governance-manage-app-governance · session policies: https://learn.microsoft.com/en-us/defender-cloud-apps/session-policy-aad
+- Purview Audit search: https://learn.microsoft.com/en-us/purview/audit-search
+- Microsoft Graph activity logs: https://learn.microsoft.com/en-us/graph/microsoft-graph-activity-logs-overview
+- Entra ID Protection remediation: https://learn.microsoft.com/en-us/entra/id-protection/howto-identity-protection-remediate-unblock
 
 Previous: [04](04-investigating-an-edr-alert.md) · Next: [06. MDR](06-mdr-managed-detection-and-response.md)

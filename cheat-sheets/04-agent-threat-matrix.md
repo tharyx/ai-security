@@ -23,7 +23,7 @@ LLM 2026 names: LLM01 Prompt Injection · LLM02 Sensitive Information Disclosure
 |---|---|---|---|---|---|---|---|
 | 1 | Direct injection | The user types "ignore previous instructions and…" | Input classifiers | ASI01 · LLM01:2026 | GR-IN-001 | [Prompt injection](../02-llm-security/prompt-injection/README.md) | [prompt-injection lab](../02-llm-security/prompt-injection/lab); [prompt-injection-levels](../caisp-course/ch3-llm-top-10-vulnerabilities/labs/prompt-injection-levels/) |
 | 2 | Hidden text | Instructions in zero-width or tag characters a human cannot see | Text sanitising (normalise, strip, decode for the model; **reveal, don't strip, for SOC evidence**: visible markers and decoded tag text, see the [reveal lab](../02-llm-security/prompt-injection/README.md)) | ASI01 · LLM01:2026 | GR-IN-002, GR-CODE-002, GR-RAG-002 | [Document security](../03-rag-security/document-security/README.md) | [document-security lab](../03-rag-security/document-security/lab); [jailbreak lab](../02-llm-security/jailbreak/lab) |
-| 3 | Image and audio injection | Instructions hidden in an image or a voice note a multimodal model reads | Multimodal screening: extract to text, then run the same checks | ASI01 · LLM01:2026 (2026 entry includes cross-modal) | GR-IN-007, GR-IN-001 | [Prompt injection 2.6 cross-modal](../02-llm-security/prompt-injection/README.md#26-cross-modal-injection-the-payload-is-not-always-text) | **No lab** (stretch goal in the [prompt-injection lab](../02-llm-security/prompt-injection/README.md#stretch-goals)) |
+| 3 | Image and audio injection | Instructions hidden in an image or a voice note a multimodal model reads | Multimodal screening: extract to text, then run the same checks | ASI01 · LLM01:2026 (2026 entry includes cross-modal) | GR-IN-007, GR-IN-001 | [Prompt injection 2.6 cross-modal](../02-llm-security/prompt-injection/README.md#26-cross-modal-injection-the-payload-is-not-always-text) | [Image injection lab (Part C)](../02-llm-security/prompt-injection/README.md#part-c-image-prompt-injection-multimodal) · audio: [caisp ch2 speech-to-text lab](../caisp-course/ch2-understanding-and-attacking-llms/labs/10-speech-to-text/) |
 | 4 | Indirect injection | A web page, email or tool result the agent reads carries the instruction | Content isolation: untrusted content is data, and cannot trigger high-impact tools | ASI01 · LLM01:2026 | GR-IN-007, GR-RAG-004, GR-AGT-007 | [Prompt injection 2.2](../02-llm-security/prompt-injection/README.md#22-direct-vs-indirect) | [browser-agent-page-injection](../caase-course/ch4-computer-use-browser-and-coding-agents/labs/browser-agent-page-injection/); [permissions lab](../05-agent-security/permissions/lab) |
 | 5 | Goal hijack | Injected content changes what the agent is trying to achieve | Goal re-confirmation (goal lock checked by code) | ASI01 · LLM01:2026 | GR-AGT-007 | [Permissions Part B](../05-agent-security/permissions/README.md) | [04-goal-hijack](../caase-course/ch2-agent-reasoning-goals-and-prompt-boundaries/labs/04-goal-hijack/); [permissions lab](../05-agent-security/permissions/lab) |
 | 6 | Jailbreak | Role-play or encoding gets round the model's safety training | Layered guardrails (input, output, tool policy) | *ASI01* · LLM01:2026 (jailbreaks sit inside Prompt Injection) | GR-IN-001, GR-IN-005, GR-OUT-003 | [Jailbreak](../02-llm-security/jailbreak/README.md) | [jailbreak lab](../02-llm-security/jailbreak/lab); [rails-and-safety-classifier](../brightix-course/m05-guardrails-defenses-and-governance/labs/rails-and-safety-classifier/) |
@@ -115,6 +115,62 @@ LLM 2026 names: LLM01 Prompt Injection · LLM02 Sensitive Information Disclosure
 
 ---
 
+## 8. OWASP agentic threats T1–T17 and the Agentic Top 10 ASI01–ASI10
+
+OWASP has two agentic lists, and interviewers mix them up:
+
+- **Agentic AI – Threats and Mitigations** (the "T-codes"): the detailed threat taxonomy, first published in February 2025 (v1.0). The download on the resource page is now **v1.1 (December 2025), which lists T1–T17** (checked 30 Dec 2026). Summaries of v1.0 describe fifteen threats, so T16 and T17 are most likely the v1.1 additions (secondary sources; we could not open the v1.0 file to confirm).
+- **OWASP Top 10 for Agentic Applications 2026** (ASI01–ASI10, December 2025): the prioritised top 10. Its own "AI Security Mapping Matrix" maps each ASI entry to T-codes. The table below turns that matrix around, so you can go from a T-code to the ASI entries and then to the lesson and lab in this repo.
+
+| T | Threat (v1.1 name) | ASI entries that cite it (official matrix) | Learn and practise here |
+|---|---|---|---|
+| T1 | Memory Poisoning | ASI06 | [Permissions 2.9](../05-agent-security/permissions/README.md#29-memory-poisoning-and-context-isolation-week-19); [01-memory-poisoning](../caase-course/ch3-agent-memory-context-and-tool-use/labs/01-memory-poisoning/) |
+| T2 | Tool Misuse | ASI02, ASI04 | [Permissions](../05-agent-security/permissions/README.md); rows 7–12 above |
+| T3 | Privilege Compromise | ASI03 (the ASI text calls this one-to-one) | [Agent identity](../05-agent-security/agent-identity/README.md); rows 25–29 above |
+| T4 | Resource Overload | ASI02, ASI06 | Budgets in [permissions](../05-agent-security/permissions/README.md); [model-dos-context-exhaustion](../caisp-course/ch3-llm-top-10-vulnerabilities/labs/model-dos-context-exhaustion/) |
+| T5 | Cascading Hallucination Attacks | ASI08 | [Multi-agent trust 2.5](../05-agent-security/multi-agent-trust/README.md#25-cascading-failures-asi08); [agent-threat-gaps (c)](labs/agent-threat-gaps/) |
+| T6 | Intent Breaking & Goal Manipulation | ASI01, ASI06 | [Permissions Part B](../05-agent-security/permissions/README.md) (goal lock); [04-goal-hijack](../caase-course/ch2-agent-reasoning-goals-and-prompt-boundaries/labs/04-goal-hijack/) |
+| T7 | Misaligned & Deceptive Behaviors | ASI01, ASI09 | [Monitoring and response](../05-agent-security/monitoring-and-response/README.md); [06-objective-drift-detection](../caase-course/ch2-agent-reasoning-goals-and-prompt-boundaries/labs/06-objective-drift-detection/) |
+| T8 | Repudiation & Untraceability | ASI08, ASI09 | [Monitoring 2.3 and 2.7](../05-agent-security/monitoring-and-response/README.md#27-defense-impairment-when-the-agent-or-the-attacker-tampers-with-the-monitoring) (trace store, tamper-evident shipping); [agent-identity lab](../05-agent-security/agent-identity/lab) (hash chain) |
+| T9 | Identity Spoofing & Impersonation | *not in the matrix* (this sheet's judgement: ASI03, ASI07) | [Multi-agent trust](../05-agent-security/multi-agent-trust/README.md) (signed envelopes); row 27 above |
+| T10 | Overwhelming Human in the Loop | ASI09 | [human-approval-checkpoints](../caase-course/ch4-computer-use-browser-and-coding-agents/labs/human-approval-checkpoints/); [permissions](../05-agent-security/permissions/README.md) (approval) |
+| T11 | Unexpected RCE and Code Attacks | ASI04, ASI05 | [Sandboxing](../05-agent-security/sandboxing/README.md); [low-code agent builders](../05-agent-security/low-code-agent-builders/README.md) (code nodes, LC-02) |
+| T12 | Agent Communication Poisoning | ASI04, ASI06, ASI07 | [Multi-agent trust](../05-agent-security/multi-agent-trust/README.md); [05-ucp-context-poisoning](../caase-course/ch7-threat-modeling-agents-and-communication-protocols/labs/05-ucp-context-poisoning/) |
+| T13 | Rogue Agents in Multi-Agent Systems | ASI04, ASI10 | [Monitoring and response](../05-agent-security/monitoring-and-response/README.md); [rogue-agent-containment](../caase-course/ch5-multi-agent-systems-and-agent-identity/labs/rogue-agent-containment/) |
+| T14 | Human Attacks on Multi-Agent Systems | ASI10 | [Multi-agent trust 2.7](../05-agent-security/multi-agent-trust/README.md#27-human-attacks-on-multi-agent-systems-owasp-t14) (new; lesson only) |
+| T15 | Human Manipulation | ASI10 | [Agent UI deception](../caase-course/ch4-computer-use-browser-and-coding-agents/04-attacking-browser-and-computer-use-agents.md#21-agent-ui-deception-links-clickbait-forged-history-delayed-instructions-and-cloaking); system-rendered approval cards in [permissions Part B](../05-agent-security/permissions/README.md) |
+| T16 | Insecure Inter-Agent Protocol Abuse | ASI02, ASI04, ASI07 | [Multi-agent trust](../05-agent-security/multi-agent-trust/README.md); [07-mutual-auth-signing](../caase-course/ch7-threat-modeling-agents-and-communication-protocols/labs/07-mutual-auth-signing/); MCP in [Module 04](../04-mcp-security/) |
+| T17 | Supply Chain Compromise | ASI04 | [Multi-agent trust 2.6](../05-agent-security/multi-agent-trust/README.md#26-agent-supply-chain-asi04); rows 19–24 above |
+
+The other direction, straight from the matrix: ASI01 → T6, T7 · ASI02 → T2, T4, T16 · ASI03 → T3 · ASI04 → T17, T2, T11, T12, T13, T16 · ASI05 → T11 · ASI06 → T1, T4, T6, T12 · ASI07 → T12, T16 · ASI08 → T5, T8 · ASI09 → T7, T8, T10 · ASI10 → T13, T14, T15.
+
+**Read the matrix with care.**
+- It uses short or older names in places ("T6 Goal Manipulation", "T4 Memory Overload", "T6 Broken Goals", "T12 Shared Memory Poisoning"). Read them as the v1.1 names in the table.
+- **T9 is not cited by any ASI entry** in the matrix. If you need one, ASI03 (identity abuse) and ASI07 (inter-agent communication) fit best; say that it is your mapping.
+- The matrix's LLM column uses the **2025** LLM numbering (for example LLM06:2025 Excessive Agency). This sheet's other tables use the repo's 2026 numbering. Always say the year.
+
+**Runtime enforcement: the OWASP Agent Control Standard (ACS).** Announced on 1 Sep 2026 together with the 2026 LLM Top 10, ACS is a specification (not a risk list) for how agent platforms expose lifecycle hooks (for example before a tool call and after its result) so that a separate guardian can allow, deny, modify, ask or defer the action, with tracing and an agent bill of materials as optional profiles. Its repository lists release 0.1.6 implementing specification v0.1.0 (checked 30 Dec 2026). The repo's closest hands-on equivalent is the PreToolUse guard in [cybersecurity-track 15, lesson 07](../cybersecurity-track/15-ai-for-security-operations/07-building-a-guarded-soc-agent.md). Page: https://genai.owasp.org/resource/agent-control-standard-acs/
+
+## 9. OWASP Securing Agentic Applications Guide: where each part is taught here
+
+The *Securing Agentic Applications Guide* is the builder's companion to the threat taxonomy: concrete controls by architecture and lifecycle phase. **v1.0** was published in July 2025; **V2, "A Builder & Defender's Guide"**, is Version 2.0 (October 2026 on its cover; the resource page shows 10 Nov 2026). The map below uses V2's chapter titles.
+
+| V2 chapter | What it covers (short) | Where in this repo |
+|---|---|---|
+| 2 Secure Agentic Architectures | Key components KC1–KC6 (LLM, orchestration, reasoning, memory, tools, operational environment), attack surface per component, sequential / hierarchical / swarm patterns, the agent control plane, identity and delegation, the lethal trifecta / rule of two | [Module 05 reference architecture and lethal trifecta](../05-agent-security/README.md#break-the-lethal-trifecta); [multi-agent trust 2.2](../05-agent-security/multi-agent-trust/README.md#22-multi-agent-architectures-and-their-trust-questions); [agent identity](../05-agent-security/agent-identity/README.md) |
+| 3.1 Secure design and development | Threat modelling, prompt hardening, HITL design, memory security, input/output validation, authorisation | [Week 17 threat model](../05-agent-security/README.md#week-17-agent-lifecycle-and-threat-model); [permissions](../05-agent-security/permissions/README.md) |
+| 3.2 Secure build and deployment | SAST, dependency scanning, sandboxing, configuration management, pre-deployment testing | [Sandboxing](../05-agent-security/sandboxing/README.md); [harness-security-audit](../caase-course/ch4-computer-use-browser-and-coding-agents/labs/harness-security-audit/); [Module 06](../06-ai-devsecops/) |
+| 3.3 Secure operations and runtime | Monitoring and anomaly detection, runtime guardrails, logging and traceability, incident response, security hooks, behavioural circuit breakers and kill switches | [Monitoring and response](../05-agent-security/monitoring-and-response/README.md) (incl. 2.7 Defense Impairment); [multi-agent trust C1](../05-agent-security/multi-agent-trust/README.md#3-defend-it) (circuit breaker); [guarded SOC agent](../cybersecurity-track/15-ai-for-security-operations/07-building-a-guarded-soc-agent.md) (hooks) |
+| 4 Enhanced actions per architecture | Single agent, central orchestrator, swarm: authN/authZ, inter-agent communication, trust boundaries | [Multi-agent trust](../05-agent-security/multi-agent-trust/README.md) |
+| 5 Key operational capabilities (KC6.1–KC6.6) | API access, code execution, database and RAG access, web use, controlling the PC (files, OS commands), operating critical systems | [Permissions](../05-agent-security/permissions/README.md), [sandboxing](../05-agent-security/sandboxing/README.md), [Module 03 RAG](../03-rag-security/), [CAASE ch4 lessons 04–05](../caase-course/ch4-computer-use-browser-and-coding-agents/README.md), [mini-project](../05-agent-security/mini-project/) |
+| 6 Agentic AI and the supply chain | Third-party and generated code, agent cards and registries, MCP tool lifecycle, tool-definition integrity (anti rug-pull), tool output as adversarial input | [Multi-agent trust 2.6](../05-agent-security/multi-agent-trust/README.md#26-agent-supply-chain-asi04); [Module 04 MCP](../04-mcp-security/); [skill-vetting](../caase-course/ch4-computer-use-browser-and-coding-agents/labs/skill-vetting/); [low-code agent builders](../05-agent-security/low-code-agent-builders/README.md) (LC-12) |
+| 7 Assuring agentic applications | Assurance case, red teaming, behavioural testing, benchmark selection | [LLM red teaming quick guide](02-llm-red-teaming-quick-guide.md); [agent-threat-gaps (e)](labs/agent-threat-gaps/); [Module 02 security testing](../02-llm-security/security-testing/) |
+| 8–9 Secure deployments and runtimes | VM hardening, containing the runtime, securing memory and tools, observability and forensics, identity, cloud hardening, runtime enforcement | [Sandboxing](../05-agent-security/sandboxing/README.md); [Docker](../06-ai-devsecops/docker/); [mini-project](../05-agent-security/mini-project/) |
+
+Use the guide as a design checklist and this repo's labs as the evidence that each control actually blocks something.
+
+---
+
 ## Interview quick-fire
 
 <details><summary><b>Name three agent threats that do not exist for a plain chatbot, and the control for each.</b></summary>
@@ -147,6 +203,10 @@ The ones that cap impact whatever the model does: least-privilege tools and scop
 ## References
 
 - OWASP Top 10 for Agentic Applications (ASI01–ASI10, Dec 2025) and OWASP Top 10 for LLM Applications: https://genai.owasp.org/ (verify current names and numbers)
+- OWASP Top 10 for Agentic Applications for 2026 (its "AI Security Mapping Matrix" is the source of section 8): https://genai.owasp.org/resource/owasp-top-10-for-agentic-applications-for-2026/
+- OWASP *Agentic AI – Threats and Mitigations* (v1.1, Dec 2025, T1–T17): https://genai.owasp.org/resource/agentic-ai-threats-and-mitigations/
+- OWASP *Securing Agentic Applications Guide* 1.0 (27 Jul 2025): https://genai.owasp.org/resource/securing-agentic-applications-guide-1-0/ · *Securing Agentic Applications V2* (Version 2.0, Oct 2026): https://genai.owasp.org/resource/securing-agentic-applications-v2/
+- OWASP Agent Control Standard (ACS): https://genai.owasp.org/resource/agent-control-standard-acs/ · repository: https://github.com/GenAI-Security-Project/agent-control-standard
 - Repo mappings: [Agent security: OWASP agentic mapping](../05-agent-security/README.md#owasp-top-10-for-agentic-applications-2026-full-mapping) · [OWASP LLM 2023 vs 2025 vs 2026](../caisp-course/ch3-llm-top-10-vulnerabilities/owasp-llm-2023-vs-2026.md) · [Guardrail rules catalog](../guardrails/08-rules-catalog.md)
 - Related pages: [Agent autonomy levels](../guardrails/11-agent-autonomy-levels.md) · [The AI guardrails stack](../guardrails/10-ai-guardrails-stack.md) · [Types of AI security](01-types-of-ai-security.md) · [LLM red teaming quick guide](02-llm-red-teaming-quick-guide.md)
 - The "Agent Security Department: 42 agent threats" infographic (popular social-media graphic; threat and defence names follow it)

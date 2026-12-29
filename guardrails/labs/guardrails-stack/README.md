@@ -274,7 +274,7 @@ And as with a database: **one** control is a single point of failure. The ones t
       NIST AI RMF: Measure, Manage | ISO 42001: A.6 AI system life cycle
       EU AI Act (orientation): Art. 15 accuracy, robustness, cybersecurity
   C03 PII redaction [GR-IN-003]
-      OWASP LLM 2026: Sensitive Information Disclosure | ATLAS: LLM Data Leakage
+      OWASP LLM 2026: Sensitive Information Disclosure | ATLAS: Data from AI Services
       NIST AI RMF: Map, Manage | ISO 42001: A.7 Data for AI systems; A.5 Assessing impacts of AI systems
       EU AI Act (orientation): Art. 10 data governance (GDPR / DPDP apply in parallel)
   C08 Human approval [GR-AGT-002, GR-AGT-007]
@@ -282,7 +282,7 @@ And as with a database: **one** control is a single point of failure. The ones t
       NIST AI RMF: Manage | ISO 42001: A.9 Use of AI systems; A.6 AI system life cycle
       EU AI Act (orientation): Art. 14 human oversight
   C11 Leak prevention [GR-OUT-002, GR-OUT-001]
-      OWASP LLM 2026: Hidden Context Exposure; Sensitive Information Disclosure | ATLAS: Extract LLM System Prompt; LLM Data Leakage
+      OWASP LLM 2026: Hidden Context Exposure; Sensitive Information Disclosure | ATLAS: Data from AI Services: System Instructions; Data from AI Services
       NIST AI RMF: Manage | ISO 42001: A.6 AI system life cycle; A.7 Data for AI systems; A.9 Use of AI systems
       EU AI Act (orientation): Art. 10 data governance; GDPR confidentiality
   C14 Audit logging [GR-OPS-001]

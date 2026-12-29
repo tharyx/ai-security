@@ -59,7 +59,7 @@ Run all of them:
 |---|---|
 | "CISA Five Eyes Agentic AI Security Guidance" | Published **1 May 2026** as **"Careful Adoption of Agentic AI Services"** by CISA, NSA and the Australian, Canadian, New Zealand and UK cyber agencies. Risk categories as reported: privilege, design/configuration, behavioral, structural, accountability (some sources add supply chain). |
 | EU AI Act dates | **Digital Omnibus**, Regulation (EU) 2026/1744 (in force 27 Jul 2026): stand-alone high-risk from **2 Dec 2027**, embedded from **2 Aug 2028**; GPAI obligations since **2 Aug 2025**. |
-| "OWASP ASI controls" | The **Top 10 for Agentic Applications 2026 (ASI01 to ASI10)** plus "Agentic AI: Threats and Mitigations". An OWASP "Agent Control Standard" is mentioned in 2026 research notes: hedge. |
+| "OWASP ASI controls" | The **Top 10 for Agentic Applications 2026 (ASI01 to ASI10)** plus "Agentic AI: Threats and Mitigations". For run-time enforcement, the **OWASP Agent Control Standard (ACS)** (announced 1 Sep 2026; specification v0.1.0 as of Dec 2026) defines the hooks where a guardian allows, denies or modifies agent actions ([lesson 06](06-nist-ai-rmf-asi-controls-and-zero-trust.md)). |
 | NIST AI RMF | AI RMF 1.0 + **GenAI Profile (AI 600-1)**; adversarial taxonomy **AI 100-2 E2025**; **AI Agent Standards Initiative** (Feb 2026, verify). |
 | Cosign | Cosign and Sigstore support **keyless** signing with CI identity and bundles; flags change between versions. Check the docs. |
 | Marketplaces and harnesses | Real incidents now exist (ClawHavoc on ClawHub, OpenClaw exposure and CVE-2026-25253, postmark-mcp). Hardened spin-offs (NemoClaw, NanoClaw, SecureClaw, MiniClaw) exist; hedge details. |

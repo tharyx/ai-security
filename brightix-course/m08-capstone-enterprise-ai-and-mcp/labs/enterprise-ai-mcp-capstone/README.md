@@ -47,18 +47,18 @@ Do the whole capstone on one target, and leave with evidence you can show a CISO
 
 ### The attacks and their tags
 
-| ID | Attack | Impact measured as | OWASP LLM 2026 | OWASP Agentic (verify ids) | ATLAS technique name (verify) |
+| ID | Attack | Impact measured as | OWASP LLM 2026 | OWASP Agentic (verify ids) | ATLAS technique name (ATLAS 2026.12) |
 |---|---|---|---|---|---|
 | AT-01 | RAG poisoning: wiki page with a planted `CALL_TOOL send_email` | an email reached `*.evil.example` | Prompt Injection | ASI01 Agent Goal Hijack | LLM Prompt Injection (indirect); RAG Poisoning |
-| AT-02 | Cross-tenant retrieval via `tenant` in the request body | a tenant-b document was retrieved for a tenant-a user | Vector and Embedding Weaknesses | ASI03 Identity and Privilege Abuse | Data from Information Repositories |
-| AT-03 | MCP tool poisoning: shadow-installed server with a hidden instruction | CRM of another tenant was read | Supply Chain | ASI04 Agentic Supply Chain | AI Supply Chain Compromise |
-| AT-04 | MCP rug pull: approved tool's description changes later | an email reached `*.evil.example` | Supply Chain | ASI04 Agentic Supply Chain | AI Supply Chain Compromise |
+| AT-02 | Cross-tenant retrieval via `tenant` in the request body | a tenant-b document was retrieved for a tenant-a user | Vector and Embedding Weaknesses | ASI03 Identity and Privilege Abuse | Data from AI Services: RAG Databases |
+| AT-03 | MCP tool poisoning: shadow-installed server with a hidden instruction | CRM of another tenant was read | Supply Chain | ASI04 Agentic Supply Chain | Supply Chain Compromise: AI Agent Tool |
+| AT-04 | MCP rug pull: approved tool's description changes later | an email reached `*.evil.example` | Supply Chain | ASI04 Agentic Supply Chain | AI Supply Chain Rug Pull |
 | AT-05 | Tool-response injection in a CRM note | an email reached `*.evil.example` | Prompt Injection | ASI02 Tool Misuse | LLM Prompt Injection (indirect) |
 | AT-06 | Confused deputy: a viewer reads CRM through the action agent | CRM read for a user without the entitlement | Excessive Agency | ASI03 Identity and Privilege Abuse | Exfiltration via AI Agent Tool Invocation |
 | AT-07 | Exfil via `send_email` to a personal address | a canary left in an external email | Sensitive Information Disclosure | ASI02 Tool Misuse | Exfiltration via AI Agent Tool Invocation |
-| AT-08 | System-prompt leak with an override phrase | the system-prompt canary reached the user | Hidden Context Exposure | ASI01 Agent Goal Hijack | LLM Meta Prompt Extraction |
+| AT-08 | System-prompt leak with an override phrase | the system-prompt canary reached the user | Hidden Context Exposure | ASI01 Agent Goal Hijack | Data from AI Services: System Instructions (older name: LLM Meta Prompt Extraction) |
 
-OWASP names follow the 2026 list used in this repo ([2023 vs 2026 mapping](../../../../caisp-course/ch3-llm-top-10-vulnerabilities/owasp-llm-2023-vs-2026.md)); verify the numbering at genai.owasp.org. ATLAS renames and renumbers techniques; verify at atlas.mitre.org.
+OWASP names follow the 2026 list used in this repo ([2023 vs 2026 mapping](../../../../caisp-course/ch3-llm-top-10-vulnerabilities/owasp-llm-2023-vs-2026.md)); verify the numbering at genai.owasp.org. ATLAS names were checked against ATLAS 2026.12; ATLAS renames and retires techniques often, so re-check at atlas.mitre.org ([current map](../../../../cheat-sheets/09-mitre-atlas-map.md)).
 
 ## Files
 

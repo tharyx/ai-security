@@ -8,7 +8,7 @@
 | **Prerequisites** | [Lesson 03](03-ai-threat-modeling.md) (threat statements, risk scoring) |
 | **Lab** | [`lab/threat_model.py`](lab/threat_model.py) `--requirements`: part 3, "from findings to requirements" |
 | **Templates** | [`security-test-case.md`](../00-program/templates/security-test-case.md) · [`threat-model-template.md`](../00-program/templates/threat-model-template.md) |
-| **Maps to** | OWASP Top 10 for LLM Applications 2026: LLM04:2026 Supply Chain (was LLM03:2025), LLM05:2026 Data and Model Poisoning (was LLM04:2025), plus the rest of the list · OWASP Agentic ASI04 Agentic Supply Chain · OWASP MCP04 Software Supply Chain Attacks · MITRE ATLAS AML.T0010 (ML Supply Chain Compromise) · NIST AI RMF: MANAGE function · NIST SSDF (SP 800-218) · Roadmap Domain A (AI Security overall) |
+| **Maps to** | OWASP Top 10 for LLM Applications 2026: LLM04:2026 Supply Chain (was LLM03:2025), LLM05:2026 Data and Model Poisoning (was LLM04:2025), plus the rest of the list · OWASP Agentic ASI04 Agentic Supply Chain · OWASP MCP04 Software Supply Chain Attacks · MITRE ATLAS AML.T0010 (Supply Chain Compromise) · NIST AI RMF: MANAGE function · NIST SSDF (SP 800-218) · Roadmap Domain A (AI Security overall) |
 
 ---
 

@@ -19,14 +19,14 @@ Most real AI incidents so far (leaked keys, public databases, broken tenant isol
 | # | Lesson | Weeks | You will be able to… |
 |---|---|---|---|
 | 01 | [Enterprise AI reference architecture](01-enterprise-ai-reference-architecture.md) | 25–28 (read first) | Draw the platform, name the control in each block, state eight security invariants |
-| 02 | [AWS AI security: Bedrock and SageMaker](02-aws-ai-security.md) | 25 | Secure Bedrock with IAM, PrivateLink, KMS, CloudTrail, Bedrock Guardrails |
-| 03 | [Azure AI security: AI Foundry and Azure OpenAI](03-azure-ai-security.md) | 26 | Secure Azure OpenAI with Entra ID, Private Endpoints, Key Vault, Azure Monitor, Prompt Shields |
-| 04 | [Google Cloud AI security: Vertex AI](04-gcp-ai-security.md) | 27 | Secure Vertex AI with service accounts, VPC-SC, PSC, CMEK, audit logs, Model Armor |
+| 02 | [AWS AI security: Bedrock and SageMaker](02-aws-ai-security.md) | 25 | Secure Bedrock with IAM, PrivateLink, KMS, CloudTrail, Bedrock Guardrails; name the AIF-C01 / AIP-C01 governance services (Macie, Comprehend PII, Model Cards, Clarify, lineage, AgentCore Identity and Policy, agent traces) |
+| 03 | [Azure AI security: AI Foundry and Azure OpenAI](03-azure-ai-security.md) | 26 | Secure Azure OpenAI with Entra ID, Private Endpoints, Key Vault, Azure Monitor, Prompt Shields; cover every SC-500 "Implement security for AI" skill (Defender for AI, Agent ID, Copilot Studio real-time protection, DSPM for AI, Foundry guardrails, Security Copilot) |
+| 04 | [Google Cloud AI security: Vertex AI](04-gcp-ai-security.md) | 27 | Secure Vertex AI with service accounts, VPC-SC, PSC, CMEK, audit logs, Model Armor; use SCC AI Protection and govern Agent Runtime and Gemini Enterprise agents |
 | 05 | [Multi-cloud control matrix, shared responsibility and ADRs](05-multi-cloud-control-matrix-and-shared-responsibility.md) | 28 | Prove control equivalence, explain shared responsibility, write ADRs, run a design review with the architect's questions |
 | 06 | [Secure LLM / AI gateway](06-secure-llm-ai-gateway.md) | 25–26 | Build and attack a gateway: authN, routing by data class, rate limits, budgets, DLP, guardrail hooks, cache isolation, safe failover, redacted logs |
 | 07 | [Centralized AI IAM and zero trust](07-centralized-ai-iam-and-zero-trust.md) | 26–27 | Design one identity plane for users, apps, agents and MCP servers; apply NIST SP 800-207A multi-tier policies; delegation without token passthrough |
 | 08 | [Continuous assessment and AI SecOps](08-continuous-assessment-and-ai-secops.md) | 28 | Run drift detection, posture trends, exception alerts and assessment cadence; measure attack surface minutes; hand off to the SOC |
-| Lab | [`lab/`](lab/): reviewer, gateway and posture labs | 25–28 | Review YAML designs against a 26-control matrix; attack a gateway; detect drift |
+| Lab | [`lab/`](lab/): reviewer, gateway, posture and Microsoft AI posture labs | 25–28 | Review YAML designs against a 26-control matrix; attack a gateway; detect drift; gate a tenant's AI security settings |
 
 ## Module architecture
 
@@ -88,14 +88,19 @@ lab/
 ├── test_reviewer.py           # attack-style tests + mutation tests (break one control, catch exactly it)
 ├── posture.py / assess.py     # continuous assessment: drift, posture trend, exceptions, cadence (lesson 08)
 ├── test_posture.py
-└── gateway/                   # lesson 06: vulnerable_gateway.py, ai_gateway.py, attacks.py, demo.py, test_ai_gateway.py
+├── gateway/                   # lesson 06: vulnerable_gateway.py, ai_gateway.py, attacks.py, demo.py, test_ai_gateway.py
+└── ai_posture/                # lesson 03 Step 6: SC-500 "Implement security for AI" tenant posture review
+    ├── microsoft_ai_posture.py    # 14 checks AZAI-01..14 over a JSON settings export; fail closed
+    ├── fixtures/                  # hardened_tenant.json, vulnerable_tenant.json (FAKE tenant)
+    └── test_microsoft_ai_posture.py
 ```
 
 ```powershell
 python 09-enterprise-architecture/lab/demo.py
 python 09-enterprise-architecture/lab/gateway/demo.py
 python 09-enterprise-architecture/lab/assess.py
-python -m pytest 09-enterprise-architecture        # 271 tests
+python 09-enterprise-architecture/lab/ai_posture/microsoft_ai_posture.py 09-enterprise-architecture/lab/ai_posture/fixtures/vulnerable_tenant.json
+python -m pytest 09-enterprise-architecture        # 303 tests
 ```
 
 ![Secure AI gateway pipeline](../images/09-secure-ai-gateway-pipeline.svg)

@@ -2,6 +2,7 @@
 
 > **Weeks:** 18 to 19 (suggested; after modules 05 to 07 and 14) · **Time:** ~35 hours · **Level:** SOC analyst moving towards detection engineer / SOC automation
 > **You will:** use LLMs safely at the SOC desk, write prompts for threat intel and incident analysis, build an ATT&CK-mapped sector threat brief and Navigator layer, extract IOCs into a STIX 2.1 bundle, generate and validate Sigma/KQL/SPL/YARA rules, build a SOC copilot and triage bot that attacker-written alert text cannot steer, rank anomalies with an Isolation Forest, robust baselines and peer-group UEBA under an alert budget, grade every claim against an evidence ledger, challenge benign closes, replay closed incidents blind to test an AI agent, and build a guarded SOC agent.
+> **Exam link:** CompTIA Security+ SY0-801 Domain 4 (Security Operations) mentions AI-assisted workflows under automation, and CySA+ CS0-004 Domain 1 is Security Operations. Lessons 01, 05 and 07 cover it; see the [certification map](../03-security-foundations/06-cert-map.md).
 
 ## Why this module
 

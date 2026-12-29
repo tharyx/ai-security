@@ -8,7 +8,7 @@
 | **Prerequisites** | [Lesson 01](01-agent-memory-and-context-stores.md) |
 | **Labs** | [01 memory poisoning (with context bleed)](labs/01-memory-poisoning/README.md) · [02 RAG source poisoning](labs/02-rag-source-poisoning/README.md) |
 | **Syllabus lines** | Memory poisoning and long-term malicious persistence · Cross-session and cross-user context bleed · Poisoning retrieval sources to influence future agent behavior |
-| **Maps to** | ASI06 Memory and Context Poisoning · LLM04:2026 Data and Model Poisoning · LLM09:2026 Vector and Embedding Weaknesses · LLM02:2026 Sensitive Information Disclosure (verify at source) |
+| **Maps to** | ASI06 Memory and Context Poisoning · LLM05:2026 Data and Model Poisoning · LLM09:2026 Vector and Embedding Weaknesses · LLM02:2026 Sensitive Information Disclosure (verify at source) |
 
 ---
 
@@ -141,7 +141,7 @@ Quarantine and trust weights pass. You need corroboration from independent sourc
 
 ## 7. References
 
-- OWASP Agentic Top 10 2026: ASI06; OWASP LLM Top 10 2026: LLM04, LLM09 (verify at source).
+- OWASP Agentic Top 10 2026: ASI06; OWASP LLM Top 10 2026: LLM05, LLM09.
 - Rehberger, J., memory-injection write-ups (2024 to 2025).
 - Zou et al., "PoisonedRAG" (2024) and related RAG poisoning research (verify at source).
 - Repo: [03 RAG security](../../03-rag-security/README.md), [05 permissions](../../05-agent-security/permissions/README.md), [CMCPSE worm lab](../../cmcpse-course/ch2-understanding-and-attacking-mcp-servers/labs/07-mcp-worm/README.md).

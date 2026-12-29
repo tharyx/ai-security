@@ -7,7 +7,7 @@
 |---|---|
 | **Prerequisites** | [01 Reference architecture](01-enterprise-ai-reference-architecture.md); basic AWS (IAM, VPC, S3) |
 | **Lab** | [`lab/`](lab/) with [`architectures/secure_aws.yaml`](lab/architectures/secure_aws.yaml) and [`vulnerable_aws.yaml`](lab/architectures/vulnerable_aws.yaml) |
-| **Maps to** | OWASP LLM Top 10 2026: LLM02, LLM03 Excessive Agency [2025: LLM06], LLM06 Unbounded Consumption [2025: LLM10] · OWASP Agentic ASI03 · CIS Controls v8 (3, 5, 6, 8, 12) · AWS Generative AI Security Scoping Matrix · NIST AI RMF MANAGE |
+| **Maps to** | OWASP LLM Top 10 2026: LLM02, LLM03 Excessive Agency [2025: LLM06], LLM06 Unbounded Consumption [2025: LLM10] · OWASP Agentic ASI03 · CIS Controls v8 (3, 5, 6, 8, 12) · AWS Generative AI Security Scoping Matrix · NIST AI RMF MANAGE · AWS AIF-C01 Domain 5 and AIP-C01 Domain 3 ([section 2.8](#28-governance-services-for-ai-aif-c01-domain-5-and-aip-c01-domain-3)) |
 
 > **Service names and features change fast.** Every AWS service, API and setting named here was correct to the best of our knowledge when written. Check the current AWS documentation before you rely on any of it.
 
@@ -31,7 +31,7 @@ The AWS model itself is rarely the weak point. **Your IAM, network and logging c
 | Service | What it is | You control |
 |---|---|---|
 | **Amazon Bedrock** | Managed API to foundation models from several providers, plus Knowledge Bases (managed RAG), Agents, Guardrails, model evaluation, and custom models (fine-tuning) | IAM, network path, keys for your resources, logging, guardrail config, data you send |
-| **Amazon Bedrock AgentCore** | Newer building blocks for running agents (runtime, gateway for tools, identity, memory). Check the current feature list and status. | Same as above, plus tool access policies |
+| **Amazon Bedrock AgentCore** | Building blocks for running agents: Runtime, Gateway (tools as MCP), Identity, Memory, Code Interpreter, Browser, Observability, Evaluations, **Policy**, Registry and more (service list on the AgentCore developer guide, checked 2026-12-30). See [section 2.8](#28-governance-services-for-ai-aif-c01-domain-5-and-aip-c01-domain-3). | Same as above, plus tool access policies |
 | **Amazon SageMaker AI** | Build, train and host your own models (renamed from "Amazon SageMaker"; check the current name) | Almost everything: VPC, containers, IAM, keys, endpoints, patching of your images |
 | **Amazon Q** | SaaS assistants for business and developers | Mostly identity, data connectors and admin settings |
 
@@ -110,6 +110,32 @@ For **RAG stores**: OpenSearch Serverless collections with VPC endpoints and a n
 ### 2.7 Data retention and use
 
 According to AWS documentation at the time of writing, Bedrock does not store or log your prompts and completions, does not use them to train AWS models, and does not share them with the model providers. Model invocation logging is **your** opt-in copy. Verify the current terms, record them in your data-flow record (control `DATA-04`), and remember: fine-tuning data, knowledge-base sources and logs you create are stored in **your** resources and follow **your** retention.
+
+### 2.8 Governance services for AI (AIF-C01 Domain 5 and AIP-C01 Domain 3)
+
+Sections 2.2 to 2.7 are the *hard* controls. AWS's two AI exams also expect you to know the **governance and evidence** services. On the official exam guides (checked on docs.aws.amazon.com, 2026-12-30): **AIF-C01** (AI Practitioner) Domain 5 "Security, Compliance, and Governance for AI Solutions" is 14% of scored content; **AIP-C01** (Generative AI Developer - Professional) Domain 3 "AI Safety, Security, and Governance" is 20%, with tasks 3.1 input/output safety, 3.2 data security and privacy, 3.3 governance and compliance, 3.4 responsible AI.
+
+| Question the auditor asks | AWS service | What it gives you | Watch out for | Exam item |
+|---|---|---|---|---|
+| "Is there personal data in the training set or the RAG bucket?" | **Amazon Macie** | Sensitive data discovery in S3 (findings per object, per bucket) | Covers S3 only; run it **before** indexing, not after a leak | AIF 5.1; AIP 3.2.2 |
+| "Do prompts or documents carry PII before they reach the model?" | **Amazon Comprehend** PII detection; **Bedrock Guardrails** sensitive information filters | Detect, mask or redact PII entities in text in your pipeline (Comprehend) or inline on model calls (Guardrails) | A detector misses formats it does not know; add custom regex for local IDs (for example Indian PAN or Aadhaar formats) and test them | AIP 3.1.4, 3.2.2, 3.2.3 |
+| "What is this model for, what are its limits, who approved it?" | **SageMaker Model Cards** | A versioned record of intended use, risk rating, training details, evaluation results | A card is only as true as the process that updates it; generate it in the pipeline ("programmatic model cards") | AIF 5.1; AIP 3.3.1, 3.4.3 |
+| "Is the model biased? Why did it decide this?" | **SageMaker Clarify** | Bias metrics before and after training; feature attribution (explainability) | Fairness metrics need the right sensitive attribute and a business definition of "fair" | AIP 3.3.4 (bias drift) |
+| "Has the model drifted in production?" | **SageMaker Model Monitor** | Data quality, model quality, bias drift and feature attribution drift on endpoints and batch jobs | AWS docs state Model Monitor is **no longer open to new customers** (existing customers continue); for generative models on SageMaker endpoints see "Generative AI model monitoring". Check before you design around it | AIP 3.3.4 |
+| "Where did this training data come from?" | **AWS Glue Data Catalog** (register sources) and its **lineage** (OpenLineage-based; SageMaker AI jobs send lineage to it) | Source registration, metadata tags for attribution, lineage graph from table to trained model | Lineage only exists for jobs that emit events; manual uploads are invisible | AIF 5.1; AIP 3.3.1, 3.3.2 |
+| "Who can read which columns of the data lake?" | **AWS Lake Formation** | Fine-grained (database, table, column, row) permissions on the data lake | Bypassed if someone also grants direct S3 access to the same objects | AIP 3.2.1 |
+| "Is the configuration still compliant?" | **AWS Config** (rules, conformance packs) | Continuous config evaluation and history | Detective unless you add remediation or pair it with SCPs | AIF 5.2 |
+| "Are the images and functions patched?" | **Amazon Inspector** | Vulnerability scanning for EC2, ECR container images and Lambda | Does not scan model weights or prompts | AIF 5.2 |
+| "Show me AWS's own SOC 2 / ISO reports" | **AWS Artifact** | AWS compliance reports and agreements, on demand | Proves the provider's half of shared responsibility, not yours | AIF 5.2 |
+| "Any obvious best-practice gaps?" | **AWS Trusted Advisor** | Checks across security, cost, fault tolerance and limits | Broad, shallow; not an AI-specific review | AIF 5.2 |
+| "Who did what?" | **AWS CloudTrail** | API audit trail (see 2.5) | Data events and some Bedrock calls need explicit enablement | AIF 5.2; AIP 3.3.2 |
+| "Which identity does the agent use for each tool?" | **AgentCore Identity** | Agent identities as **workload identities**; inbound authorizer (for example JWT from your IdP); outbound **credential providers** (OAuth or API keys stored for the agent); consent portal for user-delegated access | An API-key credential provider is still a long-lived secret; prefer OAuth and short scopes | AIF 5.1 |
+| "What may the agent do with each tool?" | **Policy in AgentCore** | **Policy engines** attached to **AgentCore Gateway** intercept every tool call and evaluate it against deterministic **Cedar** policies (also natural-language authoring that is translated to Cedar and checked by automated reasoning; temporal, session-aware rules; decisions logged to CloudWatch) | Only covers tool calls that go **through the Gateway**; a tool the agent reaches directly is not policed | AIF 5.1 |
+| "Why did the agent call that API?" | **Bedrock Agents trace** (`enableTrace` on `InvokeAgent`); **AgentCore Observability** (OpenTelemetry) | Step traces: pre-processing, orchestration (rationale, invocation input, observation), post-processing, guardrail and failure traces | Traces contain prompts, tool parameters and retrieved text: store them as sensitive logs. The "rationale" is model-generated text, not proof of what happened; the tool logs are the evidence | AIP 3.4.1 |
+
+> **From DBA to security.** Model Cards are the data dictionary and change ticket for a model. Glue lineage is like tracking which ETL job loaded which table. Lake Formation is column-level grants and VPD (row-level security) for the data lake. Policy in AgentCore is like a database firewall in front of stored procedures: the agent may call only the procedures, with only the parameters, the policy allows.
+
+How it fits together on one design: Macie and Comprehend clean the data **before** it is indexed; Lake Formation and IAM decide who reads it; Model Cards, Clarify and lineage document it; AgentCore Identity and Policy control what the agent can touch; CloudTrail, traces and Config prove it afterwards. Map each one to the control IDs in [`control_matrix.yaml`](lab/control_matrix.yaml) (for example lineage and model cards support governance evidence; Policy in AgentCore is the AWS answer to `TOOL-01` and `AGT-01`).
 
 ---
 
@@ -336,6 +362,21 @@ The managed service does retrieval for you, but it does not know your tenants un
 "AWS secures the model service itself. We decide who can use it, what data we send, which actions our AI can take, where the logs go and who can read them. Most AI breaches so far came from those choices, for example a leaked key or a public database, not from the model provider."
 </details>
 
+<details><summary><b>Q14. (AIF-C01 / AIP-C01) An auditor asks you to prove where a fine-tuned model's training data came from and that it held no PII. Which AWS services give the evidence?</b></summary>
+
+Macie findings (or a clean result) for the S3 training prefix, run before training; Comprehend PII detection or redaction logs if text was cleaned in the pipeline; the Glue Data Catalog entry for each source with metadata tags, and lineage from source table to the SageMaker training job; a SageMaker Model Card that records intended use, training data and evaluation; and CloudTrail for who started the job. Artifact gives AWS's own reports, which cover only the provider's side.
+</details>
+
+<details><summary><b>Q15. (AIF-C01) What does Policy in AgentCore add that IAM does not?</b></summary>
+
+IAM decides which AWS APIs a role may call. Policy in AgentCore decides, per tool call through the AgentCore Gateway, whether this agent, for this user, may call this tool with these parameters, using deterministic Cedar policies evaluated outside the agent's code (so prompt injection cannot talk its way past them). It can also use session history (for example "no transfer without an earlier approval"). Its limit: tools reached without the Gateway are not covered, so the network and IAM must make the Gateway the only path.
+</details>
+
+<details><summary><b>Q16. (AIP-C01) A developer says "the agent trace shows its reasoning, so we have an audit trail". Is that enough?</b></summary>
+
+No. The trace is very useful for debugging and transparency, but the rationale is text the model generated about itself. The audit trail is the tool and API side: CloudTrail, Gateway and Policy decision logs, tool service logs. Also, traces contain prompts, parameters and retrieved documents, so they must be stored, restricted and retained like any other sensitive log.
+</details>
+
 ---
 
 ## 8. Checklist (definition of done)
@@ -344,6 +385,7 @@ The managed service does retrieval for you, but it does not know your tenants un
 - [ ] I can write an IAM policy that allows one model and an SCP that forces the VPC endpoint.
 - [ ] I know which logs are off by default and what turning them on creates.
 - [ ] I did the four "break it" exercises and predicted each result first.
+- [ ] I can name the governance service for each auditor question in section 2.8, and its main limit.
 - [ ] Week 25 journal entry: AWS reference design diagram, three decisions as short ADRs, residual risks.
 
 ## 9. References
@@ -359,4 +401,12 @@ Always check the current version of these pages.
 - AWS Generative AI Security Scoping Matrix, https://aws.amazon.com/ai/generative-ai/security/scoping-matrix/
 - AWS shared responsibility model, https://aws.amazon.com/compliance/shared-responsibility-model/
 - Service control policies, https://docs.aws.amazon.com/organizations/latest/userguide/orgs_manage_policies_scps.html
+- AWS Certified AI Practitioner (AIF-C01) Domain 5, https://docs.aws.amazon.com/aws-certification/latest/ai-practitioner-01/ai-practitioner-01-domain5.html
+- AWS Certified Generative AI Developer - Professional (AIP-C01) Domain 3, https://docs.aws.amazon.com/aws-certification/latest/ai-professional-01/ai-professional-01-domain3.html
+- What is Amazon Bedrock AgentCore?, https://docs.aws.amazon.com/bedrock-agentcore/latest/devguide/what-is-bedrock-agentcore.html
+- AgentCore Identity, https://docs.aws.amazon.com/bedrock-agentcore/latest/devguide/identity.html
+- Policy in AgentCore, https://docs.aws.amazon.com/bedrock-agentcore/latest/devguide/policy.html
+- Bedrock Agents trace, https://docs.aws.amazon.com/bedrock/latest/userguide/trace-events.html
+- SageMaker Model Monitor (availability note), https://docs.aws.amazon.com/sagemaker/latest/dg/model-monitor.html
+- Lineage for Amazon SageMaker AI in the Glue Data Catalog, https://docs.aws.amazon.com/glue/latest/dg/catalog-lineage-sagemaker-ai.html
 - Sysdig, *LLMjacking* (2024), https://sysdig.com/blog/llmjacking-stolen-cloud-credentials-used-in-new-ai-attack/

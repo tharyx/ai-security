@@ -7,7 +7,7 @@
 |---|---|
 | **Prerequisites** | Lessons [01](01-enterprise-ai-reference-architecture.md)–[04](04-gcp-ai-security.md) |
 | **Lab** | [`lab/control_matrix.yaml`](lab/control_matrix.yaml), [`lab/reviewer.py`](lab/reviewer.py), [`lab/test_control_matrix.py`](lab/test_control_matrix.py) |
-| **Maps to** | NIST AI RMF (GOVERN, MANAGE) · ISO/IEC 42001 (AI management system) · CIS Controls v8 · CSA AI Controls Matrix (check the current version) |
+| **Maps to** | NIST AI RMF (GOVERN, MANAGE) · ISO/IEC 42001 (AI management system) · CIS Controls v8 · CSA AI Controls Matrix v1.1 · Google SAIF / CoSAI Risk Map · Databricks DASF v3.0 · CISA/NSA/FBI joint AI guidance (2024–2026) |
 
 ---
 
@@ -123,6 +123,38 @@ Whatever the provider, the design must show:
 9. Quotas, budgets and abuse monitoring.
 10. Backup, recovery, incident response and an **exit strategy** from each provider.
 
+### 2.8 Industry and government AI security frameworks compared
+
+Your control matrix needs an external reference so reviewers trust it. Customers, auditors and vendors will name one of the frameworks below. They overlap heavily; the skill is knowing what each one is *for*. Facts checked on each publisher's own site in December 2026.
+
+#### Industry frameworks: risks and controls
+
+| | **CSA AI Controls Matrix (AICM)** | **Google Secure AI Framework (SAIF)** | **Databricks AI Security Framework (DASF)** |
+|---|---|---|---|
+| Publisher and type | Cloud Security Alliance; vendor-neutral **control catalogue** (the AI sibling of the CSA Cloud Controls Matrix) | Google; **risk and control map** with a responsibility split | Databricks; **risk-to-control compendium** for the whole AI system, written to be platform-agnostic |
+| Current version | **v1.1** (announced July 2026): **247 control objectives in 18 domains** (v1.0 had 243), synchronised with CCM v4.1; one domain is Model Security | **15 risks** and **24 controls** in six groups (Data, Infrastructure, Model, Application, Assurance, Governance). **SAIF 2.0** (October 2025) added an agent risk map and three agent principles: well-defined human controllers, carefully limited powers, observable actions and planning | **v3.0** (20 March 2026): **97 risks, 73 controls, 13 components**. v3.0 added *agentic AI* as component 13 (agent core, MCP server, MCP client) with 35 new risks and 6 new controls |
+| Who does what | Controls are tagged by role and stakeholder; CSA publishes implementation and auditing guidelines | Each risk names who mitigates it: **model creator**, **model consumer** or both | Controls are mapped to the 13 AI system components, from raw data to agents |
+| Assurance route | **AI-CAIQ** questionnaire (320 questions in v1.1) and **STAR for AI** (Level 1 self-assessment, Level 2 third-party audit) | No certification; Google also gave the risk-map data to **CoSAI** (Coalition for Secure AI, an OASIS Open Project) in September 2025, published as the open **CoSAI Risk Map** | No certification; licensed CC BY-SA 4.0, distributed as a document and spreadsheet |
+| Mappings published | ISO/IEC 42001, EU AI Act, NIST AI RMF / AI 600-1 and others, with gap analysis | Links to its own risk and control pages | Cross-references to MITRE ATLAS, OWASP, NIST and others |
+| Best used for | The **rows** of your control matrix and vendor questionnaires; evidence for auditors already using CSA STAR | Explaining **who owns which risk** in a managed AI service (pairs with the shared-responsibility table in 2.4) | A practitioner checklist per component, especially for data platforms and **agents with MCP** |
+
+**How they fit this lesson's matrix:** keep your own control IDs (the matrix in [`lab/control_matrix.yaml`](lab/control_matrix.yaml)) and add a reference column for whichever external framework your customers ask for. AICM is the usual choice for that column, because it is a catalogue of controls; SAIF and DASF are better as checklists during the design review (section 3) to find risks your matrix does not yet cover. CSA reports its own AICM-to-NIST AI RMF mapping as mostly partial or full gaps, so a NIST mapping cannot be derived from AICM alone; keep the NIST mapping from [Module 07 Lesson 03](../07-ai-governance/03-ai-risk-management.md#23-nist-ai-rmf-govern-map-measure-manage) as a separate column.
+
+#### Government joint guidance (CISA, NSA, FBI and international partners)
+
+These are free, short and written for operators. Each "asks you to do" a handful of concrete things; our summary in our own words:
+
+| Guidance (date, lead authors) | What it asks you to do | Where in this repo |
+|---|---|---|
+| ***Deploying AI Systems Securely*** (April 2024; NSA's AI Security Center with CISA, FBI and Five Eyes partners) | Get a threat model from the developer; validate the system before deployment; least privilege and zero trust around the AI system; protect model weights (limit access, encrypt, hardware-protected keys); sandbox model execution; test for adversarial weakness after changes; keep rollback; log and monitor; inspect imported models before use | This module's lessons 01 and 06; [AI infrastructure and MLOps security](../06-ai-devsecops/ai-infrastructure-and-mlops-security/README.md) |
+| ***AI Data Security: Best Practices for Securing Data Used to Train & Operate AI Systems*** (22 May 2025; NSA's AI Security Center, CISA, FBI and partners) | Treat three data risks explicitly: the **data supply chain**, **maliciously modified ("poisoned") data** and **data drift**. Track provenance (ideally a signed, append-only record of changes); verify integrity with hashes and digital signatures; use trusted infrastructure; classify and encrypt data; test data quality to find the source of drift | [Model threats (poisoning)](../02-llm-security/model-threats/README.md), [CI/CD and AI-BOM](../06-ai-devsecops/cicd/README.md), [data governance policy](../07-ai-governance/policies/04-ai-data-governance-policy.md) |
+| ***Principles for the Secure Integration of Artificial Intelligence in Operational Technology*** (3 December 2025; CISA and Australia's ASD ACSC, with NSA AISC, FBI, and Canadian, German, Dutch, New Zealand and UK agencies) | Four principles: **understand AI** (train staff on its risks); **assess AI use in OT** (business case, OT data risks); **establish AI governance** (frameworks, continuous testing, compliance); **embed safety and security** (keep a human in control, transparency, put AI in the incident response plan) | [Cybersecurity track 14](../cybersecurity-track/14-defending-against-ai-driven-attacks/) (containment), [agent permissions](../05-agent-security/permissions/README.md) (human approval) |
+| ***Careful Adoption of Agentic AI Services*** (1 May 2026; CISA, ASD ACSC and US and international partners) | Start with low-risk, non-sensitive agent use cases; avoid broad or unrestricted permissions, especially to sensitive data and critical systems; fold agent security into the existing security model and risk posture | [05-agent-security](../05-agent-security/), [Lesson 07 (AI IAM and zero trust)](07-centralized-ai-iam-and-zero-trust.md) |
+
+**A practical pattern:** in a design review, open the matching government guide as a checklist (deployment, data, OT or agents) next to the reviewer's findings. Any item you cannot show evidence for becomes either a matrix row or a dated exception in an ADR.
+
+The full map of NIST documents (AI RMF, AI 600-1, AI 800-1, the Cyber AI Profile and the SP 800-53 overlays) is in [Module 07 Lesson 03, section 2.9](../07-ai-governance/03-ai-risk-management.md#29-the-wider-nist-and-partner-map-where-each-document-lives-in-this-repo).
+
 ---
 
 ## 3. Defend it
@@ -224,7 +256,7 @@ Redirect it to a file (`> matrix.csv`) and open it in a spreadsheet. The YAML st
 python -m pytest 09-enterprise-architecture
 ```
 
-Expected last line: `271 passed` (the time differs per machine; the count includes the gateway and posture labs from lessons 06 and 08). Read [`test_control_matrix.py`](lab/test_control_matrix.py) and [`test_reviewer.py`](lab/test_reviewer.py). Which test would fail if someone deleted the `gcp` mapping of `LOG-01`? Which would fail if someone wrote a new check but forgot to link it to a control?
+Expected last line: `303 passed` (the time differs per machine; the count includes the gateway and posture labs from lessons 06 and 08). Read [`test_control_matrix.py`](lab/test_control_matrix.py) and [`test_reviewer.py`](lab/test_reviewer.py). Which test would fail if someone deleted the `gcp` mapping of `LOG-01`? Which would fail if someone wrote a new check but forgot to link it to a control?
 
 ### Step 3: Break the matrix (predict first)
 
@@ -346,6 +378,16 @@ Generate as much as possible from IaC or cloud APIs (for example from `terraform
 "The provider proves that *their* part is secure, like their data centers and the AI service itself. We are responsible for how we set it up and use it: who has access, what data we put in, what the AI is allowed to do. Several large breaches happened on secure cloud platforms because the customer's part was set up wrong."
 </details>
 
+<details><summary><b>Q13. CSA AICM, Google SAIF or Databricks DASF: which do you use?</b></summary>
+
+They do different jobs. AICM (v1.1: 247 control objectives in 18 domains) is a control catalogue with a questionnaire and STAR for AI assurance, so it becomes the reference column of the control matrix and the basis of vendor questionnaires. SAIF (15 risks, 24 controls, plus the 2025 agent extension, with its risk map now at CoSAI) is best for explaining whether the model creator or the model consumer owns a risk. DASF (v3.0: 97 risks, 73 controls over 13 components including agents and MCP) is a practitioner checklist per component. I keep my own control IDs and map to AICM, and I use SAIF and DASF in design reviews to find risks the matrix misses.
+</details>
+
+<details><summary><b>Q14. Name the joint government guidance on AI security and one thing each asks for.</b></summary>
+
+*Deploying AI Systems Securely* (2024): protect model weights and validate the system before deployment. *AI Data Security* (2025): track data provenance and verify integrity with hashes and signatures against poisoning and drift. *Principles for the Secure Integration of AI in OT* (2025): keep a human in control and put AI in the incident response plan. *Careful Adoption of Agentic AI Services* (2026): start with low-risk use cases and avoid broad agent permissions.
+</details>
+
 ---
 
 ## 8. Checklist (definition of done: Phase 7 gate)
@@ -363,7 +405,14 @@ Generate as much as possible from IaC or cloud APIs (for example from `terraform
 - Microsoft AI shared responsibility model, https://learn.microsoft.com/azure/security/fundamentals/shared-responsibility-ai
 - Google Cloud shared responsibility and shared fate, https://cloud.google.com/architecture/framework/security/shared-responsibility-shared-fate
 - AWS Generative AI Security Scoping Matrix, https://aws.amazon.com/ai/generative-ai/security/scoping-matrix/
-- Cloud Security Alliance, AI Controls Matrix (check the current version), https://cloudsecurityalliance.org/
+- Cloud Security Alliance, "AI Controls Matrix v1.1" (blog, 14 July 2026), https://cloudsecurityalliance.org/blog/2026/07/14/ai-controls-matrix-v1-1-strengthening-the-foundation-for-trustworthy-ai
+- Google, Secure AI Framework: risks https://saif.google/secure-ai-framework/risks and controls https://saif.google/secure-ai-framework/controls; SAIF 2.0 announcement (6 October 2025), https://blog.google/innovation-and-ai/technology/safety-security/ai-security-frontier-strategy-tools/
+- CoSAI, Google donates SAIF data to CoSAI (16 September 2025), https://www.coalitionforsecureai.org/google-donates-secure-ai-framework-saif-data-to-coalition-for-secure-ai/ and the risk map, https://github.com/cosai-oasis/secure-ai-tooling/tree/main/risk-map <!-- leak-scan: ignore (public publisher site, primary source) -->
+- Databricks, "Agentic AI Security: New Risks and Controls in the Databricks AI Security Framework (DASF v3.0)" (20 March 2026), https://www.databricks.com/blog/agentic-ai-security-new-risks-and-controls-databricks-ai-security-framework-dasf-v30 <!-- leak-scan: ignore (public publisher site, primary source) -->
+- NSA, CISA, FBI and partners, *Deploying AI Systems Securely* (15 April 2024), https://www.cisa.gov/news-events/alerts/2024/04/15/joint-guidance-deploying-ai-systems-securely
+- CISA, "New Best Practices Guide for Securing AI Data Released" (22 May 2025), https://www.cisa.gov/news-events/alerts/2025/05/22/new-best-practices-guide-securing-ai-data-released
+- CISA, "New Joint Guide Advances Secure Integration of Artificial Intelligence in Operational Technology" (3 December 2025), https://www.cisa.gov/news-events/news/new-joint-guide-advances-secure-integration-artificial-intelligence-operational-technology
+- CISA, "CISA, US and International Partners Release Guide to Secure Adoption of Agentic AI" (1 May 2026), https://www.cisa.gov/news-events/news/cisa-us-and-international-partners-release-guide-secure-adoption-agentic-ai
 - Michael Nygard, *Documenting Architecture Decisions* (2011), https://cognitect.com/blog/2011/11/15/documenting-architecture-decisions
 - ADR community templates and tools, https://adr.github.io/
 - NIST AI Risk Management Framework, https://www.nist.gov/itl/ai-risk-management-framework

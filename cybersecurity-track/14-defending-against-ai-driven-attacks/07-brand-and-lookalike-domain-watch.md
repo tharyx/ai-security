@@ -305,4 +305,4 @@ How to read it:
 
 ---
 
-**Previous:** [06. Deepfakes, liveness and KYC fraud](06-deepfakes-liveness-and-kyc-fraud.md) · **Up:** [Module 14 README](README.md) · **Next module:** [15. AI for security operations](../15-ai-for-security-operations/)
+**Previous:** [06. Deepfakes, liveness and KYC fraud](06-deepfakes-liveness-and-kyc-fraud.md) · **Up:** [Module 14 README](README.md) · **Next:** [08. Malware that calls LLMs at runtime](08-malware-that-calls-llms.md)

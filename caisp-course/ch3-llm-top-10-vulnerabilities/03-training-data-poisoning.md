@@ -64,5 +64,5 @@ Data inventory and provenance, remove personal data, filter out instructions and
 
 - OWASP LLM Top 10 (data and model poisoning entry): https://genai.owasp.org/
 - Carlini et al., "Poisoning Web-Scale Training Datasets is Practical" (2023)
-- MITRE ATLAS technique "Poison Training Data": https://atlas.mitre.org/
+- MITRE ATLAS technique "Training Data Poisoning" (AML.T0020, called "Poison Training Data" until 2026): https://atlas.mitre.org/techniques/AML.T0020
 - Repo: [model-threats](../../02-llm-security/model-threats/README.md)

@@ -7,7 +7,7 @@
 |---|---|
 | **Prerequisites** | [Lesson 01](01-ai-inventory-and-system-register.md) (tiers), [Lesson 02](02-roles-policies-and-operating-model.md) (who may accept risk); threat modeling from [Module 01](../01-ai-security-fundamentals/) |
 | **Lab** | [`lab/risk_register.py`](lab/risk_register.py), fixtures `risks_*.csv` (based on [`00-program/templates/risk-register.csv`](../00-program/templates/risk-register.csv)) |
-| **Maps to** | NIST AI RMF (all four functions) and NIST AI 600-1 · ISO/IEC 23894:2023 · ISO/IEC 42001 clause 6.1 and 8.2–8.4 · EU AI Act Art 9 (risk management for high-risk systems) · CERT-In AI Security Auditing Guidelines section 5 (risk tiering) · threat sources: OWASP Top 10 for LLM Applications **2026** (renumbered from the 2025 edition; for example Excessive Agency is now LLM03, was LLM06:2025), OWASP Top 10 for Agentic Applications (ASI01–ASI10), OWASP MCP Top 10, MITRE ATLAS |
+| **Maps to** | NIST AI RMF (all four functions; 1.0 and the December 2026 SI RMF 2.0 draft) and NIST AI 600-1 · NIST AI 800-1 (draft) · ISO/IEC 23894:2023 · ISO/IEC 42001 clause 6.1 and 8.2–8.4 · EU AI Act Art 9 (risk management for high-risk systems) · CERT-In AI Security Auditing Guidelines section 5 (risk tiering) · threat sources: OWASP Top 10 for LLM Applications **2026** (renumbered from the 2025 edition; for example Excessive Agency is now LLM03, was LLM06:2025), OWASP Top 10 for Agentic Applications (ASI01–ASI10), OWASP MCP Top 10, MITRE ATLAS |
 | **Policy** | [AI Risk Management Policy](policies/02-ai-risk-management-policy.md), [AI Third-Party Risk Assessment](policies/05-ai-third-party-risk-assessment.md) |
 
 ---
@@ -65,11 +65,25 @@ The **NIST AI Risk Management Framework 1.0** (NIST AI 100-1, January 2023) is v
 
 NIST also describes **characteristics of trustworthy AI**: valid and reliable; safe; secure and resilient; accountable and transparent; explainable and interpretable; privacy-enhanced; and fair with harmful bias managed. A useful habit: for each system, ask which of these could fail and how you would notice.
 
-The companion **AI RMF Playbook** (on the NIST AI Resource Center) gives suggested actions for each subcategory. NIST has announced a revision of AI RMF 1.0; the four functions are expected to stay the core, but check the current version.
+The companion **AI RMF Playbook** (on the NIST AI Resource Center) gives suggested actions for each subcategory. AI RMF 1.0 has **4 functions and 72 subcategories**; the revision NIST published in December 2026 keeps that structure (next subsection).
+
+#### The December 2026 revision: "SI RMF 2.0" (initial public draft)
+
+On **9 December 2026** NIST published the first update of the framework as an initial public draft for comment, open until **8 February 2027**. What a learner needs to know (from NIST's own announcement; check the final text when it is published):
+
+| Item | What NIST says |
+|---|---|
+| Name and number | *Super Intelligence Risk Management Framework (SI RMF) 2.0*, published as **NIST SP 2400-101** (initial public draft). NIST calls it the successor to AI RMF 1.0. |
+| Why "super intelligence"? | Terminology only. **Executive Order 14434** (29 September 2026) tells US federal agencies to say "Super Intelligence" / "SI" where they used to say "Artificial Intelligence" / "AI", with the same legal meaning as before. NIST applied it to this draft and to other new documents. It is **not** a new framework for a new kind of system. ISO/IEC standards, the EU AI Act and most of industry still say "AI", and so does this repo. |
+| Structure | Unchanged: the same four functions (Govern, Map, Measure, Manage) and **72 subcategories**. NIST says the draft is **backward-compatible** with 1.0, so an existing mapping (like the table below) keeps working. |
+| What changed | Responds to the July 2025 White House AI Action Plan; written to be easier to read and use, based on feedback since 2023; adds focus on newer architectures such as **agentic and generative** systems; aligns the system life cycle more closely with the core functions; adds emphasis on risk management as a way to unlock benefits; clarifies roles in risk management. |
+| Playbook and companions | NIST says it plans to revise several companion resources (the Playbook among them) **after** the final framework is released. Until then, the 1.0 Playbook below is what exists. |
+
+**What to do with it at work:** keep your controls mapped to the function and subcategory IDs you already use; add a note in the mapping that it was checked against the 2.0 draft; read the agentic additions when you review agent systems ([Lesson 08](08-agent-controls-and-audit-evidence.md)); and in interviews say "AI RMF 1.0, with a backward-compatible 2.0 draft out for comment", not "NIST replaced the framework".
 
 #### The Playbook in practice: key actions per function (our summary)
 
-The Playbook is long (about 70 subcategories, each with suggested actions, transparency questions and references). These are the actions a security architect uses most, in our own words:
+The Playbook is long (all 72 subcategories, each with suggested actions, transparency questions and references). These are the actions a security architect uses most, in our own words:
 
 | Subcategory | What it asks for | What you actually do | Evidence in this repo |
 |---|---|---|---|
@@ -167,6 +181,30 @@ Most AI systems depend on someone else's model, API, dataset or plugin (NIST AI 
 | AI-specific | Evaluation results, red-team summary, system card, content safety settings, abuse monitoring |
 
 A vendor's certificate covers **the vendor's** scope. It does not make **your application** compliant or secure.
+
+### 2.9 The wider NIST and partner map (where each document lives in this repo)
+
+The AI RMF is the hub. Several newer documents hang off it, and a security architect is expected to know which one answers which question. Status checked on nist.gov / csrc.nist.gov in December 2026.
+
+| Document | Status (Dec 2026) | Question it answers | Taught in |
+|---|---|---|---|
+| AI RMF 1.0 (NIST AI 100-1) and the SI RMF 2.0 draft (SP 2400-101) | 1.0 final; 2.0 initial public draft, comments to 8 Feb 2027 | How do we run AI risk management? | This lesson, 2.3 |
+| NIST AI 600-1, Generative AI Profile | Final (July 2024) | Which risks does GenAI add? | This lesson, 2.4 |
+| **NIST AI 800-1**, *Managing Misuse Risk for Dual-Use Foundation Models* | **Still a draft**: first public draft July 2024, second public draft January 2025; no final version found | How should a foundation-model developer manage deliberate misuse? | Below |
+| **NIST IR 8596**, *Cyber AI Profile* (CSF 2.0 Community Profile for AI) | Initial preliminary draft, 16 December 2025 | How do CSF 2.0 outcomes change when AI is in the estate, used for defence, or used by attackers? | [Cybersecurity track 17, lesson 01](../cybersecurity-track/17-security-program-and-policy/01-building-a-cybersecurity-program.md#29-the-nist-cyber-ai-profile-csf-20-for-ai) |
+| **NIST IR 8605 series**, SP 800-53 control overlays (COSAiS, renamed COSIS) | IR 8605 and 8605A initial public drafts, 11 December 2026 | Which 800-53 controls, tailored how, secure an AI system? | [Module 08 Lesson 03](../08-ai-compliance/03-control-mapping-and-evidence.md#28-nist-sp-800-53-control-overlays-for-ai-cosais-now-cosis) |
+| NIST AI 100-2 (adversarial ML taxonomy) | Final, 2025 edition | What are the attack classes and their names? | [Module 01](../01-ai-security-fundamentals/03-ai-threat-modeling.md), Module 02 |
+| CISA/NSA/FBI and partner guidance, CSA AICM, Google SAIF, Databricks DASF | Various (see the table there) | What do government partners and industry frameworks ask us to implement? | [Module 09 Lesson 05](../09-enterprise-architecture/05-multi-cloud-control-matrix-and-shared-responsibility.md#28-industry-and-government-ai-security-frameworks-compared) |
+
+#### NIST AI 800-1: misuse risk for dual-use foundation models
+
+**Who it is for:** organizations that *build* large foundation models (and, after the second draft, others in the supply chain, with lighter use for open-weight developers). Most of this repo's learners are deployers, so read it to know what to ask your model provider.
+
+**What it covers:** deliberate misuse by people using the model, for example help with chemical or biological weapons, offensive cyber operations, or generating abusive imagery. It is not about everyday quality problems. The drafts organise the work into seven objectives; in our own words: anticipate how the model could be misused; plan how you will manage that risk; protect the weights from theft; measure misuse risk with evaluations; only deploy when the measured risk is managed; collect and act on misuse signals after deployment; and be transparent about the risk and what you did. The January 2025 second draft added appendices on chemical and biological misuse and on **cybersecurity misuse**, an overview of evaluation methods, a clearer **marginal risk** idea (how much extra risk the model adds compared with what is already available), proportional guidance for open-model developers, and content for other supply-chain actors.
+
+**How a deployer uses it:** turn the objectives into vendor questions in your [third-party assessment](policies/05-ai-third-party-risk-assessment.md): "Which misuse evaluations did you run before release, including cyber? How do you protect the weights? How do you detect and respond to misuse after release? What do you publish about it?" A provider with no answer to the last two is a residual risk you record, not a gap you can close yourself.
+
+**Status wording to use:** "NIST AI 800-1 second public draft (January 2025); not final at the end of 2026."
 
 ---
 
@@ -400,6 +438,16 @@ GOVERN 1.6 (inventory: the register as code, discovery of shadow AI), MAP 1.1 (i
 As a second, external view of inherent risk per system: score F1–F8 (1–4) before credit for controls, compute the composite and tier, and compare with your own tier. If they differ, the higher one decides audit depth. The risk register then holds the specific risks and treatments. Module 08 Lesson 06 has the lab.
 </details>
 
+<details><summary><b>Q17. "NIST replaced the AI RMF with a Super Intelligence framework." True?</b></summary>
+
+No. In December 2026 NIST published an initial public draft of SI RMF 2.0 (SP 2400-101) for comment until February 2027. The name follows Executive Order 14434, which tells US agencies to say "super intelligence" instead of "artificial intelligence"; the meaning is the same. NIST says the draft keeps the four functions and 72 subcategories and is backward-compatible with 1.0, and it adds more on agentic and generative systems and on roles. So existing mappings stay valid; you note the draft and re-check when the final version appears.
+</details>
+
+<details><summary><b>Q18. What is NIST AI 800-1 and does it apply to us?</b></summary>
+
+Draft NIST guidance (second public draft, January 2025) for foundation-model developers on managing deliberate misuse: anticipating misuse, protecting weights, evaluating misuse risk (including cyber), deploying only when the risk is managed, monitoring after release and being transparent. If we only deploy models, it applies indirectly: we use its objectives as questions for our model providers and record their gaps as third-party risk.
+</details>
+
 ---
 
 ## 8. Checklist (definition of done)
@@ -416,6 +464,12 @@ As a second, external view of inherent risk per system: score F1–F8 (1–4) be
 - NIST AI RMF 1.0 (NIST AI 100-1), https://doi.org/10.6028/NIST.AI.100-1 and https://www.nist.gov/itl/ai-risk-management-framework
 - NIST AI 600-1, *Generative AI Profile* (2024): https://doi.org/10.6028/NIST.AI.600-1 and https://www.nist.gov/publications/artificial-intelligence-risk-management-framework-generative-artificial-intelligence
 - NIST AI Resource Center (Playbook, crosswalks): https://airc.nist.gov/
+- NIST, "NIST Drafts Updated Super Intelligence Risk Management Framework, Seeks Public Comment" (9 December 2026): https://www.nist.gov/news-events/news/2026/12/nist-drafts-updated-super-intelligence-risk-management-framework-seeks
+- NIST SP 2400-101 ipd, SI RMF 2.0 initial public draft: https://nvlpubs.nist.gov/nistpubs/SpecialPublications/NIST.SP.2400-101.ipd.pdf
+- Executive Order 14434, *Inaugurating the Era of Super Intelligence* (29 September 2026): https://www.whitehouse.gov/presidential-actions/2026/09/inaugurating-the-era-of-super-intelligence/
+- NIST AI 800-1 second public draft, *Managing Misuse Risk for Dual-Use Foundation Models* (January 2025): https://www.nist.gov/news-events/news/2025/01/updated-guidelines-managing-misuse-risk-dual-use-foundation-models and https://nvlpubs.nist.gov/nistpubs/ai/NIST.AI.800-1.ipd2.pdf
+- NIST IR 8596 (draft), *Cyber AI Profile*: https://csrc.nist.gov/pubs/ir/8596/iprd
+- NIST COSIS (formerly COSAiS) control overlays project: https://csrc.nist.gov/Projects/cosis
 - ISO/IEC 23894:2023, *AI — Guidance on risk management*: https://www.iso.org/standard/77304.html
 - ISO 31000, *Risk management — Guidelines*: https://www.iso.org/iso-31000-risk-management.html
 - OWASP Top 10 for LLM Applications 2026 (released August 2026; the 2025 edition is the previous numbering): https://genai.owasp.org/llm-top-10/

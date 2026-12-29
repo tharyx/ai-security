@@ -109,10 +109,16 @@ What the Act establishes (check the current Rules for detail and timing):
 | Phase (approximate; verify in the official notification) | What starts |
 |---|---|
 | On notification (Nov 2025) | Definitions and the Data Protection Board's set-up provisions |
-| About 12 months later (Nov 2026) | Consent-manager provisions |
+| 12 months later: **13 November 2026 (now in effect)** | Consent-manager registration framework |
 | About 18 months later (around 13 May 2027) | Most operational duties: notices, reasonable security safeguards, breach intimation (to the Board and each affected person, plus a detailed report to the Board within 72 hours), retention and erasure, children's data |
 
 For an AI architect this means: design for the full regime now (the 2027 deadline is close for systems you build today), and in incident runbooks mark which duties are in force on the incident date. The lab's `incident_clock.py` does exactly that. **Check the official notification for which duties are in force on the date you assess.**
+
+#### 2026 status update (checked 30 December 2026)
+
+- **Consent managers are live.** MeitY announced (PIB, 14 November 2026) that the consent-manager registration framework came into effect on 13 November 2026, with an online application portal run for the Data Protection Board at https://dpbi.gov.in. As reported in that release, an applicant must be a company incorporated in India with a net worth of at least INR 2 crore, and the Board publishes the list of registered consent managers. A consent manager is a registered intermediary through which a person gives, reviews and withdraws consent across many fiduciaries; think of it as a central "consent ledger" instead of every application keeping its own checkbox table.
+- **Main duties still from 13 May 2027.** We found no 2026 notification that moves the 18-month phase; notices, security safeguards, breach intimation, erasure, children's data and the Board's inquiry and penalty process are still scheduled for 13 May 2027. Keep the phasing above unless the Gazette says otherwise.
+- **What it means for an AI product now.** If your AI service takes consent from Indian users, plan for consent arriving through a registered consent manager (an external event that can also withdraw consent), and make withdrawal propagate to RAG indexes, caches, logs and training queues exactly like the erasure flow in the hands-on lab (section 4). The India sector rules that sit next to DPDP for AI (MeitY's AI Governance Guidelines, RBI, SEBI, CERT-In's AIBOM guideline) are in [Lesson 08](08-india-ai-governance-and-sector-rules.md).
 
 **GDPR vs DPDP for an AI architect, in short:**
 
@@ -357,6 +363,7 @@ Show the data map, the erasure procedure, automated erasure drills with receipts
 - GDPR, Regulation (EU) 2016/679: https://eur-lex.europa.eu/eli/reg/2016/679/oj
 - European Data Protection Board (guidelines on DPIA, automated decisions; Opinion 28/2024 on AI models): https://www.edpb.europa.eu/
 - Digital Personal Data Protection Act, 2023 and DPDP Rules: Ministry of Electronics and Information Technology, https://www.meity.gov.in/
+- Data Protection Board of India (consent-manager registration portal, in effect from 13 November 2026): https://dpbi.gov.in/
 - Regulation (EU) 2024/1689 (EU AI Act), Art 26(6) and 26(9): https://eur-lex.europa.eu/eli/reg/2024/1689/oj
 - OWASP LLM02:2026 Sensitive Information Disclosure (LLM02 in the 2025 edition too): https://genai.owasp.org/llm-top-10/
 - OWASP GenAI Data Security Risks and Mitigations 2026: https://genai.owasp.org/

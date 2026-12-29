@@ -8,7 +8,7 @@
 | **Prerequisites** | [Lesson 01](01-ai-inventory-and-system-register.md) (the register) |
 | **Lab** | [`lab/`](lab/): exceptions, non-waivable findings and the release gate in `secure_register.py`; `policy_lint.py` for the policy pack |
 | **Policy pack** | [`policies/`](policies/): seven templates (acceptable use, risk management, model approval, data governance, third-party risk, incident response, AI security standard) |
-| **Maps to** | NIST AI RMF GOVERN 1 (policies), GOVERN 2 (accountability), GOVERN 4 (culture), GOVERN 5 (engagement) · ISO/IEC 42001 clause 5 (leadership, AI policy, roles), Annex A.2–A.3 · EU AI Act Art 4 (AI literacy), Art 26(2) (competent oversight staff) |
+| **Maps to** | NIST AI RMF GOVERN 1 (policies), GOVERN 2 (accountability), GOVERN 4 (culture), GOVERN 5 (engagement) · ISO/IEC 42001 clause 5 (leadership, AI policy, roles), Annex A.2–A.3 · EU AI Act Art 4 (AI literacy), Art 26(2) (competent oversight staff) · OWASP LLM AI Cybersecurity & Governance Checklist v1.1 · OECD AI Principles (2019, updated 2024) |
 
 ---
 
@@ -120,6 +120,60 @@ A valid exception has:
 5. Visibility: waived findings are still reported, not hidden.
 
 Some findings must be **non-waivable**: no owner, no intended use, no human oversight for a high-risk system, a prohibited use. These are not paperwork gaps; they mean the system should not run.
+
+### 2.6 Governance vocabulary you will be asked about
+
+Job descriptions, audits and certification syllabi (for example CompTIA SecAI+) use these words. Know what each means and where it sits in the operating model above.
+
+**AI Center of Excellence (AI CoE).** A small central team that helps the business use AI well: it keeps approved patterns, platforms and vendors, shares good prompts and evaluations, trains people and runs the intake for new use cases. It is an **enabler**, not a control function. The common mistake is to let the CoE also approve its own projects; keep approval with the second line (AI governance office) and the board, and let the CoE be first line. In a DBA team the equivalent is the platform team that publishes the "golden" database build and helps application teams adopt it, while change approval stays with the CAB.
+
+**Named AI roles** (titles vary; what matters is the job):
+
+| Role | Line | Job | Main artefacts in this module |
+|---|---|---|---|
+| Head of AI governance / AI risk officer | 2nd | Owns the AI policy, the register and the risk process; reports to the board | Policy pack, register, board report |
+| AI governance engineer | 1st/2nd | Turns policy into checks: release gates, register checks, policy-as-code, evidence collection | `secure_register.py`, `policy_lint.py`, evidence checker (Module 08) |
+| Model risk manager (model validation) | 2nd | Independent validation and "effective challenge" of models before use and on change, in the SR 11-7 style common in banks | Model approval records (Lesson 06), validation reports |
+| AI security architect / engineer | 1st/2nd | Threat models, AI security standard, guardrails, red-team requirements | [AI Security Standard](policies/07-ai-security-standard.md), Modules 02–06 |
+| AI system owner (business) and technical owner | 1st | Accountable and responsible for one system, its intended use and its controls | Register entry, system card |
+| Data protection officer / privacy lead | 2nd | DPIAs, lawful basis, rights requests, cross-border rules | Module 08 Lesson 02 |
+| Human oversight reviewer | 1st | Reviews or overrides AI outputs where oversight is required | Override logs (Module 08 Lesson 03 evidence) |
+| AI red teamer | 1st or independent | Attacks the system before and after release | Red-team reports ([security testing](../02-llm-security/security-testing/README.md)) |
+| Internal auditor (AI) | 3rd | Tests that the whole governance system works | Audit report, findings (Lesson 04 lab) |
+
+**OECD AI Principles.** The first intergovernmental standard on AI, adopted by the OECD in **May 2019** and **updated in May 2024** (mainly to address general-purpose and generative AI). They are non-binding. Five values-based principles: inclusive growth, sustainable development and well-being; human rights and democratic values, including fairness and privacy; transparency and explainability; robustness, security and safety; accountability. Five recommendations to governments: invest in AI research and development; foster an inclusive AI-enabling ecosystem; shape an interoperable governance and policy environment; build human capacity and prepare for labour-market change; and cooperate internationally. Why a security architect cares: many national strategies and frameworks (including the NIST AI RMF's trustworthiness characteristics and the EU's approach) echo them, so they are a good "common language" slide for a board. "Robustness, security and safety" and "accountability" are the two your controls evidence directly.
+
+**Data sovereignty, residency and localisation.** Three words that are often mixed up:
+
+| Term | Meaning | AI example |
+|---|---|---|
+| **Data residency** | Where the data physically sits (region, country) | The model endpoint and vector store run in an India region |
+| **Data sovereignty** | Which country's laws and authorities can reach the data, wherever it is stored | A provider headquartered abroad may be subject to its home country's access laws even for data stored in India |
+| **Data localisation** | A legal duty to keep (some) data in-country | RBI's April 2018 circular on storage of payment system data requires the full payment data to be stored only in India; CERT-In's April 2022 directions require ICT logs to be kept within Indian jurisdiction |
+
+For AI this means asking, per system: where are prompts, outputs, logs, embeddings and fine-tuning data stored and processed; can the provider's staff in other countries see them; which data may leave the country at all. Record the answer in the register and the vendor assessment ([third-party questionnaire](policies/05-ai-third-party-risk-assessment.md)); the cloud design side is in [Module 09 Lesson 05](../09-enterprise-architecture/05-multi-cloud-control-matrix-and-shared-responsibility.md) (requirement 5, residency) and India's cross-border transfer rules under the DPDP Act are in [Module 08 Lesson 02](../08-ai-compliance/02-privacy-gdpr-and-india-dpdp.md).
+
+### 2.7 Walking the OWASP LLM AI Cybersecurity & Governance Checklist
+
+The **OWASP *LLM AI Cybersecurity & Governance Checklist*** (OWASP Top 10 for LLM Applications team, now the GenAI Security Project; **v1.1, published 11 April 2024**, v1.0 was February 2024) is written for executives, security, privacy, legal and compliance leads who are starting a GenAI program. It first asks you to decide your **deployment strategy** (it describes a range from using public consumer apps to training your own model on private data, and the more control you take, the more of the work is yours). Then it gives 13 checklist areas. Use it as a gap check against this module. Our mapping (headings are the checklist's; descriptions are our summary):
+
+| # | Checklist area | What it asks for, in short | Where this repo covers it | Evidence you can show |
+|---|---|---|---|---|
+| 3.1 | Adversarial risk | Know how competitors and attackers use AI; re-check controls that GenAI breaks (for example voice-based identity checks); update IR playbooks for GenAI attacks | [Cybersecurity track 14](../cybersecurity-track/14-defending-against-ai-driven-attacks/) (AI-driven attacks, deepfakes), [Lesson 06](06-model-approval-lifecycle-and-ai-incidents.md) (AI incidents) | Updated IR playbook; deepfake call-back procedure |
+| 3.2 | Threat modeling | Model GenAI-accelerated attacks and LLM trust boundaries before deployment | [AI threat modeling](../01-ai-security-fundamentals/03-ai-threat-modeling.md), [Lesson 03](03-ai-risk-management.md) | Threat model per system; risk register rows |
+| 3.3 | AI asset inventory | Catalogue AI services, tools, owners and data sources (with sensitivity); put AI components in the SBOM; have an onboarding process | [Lesson 01](01-ai-inventory-and-system-register.md), [AI-BOM in CI/CD](../06-ai-devsecops/cicd/README.md) | Register export; AI-BOM |
+| 3.4 | AI security and privacy training | Talk openly with staff about AI plans; train everyone on ethics, legal and licensing issues; add GenAI threats (voice and image cloning, better phishing) to awareness training; train DevOps and security on the AI pipeline | This lesson (AUP, 2.3), [AI acceptable use policy](policies/01-ai-acceptable-use-policy.md) | Training completion; awareness content |
+| 3.5 | Establish business cases | Have a real business case for each AI use, weighing value against risk | [Lesson 01](01-ai-inventory-and-system-register.md) (intended use), [Lesson 07](07-quantitative-ai-risk.md) (risk in money) | Intended-use statement; quantified risk |
+| 3.6 | Governance | An AI RACI; documented risk ownership; data rules with technical enforcement; an AI policy; an acceptable-use matrix for GenAI tools | This lesson (2.1–2.5), [policy pack](policies/), [approved AI tools egress policy](README.md#approved-ai-tools-allow-redirect-or-block) | RACI; policy lint report; egress decisions |
+| 3.7 | Legal | Review warranties, terms, AI EULAs, IP and copyright, indemnities, liability and insurance; contractor rules; AI in hiring; consent | [Third-party risk assessment](policies/05-ai-third-party-risk-assessment.md), [Module 08 Lesson 02](../08-ai-compliance/02-privacy-gdpr-and-india-dpdp.md) | Signed vendor terms; legal review notes |
+| 3.8 | Regulatory | Find which AI laws apply by country and sector; check vendors' compliance; extra care for AI in hiring and monitoring of employees | [Module 08 Lesson 01](../08-ai-compliance/01-eu-ai-act.md) (EU AI Act), [Lesson 06](../08-ai-compliance/06-cert-in-ai-security-audit.md) (India / CERT-In) | Applicability matrix |
+| 3.9 | Using or implementing LLM solutions | Threat model, data security, least privilege, training-pipeline security, input and output checks, monitoring with secure audit records, testing in the release process, supply-chain checks, LLM incidents in tabletop exercises | [AI Security Standard](policies/07-ai-security-standard.md), [Lesson 06](06-model-approval-lifecycle-and-ai-incidents.md) (approval gates), Modules 02–06 | Release-gate results; tabletop report |
+| 3.10 | TEVV (testing, evaluation, verification and validation) | Continuous TEVV across the life cycle; regular executive metrics on function, security, reliability and robustness | [Security testing](../02-llm-security/security-testing/README.md), [Lesson 06](06-model-approval-lifecycle-and-ai-incidents.md) | CI evaluation reports; KPI pack |
+| 3.11 | Model cards and risk cards | Use model and risk cards for transparency and accountability | [Lesson 05](05-model-cards-data-documentation-and-transparency.md) | Validated model cards |
+| 3.12 | RAG | Treat retrieval-augmented generation as its own design with its own risks | [Module 03 RAG security](../03-rag-security/README.md) | RAG access-control tests |
+| 3.13 | AI red teaming | Make red teaming a standard practice for AI | [Security testing](../02-llm-security/security-testing/README.md) | Red-team report with fixes tracked |
+
+**How to run it:** copy the 13 rows into your capstone's tracker, mark each **Done / Partial / Gap** with a link to the evidence, and present the Gaps to the AI governance board as decisions (fund, accept with expiry, or stop). The checklist is from 2024 and is LLM-focused; for agents, add the OWASP Agentic Top 10 controls from [Lesson 08](08-agent-controls-and-audit-evidence.md).
 
 ---
 
@@ -261,7 +315,7 @@ The AUP says "no customer data in public AI tools". Proxy logs show hundreds of 
 - Writing policy in legal language that engineers cannot turn into checks.
 - Two accountable owners for one system, or none.
 - Exceptions approved by the person asking for them.
-- Not training staff: the EU AI Act's AI-literacy duty (Art 4) has applied to providers and deployers since 2 February 2025. The Digital Omnibus (Regulation (EU) 2026/1744) is reported to have softened its wording; check the current text, and train staff anyway.
+- Not training staff: the EU AI Act's AI-literacy duty (Art 4) has applied to providers and deployers since 2 February 2025. The Digital Omnibus (Regulation (EU) 2026/1744) replaced its wording: providers and deployers must now take measures to *support* the AI literacy of their staff, without guaranteeing a level for each person (checked on EUR-Lex; see [08 Lesson 01 section 2.7](../08-ai-compliance/01-eu-ai-act.md#27-what-the-digital-omnibus-changed-verified-on-eur-lex)). The duty was softened, not removed: keep a role-based programme and completion records.
 - Policy review only "when someone remembers".
 
 ---
@@ -343,6 +397,26 @@ See: where AI is used (including vendor features and shadow use), systems by tie
 Write each requirement as one numbered, observable rule with a named piece of evidence ("Use only approved AI tools" → proxy and CASB report of AI domains). Keep the how-to in the standard. Lint the pack for structure, evidence and review dates, as `policy_lint.py` does, and map each requirement to NIST AI RMF and ISO/IEC 42001 so audits reuse it.
 </details>
 
+<details><summary><b>Q16. What is an AI Center of Excellence, and how is it different from the AI governance board?</b></summary>
+
+A CoE is an enabling team: approved platforms and patterns, shared evaluations, training, intake of new ideas. The board is a decision forum: it approves high-risk systems, accepts residual risk and grants exceptions. Keep them separate. If the CoE approves its own projects there is no effective challenge; the CoE is first line, the governance office and board are second line.
+</details>
+
+<details><summary><b>Q17. Data residency vs data sovereignty?</b></summary>
+
+Residency is where data is stored and processed. Sovereignty is whose laws and authorities can reach it, which can include the provider's home country even when the data sits in an India region. Localisation is a legal duty to keep data in-country, for example RBI's 2018 rule that payment system data is stored only in India. For an AI service I check all three for prompts, outputs, logs, embeddings and fine-tuning data.
+</details>
+
+<details><summary><b>Q18. How would you use the OWASP LLM AI Cybersecurity & Governance Checklist?</b></summary>
+
+As a starting gap check for a GenAI program: choose the deployment strategy, then walk its 13 areas (adversarial risk, threat modeling, inventory, training, business cases, governance, legal, regulatory, implementation, TEVV, model and risk cards, RAG, red teaming). Mark each Done, Partial or Gap with linked evidence, and take the gaps to the board as decisions. It is from 2024 and LLM-focused, so I add agent controls from the OWASP Agentic Top 10.
+</details>
+
+<details><summary><b>Q19. Name the OECD AI Principles and why they matter to security.</b></summary>
+
+Adopted in 2019 and updated in 2024, non-binding: inclusive growth and well-being; human rights and democratic values including fairness and privacy; transparency and explainability; robustness, security and safety; accountability. Plus five recommendations to governments. They are the shared vocabulary behind many national frameworks. Security controls are the evidence for "robustness, security and safety" and much of "accountability" (logging, ownership, audit trails).
+</details>
+
 ---
 
 ## 8. Checklist (definition of done)
@@ -352,6 +426,8 @@ Write each requirement as one numbered, observable rule with a named piece of ev
 - [ ] I ran the expiring-exception steps and explained why waived findings stay visible.
 - [ ] I adapted at least three templates from [`policies/`](policies/) to my capstone and `policy_lint.py` reports no findings.
 - [ ] I wrote a one-page board AI report with the four elements (strategy, structure, practices, enablers).
+- [ ] I walked the 13 OWASP checklist areas for my capstone and marked each Done / Partial / Gap with evidence links.
+- [ ] I can explain AI CoE vs board, three named AI roles, the OECD principles, and residency vs sovereignty vs localisation.
 - [ ] `python -m pytest 07-ai-governance` passes.
 - [ ] Journal: which exception would I refuse, and how would I explain that to the requester?
 
@@ -362,5 +438,7 @@ Write each requirement as one numbered, observable rule with a named piece of ev
 - US Federal Reserve SR 11-7, *Guidance on Model Risk Management* (2011): https://www.federalreserve.gov/boarddocs/srletters/2011/sr1107.htm
 - The Institute of Internal Auditors, *Three Lines Model* (2020): https://www.theiia.org/
 - Regulation (EU) 2024/1689 (EU AI Act), Art 4 (AI literacy) and Art 26: https://eur-lex.europa.eu/eli/reg/2024/1689/oj
-- OWASP *LLM AI Cybersecurity & Governance Checklist* (OWASP GenAI Security Project): https://genai.owasp.org/
+- OWASP *LLM AI Cybersecurity & Governance Checklist* v1.1 (11 April 2024), OWASP GenAI Security Project: https://genai.owasp.org/wp-content/uploads/2024/05/LLM_AI_Security_and_Governance_Checklist-v1.1.pdf (initiative page: https://genai.owasp.org/initiatives/ai-security-governance-and-adoption/)
+- OECD AI Principles (adopted 2019, updated May 2024): https://oecd.ai/en/ai-principles
+- RBI circular *Storage of Payment System Data* (6 April 2018): https://www.rbi.org.in/scripts/notificationUser.aspx?Id=11244
 - Royal Commission into the Robodebt Scheme, final report (2023): https://robodebt.royalcommission.gov.au/

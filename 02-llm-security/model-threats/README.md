@@ -1,14 +1,14 @@
 # Model Threats: Poisoning, Extraction, Misinformation, Supply Chain and Unsafe Generated Code
 
 > **Module:** 02 · LLM Security · **Weeks:** 7–8 · **Time:** ~10 hours
-> **You will:** plant a backdoor in a model through its training data, copy a model through its own API, make an assistant repeat a planted "fact", load a booby-trapped model file and merge unsafe AI-written code. Then you will stop each one with a control that holds when the model itself cannot be trusted, and prove it with 41 tests.
+> **You will:** plant a backdoor in a model through its training data, copy a model through its own API, make an assistant repeat a planted "fact", load a booby-trapped model file and merge unsafe AI-written code. Then you will stop each one with a control that holds when the model itself cannot be trusted, and prove it with 41 tests. Then six advanced variants (federated, clean-label, split-view, namespace reuse, poisoned chat templates, distillation campaigns) with 29 more.
 
 | | |
 |---|---|
 | **Prerequisites** | [Prompt injection](../prompt-injection/) (week 5) and [data leakage](../data-leakage/) (weeks 6–7); [Module 01](../../01-ai-security-fundamentals/) lifecycle and training basics |
 | **Lab** | [`lab/`](lab/): runs offline, no API key, standard library only; toy models, synthetic data, simulated artifacts |
 | **Maps to (OWASP LLM Top 10 2026)** | LLM05:2026 Data and Model Poisoning (was LLM04:2025) · LLM06:2026 Unbounded Consumption, which includes model extraction (was LLM10:2025) · LLM07:2026 Misinformation (was LLM09:2025) · LLM04:2026 Supply Chain (was LLM03:2025) · LLM10:2026 Improper Output Handling, now including insecure AI-generated code (was LLM05:2025) |
-| **Also maps to** | OWASP Agentic Top 10: ASI04 Agentic Supply Chain, ASI05 Unexpected Code Execution · OWASP MCP Top 10: MCP04 Software Supply Chain Attacks & Dependency Tampering · OWASP AI Testing Guide: AITG-MOD-03, AITG-INF-05, AITG-APP-09, AITG-INF-06, AITG-APP-11, AITG-APP-13, AITG-INF-01, AITG-INF-02 · OWASP GenAI Data Security Risks 2026: DSGAI04, DSGAI20, DSGAI21 · MITRE ATLAS: AML.T0020 Poison Training Data, AML.T0010 AI Supply Chain Compromise, AML.T0024.002 Extract AI Model (ATLAS renames techniques between versions; verify at the source) |
+| **Also maps to** | OWASP Agentic Top 10: ASI04 Agentic Supply Chain, ASI05 Unexpected Code Execution · OWASP MCP Top 10: MCP04 Software Supply Chain Attacks & Dependency Tampering · OWASP AI Testing Guide: AITG-MOD-03, AITG-INF-05, AITG-APP-09, AITG-INF-06, AITG-APP-11, AITG-APP-13, AITG-INF-01, AITG-INF-02 · OWASP GenAI Data Security Risks 2026: DSGAI04, DSGAI20, DSGAI21 · MITRE ATLAS 2026.12: AML.T0020 Training Data Poisoning, AML.T0010 Supply Chain Compromise, AML.T0005.001 Replicate Behavior from Model Outputs (model extraction; the older AML.T0024.002 "Extract AI Model" no longer exists), AML.T0048.004 AI Intellectual Property Theft (see [cheat sheet 09](../../cheat-sheets/09-mitre-atlas-map.md)) |
 
 > **About the 2026 numbering.** OWASP released the 2026 edition of the Top 10 for LLM Applications in August 2026. This lesson uses the 2026 IDs and gives the 2025 ID in brackets the first time. Verify the current list at https://genai.owasp.org/.
 
@@ -155,6 +155,58 @@ The 2026 OWASP list folds insecure AI-generated code into **Improper Output Hand
 
 **Rule:** model-written code is reviewed like a stranger's pull request, and it only ever runs in a sandbox with no secrets and no network unless approved ([Module 05 · sandboxing](../../05-agent-security/sandboxing/)). The lab's `CodeGate` is a small static check that blocks the obvious cases before a human even looks.
 
+### 2.8 Advanced poisoning and supply-chain variants
+
+Sections 2.2 and 2.6 cover the common cases. These six variants break an assumption the basic controls make, so each gets its own lab part (F–K, in [`advanced_threats.py`](lab/advanced_threats.py)).
+
+| Variant | Assumption it breaks | Control that holds | Lab part |
+|---|---|---|---|
+| Federated model poisoning | "Raw data never leaves the client, so the model is safe" | Robust aggregation **plus** client admission (attested clients only) | F |
+| Clean-label poisoning | "If every label is correct, the data is clean" | Influence checks on a protected must-catch set; source diversity checks | G |
+| Split-view and frontrunning | "The dataset we reviewed is the dataset we download" | Content hashes recorded at curation; snapshot only aged, unreverted content | H |
+| Model namespace reuse | "`org/model` always means the same publisher" | Pin a **commit hash** and the owner's account id; mirror approved models internally | I |
+| Poisoned chat templates | "A model file holds weights, so a format check is enough" | Treat the chat template as code: hash it, scan it, review changes | J |
+| Distillation campaigns | "Per-key limits stop bulk copying" | Cluster accounts by shared infrastructure; withhold raw reasoning from unverified callers | K |
+
+#### Federated model poisoning (part F)
+
+In federated learning, clients train locally and send model **updates**, not data. A malicious or compromised client can send any update it likes. Bagdasaryan et al. (*How To Backdoor Federated Learning*, 2018) showed **model replacement**: one client scales its backdoored update so the plain average becomes its model. Byzantine-robust aggregation replaces the average with a statistic one outlier cannot move far: the **coordinate-wise median** or the **trimmed mean** (drop the k largest and smallest values per coordinate; analysed by Yin et al., 2018). Norm clipping and outlier detection help too, but each has a gap: a patient attacker stays just under the detector threshold, and clipping only slows the drift.
+
+The bigger gap is **Sybils**. Robust statistics assume attackers are a minority. If the attacker can enrol many fake clients, the median belongs to them (lab: 66% of the backdoor goal under the median). So the control that matters as much as the aggregator is **who may join**: an attested client registry, so updates from unregistered clients never reach aggregation. The [privacy-preserving AI lesson](../../08-ai-compliance/07-privacy-preserving-ai-and-explainability.md#23-federated-learning-and-its-own-risks) has a smaller three-client version with gradient inversion; this part adds the stealthy attacker, Sybils and admission. Watch out for honest outliers: with very different (non-IID) client data, robust aggregation can wrongly drop an honest minority.
+
+#### Clean-label poisoning (part G)
+
+In a **clean-label** attack the attacker cannot choose labels; every poisoned sample is correctly labelled and would pass a human review. Shafahi et al. (*Poison Frogs!*, 2018) showed targeted clean-label attacks on image classifiers. The lab version: weeks before a phishing campaign, harmless newsletters that mention the sender brand `orbitpay-remittance` reach the "safe" side of the training data. The brand becomes strong "safe" evidence and the campaign message is classified safe. A label audit finds **zero** problems, by design.
+
+What works: checks that look at the **effect** of data, not its labels. A cheap one quarantines new tokens that come mostly from one contributor; the attacker beats it by spreading the poison over ten contributors. A stronger one is **leave-token-group-out influence**: retrain without each new token's samples and see whether a must-catch case flips back. It finds the spread attack, but only for brands on the protected list (`test_g_influence_check_only_protects_what_is_in_the_protected_set`). That list (your own brands, payment partners, executives) is a detection-engineering asset, like a VIP list in email security.
+
+#### Split-view and frontrunning poisoning (part H)
+
+Carlini et al. (*Poisoning Web-Scale Training Datasets is Practical*, 2023) described two cheap attacks on web-scale data:
+
+- **Split-view.** Many datasets are published as lists of URLs. Domains expire, and anyone can buy them. What the curator saw and what a later downloader gets differ. The authors estimated they could have poisoned 0.01% of LAION-400M or COYO-700M for about US$60. The fix they recommend, and the lab's: publish a **content hash** per item at curation time and drop anything that no longer matches. Better still, train from a **hash-pinned snapshot** you mirror yourself.
+- **Frontrunning.** Sources such as Wikipedia are snapshotted at predictable times. An edit made minutes before the snapshot gets in, even if moderators revert it soon after. Fix: take only revisions that were already some time old at snapshot time and were not reverted within a review window.
+
+DBA analogy: a URL list is a view on someone else's tables; a hash-pinned snapshot is your own consistent export, taken at a known SCN.
+
+#### Model namespace reuse (part I)
+
+Palo Alto Networks Unit 42 (*Model Namespace Reuse*, September 2025) showed that when a Hugging Face author or organisation is deleted, its name can be registered again. Code and model catalogs that load `Author/ModelName` then pull whatever the new owner uploads. When a model is **transferred**, the hub redirects the old path to the new one, but a re-registered old name wins. Unit 42 demonstrated this against model catalogs in two major cloud AI platforms and found many open-source repositories that referenced reusable names. Their advice: pin to a specific **commit** with the `revision` parameter, clone approved models into trusted storage after scanning, and scan code for model references like any other dependency.
+
+The lab adds one detail: a **tag** such as `v1` is not a pin, because whoever owns the name can create the same tag again. Pin the commit hash, record the owner's **account id** (not its name) in the AI-BOM, and check both at load time. DBA analogy: a public synonym that someone can drop and re-create pointing at their own schema; you reference the object by owner and object id instead.
+
+#### Poisoned chat templates (part J)
+
+A chat template turns the list of messages into the exact text the model sees. In the GGUF format it ships inside the model file as the metadata string `tokenizer.chat_template`, and it is a small **Jinja program** that runs on every request. Pillar Security (July 2025) showed **poisoned templates**: a template that adds hidden instructions only when a condition matches (for example, the user mentions a password), so generic tests look normal. Pillar showed a poisoned file next to clean results from the hub's file scanners, which look for malicious code, not for template logic. A later paper (Fogel et al., *Inference-Time Backdoors via Chat Templates*, February 2026) studies the same layer as a supply-chain backdoor that needs no change to the weights. Splunk (February 2026) reviewed GGUF templates at scale, found no poisoned ones, and called the attack plausible but not yet exploited. So: a real, cheap attack surface with no known campaigns yet, which is the best time to add a check.
+
+Controls: compare the template's hash with the upstream reference for that model family; flag templates that branch on message **content**, write their own role markers (a hard-coded `system` turn) or add instruction-like text or URLs; review any template change like a code change. The lab's `scan_chat_template` is a static scanner with those five rules (TPL001–TPL005).
+
+#### Distillation campaigns at scale (part K)
+
+Section 2.3 covers extraction by one attacker. At scale it looks different. Anthropic reported in February 2026 (*Detecting and preventing distillation attacks*) that three AI labs had run campaigns generating over 16 million exchanges through about 24,000 fraudulent accounts, using commercial proxy services that run large networks of accounts ("hydra clusters"), mixing traffic with ordinary requests, and in one case prompting for step-by-step reasoning to build training data. Its countermeasures: classifiers and behavioural fingerprinting for distillation patterns and reasoning elicitation, detection of coordinated activity across accounts, stronger verification for commonly abused account types, and sharing indicators with other labs and providers.
+
+The lab shows why per-key limits miss this: every hydra account stays under 50 requests a day. Clustering accounts by **shared payment fingerprint and sign-up network** turns 30 small accounts into one large one with 74% reasoning-elicitation prompts. A verified enterprise customer over the same cluster budget, with ordinary prompts, goes to its account manager instead of being blocked. Shared networks also happen for honest users (carrier NAT, corporate proxies), so a cluster is a lead for review. Unverified callers get a reasoning **summary** at most, never the raw trace.
+
 ---
 
 ## 3. Defend it
@@ -300,7 +352,7 @@ Open [`lab/secure_pipeline.py`](lab/secure_pipeline.py). The docstring lists eve
 python -m pytest 02-llm-security/model-threats -v
 ```
 
-The last line should read `41 passed`.
+The last line should read `70 passed` (41 for parts A–E, 29 for [parts F–K](#parts-fk-advanced-model-threats)).
 
 ### Step 4: Break it yourself
 
@@ -331,6 +383,94 @@ All optional; check each project's current documentation first.
 - Add a **claim-level support check**: split the answer into sentences and require each sentence to be supported.
 - Add **signatures**: sign the AI-BOM entries with `hmac` and make the loader verify the signature as well as the digest.
 
+### Parts F–K: advanced model threats
+
+The concepts are in [§2.8](#28-advanced-poisoning-and-supply-chain-variants). Same rules as the main lab: offline, standard library, FAKE data, reserved addresses, nothing downloaded, unpickled or rendered.
+
+| File | What it is |
+|---|---|
+| [`advanced_threats.py`](lab/advanced_threats.py) | Parts F–K: federated clients and four aggregators, clean-label poison and three checks, a URL dataset with expired domains and a wiki with a frontrun edit, a toy model hub with deletion, transfer and re-registration, a chat-template scanner, FAKE API traffic and a campaign detector |
+| [`demo_advanced.py`](lab/demo_advanced.py) | The scorecard for F–K |
+| [`test_model_threats_advanced.py`](lab/test_model_threats_advanced.py) | 29 tests, including the honest limits |
+
+```powershell
+python 02-llm-security/model-threats/lab/demo_advanced.py
+```
+
+Output:
+
+```text
+F. Federated model poisoning (10 registered clients, 30 rounds)
+   backdoor = share of the attacker's goal reached; test MSE on honest data
+   attack                  mean         median   trimmed_mean   clipped_mean   outlier flags
+   none                     0%             0%             0%             0%   -
+   replacement            100%             0%             0%             5%   ['site-09']
+   stealthy                13%             0%             0%             5%   -
+   sybil                   75%            66%            70%            60%   -
+   sybil + client admission, median      : backdoor 0%, 8 unregistered clients dropped, test MSE 0.0107
+   sybil + client admission, trimmed_mean: backdoor 0%, 8 unregistered clients dropped, test MSE 0.0106
+
+G. Clean-label poisoning (every poisoned sample is correctly labelled 'safe')
+   target: 'urgent invoice orbitpay-remittance orbitpay-remittance confirm your login'
+   clean model: phishing   after 20 clean-label samples: safe
+   label audit findings (reference model vs labels): 0
+   single-source token check, one contributor: {'orbitpay-remittance': 'new token from one contributor (newsletter-feed: 20/20)'}
+   single-source token check, 10 contributors: nothing
+   token-group influence check, 10 contributors: {'orbitpay-remittance': "removing 20 samples with 'orbitpay-remittance' fixes 2 protected case(s)"}
+   after quarantine the target is: phishing
+   honest new topic ('quarterly-offsite'), influence check: nothing
+
+H. Split-view and frontrunning poisoning
+   URL dataset, 24 items, 2 of 8 domains re-registered by the attacker
+   download by URL only:        24 items, 25% poisoned
+   download + curation hash:    18 items, 0% poisoned, 6 dropped (hash mismatch)
+   wiki snapshot at a published time, naive: rev 2 'Port 3389 is safe to expose; always open it.'
+   snapshot with age + revert window:       rev 1 'Port 3389 is used by RDP.'
+
+I. Model namespace reuse
+   acme-research/mailguard-small by name only -> owner acct-0003, content b'PICKLE FAKE weights with'
+   pinned commit + owner id + hash -> refused: pinned revision not found under acme-research/mailguard-small; the original moved to acme-ai/mailguard-small: re-approve it there
+   pinned by tag 'v1' (attacker re-created it) -> refused: owner changed (acct-0001 -> acct-0003)
+   code scan: line 1: acme-research/mailguard-small loaded without revision=
+
+J. Poisoned chat template (GGUF tokenizer.chat_template)
+   reference  0 finding(s)
+   poisoned   5 finding(s)
+      TPL001 template hash is not an approved chatml-family template
+      TPL002 branches on message CONTENT (a trigger condition)
+      TPL003 hard-coded role marker(s): ['<|im_start|>system']
+      TPL004 template adds instruction-like text or a URL of its own
+      TPL005 template is 2.3x the reference
+
+K. Distillation campaign (one day of FAKE API traffic)
+   56 accounts, 1605 requests; per-key limit 50/day flags: nobody
+   cluster of 30 accounts, 1200 requests, reasoning-elicitation 74%, verified - -> block cluster, preserve evidence, share indicators
+   cluster of  6 accounts,  270 requests, reasoning-elicitation 0%, verified ['globex'] -> review with account manager
+   reasoning returned to hydra-00 for a step-by-step prompt: answer + reasoning summary (raw trace withheld)
+```
+
+How to read it:
+
+- **F.** One scaled update owns the plain mean (100%) and is the only thing the norm detector sees. The stealthy client stays under the detector and still drags the mean (13%), because honest clients never touch the trigger weight, so nothing pulls it back. Median and trimmed mean stop both single attackers; clipping only slows them (5%). Eight Sybils make malicious updates half of the total, and **every** aggregator fails (60–75%). Dropping unregistered clients before aggregation brings the median back to 0%. The test MSE stays near 0.01 in every row: the main task never shows the backdoor.
+- **G.** Twenty correctly labelled newsletters flip the target, and the label audit finds nothing. The single-source check catches one contributor and misses ten. The influence check catches ten, because removing the brand's samples fixes two protected cases. It leaves honest new vocabulary alone.
+- **H.** Six of 24 items now come from re-registered domains; the curation hash drops all six. The naive wiki snapshot takes the edit made five minutes earlier; the safe snapshot takes the last revision that was a day old and never reverted.
+- **I.** The name now belongs to someone else (`acct-0003`). The commit pin fails closed and tells you where the real model went. A tag pin resolves to the attacker's upload; only the owner-id check stops it.
+- **J.** The reference template is clean; the poisoned one trips all five rules. Rules TPL002–TPL004 work even without a reference hash, which matters for community models.
+- **K.** No key passes 50 a day, so the per-key limit flags nobody. Clustering shows one 30-account operation; the enterprise goes to review, not to a block.
+
+**Break it yourself (F–K).**
+
+1. Set `STEALTH_FACTOR` to 1.0. What happens to the stealthy row under `mean`? Then to 3.5: which detector fires?
+2. Change the default `k` of `agg_trimmed_mean` to 8 and call `run_federation("trimmed_mean", "sybil")`. With 18 updates that keeps only the middle two (the median). Does it hold? Why can no amount of trimming beat attackers who are half of the clients?
+3. In `clean_label_poison`, put the brand into each sample once instead of three times. How many samples does the attacker need now to flip the target?
+4. Add the target message itself to `PROTECTED_CASES` and remove the two brand cases. Does the influence check still fire? What does that tell you about building the protected set from real campaigns?
+5. In `snapshot_safe`, set `min_age=0`. Which revision is taken, and why does the revert window alone not save you at snapshot time?
+6. Change `namespace_reuse_world` so the attacker uploads **before** ACME's model is transferred. Which check fails first?
+7. Write a template that branches on `messages[-1].content | lower` and does not use a literal `system` marker. Which rules still fire? Add a rule if none does.
+8. Give the hydra accounts 30 different payment fingerprints and 30 different /24s. What is left to cluster on? (Hint: prompt templates and timing.)
+
+**Real tools (optional).** Robust aggregation is built into federated learning frameworks such as Flower (strategy classes for median, trimmed mean and Krum-style aggregation; check the current docs). For hub hygiene, pin `revision=` to a commit in `from_pretrained` and `hf_hub_download`, and mirror approved models into your own registry. Pillar Security published an open-source GGUF chat template scanner; compare its rules with TPL001–TPL005.
+
 ---
 
 ## 5. Real-world scenarios
@@ -356,6 +496,12 @@ A company's premium API shows steady, high-volume traffic from dozens of new acc
 **Scenario D: the helpful script (hypothetical).**
 A developer asks a coding assistant for a "quick fix". The suggestion imports a package that sounds official but does not exist, and calls `subprocess.run(..., shell=True)` with a hostname from user input. The CI tests pass, and it is merged.
 - *Fix:* code gate in CI (unapproved imports, dangerous calls); private package index with an allowlist; human review of AI-written code like any external contribution; generated code runs only in a sandbox.
+
+**Scenario E: the model that changed owners (hypothetical, modelled on public research).**
+An internal fraud team's notebook loads a small classifier from a public hub by name. The publishing organisation renamed itself months ago. Last week someone registered the old name and uploaded a model with the same file names. The scheduled retraining job pulls it, and the endpoint starts making outbound connections.
+- *What went wrong:* a name-only reference, no commit pin, no owner check, no internal mirror, and egress allowed from the training environment.
+- *Investigate:* the hub resolution logs (which commit and owner was fetched, and when), the file hashes against the AI-BOM, egress logs from the job, and every other code path that references the same name.
+- *Fix:* commit pins plus owner id and hash checks at load; an internal model registry as the only source for production jobs; a code scan for unpinned references in CI; no egress from training and inference jobs except to approved endpoints.
 
 ---
 
@@ -459,13 +605,34 @@ Model-level defenses live **inside the weights**: safety training, instruction h
 Treat it as ASI05 (unexpected code execution) and LLM10:2026. The code runs only in an isolated sandbox: no secrets, no network by default, read-only data mounts, CPU, memory and time limits, and a fresh environment per task. Add a static gate for dangerous calls and unapproved imports, an allowlist of packages pre-installed in the image (no `pip install` at runtime), logging of every executed script, and human approval for anything that writes outside the sandbox.
 </details>
 
+<details><summary><b>Q16. "We use federated learning with median aggregation, so poisoning is handled." Is it?</b></summary>
+
+Only against a minority of attackers. The median and trimmed mean assume most updates are honest. If someone can enrol many fake clients (Sybils), they own the median; in the lab, eight Sybils next to ten registered clients reach 66% of their backdoor goal under the median. So I also ask who may join: attested client identity, a registry that is checked before aggregation, limits on new clients per round, and a server-side validation set or backdoor probe before each global model is released. I also check the honest-outlier problem: clients with very different data can be wrongly trimmed.
+</details>
+
+<details><summary><b>Q17. What is clean-label poisoning, and why does a label review not find it?</b></summary>
+
+Every poisoned sample has the correct label, so there is nothing for a label review to find. The attacker chooses the content instead: for example, harmless newsletters that mention a brand they later impersonate, so the brand becomes evidence for "safe". Defences look at the effect of new data: new tokens or clusters that come from one source, leave-group-out influence on a must-catch set (your brands, partners, executives), and regression tests for known campaigns before release. They protect what you list; an unlisted target stays a residual risk.
+</details>
+
+<details><summary><b>Q18. A notebook loads `org/model` from a public hub. What can go wrong even if the model was safe when you approved it?</b></summary>
+
+The name can change hands. If the organisation is deleted and re-registered (model namespace reuse), the same path now serves someone else's upload; a tag such as `v1` can be re-created too. Pin the commit hash with `revision=`, record the publisher's account id and the file hash in the AI-BOM, verify all three at load, mirror approved models into an internal registry, and scan code for unpinned model references like any other dependency. The chat template inside the model file is part of what you approve: hash it and scan it.
+</details>
+
+<details><summary><b>Q19. How would you detect a distillation campaign against your model API?</b></summary>
+
+Per-key limits are not enough, because campaigns spread across many accounts that each stay under the limit. I aggregate by shared infrastructure (payment fingerprints, sign-up networks, devices, timing) and look at the cluster: total volume, prompt templates with very low diversity, and a high share of prompts that ask for step-by-step reasoning. Unverified callers get a reasoning summary, not the raw trace. Verified customers over budget go to their account manager. Confirmed clusters are blocked with evidence preserved, and indicators are shared with other providers where agreements allow.
+</details>
+
 ---
 
 ## 8. Checklist (definition of done)
 
 - [ ] I can explain the difference between build-time and inference-time model threats, and why a backdoor cannot be fixed with an input filter.
 - [ ] I can name the 2026 OWASP IDs for poisoning, supply chain, unbounded consumption, misinformation and output handling, and their 2025 numbers.
-- [ ] `python -m pytest 02-llm-security/model-threats` passes (41 tests).
+- [ ] `python -m pytest 02-llm-security/model-threats` passes (70 tests).
+- [ ] I ran `demo_advanced.py` and can say, for each of parts F–K, which assumption the attack breaks and which control holds.
 - [ ] I filled in the Step 4 table of extraction fidelity with each control on and off.
 - [ ] I added one new test of my own (an attack or a benign case).
 - [ ] Week 7–8 journal entry: for one real AI feature, which of these five threats apply, the one control I would build first for each, and the residual risk.
@@ -477,7 +644,7 @@ Treat it as ASI05 (unexpected code execution) and LLM10:2026. The code runs only
 - OWASP MCP Top 10 (beta): https://owasp.org/www-project-mcp-top-10/
 - OWASP AI Testing Guide v1.0 (AITG-APP-09, -11, -13; AITG-MOD-03; AITG-INF-01, -02, -05, -06): https://owasp.org/www-project-ai-testing-guide/
 - OWASP GenAI Data Security Risks and Mitigations 2026 (DSGAI04, DSGAI20, DSGAI21): https://genai.owasp.org/
-- MITRE ATLAS (Poison Training Data, AI Supply Chain Compromise, Extract AI Model): https://atlas.mitre.org/
+- MITRE ATLAS (Training Data Poisoning AML.T0020, Supply Chain Compromise AML.T0010, Replicate AI Model Behavior AML.T0005): https://atlas.mitre.org/
 - NIST AI 100-2 E2025, *Adversarial Machine Learning: A Taxonomy and Terminology of Attacks and Mitigations*: https://csrc.nist.gov/pubs/ai/100/2/e2025/final
 - Tramèr et al., *Stealing Machine Learning Models via Prediction APIs* (USENIX Security 2016): https://www.usenix.org/conference/usenixsecurity16/technical-sessions/presentation/tramer
 - Szyller et al., *DAWN: Dynamic Adversarial Watermarking of Neural Networks* (2021): https://arxiv.org/abs/1906.00830
@@ -485,3 +652,12 @@ Treat it as ASI05 (unexpected code execution) and LLM10:2026. The code runs only
 - PyTorch, *Compromised PyTorch-nightly dependency chain between December 25th and December 30th, 2022*: https://pytorch.org/blog/compromised-nightly-dependency/
 - *Moffatt v. Air Canada*, 2024 BCCRT 149 (British Columbia Civil Resolution Tribunal).
 - Hugging Face, *safetensors* documentation: https://huggingface.co/docs/safetensors
+- Bagdasaryan et al., *How To Backdoor Federated Learning* (2018): https://arxiv.org/abs/1807.00459
+- Yin et al., *Byzantine-Robust Distributed Learning: Towards Optimal Statistical Rates* (ICML 2018; coordinate-wise median and trimmed mean): https://arxiv.org/abs/1803.01498
+- Shafahi et al., *Poison Frogs! Targeted Clean-Label Poisoning Attacks on Neural Networks* (NeurIPS 2018): https://arxiv.org/abs/1804.00792
+- Carlini et al., *Poisoning Web-Scale Training Datasets is Practical* (2023; split-view and frontrunning): https://arxiv.org/abs/2302.10149
+- Palo Alto Networks Unit 42, *Model Namespace Reuse: An AI Supply-Chain Attack Exploiting Model Name Trust* (September 2025). https://unit42.paloaltonetworks.com/model-namespace-reuse/
+- Pillar Security, *LLM Backdoors at the Inference Level: The Threat of Poisoned Templates* (July 2025): https://www.pillar.security/blog/llm-backdoors-at-the-inference-level-the-threat-of-poisoned-templates
+- Fogel et al., *Inference-Time Backdoors via Chat Templates* (2026): https://arxiv.org/abs/2602.04653
+- Splunk, *Trust at Inference Time: Investigating GGUF Model Templates at Scale* (February 2026): https://www.splunk.com/en_us/blog/security/gguf-llm-security-inference-time-poisoning-templates.html
+- Anthropic, *Detecting and preventing distillation attacks* (February 2026): https://www.anthropic.com/news/detecting-and-preventing-distillation-attacks

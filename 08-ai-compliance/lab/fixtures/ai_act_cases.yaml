@@ -15,6 +15,7 @@
   profiling: true
   interacts_with_people: false
   generates_synthetic_content: false
+  placed_on_market_before_2026_08_02: false
   emotion_or_biometric_categorisation: false
   deep_fake: false
   public_interest_text: false
@@ -36,6 +37,7 @@
   profiling: true                      # ... but it scores candidates' personal traits
   interacts_with_people: false
   generates_synthetic_content: false
+  placed_on_market_before_2026_08_02: false
   emotion_or_biometric_categorisation: false
   deep_fake: false
   public_interest_text: false
@@ -57,6 +59,7 @@
   profiling: false
   interacts_with_people: false
   generates_synthetic_content: false
+  placed_on_market_before_2026_08_02: false
   emotion_or_biometric_categorisation: false
   deep_fake: false
   public_interest_text: false
@@ -78,6 +81,7 @@
   profiling: true
   interacts_with_people: false
   generates_synthetic_content: false
+  placed_on_market_before_2026_08_02: false
   emotion_or_biometric_categorisation: false
   deep_fake: false
   public_interest_text: false
@@ -99,6 +103,7 @@
   profiling: false
   interacts_with_people: true
   generates_synthetic_content: true
+  placed_on_market_before_2026_08_02: false   # true would move a provider's Art 50(2) date to 2 Dec 2026
   emotion_or_biometric_categorisation: false
   deep_fake: false
   public_interest_text: false
@@ -120,6 +125,7 @@
   profiling: true
   interacts_with_people: false
   generates_synthetic_content: false
+  placed_on_market_before_2026_08_02: false
   emotion_or_biometric_categorisation: true
   deep_fake: false
   public_interest_text: false
@@ -141,6 +147,7 @@
   profiling: false
   interacts_with_people: true
   generates_synthetic_content: true
+  placed_on_market_before_2026_08_02: false   # true would move a provider's Art 50(2) date to 2 Dec 2026
   emotion_or_biometric_categorisation: false
   deep_fake: false
   public_interest_text: false
@@ -162,6 +169,7 @@
   profiling: false
   interacts_with_people: false
   generates_synthetic_content: false
+  placed_on_market_before_2026_08_02: false
   emotion_or_biometric_categorisation: false
   deep_fake: false
   public_interest_text: false
@@ -183,6 +191,7 @@
   profiling: false
   interacts_with_people: false
   generates_synthetic_content: false
+  placed_on_market_before_2026_08_02: false
   emotion_or_biometric_categorisation: false
   deep_fake: false
   public_interest_text: false
@@ -204,6 +213,7 @@
   profiling: true
   interacts_with_people: true
   generates_synthetic_content: false
+  placed_on_market_before_2026_08_02: false
   emotion_or_biometric_categorisation: false
   deep_fake: false
   public_interest_text: false

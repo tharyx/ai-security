@@ -42,7 +42,7 @@ Every line of the chapter syllabus appears below, in order. Topics are in bold; 
 
 | Syllabus wording or older idea | Current state (Nov 2026; verify at source) |
 |---|---|
-| "Memory poisoning" as a research curiosity | OWASP **Top 10 for Agentic Applications 2026** lists it as **ASI06 Memory and Context Poisoning**. OWASP LLM 2026 lists **LLM04 Data and Model Poisoning** and **LLM09 Vector and Embedding Weaknesses** (the 2025 list had these as LLM04 and LLM08). |
+| "Memory poisoning" as a research curiosity | OWASP **Top 10 for Agentic Applications 2026** lists it as **ASI06 Memory and Context Poisoning**. OWASP LLM 2026 lists **LLM05 Data and Model Poisoning** and **LLM09 Vector and Embedding Weaknesses** (the 2025 list had these as LLM04 and LLM08). |
 | "Function calling" and "plugins" | The tool layer is now mostly **MCP** (Model Context Protocol, in the Linux Foundation's Agentic AI Foundation since Dec 2025). The old "insecure plugin design" idea lives on as tool and MCP security, covered by OWASP LLM03 Excessive Agency, ASI02 and the OWASP MCP Top 10 (2025, beta). |
 | MCP transports (if the course says "SSE") | Standard transports are **stdio** and **Streamable HTTP**; the old HTTP+SSE transport is deprecated. A 2026-07-28 spec revision appears to be the latest; check modelcontextprotocol.io. |
 | LibreChat and Hermes as "labs" | Both are real and fast-moving. LibreChat: self-hosted chat UI with native MCP support, agents and RAG. Hermes Agent (Nous Research, launched Feb 2026, MIT): MCP client over stdio and HTTP with per-server tool filtering and `hermes mcp` commands. Read the current docs before following any guide. |
@@ -81,7 +81,7 @@ Existing repo labs that go with this chapter: [permissions lab](../../05-agent-s
 | ID | Name | Where in this chapter |
 |---|---|---|
 | LLM03:2026 | Excessive Agency | Lessons 03 and 04 (scoping); labs 03, 04 |
-| LLM04:2026 | Data and Model Poisoning | Lesson 02; labs 01, 02, 08 |
+| LLM05:2026 | Data and Model Poisoning | Lesson 02; labs 01, 02, 08 |
 | LLM05:2026 or the supply-chain entry | Supply Chain | Lesson 03 (open-weight models); lab 08, lab 06 |
 | LLM09:2026 | Vector and Embedding Weaknesses | Lessons 01 and 02; lab 02 |
 | ASI02 | Tool Misuse and Exploitation | Lesson 03; lab 03 |

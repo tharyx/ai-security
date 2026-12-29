@@ -54,8 +54,8 @@ The learner was told the syllabus may contain old information. Learn the course'
 | Syllabus wording | Current state (as of late 2026, hedged) |
 |---|---|
 | "OWASP Top 10 for LLM Applications" (names from 2023, such as Insecure Output Handling, Insecure Plugin Design, Overreliance) | Current is the 2026 list: Prompt Injection, Sensitive Information Disclosure, Excessive Agency, Supply Chain, Data and Model Poisoning, Unbounded Consumption, Misinformation, Hidden Context Exposure, Vector and Embedding Weaknesses, Improper Output Handling. See [2023 vs 2026](../../caisp-course/ch3-llm-top-10-vulnerabilities/owasp-llm-2023-vs-2026.md). |
-| "MITRE ATLAS matrix" with "ML Model Access" and "ML Attack Staging" | About 16 tactics in 2026; renamed "AI Model Access" and "AI Attack Staging" (a further rename to "AI Attack Adaptation" is reported but unconfirmed). Check atlas.mitre.org. |
-| "OWASP Agentic Security Initiative" | Produced the OWASP Top 10 for Agentic Applications 2026 (ASI01 to ASI10) and "Agentic AI: Threats and Mitigations". An OWASP Agent Control Standard is mentioned in research notes (hedge). |
+| "MITRE ATLAS matrix" with "ML Model Access" and "ML Attack Staging" | 17 tactics in ATLAS 2026.12: "AI Model Access", "AI Attack Adaptation" (was AI Attack Staging until 2026.08), "Stealth" (was Defense Evasion), plus Command and Control, Lateral Movement and the new Defense Impairment. See [cheat sheet 09](../../cheat-sheets/09-mitre-atlas-map.md). |
+| "OWASP Agentic Security Initiative" | Produced the OWASP Top 10 for Agentic Applications 2026 (ASI01 to ASI10) and "Agentic AI: Threats and Mitigations". Since 1 Sep 2026 the project also hosts the **Agent Control Standard (ACS)**, a runtime-enforcement specification (hooks a guardian uses to allow, deny or modify agent actions; v0.1.0 as of Dec 2026), and the GenAI Security Industry Framework Crosswalk ([lesson 04, 2.2](04-threat-modeling-and-risk-frameworks.md#22-owasp-agentic-security-initiative-asi)). |
 | "NIST AI 100-2 adversarial ML taxonomy" | The current edition is AI 100-2 E2025 (March 2025), with five dimensions and added coverage of generative AI attacks and agent security. NIST plans annual updates; no 2026 edition found. |
 | "NIST AI Risk Management Framework (AI RMF)" | AI RMF 1.0 plus the Generative AI Profile (AI 600-1). NIST launched an AI Agent Standards Initiative in early 2026 (hedge). |
 | "OpenClaw Ecosystem" (and earlier names) | Formerly Clawdbot and Moltbot; renamed OpenClaw on 30 Jan 2026; moved toward an independent foundation in Feb 2026; known security incidents (ClawHavoc skills, a patched token-theft CVE, many exposed instances); several hardening spin-offs. Hedge everything and verify. |
@@ -95,7 +95,7 @@ Run everything in this chapter:
 - **Know the loop and the parts by heart:** plan, act, observe, update; and the eight harness parts (model client, prompt assembly, tool registry and MCP client, memory, policy and approval, loop control and budgets, logging, process and identity).
 - **Say "the model proposes, the harness decides".** It is the one sentence behind most answers.
 - **Learn ASI01 to ASI10 by name** and one example each; also learn the 2026 LLM list and what changed from 2023.
-- **ATLAS:** the 14 tactics in order, plus the "outdated" note (renames, about 16 tactics).
+- **ATLAS:** the 14 tactics in order, plus the "outdated" note (renames; 17 tactics in ATLAS 2026.12, including the new Defense Impairment).
 - **NIST AI 100-2:** five dimensions; AI RMF: Govern, Map, Measure, Manage.
 - **Sizing:** be able to compute a model's memory by hand: parameters x bytes per weight + KV cache + overhead.
 - **Routing risks:** data leaves your boundary, provider logging, model substitution, key and cost abuse.

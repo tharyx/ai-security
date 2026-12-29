@@ -41,6 +41,27 @@
 
 In a Cloud Security + SOC role you will read CloudTrail and Entra logs, triage GuardDuty and Defender alerts, review who has too much access, and help when a key leaks. Each lesson ends with the lab or tools that match those tasks.
 
+## AI workloads in the cloud: what the SOC / cloud admin checks
+
+Your cloud estate now has AI services and agents in it, and they are cloud resources first: identities, networks, keys, logs. Everything in lessons 01 to 06 applies. On top of that, check these six things on every cloud, then go deeper in Module 09:
+
+| Check | Why | AWS | Azure / Microsoft 365 | Google Cloud |
+|---|---|---|---|---|
+| 1. No API keys for models or agents | Keys are stolen and resold ("LLMjacking"); Conditional Access never sees API-key calls | IAM roles only; AgentCore Identity for agents | `disableLocalAuth`; managed identities; Entra Agent ID | Service accounts / agent identity; no SA keys |
+| 2. Every agent has its own identity, an owner and the smallest rights | An agent with directory-wide rights is a privileged account that takes instructions from text | AgentCore Identity + Policy in AgentCore | Entra Agent ID sponsors and owners; Conditional Access for agents; Defender blast radius | Agent Identity, Agent Registry |
+| 3. Model endpoints are private | Public endpoints with valid stolen credentials are a direct data path | PrivateLink + `aws:SourceVpce` | Private Endpoint + `publicNetworkAccess: Disabled` | PSC + VPC Service Controls |
+| 4. AI threat detection is switched on, and its alerts reach the SIEM | Jailbreak, data leakage and agent abuse alerts exist only if the plan is on | GuardDuty and Security Hub (check their current AI coverage); CloudWatch alarms on Bedrock Guardrails interventions | Defender for AI services plan; Defender real-time protection for agents | SCC AI Protection (Premium for most detectors), Model Armor |
+| 5. Prompt and trace logs are treated as sensitive data | They contain customer data, secrets and retrieved documents | Bedrock invocation logs, agent traces | APIM logs, Defender prompt evidence, Purview DSPM for AI | Request-response logs, Cloud Trace |
+| 6. Oversharing is fixed before an assistant indexes it | AI search makes over-broad permissions easy to exploit | Macie on S3 before indexing; Lake Formation | SharePoint data access governance reports; Purview DLP for Copilot | Sensitive Data Protection; Model Armor for Gemini Enterprise |
+
+Go deeper (the full lessons, with labs):
+
+- AWS: [Module 09 lesson 02](../../09-enterprise-architecture/02-aws-ai-security.md), including the governance services for AIF-C01 / AIP-C01 (section 2.8).
+- Azure and Microsoft 365: [Module 09 lesson 03](../../09-enterprise-architecture/03-azure-ai-security.md), which covers every SC-500 "Implement security for AI" skill (section 2.8) and has an offline tenant posture review lab (Step 6).
+- Google Cloud: [Module 09 lesson 04](../../09-enterprise-architecture/04-gcp-ai-security.md), including SCC AI Protection and agent governance (section 2.8).
+
+> **From DBA to security.** An AI agent is a new kind of application service account that can be talked into things. Review it the way you would review a schema owner account that an app uses: who owns it, what it can reach, how it logs in, and who reads its audit trail.
+
 ## Mini-project (portfolio piece)
 
 "Cloud detection pack": extend `lab/cloudtrail_detector.py` with two new rules (for example `DeleteBucketPublicAccessBlock` and `AttachUserPolicy` with AdministratorAccess). Add tests with benign cases. Then write a short post that maps each rule to a MITRE ATT&CK technique. Publish it with the template in [Module 13](../13-profile-and-portfolio/templates/).

@@ -46,11 +46,11 @@ Use the four classic questions, with agent-specific prompts. Keep the model in a
 
 ## 3. Applying MITRE ATLAS across a full deployment
 
-ATLAS is a knowledge base of adversary tactics and techniques against AI systems, built like ATT&CK. In 2026 it has about 16 tactics; two renames are worth knowing: "ML Model Access" is now "AI Model Access", and "ML Attack Staging" is now "AI Attack Staging" (a later rename to "AI Attack Adaptation" is reported but unconfirmed). Tactic IDs and names change between releases: **check atlas.mitre.org** and always record the version you used. Background: [CAISP ch2](../../caisp-course/ch2-understanding-and-attacking-llms/README.md).
+ATLAS is a knowledge base of adversary tactics and techniques against AI systems, built like ATT&CK. ATLAS 2026.12 (23 December 2026) has **17 tactics**. The renames worth knowing: "ML Model Access" is now "AI Model Access" (AML.TA0000), "ML Attack Staging" is now "AI Attack Adaptation" (AML.TA0001, renamed in 2026.08), and "Defense Evasion" is now "Stealth" (AML.TA0007). The newest tactic, **Defense Impairment** (AML.TA0016, 2026.12), is the one agent threat models miss most: weakening the safeguards themselves (jailbreaks, changing an agent's configuration, delayed instructions, tampering with agent monitoring, downgrading a protocol's authentication). Tactic and technique names change between releases: **check atlas.mitre.org** and always record the version you used. Current map: [cheat sheet 09](../../cheat-sheets/09-mitre-atlas-map.md). Background: [CAISP ch2](../../caisp-course/ch2-understanding-and-attacking-llms/README.md).
 
 How to use it on a deployment, not a single model:
 
-* Walk the **kill chain** for each entry point: Reconnaissance (find agents and their cards), Resource Development (publish a rogue agent or skill), Initial Access (a message that gets accepted), Execution (injection runs a tool), Persistence (poisoned memory or shared context), Privilege Escalation (delegation or session abuse), Defense Evasion (downgrade, stay below rate limits), Exfiltration, Impact.
+* Walk the **kill chain** for each entry point: Reconnaissance (find agents and their cards), Resource Development (publish a rogue agent or skill), Initial Access (a message that gets accepted), Execution (injection runs a tool), Persistence (poisoned memory or shared context), Privilege Escalation (delegation or session abuse), Stealth (stay below rate limits, leave no per-agent record), Defense Impairment (downgrade the handshake, switch off a check), Exfiltration, Impact.
 * Tag each threat in your table with the tactic. Lab 1 does this and prints which tactics your threat set covers. Gaps in the tactic list are questions: "we have nothing for Persistence, is that true, or did we not look?"
 
 ## 4. Applying the OWASP Agentic Security Initiative
@@ -70,7 +70,7 @@ The OWASP GenAI Security Project's Agentic Security Initiative produced guidance
 
 A mapping table is not a threat model. Use ASI and ATLAS as **checklists after you draw the system**: for each ASI entry ask "which of my flows does this touch?" An entry that touches no flow is either not applicable (say why) or a blind spot.
 
-The CSA research notes also mention an OWASP "Agent Control Standard" contributed in 2026. Treat that as unconfirmed until you find it on the OWASP site.
+The OWASP **Agent Control Standard (ACS)** (announced 1 Sep 2026; specification v0.1.0 as of Dec 2026, https://genai.owasp.org/resource/agent-control-standard-acs/) is not a threat list: it specifies the run-time hooks where controls are enforced. After the threat model, ask for each mitigation which hook enforces it (for example "before tool call" for a denied destination). For the agentic T-codes behind the ASI entries (T1 to T17), see the [crosswalk in the agent threat matrix cheat sheet](../../cheat-sheets/04-agent-threat-matrix.md#8-owasp-agentic-threats-t1t17-and-the-agentic-top-10-asi01asi10).
 
 ## 5. Whole-deployment worked example
 

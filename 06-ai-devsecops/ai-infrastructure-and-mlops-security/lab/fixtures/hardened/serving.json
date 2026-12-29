@@ -30,7 +30,7 @@
     {
       "kind": "LLMServer",
       "name": "vllm-acme",
-      "_fix": "a dedicated engine for one external customer, so batches, caches and logs never mix with other tenants",
+      "_fix": "a dedicated engine for one external customer, so batches, caches and logs never mix with other tenants; streamed chunks padded so packet sizes do not reveal token lengths",
       "spec": {
         "engine": "vllm",
         "auth": "api-key-from-vault",
@@ -42,6 +42,7 @@
         "limits": {"max_model_len": 16384, "max_output_tokens": 1024, "max_num_seqs": 32, "max_request_bytes": 262144},
         "enable_prefix_caching": true,
         "cache_isolation": "per_tenant",
+        "streaming": {"enabled": true, "tokens_per_chunk": 1, "padding": "random"},
         "tenants": [{"name": "acme", "trust": "external"}],
         "autoscaling": {"min_replicas": 1, "max_replicas": 4, "metric": "num_requests_waiting"},
         "rate_limit": {"enforced_at": "ai-gateway", "per_tenant_requests_per_min": 300, "per_tenant_tokens_per_min": 150000},

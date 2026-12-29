@@ -21,6 +21,27 @@ def test_renamed_tactics_are_accepted():
         M.normalize_tactic("Lateral Teleportation")
 
 
+def test_current_atlas_names_map_back_to_the_course_list():
+    # ATLAS 2026.12 names: AI Attack Adaptation (2026.08), Stealth and Defense Impairment (2026.12).
+    assert M.normalize_tactic("AI Attack Adaptation") == "ML Attack Staging"
+    assert M.normalize_tactic("Stealth") == "Defense Evasion"
+    assert M.normalize_tactic("defense impairment") == "Defense Evasion"
+    for name in ("Command and Control", "Lateral Movement"):
+        with pytest.raises(ValueError, match="course's 14 do not have"):
+            M.normalize_tactic(name)
+
+
+def test_current_atlas_has_17_tactics_and_covers_the_course_list():
+    current = M.ATLAS_2026_12_TACTICS
+    assert len(current) == 17 and len(set(current.values())) == 17
+    assert current["AML.TA0007"] == "Stealth" and current["AML.TA0016"] == "Defense Impairment"
+    # Every current tactic is either a course tactic (by old or new name) or listed as new.
+    for name in current.values():
+        if name in M.NOT_IN_COURSE:
+            continue
+        assert M.normalize_tactic(name) in M.TACTICS
+
+
 def test_answer_key_is_complete_and_valid():
     assert set(M.all_steps()) == set(KEY)
     assert all(t in M.TACTICS for t in KEY.values())

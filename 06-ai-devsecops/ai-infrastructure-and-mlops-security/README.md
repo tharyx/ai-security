@@ -1,13 +1,13 @@
 # AI Infrastructure and MLOps Security: Five Lanes on One DevOps Foundation
 
 > **Module:** 06 · AI DevSecOps · **Week:** 24 (extends weeks 22–24; after [AI quality monitoring](../ai-quality-monitoring/README.md)) · **Time:** ~10 hours
-> **You will:** take the five ways a DevOps engineer specialises in AI infrastructure (model deployment, serving and inference, MLOps, GPU and AI clusters, platform engineering for AI) and learn the attack surface and controls of each. Then you run 33 policy rules over FAKE KServe, vLLM, Triton, MLflow, notebook, pipeline, feature-store, GPU (time-slicing, MPS, MIG, vGPU), PriorityClass, Kueue and RDMA configs; block a faster model that fails its security eval at the canary gate; and price a token flood against an autoscaled GPU fleet with and without per-tenant quotas.
+> **You will:** take the five ways a DevOps engineer specialises in AI infrastructure (model deployment, serving and inference, MLOps, GPU and AI clusters, platform engineering for AI) and learn the attack surface and controls of each. You also learn the hardware side channels and faults that reach AI workloads (token-length leaks on streamed responses, Rowhammer on GPU memory, leftover accelerator memory, hardware trojans) and how to secure a data-workflow orchestrator (Apache Airflow) that runs your pipelines. Then you run 36 policy rules over FAKE KServe, vLLM, Triton, MLflow, Airflow, notebook, pipeline, feature-store, GPU (time-slicing, MPS, MIG, vGPU), PriorityClass, Kueue and RDMA configs; block a faster model that fails its security eval at the canary gate; and price a token flood against an autoscaled GPU fleet with and without per-tenant quotas.
 
 | | |
 |---|---|
 | **Prerequisites** | The DevOps foundation you already have (Linux, networking, Docker, CI/CD, cloud, Terraform, Kubernetes, Prometheus); the [Docker](../docker/README.md), [Kubernetes](../kubernetes/README.md), [CI/CD](../cicd/README.md) and [runtime security](../runtime-security/README.md) lessons; [inference basics: prefill, decode, KV cache](../../01-ai-security-fundamentals/01b-inside-the-llm-transformers-inference-and-training.md#26-the-llm-inference-lifecycle) |
 | **Lab** | [`lab/`](lab/): runs offline, stdlib + `aisec_lab` only, no cluster, no GPU, all data FAKE |
-| **Maps to** | OWASP LLM04:2026 Supply Chain [LLM03:2025] · LLM06:2026 Unbounded Consumption [LLM10:2025] · LLM02:2026 Sensitive Information Disclosure [LLM02:2025] · OWASP Top 10 CI/CD Security Risks · MITRE ATLAS AML.T0010 (ML Supply Chain Compromise), AML.T0034 (Cost Harvesting), AML.T0029 (Denial of ML Service) · NIST SP 800-190 (containers) · NIST SP 800-218A (secure development for generative AI) · CERT-In *AI Security Auditing Guidelines* v1.0 §10.3.1 (secure MLOps/LLMOps pipeline) |
+| **Maps to** | OWASP LLM04:2026 Supply Chain [LLM03:2025] · LLM06:2026 Unbounded Consumption [LLM10:2025] · LLM02:2026 Sensitive Information Disclosure [LLM02:2025] · OWASP Top 10 CI/CD Security Risks · MITRE ATLAS AML.T0010 (Supply Chain Compromise), AML.T0034 (Cost Harvesting), AML.T0029 (Denial of AI Service), AML.T0150 to AML.T0153 (AI side channels, hardware faults, hardware trojans, accelerator memory; [§2.5](#hardware-side-channels-and-faults)) · NIST SP 800-190 (containers) · NIST SP 800-218A (secure development for generative AI) · CERT-In *AI Security Auditing Guidelines* v1.0 §10.3.1 (secure MLOps/LLMOps pipeline) |
 
 The OWASP lists were renumbered in 2026; the number in brackets is the 2025 number (see [the mapping page](../../caisp-course/ch3-llm-top-10-vulnerabilities/owasp-llm-2023-vs-2026.md)). **Product names, flags and defaults in this lesson change fast. Every one of them is an example: verify it at the source for the version you run.**
 
@@ -55,8 +55,8 @@ The foundation (Linux, networking with DNS and TCP/IP, Bash, Git/GitHub, Python/
 | Lane | What it is (one line) | Example tools (verify at source) | New attack surface | Lab rules |
 |---|---|---|---|---|
 | **1. Model deployment** | Package models into containers or model servers and roll them out safely | KServe, NVIDIA Dynamo, canary and shadow rollouts (Argo Rollouts, Flagger, service-mesh mirroring) | Swapped or unsigned weights, pickle files, public endpoints, rollouts gated on latency only, shadow copies of user data | AIINF-001…005, `rollout_gate.py` |
-| **2. Serving and inference** | Run models fast and cheap: batching, KV cache, GPU autoscaling | vLLM, NVIDIA Triton, NVIDIA NIM | Unauthenticated APIs, open metrics and model-control APIs, shared caches, mixed-tenant batches, autoscaling as a cost amplifier | AIINF-010…016, `gpu_cost_guard.py` |
-| **3. MLOps** | Track experiments, manage features, run training pipelines | MLflow, feature stores (for example Feast), Kubeflow Pipelines | Open tracking servers and notebooks, idle GPU notebooks, public or writable artifact stores, secrets in pipelines, one identity for all steps, no lineage | AIINF-020…027 |
+| **2. Serving and inference** | Run models fast and cheap: batching, KV cache, GPU autoscaling | vLLM, NVIDIA Triton, NVIDIA NIM | Unauthenticated APIs, open metrics and model-control APIs, shared caches, mixed-tenant batches, autoscaling as a cost amplifier, token lengths visible in streamed responses | AIINF-010…017, `gpu_cost_guard.py` |
+| **3. MLOps** | Track experiments, manage features, run training pipelines | MLflow, feature stores (for example Feast), Kubeflow Pipelines, workflow orchestrators (for example Apache Airflow) | Open tracking servers and notebooks, idle GPU notebooks, public or writable artifact stores, secrets in pipelines, one identity for all steps, no lineage, DAG folders anyone can write, orchestrator UIs and connection secrets | AIINF-020…029 |
 | **4. GPU and AI infrastructure** | Run the GPU fleet: drivers, scheduling, fast interconnects | NVIDIA GPU Operator, Kueue, RDMA / InfiniBand | Privileged driver stack, GPU sharing without isolation (time-slicing, MPS, vGPU), a shared scheduler (priority, borrowing, placement), GPU reuse between tenants, unbounded queues, fabric that bypasses network policy | AIINF-030…039 |
 | **5. Platform engineering for AI** | Build the internal platform every AI team uses | Internal developer platform (for example Backstage templates), AI gateway, central evals and observability | Insecure defaults copied by every team, gateway bypass, no central evals | AIINF-040…042 |
 
@@ -94,6 +94,7 @@ The foundation (Linux, networking with DNS and TCP/IP, Bash, Git/GitHub, Python/
 | **Prefix / KV cache shared across tenants** | A cache hit is faster. By timing responses, one tenant can learn whether another tenant recently sent a given prefix (a system prompt, a document, a question) | Per-tenant cache isolation (vLLM supports an optional per-request cache salt so only requests with the same salt share cached blocks; it isolates only if every request carries a tenant salt; verify), or no prefix caching across trust domains | AIINF-013 |
 | **Batches mix trust domains** | Batching itself is not a leak, but one engine means shared GPU memory, shared logs, shared failures and shared side channels between customers | One engine (and node pool) per trust domain: internal teams may share; each external customer gets its own | AIINF-014 |
 | **GPU autoscaling** with no ceiling | A token flood (often from a stolen key) becomes 100+ GPUs. The attacker pays nothing; you pay per GPU-hour | `max_replicas`, per-tenant request **and** token quotas at the gateway, output-token caps, cost alerts that go to security | AIINF-015, AIINF-016 |
+| **Streamed responses** (one token per chunk) | TLS hides the text but not the size of each chunk. Someone who can watch the traffic (same Wi-Fi, an ISP, a compromised proxy) can read the token-length sequence and infer the topic or parts of the answer ([§2.5, hardware and side channels](#hardware-side-channels-and-faults)) | Pad each streamed chunk to a random or bucketed size, or group several tokens per chunk **and** pad; non-streaming for sensitive use cases | AIINF-017 |
 
 `gpu_cost_guard.py` shows the trade-off in numbers (Step 4): a ceiling on replicas alone protects the bill but turns the attack into a denial of service for every tenant; quotas per key plus a ceiling plus an alert protect both, and limit the damage to the tenant whose key leaked.
 
@@ -111,6 +112,30 @@ The foundation (Linux, networking with DNS and TCP/IP, Bash, Git/GitHub, Python/
 | One service account for every step | The step that downloads a third-party model (untrusted input) can also write the registry and deploy | One identity per step; the fetch and scan steps have no registry or deploy rights; isolate them (no egress except the source) | AIINF-024 |
 | Feature store | It holds customer attributes (spend, location, behaviour) and serves them online with low latency: it **is** a customer database, often with weaker controls | Classify features, access policy per consumer identity, private online store, audit reads, retention | AIINF-025 |
 | No lineage | You cannot answer "which data and code produced the model in production?" after a poisoning report | Registry entries carry training run ID, dataset digest and code commit (the AI-BOM) | AIINF-026 |
+
+#### Workflow orchestration: Apache Airflow
+
+Many teams do not run training and data pipelines in Kubeflow but in a general **workflow orchestrator**. Apache Airflow is the most common one: pipelines are **DAGs** (Python files) that a scheduler parses and workers run; **connections** and **variables** hold the credentials for warehouses, buckets, model hubs and AI APIs; **provider packages** add operators for each cloud and tool; a web UI and REST API (served by the API server in Airflow 3) let people trigger and inspect runs. For an AI platform it usually sits upstream of everything else: it pulls the data, launches fine-tuning, registers the model.
+
+Airflow's own security model (checked in the 3.x documentation, December 2026) is unusually clear, and it is the key to securing it:
+
+- **DAG authors are trusted users.** They can run arbitrary code on workers, the DAG file processor and the triggerer, and read the credentials their tasks use; Airflow does not sandbox DAG code. So **write access to the DAG folder is code execution** with access to every connection.
+- **Connection-configuration users** can also run code on workers through connection parameters, and must be highly trusted.
+- The **Simple Auth Manager is for development and testing only**; production needs a real auth manager (for example the FAB provider or SSO through your identity provider).
+- Sensitive values are masked in the UI, API and logs, but values a DAG exposes another way (for example environment variables) are not. The **Fernet key** encrypts connections, variables and trigger arguments at rest.
+- **Airflow 3** workers reach the metadata database only through the Task Execution API with short-lived tokens (if you configure them without database credentials). The docs also say the Execution API does **not** isolate tasks from each other: any valid task token can read shared connections, variables and XComs. The DAG file processor and triggerer still have database access.
+- Code running in the scheduler or API server must come from **installed packages** (providers and plugins), never from DAG authors; third-party providers are outside the Apache release process.
+
+| Attack surface | What goes wrong | Control | Rule |
+|---|---|---|---|
+| **DAG folder** on a shared mount, writable by many people | Anyone who can drop a `.py` file runs code on every worker and reads its connections (a training DAG holds the model-hub token and the registry password) | DAGs only from Git through `git-sync` or an image build, from a **protected branch with review**; DAG authors limited to the team that owns the platform's credentials | AIINF-028 |
+| **Executor choice** | With the Local Executor, task code runs on the scheduler's machine and can affect the scheduler; with Celery, tasks on one worker share it | Kubernetes executor (a pod per task) or separate Celery queues per trust level; never several DAG-author teams on a Local Executor | AIINF-028 |
+| **Provider packages** | `pip install apache-airflow-providers-*` without a constraints file pulls whatever was released today; an unreviewed community provider runs inside Airflow components | Pin with Airflow's constraints file, private mirror, review every non-Apache provider like any other dependency ([CI/CD](../cicd/README.md)) | AIINF-028 |
+| **UI / API** | Simple auth, a public endpoint, the configuration page exposed: trigger any DAG, read logs, see config | SSO auth manager, private endpoint, config view off, role per team | AIINF-029 |
+| **Connections and variables** | Literal passwords in `AIRFLOW_CONN_*` environment variables or in the metadata DB without a Fernet key | A secrets backend (Vault or the cloud secret manager), a Fernet key that is rotated, credentials scoped per component | AIINF-029 |
+| **Workers with database credentials** | Any task can read every connection straight from the metadata DB | Airflow 3 Task Execution API without database credentials on workers; per-DAG identity for cloud access (workload identity) | AIINF-029 |
+
+**DBA analogy.** A DAG folder anyone can write is a shared schema where every user may create procedures that run as the scheduler's owner. Airflow connections are database links with stored passwords: who can create or read them is who can reach the target. The Fernet key is the wallet's master key.
 
 ### 2.5 Lane 4: GPU and AI cluster
 
@@ -184,6 +209,21 @@ Decide the **security tier** first, then pick the mode the tier allows:
 | **Training** | Big, long, often multi-node | Whole GPUs plus the interconnect, through a queue with quota | Dedicated nodes and a fabric partition per tenant; restricted priority classes so nobody evicts it | AIINF-033, 034, 037 |
 | **VM tenants, virtual workstations** | One VM per user or tenant | vGPU | MIG-backed vGPU, patched host | AIINF-036 |
 
+#### Hardware side channels and faults
+
+Isolation modes decide who **shares** a GPU. This subsection is about what leaks or breaks **below** the software controls. MITRE ATLAS added a group of hardware techniques in its 2026 releases: **AML.T0150 Analyze AI Side Channels** (tactics Discovery and Collection), **AML.T0151 Induce Hardware Faults** (Impact, Privilege Escalation), **AML.T0152 Activate Hardware Trojan** (Execution, with **AML.T0017.004 Develop Capabilities: Hardware Trojans** for building one) and **AML.T0153 Collect Data from Accelerator Memory** (Collection), with case studies AML.CS0079 to AML.CS0082 (checked against ATLAS 2026.12).
+
+| Threat | What happened (public research) | Who can do it | Controls | Where in this repo |
+|---|---|---|---|---|
+| **Token-length side channel on streamed responses** (AML.T0150, case study **AML.CS0080**) | Weiss et al. (Ben-Gurion University, USENIX Security 2024, *What Was Your Prompt? A Remote Keylogging Attack on AI Assistants*) read token lengths from the sizes of encrypted streamed packets and used fine-tuned models to reconstruct responses; ATLAS records about 27% high-accuracy reconstruction of opening sentences and 53% topic inference. Microsoft's **Whisper Leak** (November 2025) trained classifiers on packet sizes and timing to tell whether a conversation was about a target topic, across many providers' models | A passive observer of the traffic: same Wi-Fi or LAN, an ISP, a proxy | **Padding**: OpenAI and Microsoft Azure added a random-length obfuscation field to streamed responses and Mistral a similar parameter, per Microsoft's post; or group tokens and pad; non-streaming for sensitive use; your own gateway or engine should pad what it streams to external clients | AIINF-017 in the lab; runtime gateway ([runtime security](../runtime-security/README.md)) |
+| **Prompt-cache timing** (AML.T0150) | Cache hits answer faster, so timing reveals other tenants' prefixes (§1, §2.3) | A co-tenant of the API or engine | Per-tenant cache scope | AIINF-013 |
+| **Rowhammer on GPU memory** (AML.T0151, case study **AML.CS0079**) | **GPUHammer** (University of Toronto, USENIX Security 2025): user-level CUDA code on an NVIDIA RTX A6000 (GDDR6) with ECC **disabled** flipped bits in model weights; a single flip dropped an ImageNet model's accuracy from about 80% to under 1%. The authors report no flips on the A100 (HBM) in their tests, and on-die ECC on HBM3 and GDDR7 parts likely masks single flips. NVIDIA's July 2025 security notice recommended System-Level ECC (on by default on Hopper and Blackwell data-centre GPUs). ATLAS also cites follow-up work (GPUBreach, GPUThor) that targets ECC-protected memory and host privilege escalation; NVIDIA reportedly updated its guidance in August 2026 (enable ECC, host IOMMU / DMA isolation, data-centre parts, ECC telemetry; verify on NVIDIA's security bulletin page) | A workload running on the **same GPU at the same time** | System-Level ECC on (`nvidia-smi -e 1`, then reboot; costs some memory and performance), data-centre GPUs for shared work, no time-sliced sharing across trust domains, alert on ECC error telemetry (DCGM / `nvidia-smi`), IOMMU on hosts | AIINF-030, AIINF-035 (sharing modes) |
+| **Leftover accelerator memory** (AML.T0153, case study **AML.CS0081**) | **LeftoverLocals** (Trail of Bits, CVE-2023-4969, January 2024): a co-resident process on some Apple, AMD and Qualcomm GPUs read GPU local memory left by another process and reconstructed another user's LLM responses | Anyone who can run GPU code on the same device | Vendor patches, reset or reprovision between tenants, dedicated GPUs for sensitive work | AIINF-039; [01b §2.10](../../01-ai-security-fundamentals/01b-inside-the-llm-transformers-inference-and-training.md#210-the-hardware-under-the-model) |
+| **Hardware trojans** (AML.T0017.004, AML.T0152, case study **AML.CS0082**) | Research (*Evil from Within*, 2023) changed an FPGA accelerator's design so it swapped selected model weights during inference: a backdoor that the model file and the software never show | Someone in the hardware or bitstream supply chain, or with rights to load FPGA bitstreams | Trusted suppliers and the hardware supply-chain controls you use for servers; signed, access-controlled bitstream and firmware updates; behaviour tests of the deployed model on the production hardware (the same eval that gates a rollout, `rollout_gate.py`), not only on a lab GPU | Concept only (no lab rule) |
+| **Physical side channels and fault injection** (AML.T0150, AML.T0151) | Power, electromagnetic or laser attacks on edge accelerators (research cited by ATLAS, for example BarraCUDA on edge GPUs) | Physical access or proximity | Physical security for edge devices; treat weights on edge devices as extractable | Concept only |
+
+What a SOC or platform engineer actually does with this: keep ECC on and **watch ECC and Xid error counters** like disk SMART data (a burst of corrected errors on one GPU is worth a ticket); keep tenants who do not trust each other off the same GPU **at the same time** (most of these attacks need co-residency, which is the sharing-mode decision above); reset GPUs between tenants; pad streamed output at the gateway; and record hardware facts (GPU model, memory type, ECC mode, driver version) in the AI-BOM so a new bulletin can be matched to your fleet in minutes.
+
 ### 2.6 Lane 5: platform engineering for AI
 
 **What it is.** The internal developer platform: golden-path templates ("new LLM service" creates the repo, pipeline, serving config, gateway route and dashboards), a central AI gateway, a central eval service and shared observability. Platform engineering is where security scales: **a control in the template is a control in every team**.
@@ -239,13 +279,13 @@ Guardrails (input, tool, output and policy controls) plug into this platform; se
 
 | File | What it is |
 |---|---|
-| [`lab/serving_config_check.py`](lab/serving_config_check.py) | 33 rules (AIINF-001…042) over FAKE configs, grouped by lane; `--lane`, `--disable`, `--fail-on` |
-| [`lab/fixtures/vulnerable/`](lab/fixtures/vulnerable/) | KServe-style InferenceService, model registry, vLLM-style and Triton-style servers, MLflow, notebook, pipeline, feature store, GPU node pools (time-slicing, MPS, vGPU, a dedicated customer pool, an elastic burst pool), GPU Operator, PriorityClass, Kueue-style ClusterQueues, RDMA network, golden-path template. Each object lists the rules it must trigger in `_vuln` |
+| [`lab/serving_config_check.py`](lab/serving_config_check.py) | 36 rules (AIINF-001…042) over FAKE configs, grouped by lane; `--lane`, `--disable`, `--fail-on` |
+| [`lab/fixtures/vulnerable/`](lab/fixtures/vulnerable/) | KServe-style InferenceService, model registry, vLLM-style and Triton-style servers, MLflow, notebook, pipeline, feature store, an Airflow-style orchestrator (`airflow.json`), GPU node pools (time-slicing, MPS, vGPU, a dedicated customer pool, an elastic burst pool), GPU Operator, PriorityClass, Kueue-style ClusterQueues, RDMA network, golden-path template. Each object lists the rules it must trigger in `_vuln` |
 | [`lab/fixtures/hardened/`](lab/fixtures/hardened/) | The fixed versions; each object says what changed in `_fix` |
 | [`lab/rollout_gate.py`](lab/rollout_gate.py) | Canary / shadow promotion gate: performance, eval evidence, security and safety regressions, shadow data handling (ROLL-001…010) |
 | [`lab/gpu_cost_guard.py`](lab/gpu_cost_guard.py) | A 4-hour simulation of a token flood on a leaked key against an autoscaled GPU service, under three guard settings |
 | [`lab/demo.py`](lab/demo.py) | Runs all three parts |
-| [`lab/test_ai_infra_security.py`](lab/test_ai_infra_security.py) | 62 tests |
+| [`lab/test_ai_infra_security.py`](lab/test_ai_infra_security.py) | 69 tests |
 
 The fixtures are **simplified and illustrative**: readable field names, not exact product schemas. `fleet_gpus`, `placement`, `reassigned_between_tenants`, `scrub_on_reassign`, `admission_restricted_to`, `_vuln` and `_fix` are lab fields. All hosts are `example.com`, all IPs are documentation ranges, all tokens are obviously fake.
 
@@ -274,6 +314,7 @@ AIINF-013  HIGH     Prefix / KV cache shared across tenants                     
 AIINF-014  MEDIUM   One engine batches requests from different trust domains     FAIL x2     ok
 AIINF-015  HIGH     Autoscaler has no upper bound                                FAIL x2     ok
 AIINF-016  HIGH     No per-tenant rate limit or token quota                      FAIL x2     ok
+AIINF-017  MEDIUM   Streamed output to external clients leaks token lengths      FAIL x1     ok
 -- lane 3: MLOps platform
 AIINF-020  CRITICAL MLflow tracking server without authentication                FAIL x1     ok
 AIINF-021  HIGH     Artifact store public or writable by everyone                FAIL x2     ok
@@ -283,6 +324,8 @@ AIINF-024  HIGH     Untrusted-input step shares identity with a privileged step 
 AIINF-025  HIGH     Feature store holds sensitive features with no access policy FAIL x2     ok
 AIINF-026  MEDIUM   Registered model has no lineage                              FAIL x1     ok
 AIINF-027  LOW      GPU notebook has no idle culling                             FAIL x1     ok
+AIINF-028  CRITICAL Airflow DAG code or providers can change without review      FAIL x5     ok
+AIINF-029  HIGH     Airflow UI/API or connection secrets not protected           FAIL x6     ok
 -- lane 4: GPU and AI cluster
 AIINF-030  HIGH     GPU time-slicing shared across trust domains                 FAIL x1     ok
 AIINF-031  HIGH     Production GPU pool shared with untrusted work, or untainted FAIL x2     ok
@@ -299,7 +342,7 @@ AIINF-040  HIGH     Model endpoint reachable without the AI gateway             
 AIINF-041  MEDIUM   Golden-path template missing security defaults               FAIL x1     ok
 AIINF-042  MEDIUM   Serving not wired to central evals and redacted telemetry    FAIL x3     ok
 
-vulnerable: 55 findings from 33 rules    hardened: 0 findings
+vulnerable: 67 findings from 36 rules    hardened: 0 findings
 ```
 
 Part 2, the rollout gate (abridged: the PASS lines of the second and third runs are cut):
@@ -349,7 +392,7 @@ A burns about $547 extra per attack hour: about $32,800 over an unnoticed 60-hou
 
 Read it part by part:
 
-1. **Config check.** The vulnerable platform has 55 findings across all five lanes; the hardened one has none. Notice how the same exposure shows up in several lanes: the vLLM server is open (AIINF-010), reachable without the gateway (AIINF-040) and unbounded (AIINF-015, 016). Each fix is cheap on its own; together they are the platform.
+1. **Config check.** The vulnerable platform has 67 findings across all five lanes; the hardened one has none. The Airflow-style orchestrator alone has 11 (AIINF-028 x5, AIINF-029 x6): a shared DAG folder, unpinned providers, simple auth on a public UI, no Fernet key, a literal password in a connection variable and workers with database access. Notice how the same exposure shows up in several lanes: the vLLM server is open (AIINF-010), reachable without the gateway (AIINF-040) and unbounded (AIINF-015, 016). Each fix is cheap on its own; together they are the platform.
 2. **Rollout gate.** Version 9 is a 4-bit quantised model with a shorter system prompt. It is **34% faster** and has fewer errors, so the latency-only gate promotes it. The full gate blocks it: injection success went from 2.0% to 9.5%, it leaked personal data 3 times in 400 eval cases, and it refuses fewer harmful requests. Version 9.1 keeps the speed and restores the prompt and the PII filter: promoted. The same safe candidate is still **blocked in shadow mode** when the mirrored traffic is unredacted, kept 30 days, and the shadow copy has live side-effect tools.
 3. **Cost guard.** Without guards, the autoscaler follows the flood to 134 GPUs: users are fine, the bill is not (about $547 per attack hour at the illustrative price). With only `max_replicas`, the bill is bounded, but the flood takes 89% of the capacity and every tenant gets 11% of what it asked for: a denial of service. With the full guard, the `max_tokens` cap cuts the attack demand by 70%, the per-key quota admits only tenant-c's quota, the alert fires 4 minutes after the attack starts (5 minutes over 3x the key's baseline), and the key is revoked 10 minutes later. Tenants a and b never notice. Tenant-c loses 8% of its traffic over the attack window, all of it in the 14 minutes before its key is rotated. That is what "blast radius" means in numbers.
 
@@ -397,7 +440,7 @@ Open `fixtures/vulnerable/serving.json` and `fixtures/hardened/serving.json`. Fo
 python -m pytest 06-ai-devsecops/ai-infrastructure-and-mlops-security -v
 ```
 
-Expected: `62 passed`. Notice `test_each_vulnerable_object_triggers_exactly_its_annotated_rules` (the fixtures document themselves), `test_prefix_cache_isolation_and_trust_domains` (a cache salt fixes the timing leak, not the shared engine), `test_injection_has_an_absolute_ceiling_not_only_a_relative_one`, `test_max_replicas_alone_bounds_cost_but_starves_users`, `test_mps_across_trust_domains_is_flagged_inside_one_domain_is_not`, `test_external_queue_borrowing_a_shared_flavor_across_domains`, and `test_fixtures_hold_only_fake_values`.
+Expected: `69 passed`. Notice `test_each_vulnerable_object_triggers_exactly_its_annotated_rules` (the fixtures document themselves), `test_prefix_cache_isolation_and_trust_domains` (a cache salt fixes the timing leak, not the shared engine), `test_injection_has_an_absolute_ceiling_not_only_a_relative_one`, `test_max_replicas_alone_bounds_cost_but_starves_users`, `test_mps_across_trust_domains_is_flagged_inside_one_domain_is_not`, `test_external_queue_borrowing_a_shared_flavor_across_domains`, `test_airflow_dag_folder_writable_by_everyone_is_code_execution`, `test_streamed_output_to_external_clients_needs_padding`, and `test_fixtures_hold_only_fake_values`.
 
 ### Step 5: Break it yourself
 
@@ -411,6 +454,8 @@ Predict first, then run:
 6. Set Triton's `model_control_mode` to `explicit` in the hardened file. Why does AIINF-011 stay quiet? Now empty `restricted_apis`.
 7. In `fixtures/hardened/gpu-sharing-and-scheduling.json`, put `tenant-acme` in cohort `all-gpus` and rename its flavor to `a100-80gb`. Which rule fires, and what does the message say happens to acme's jobs? Which `borrowingLimit` makes it quiet?
 8. Add `{"name": "acme", "trust": "external"}` to `gpu-inference-mps`'s tenants, then change its `sharing` to `mig`. Why does the finding disappear? Which resources does MIG still share (see the four-mode table)?
+9. In `fixtures/hardened/airflow.json`, set `executor` to `LocalExecutor`. Why is AIINF-028 still quiet? Now add a second team to `dag_authors`. What does the Airflow security model say a DAG author can do on a Local Executor?
+10. In `fixtures/hardened/serving.json`, set `vllm-acme`'s streaming `padding` to `none`. AIINF-017 fires. Then set `tokens_per_chunk` to `8`. Why does the rule still fire, and what would an observer still learn from chunk sizes?
 
 **Revert your changes afterwards** (`git checkout -- 06-ai-devsecops/ai-infrastructure-and-mlops-security`).
 
@@ -419,7 +464,8 @@ Predict first, then run:
 None is needed for the tests. These are **examples; verify names, flags and features at the source**.
 
 - **Serving:** vLLM (`--api-key`, `--enable-prefix-caching`, `--max-model-len`, and the per-request cache salt; read its security page), NVIDIA Triton (`--model-control-mode`, `--http-restricted-api`; read "Secure Deployment Considerations"), KServe (`InferenceService`, cluster-local visibility, canary `canaryTrafficPercent`).
-- **MLOps:** MLflow (`mlflow server --app-name basic-auth`), Kubeflow Pipelines (per-step service accounts), Feast (feature store permissions).
+- **MLOps:** MLflow (`mlflow server --app-name basic-auth`), Kubeflow Pipelines (per-step service accounts), Feast (feature store permissions), Apache Airflow (security model page, auth managers, secrets backends, Fernet key, constraints files for providers, `git-sync` in the Helm chart).
+- **Hardware:** `nvidia-smi -q -d ECC` (ECC mode and error counts), NVIDIA DCGM health checks, your GPU vendor's security bulletins.
 - **GPU:** NVIDIA GPU Operator (time-slicing, MPS and MIG configuration), NVIDIA MPS (per-client limits, error containment), NVIDIA vGPU (profiles, schedulers, license service), Kueue (`ClusterQueue`, `nominalQuota`, `borrowingLimit`, cohorts, preemption, WorkloadPriorityClass), Kubernetes PriorityClass and the PodTolerationRestriction admission plugin, NVIDIA Network Operator for RDMA.
 - **Scanners:** Trivy and kube-linter on the real manifests ([Kubernetes lesson](../kubernetes/README.md)), ModelScan on model files ([Docker lesson](../docker/README.md)).
 
@@ -427,7 +473,7 @@ Try: on a local `kind` cluster, deploy vLLM's CPU image (if available for your v
 
 ### Stretch goals
 
-- Add **AIINF-017**: streaming responses without an output filter (see [01b §2.6](../../01-ai-security-fundamentals/01b-inside-the-llm-transformers-inference-and-training.md#26-the-llm-inference-lifecycle)).
+- Add **AIINF-018**: streaming responses without an output filter (AIINF-017 already covers the token-length side channel of streaming; see [01b §2.6](../../01-ai-security-fundamentals/01b-inside-the-llm-transformers-inference-and-training.md#26-the-llm-inference-lifecycle)).
 - Add a **fair-share** option to `gpu_cost_guard.py` (each tenant gets at least its guaranteed share of capacity) and show that B becomes less harmful.
 - Make `rollout_gate.py` read its thresholds from a versioned policy file, and write a test that a threshold change needs a new policy version.
 - Add a `ShadowConfig` rule to the config checker so the shadow settings are checked before the rollout starts, not only at promotion.
@@ -454,6 +500,12 @@ During a shadow test of a new support-agent model, some customers received two r
 - *Investigate:* tool-call logs by deployment (primary vs shadow), affected customers, what the shadow log contains and who can read it.
 - *Fix:* shadow copies run with side-effect tools stubbed and responses discarded; mirrored traffic redacted (or limited to opted-in users) with a short retention; the gate's ROLL-008/009 run before any shadow starts; privacy review of shadow as a processing activity.
 
+**Scenario D: the DAG nobody wrote.**
+The registry shows a new version of the support model, registered at 02:10 by the Airflow service account. No one on the ML team started a training run.
+- *What went wrong:* the DAG folder was an NFS share that every analyst could write. A contractor's laptop was compromised, and the attacker dropped a DAG that pulled a different base model and registered it. The DAG could read the model-hub token and the registry password because every connection lived in the metadata database, readable by every task.
+- *Investigate:* the DAG file's author and time on the share; Airflow's audit log and task logs for the run; which connections the run used; cloud and registry audit logs for the service account; the registered model's digest against the AI-BOM.
+- *Fix:* roll back the model; rotate every connection the workers could read; DAGs only from a protected, reviewed Git branch through `git-sync`; DAG authors limited to the platform team; a secrets backend with per-DAG scoping; workers without database credentials (Airflow 3); AIINF-028/029 in the platform checks.
+
 ---
 
 ## 6. Common mistakes
@@ -471,6 +523,9 @@ During a shadow test of a new support-agent model, some customers received two r
 - Letting tenants deploy into, or have RBAC on, the GPU Operator namespace.
 - Gating canaries on latency only; running shadow mode with live tools and raw user data.
 - Building security into one team's service instead of the golden path.
+- Treating "write access to the DAG folder" as a data permission: in Airflow it is code execution with every connection the workers can read.
+- Streaming one token per chunk to external clients with no padding, because "it's over TLS".
+- Turning off GPU ECC for the last 6% of memory on shared GPUs, and never looking at ECC error counters.
 
 ---
 
@@ -554,12 +609,29 @@ Time-slicing gives jobs turns on one GPU: no memory limits and no fault isolatio
 The scheduler becomes a shared control plane. A team can use a high PriorityClass to evict other teams' training jobs, so preempting classes are restricted by admission policy. Queues can be gamed through quotas and unlimited borrowing, and an external tenant that borrows a shared flavor runs on another domain's nodes, so each queue has bounded quota and borrowing and external tenants get their own flavor. A taint that any namespace may tolerate places pods on the wrong pool, so tolerations are admission-controlled. Idle notebooks hoard GPUs, so they are culled. GPUs that move between tenants are reset first. And edit rights on queues and priority classes stay with the platform team.
 </details>
 
+<details><summary><b>Q13. Your data team runs training pipelines in Apache Airflow. What do you secure first?</b></summary>
+
+Who can change DAG code, because Airflow's security model treats DAG authors as trusted: their code runs on workers (and during DAG parsing) and can read the connections the tasks use. So DAGs come only from a protected, reviewed Git branch through git-sync or an image build, the DAG-author group is small, and the executor separates tasks (Kubernetes or Celery queues, not a Local Executor shared by many teams). Then the UI and API: a production auth manager with SSO on a private endpoint (the Simple Auth Manager is for development only), config hidden. Then secrets: a Fernet key, a secrets backend, no literal passwords in AIRFLOW_CONN_* variables, and in Airflow 3 workers without metadata-database credentials. Finally providers pinned with the constraints file and third-party providers reviewed like any dependency.
+</details>
+
+<details><summary><b>Q14. TLS encrypts the chat. How can someone on the network still learn what an AI assistant said?</b></summary>
+
+Streaming sends one token (or a few) per encrypted record, and the record sizes follow the token lengths. Weiss et al. (USENIX Security 2024) reconstructed parts of responses from those lengths, and Microsoft's Whisper Leak (2025) classified conversation topics from packet sizes and timing. The fix is on the serving side: pad each chunk to a random or bucketed size (several providers added an obfuscation field), group tokens and pad, or avoid streaming for sensitive use. In MITRE ATLAS this is AML.T0150 Analyze AI Side Channels, case study AML.CS0080. My platform check (AIINF-017) flags unpadded streaming to external clients.
+</details>
+
+<details><summary><b>Q15. What is GPUHammer, and does it change how you run shared GPUs?</b></summary>
+
+Rowhammer on GPU memory: University of Toronto researchers (USENIX Security 2025) flipped bits in model weights on an RTX A6000 with ECC off, from user-level CUDA code, and one flip wrecked a model's accuracy. It needs a workload on the same GPU at the same time. So: System-Level ECC on (NVIDIA's recommendation, on by default on its recent data-centre GPUs), data-centre parts for shared work, no time-slicing or MPS across trust domains, ECC error counters in monitoring, and IOMMU on hosts. ATLAS files it under AML.T0151 Induce Hardware Faults (case study AML.CS0079). Follow-up research targets ECC-protected memory, so I track the vendor's bulletins rather than assume ECC solves it.
+</details>
+
 ---
 
 ## 9. Checklist (definition of done)
 
 - [ ] I can name the five lanes and one new attack surface and one control for each, from memory.
-- [ ] `python -m pytest 06-ai-devsecops/ai-infrastructure-and-mlops-security` passes (62 tests).
+- [ ] `python -m pytest 06-ai-devsecops/ai-infrastructure-and-mlops-security` passes (69 tests).
+- [ ] I can explain why write access to an Airflow DAG folder is code execution, and list the four Airflow fixes in AIINF-028/029.
+- [ ] I can name the four hardware threats (token-length side channel, GPU Rowhammer, leftover accelerator memory, hardware trojans), the ATLAS technique for each, and one control for each.
 - [ ] I can fill in the four-mode table (time-slicing, MPS, MIG, vGPU) from memory and say which may cross a trust domain.
 - [ ] I ran `demo.py` and can explain why the latency-only gate promotes v9 and why guard B is a denial of service.
 - [ ] I did the six "break it yourself" steps and reverted them.
@@ -585,6 +657,12 @@ The scheduler becomes a shared control plane. A team can use a high PriorityClas
 - HiddenLayer research on MLflow deserialisation vulnerabilities (2024), and NVD entries for MLflow (for example CVE-2023-1177): https://nvd.nist.gov/
 - Trail of Bits, *LeftoverLocals* (CVE-2023-4969, 2024): https://blog.trailofbits.com/
 - Gu et al., *Auditing Prompt Caching in Language Model APIs* (2025): https://arxiv.org/abs/2502.07776
+- Apache Airflow, *Airflow Security Model* (user types, DAG authors, Execution API, auth managers, secrets): https://airflow.apache.org/docs/apache-airflow/stable/security/security_model.html (checked against the 3.x docs, December 2026)
+- Weiss et al., *What Was Your Prompt? A Remote Keylogging Attack on AI Assistants* (USENIX Security 2024): https://www.usenix.org/conference/usenixsecurity24/presentation/weiss
+- Microsoft Security, *Whisper Leak: a novel side-channel attack on remote language models* (7 November 2025): https://www.microsoft.com/en-us/security/blog/2025/11/07/whisper-leak-a-novel-side-channel-cyberattack-on-remote-language-models/
+- Lin, Qu and Saileshwar, *GPUHammer: Rowhammer Attacks on GPU Memories are Practical* (USENIX Security 2025): https://www.gpuhammer.com/ · paper: https://arxiv.org/abs/2507.08166 · NVIDIA security bulletins (Rowhammer notices of July 2025 and later): https://www.nvidia.com/en-us/security/
+- *Evil from Within: Machine Learning Backdoors through Hardware Trojans* (2023; the source of ATLAS case study AML.CS0082): https://arxiv.org/abs/2304.08411
+- MITRE ATLAS techniques AML.T0150 to AML.T0153 and case studies AML.CS0079 to AML.CS0082 (ATLAS 2026.12): https://atlas.mitre.org/ · data: https://github.com/mitre-atlas/atlas-data
 - OWASP Top 10 for LLM Applications 2026: https://genai.owasp.org/llm-top-10/ · MITRE ATLAS: https://atlas.mitre.org/
 - NIST SP 800-190 and SP 800-218A: https://csrc.nist.gov/
 

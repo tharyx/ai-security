@@ -8,7 +8,7 @@
 | **Prerequisites** | [Lesson 01](01-ai-ml-llm-basics-for-security.md) sections 2.1–2.5. School maths: multiplication, sums, the exponential function. |
 | **Lab** | [`lab/tiny_llm.py`](lab/tiny_llm.py) (attention, sampling, LoRA arithmetic) and [`lab/demo.py`](lab/demo.py) Part D. Offline, no API key. |
 | **Glossary** | Every bold term is also in the [module glossary](glossary.md). |
-| **Maps to** | OWASP Top 10 for LLM Applications 2026: LLM01:2026 Prompt Injection, LLM04:2026 Supply Chain (was LLM03:2025), LLM05:2026 Data and Model Poisoning (was LLM04:2025), LLM06:2026 Unbounded Consumption (was LLM10:2025), LLM08:2026 Hidden Context Exposure (was LLM07:2025 System Prompt Leakage) · MITRE ATLAS: AI Model Access and AI Attack Staging tactics · ISC2 AI Security Domain 1 (objectives 1.1–1.3) · Roadmap skills matrix row 1 |
+| **Maps to** | OWASP Top 10 for LLM Applications 2026: LLM01:2026 Prompt Injection, LLM04:2026 Supply Chain (was LLM03:2025), LLM05:2026 Data and Model Poisoning (was LLM04:2025), LLM06:2026 Unbounded Consumption (was LLM10:2025), LLM08:2026 Hidden Context Exposure (was LLM07:2025 System Prompt Leakage) · MITRE ATLAS: AI Model Access and AI Attack Adaptation tactics (AI Attack Staging until ATLAS 2026.08) · ISC2 AI Security Domain 1 (objectives 1.1–1.3) · Roadmap skills matrix row 1 |
 
 ---
 
@@ -239,6 +239,23 @@ Security meaning in one line each: long-term memory is a data store an attacker 
 | **Multi-tenant sharing** | Several workloads on one GPU (time slicing, partitioning) | Prefer hardware partitioning or dedicated GPUs for sensitive tenants; patch drivers |
 | **Interconnects and storage** | Fast links between GPUs; checkpoint storage | **Checkpoint theft** = model theft; encrypt and restrict storage |
 | **Confidential computing** | Hardware-protected memory for data in use | Protects prompts and weights from the host operator; check what your provider supports |
+
+### 2.11 Model types as security topics: SLMs, GANs, pruning, distillation and quantization
+
+CompTIA SecAI+ objective 1.1 asks you to compare AI types and training techniques ([study map](../certification-maps/SECAI-PLUS-MAP.md)). For a security engineer, the useful question for each one is: **what does it make easier for me, and what does it make easier for an attacker?**
+
+| Type or technique | What it is | Security upside | Security downside | Control |
+|---|---|---|---|---|
+| **Small language model (SLM)** | A language model small enough to run on a laptop, phone or edge box (roughly up to a few billion parameters; there is no official cut-off) | Data can stay on the device; no network API to attack; cheap to evaluate fully; easy to pin one exact file | Usually weaker safety tuning and reasoning, so easier to jailbreak and more likely to hallucinate; the model file sits on the device, where anyone can copy, study or fine-tune it; patching a fleet of devices is slow | Put guardrails **outside** the model (input and output checks in the app); sign and hash the model file; device management; run your evals on the exact build you ship |
+| **Large language model (LLM)** | A model with tens or hundreds of billions of parameters, usually behind a provider API | Stronger safety training; the provider patches it centrally | Bigger shared attack surface (API keys, quotas, prompt and data egress to a third party); you cannot inspect the weights | AI gateway, data classification before egress, vendor assessment ([lesson 04](04-ai-attack-surface-and-security-requirements.md)) |
+| **Generative adversarial network (GAN)** | Two networks trained against each other: a *generator* makes fakes, a *discriminator* tries to spot them, and each improves the other (Goodfellow et al., 2014) | Synthetic data to train detectors when real attack data is scarce or sensitive | The classic engine behind face-swap and synthetic-face deepfakes; can generate adversarial or evasive samples against a classifier. (Most current image and video generators are diffusion models, but the exam names GANs.) | Do not trust "it looks real": liveness checks, out-of-band call-backs, content provenance ([deepfakes and KYC fraud](../cybersecurity-track/14-defending-against-ai-driven-attacks/06-deepfakes-liveness-and-kyc-fraud.md)) |
+| **Pruning** | Removing weights, neurons or attention heads that seem unimportant, to make the model smaller and faster | Smaller model, lower cost, can run on cheaper hardware | Safety behaviour can live in a small part of the model: Wei et al. (2024) found that removing a few per cent of the weights stripped safety while general ability stayed. Hong et al. (2024) found pruning hurt trustworthiness more than 4-bit quantization at a similar saving | Treat a pruned model as a **new model version**: re-run safety and security evals on that exact artefact before release |
+| **Distillation** | Training a small student model on a big teacher model's outputs | Cheaper model that keeps much of the skill | Safety does not copy over automatically; someone distilling **your** model through your API is model extraction | Own safety evals for the student; rate limits and extraction analytics on your API (§2.7 and [lesson 01c](01c-inference-and-training-at-scale.md)) |
+| **Quantization** | Storing weights in 8 or 4 bits | Less memory and cost | Behaviour, including safety, can shift; attacks that switch on only after quantization exist | Already covered: §2.7 table, Q14, and [lesson 01c](01c-inference-and-training-at-scale.md) |
+
+**DBA analogy.** Pruning, distillation and quantization are like shrinking a database by dropping "unused" indexes, constraints and columns. The queries still run and the reports look fine, but a check constraint that enforced a business rule may be gone. You would re-run the integrity tests after such a change; do the same with the safety evals after a model is made smaller.
+
+**SLM rule of thumb.** "Smaller attack surface" is true for the network and the vendor; it is not true for the model's own behaviour. An SLM on a laptop removes the API risk and adds a device and model-file risk, and it needs stronger guardrails around it, not weaker ones.
 
 ---
 
@@ -473,6 +490,11 @@ Quantization stores weights in fewer bits to save memory and cost. It slightly c
 "The AI reads everything we give it as one long text: our rules, the customer's question and any document or email it looks at. It decides what to do by which parts of that text seem most important, and it has no built-in label for 'this part is from us, this part is from a stranger'. So a stranger's email can contain text that the AI treats as an order. We fix this with design: the AI that reads outside content is not allowed to act, and the AI that can act never sees outside content directly."
 </details>
 
+<details><summary><b>Q16. Is a small language model on a laptop more secure than an LLM behind an API?</b></summary>
+
+It moves the risk rather than removing it. The SLM keeps data on the device and has no API keys or provider to attack, which is a real gain. But small models usually have weaker safety tuning, so they are easier to jailbreak; the model file can be copied, studied or fine-tuned by whoever holds the device; and pruned or quantized builds may have lost some safety behaviour. So I would put input and output guardrails in the application, sign and pin the model file, manage the devices, and run the evals on the exact build we ship (§2.11).
+</details>
+
 ---
 
 ## 8. Checklist (definition of done)
@@ -480,6 +502,7 @@ Quantization stores weights in fewer bits to save memory and cost. It slightly c
 - [ ] I can draw the transformer pipeline (tokens → embeddings → blocks → logits → sampling) from memory and write the attention formula.
 - [ ] I can explain prefill, decode, the KV cache and the sampling settings, with one security point each.
 - [ ] I can explain pre-training, SFT, RLHF/DPO, LoRA, QLoRA and quantization, with the risk of each.
+- [ ] I can compare an SLM with an LLM, explain what a GAN is and why it matters for deepfakes, and say why a pruned or distilled model needs its own safety evals (§2.11).
 - [ ] `python -m pytest 01-ai-security-fundamentals/lab/test_tiny_llm.py` passes, and I did the four "break it yourself" exercises.
 - [ ] I can answer Q1, Q3, Q4 and Q8 aloud in under two minutes each (skills matrix row 1).
 
@@ -494,6 +517,10 @@ Quantization stores weights in fewer bits to save memory and cost. It slightly c
 - Qi et al., *Fine-tuning Aligned Language Models Compromises Safety, Even When Users Do Not Intend To!* (2023), https://arxiv.org/abs/2310.03693
 - Betley et al., *Emergent Misalignment* (2025), https://arxiv.org/abs/2502.17424
 - Egashira et al., *Exploiting LLM Quantization* (2024), https://arxiv.org/abs/2405.18137
+- Goodfellow et al., *Generative Adversarial Networks* (2014), https://arxiv.org/abs/1406.2661
+- Wei et al., *Assessing the Brittleness of Safety Alignment via Pruning and Low-Rank Modifications* (2024), https://arxiv.org/abs/2402.05162
+- Hong et al., *Decoding Compressed Trust: Scrutinizing the Trustworthiness of Efficient LLMs Under Compression* (2024), https://arxiv.org/abs/2403.15447
+- CompTIA SecAI+ CY0-001 objectives (objective 1.1 lists GANs, SLMs, pruning and quantization): https://www.comptia.org/en-us/certifications/secai/
 - Gu et al., *Auditing Prompt Caching in Language Model APIs* (2025), https://arxiv.org/abs/2502.07776
 - Trail of Bits, *LeftoverLocals* (2024), https://blog.trailofbits.com/2024/01/16/leftoverlocals-listening-to-llm-responses-through-leaked-gpu-local-memory/
 - Kwon et al., *Efficient Memory Management for Large Language Model Serving with PagedAttention* (vLLM, 2023), https://arxiv.org/abs/2309.06180
