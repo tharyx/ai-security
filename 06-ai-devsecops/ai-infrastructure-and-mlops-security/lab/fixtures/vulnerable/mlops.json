@@ -20,12 +20,14 @@
     {
       "kind": "Notebook",
       "name": "research-nb",
-      "_vuln": ["AIINF-022"],
+      "_vuln": ["AIINF-022", "AIINF-027"],
       "spec": {
         "endpoint": "http://198.51.100.21:8888",
         "token_auth": false,
         "exposure": "public",
-        "node_pool": "gpu-shared"
+        "node_pool": "gpu-shared",
+        "gpus": 1,
+        "idle_cull_minutes": null
       }
     },
     {

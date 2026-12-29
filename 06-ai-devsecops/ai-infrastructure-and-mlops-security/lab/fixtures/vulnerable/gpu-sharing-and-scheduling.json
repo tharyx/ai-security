@@ -1,0 +1,94 @@
+{
+  "_about": "FAKE, simplified lane-4 objects for the four GPU sharing modes (time-slicing is in gpu-cluster.json) and the shared GPU scheduler: an MPS pool, a vGPU pool, a dedicated customer pool, an elastic burst pool, a PriorityClass and a second Kueue-style ClusterQueue. placement, reassigned_between_tenants, scrub_on_reassign and admission_restricted_to are lab fields. Verify real schemas at source.",
+  "resources": [
+    {
+      "kind": "GPUNodePool",
+      "name": "gpu-inference-mps",
+      "_vuln": ["AIINF-035"],
+      "spec": {
+        "sharing": "mps",
+        "tenants": [
+          {"name": "support", "trust": "internal"},
+          {"name": "acme", "trust": "external"}
+        ],
+        "workloads": ["production-inference"],
+        "taint": "nvidia.com/gpu=inference-mps:NoSchedule",
+        "placement": {"toleration_admission": ["serving-prod", "tenant-acme"]}
+      }
+    },
+    {
+      "kind": "GPUNodePool",
+      "name": "gpu-vdi-vgpu",
+      "_vuln": ["AIINF-036"],
+      "spec": {
+        "sharing": "vgpu",
+        "vgpu": {"profile_type": "time-sliced", "host_patch_age_days": null, "license_service": "on-prem"},
+        "tenants": [
+          {"name": "research", "trust": "internal"},
+          {"name": "globex", "trust": "external"}
+        ],
+        "workloads": ["virtual-workstation"],
+        "taint": "nvidia.com/gpu=vdi:NoSchedule",
+        "placement": {"toleration_admission": ["vdi"]}
+      }
+    },
+    {
+      "kind": "GPUNodePool",
+      "name": "gpu-globex",
+      "_vuln": ["AIINF-038"],
+      "spec": {
+        "sharing": "exclusive",
+        "tenants": [{"name": "globex", "trust": "external"}],
+        "workloads": ["production-inference"],
+        "taint": "nvidia.com/gpu=tenant-globex:NoSchedule",
+        "placement": {}
+      }
+    },
+    {
+      "kind": "GPUNodePool",
+      "name": "gpu-burst",
+      "_vuln": ["AIINF-039"],
+      "spec": {
+        "sharing": "exclusive",
+        "tenants": [
+          {"name": "acme", "trust": "external"},
+          {"name": "globex", "trust": "external"}
+        ],
+        "workloads": ["fine-tuning"],
+        "taint": "nvidia.com/gpu=burst:NoSchedule",
+        "placement": {"toleration_admission": ["tenant-acme", "tenant-globex"]},
+        "reassigned_between_tenants": true,
+        "scrub_on_reassign": null
+      }
+    },
+    {
+      "kind": "PriorityClass",
+      "name": "urgent",
+      "_vuln": ["AIINF-037"],
+      "spec": {
+        "value": 1000000,
+        "preemptionPolicy": "PreemptLowerPriority",
+        "globalDefault": false,
+        "admission_restricted_to": null
+      }
+    },
+    {
+      "kind": "ClusterQueue",
+      "name": "tenant-acme",
+      "_vuln": ["AIINF-033"],
+      "spec": {
+        "cohort": "all-gpus",
+        "tenant": {"name": "acme", "trust": "external"},
+        "fleet_gpus": 64,
+        "resourceGroups": [
+          {"coveredResources": ["cpu", "memory", "nvidia.com/gpu"],
+           "flavors": [{"name": "a100-80gb", "resources": [
+             {"name": "cpu", "nominalQuota": 32},
+             {"name": "memory", "nominalQuota": "128Gi"},
+             {"name": "nvidia.com/gpu", "nominalQuota": 8, "borrowingLimit": 16}
+           ]}]}
+        ]
+      }
+    }
+  ]
+}

@@ -8,7 +8,7 @@
 
 - A popular "9 levels of agent autonomy" infographic runs from a **chat assistant** (it answers, you do the work) to an **autonomous agent** (it sets its own sub-goals). This handbook already uses "autonomy" as a field: the [guardrail selector](labs/guardrail-selector/) scores `none / suggest / act_with_approval / autonomous`, and [governance lesson 08](../07-ai-governance/08-agent-controls-and-audit-evidence.md#21-autonomy-decides-which-controls-matter) uses a three-step ladder (suggest, act with approval, act alone). This page is the full ladder behind them.
 - **Each level up hands one more decision from a person to the model.** Every decision the model makes is a decision an attacker can try to steer, so each level adds attack surface and **adds controls**. The controls are **cumulative**: level 6 keeps everything levels 1 to 5 need.
-- **The tools and the loop decide the level, not the label.** A "copilot" with a write tool and `max_steps=25` is a level 6 agent acting alone. Work out the **actual** level from the tool list and the loop configuration (section 3).
+- **The tools and the loop decide the level, not the label.** A "copilot" with a write tool and `max_steps=25` is a level 6 agent acting alone. Work out the **actual** level from the tool list and the loop configuration (section 3). Section 1.1 maps the market words (chatbot, copilot, AI agent, agentic AI) onto the ladder.
 - **Least autonomy principle:** pick the lowest level that does the job, the same way you grant the smallest privilege. Most "agent" use cases are really level 4 workflows (section 4).
 - The tier it usually maps to is in the table; the tier rules themselves are in [07 Which guardrail when](07-which-guardrail-when.md#3-risk-tiers-and-the-minimum-guardrail-set). Rule IDs are from the [rules catalog](08-rules-catalog.md). Role names are from [09](09-roles-raci-and-operating-model.md#1-role-cards).
 
@@ -35,6 +35,35 @@
 | 9 | Autonomous agent | Its own sub-goals, memory, tools and self-evaluation | A person sets the mission, watches, and can stop it | 3, always | `autonomous` | 3 Act alone |
 
 The catalog's own Tier 3 definition includes "autonomous actions", so levels 7 to 9 with real side effects are Tier 3 by definition.
+
+### 1.1 Chatbot, copilot, AI agent, agentic AI: the market words on this ladder
+
+Four words come up in every vendor pitch and every board slide. They are not levels, but each one roughly covers a band of the ladder:
+
+| Market word | What it does | Who decides | Levels | First question to ask |
+|---|---|---|---|---|
+| **Chatbot** | Answers questions, from its training or from your documents. Takes no actions | The person reads the answer and does the work | 1–2 | What data can it retrieve, and for whom? |
+| **Copilot** | Suggests: a draft, a fix, a query, an action. Nothing happens until a person approves | A person approves **every** action (human-in-the-loop on every step) | 3–4 with every write gated | Can anything run without a click? If yes, it is not a copilot |
+| **AI agent** | Has one goal; plans, calls tools, checks the result and loops until done | The agent picks the steps; a person sets the goal and limits, and approves the risky actions at level 7 | 6–7 | Which tools can it call without approval, and what stops the loop? |
+| **Agentic AI** | A team of agents splits a bigger goal, hands work to each other and shares memory; a person oversees | Agents decide how to split and hand off; a person watches the whole | 8–9 | Does each agent have its own identity, and who can write to the shared memory? |
+
+Level 5 (a router) has no market word of its own. It is usually sold as an "agent", but it is a workflow with one decision.
+
+**Classify by what it can do, not by the label.** Vendors use these words loosely, and the word on the slide is often one band lower than the configuration. Use the checks in [section 3](#3-declared-vs-actual-autonomy). A "copilot" with **auto-apply** (auto-merge, auto-send, "fix all", a scheduled run) is an agent: no person sees the action before it happens, so it gets the controls of level 6 or above. A "chatbot" with a retrieval index is level 2 and needs the retrieval ACL. An "agent" that follows the same fixed steps every run is a level 4 workflow, and should be built as one.
+
+**The copilot's real risk is the person, not the model.** A copilot is only as safe as the approvals, and people stop checking: after the fiftieth correct suggestion, the fifty-first gets approved without reading (automation bias). A flood of requests makes it worse (approval fatigue), and an attacker can cause that flood on purpose. Controls that keep the human in the loop real:
+
+- **Approve the exact action, as a diff.** Show the system-rendered change (the file diff, the record before and after, the full tool arguments), not the model's summary of it. Bind the approval to a hash of that action, so any later change voids it (`GR-AGT-002`, [03 section 2.1](03-agent-and-tool-guardrails.md#21-approval-thresholds-by-value-and-by-irreversibility)).
+- **Rate-limit approvals.** Cap approvals per person per hour, never batch "approve all" for high-risk actions, and alert on a burst of requests from one session.
+- **Approve-by-typing for high-risk actions.** For irreversible or high-value actions, make the approver type the target (the account name, the amount, the host) instead of clicking a button.
+- **Audit a sample.** A second person re-checks a random sample of approved actions each week. Some teams also seed known-bad suggestions to see whether reviewers catch them.
+- **Measure the override rate.** Track how often approvers reject or edit a suggestion, per person and per action type. A rejection rate near 0% over hundreds of actions means the approval is a rubber stamp (see the warning signs in [section 4](#4-what-level-does-this-use-case-actually-need)).
+
+**Agentic AI adds three problems that single agents do not have.**
+
+- **Shared memory poisoning.** One agent writes a false fact or an injected instruction into shared memory, and every other agent reads it as trusted. Give memory writes provenance, scope them per task, and let only named agents write ([memory poisoning and context isolation](../05-agent-security/permissions/README.md#29-memory-poisoning-and-context-isolation-week-19)).
+- **Cost.** Every agent runs its own loop, and agents can call each other in circles. Set budgets per agent **and** per mission, with a breaker that stops the whole team ([budgets and loop detection](../05-agent-security/permissions/README.md#28-budgets-and-loop-detection)).
+- **Harder to test.** Failures come from how the agents interact (a confused deputy, a cascade), not from any one of them. Test the hand-offs and the merged result, keep traces of every message, and give each agent its own identity so a trace says who did what ([multi-agent trust: attack taxonomy](../05-agent-security/multi-agent-trust/README.md#23-attack-taxonomy), [cascading failures](../05-agent-security/multi-agent-trust/README.md#25-cascading-failures-asi08), [per-agent permissions](../05-agent-security/permissions/README.md#25-least-privilege-tool-design)).
 
 ---
 

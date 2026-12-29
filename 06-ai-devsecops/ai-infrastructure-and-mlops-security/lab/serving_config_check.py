@@ -14,8 +14,8 @@ json.loads: data only, never code. Rules are grouped by the five "lanes" of AI i
 
     lane 1  model deployment         AIINF-001 ... 005
     lane 2  serving and inference    AIINF-010 ... 016
-    lane 3  MLOps platform           AIINF-020 ... 026
-    lane 4  GPU and AI cluster       AIINF-030 ... 034
+    lane 3  MLOps platform           AIINF-020 ... 027
+    lane 4  GPU and AI cluster       AIINF-030 ... 039   (035 ... 039: GPU sharing modes and the scheduler)
     lane 5  platform engineering     AIINF-040 ... 042
 """
 
@@ -39,7 +39,7 @@ LANES = {
 }
 KINDS = {"InferenceService", "LLMServer", "TritonServer", "ModelRegistry", "MLflowServer", "Notebook",
          "Pipeline", "FeatureStore", "GPUNodePool", "GPUOperator", "ClusterQueue", "RDMANetwork",
-         "GoldenPathTemplate"}
+         "GoldenPathTemplate", "PriorityClass"}
 SERVING_KINDS = ("InferenceService", "LLMServer", "TritonServer")
 
 DIGEST = re.compile(r"@sha256:[0-9a-f]{64}$")
@@ -54,6 +54,19 @@ GOLDEN_PATH_DEFAULTS = ("auth", "rate_limit", "signed_model", "security_evals", 
 WIDE_PRINCIPALS = {"*", "all-users", "all-authenticated"}
 UNTRUSTED_POOL_WORKLOADS = {"notebook", "research", "third-party-model-eval", "training-untrusted"}
 PATCH_SLA_DAYS = 30
+
+# The four ways to share one GPU (README §2.5, "Four ways to share a GPU"). Only the modes listed as
+# isolating may carry more than one trust domain; anything not in this table is treated as no isolation.
+SHARING_MODES = {
+    "exclusive":    "whole GPU per pod: isolates trust domains",
+    "mig":          "hardware partitions with their own memory, cache and compute: isolates within NVIDIA's documented limits",
+    "vgpu":         "virtual machines through a hypervisor and vGPU manager: depends on the profile and the host's patch level",
+    "mps":          "one MPS server, clients run at the same time: limited error containment, one trust domain only",
+    "time-slicing": "turns on one GPU: no memory limits or fault isolation, one trust domain only",
+}
+CROSS_DOMAIN_SHARING = {"exclusive", "mig", "vgpu"}   # vgpu: only with a MIG-backed profile and a patched host
+HIGH_PRIORITY_VALUE = 100_000                          # lab threshold: classes at or above this can preempt "normal" work
+GPU_SCRUB_METHODS = {"gpu-reset", "mig-reconfigure", "node-reimage", "vm-reprovision"}
 
 
 @dataclass(frozen=True)
@@ -303,6 +316,17 @@ def lineage(inv: Inventory):
                 yield ref(r), f"model '{m['name']}' v{m.get('version')} has no {missing}: you cannot trace a poisoned model"
 
 
+
+@rule("AIINF-027", "LOW", 3, "GPU notebook has no idle culling")
+def notebook_idle_culling(inv: Inventory):
+    for r in inv.of("Notebook"):
+        s = spec(r)
+        gpus = s.get("gpus") or 0
+        if gpus > 0 and not s.get("idle_cull_minutes"):
+            yield ref(r), (f"holds {gpus} GPU(s) while nobody uses it: no idle culling (a cost and availability "
+                           "control; keep work on persistent storage, cull after a set idle time)")
+
+
 # =========================================================================== lane 4: GPU and AI cluster
 
 @rule("AIINF-030", "HIGH", 4, "GPU time-slicing shared across trust domains")
@@ -337,21 +361,44 @@ def gpu_operator(inv: Inventory):
                            f"(SLA {PATCH_SLA_DAYS}); toolkit bugs have allowed container escape")
 
 
+def gpu_quotas(queue: dict) -> list[tuple[str, dict]]:
+    """(flavor name, nvidia.com/gpu quota entry) for every flavor of a ClusterQueue."""
+    return [(f.get("name"), res) for g in spec(queue).get("resourceGroups") or [] for f in g.get("flavors") or []
+            for res in f.get("resources") or [] if res.get("name") == "nvidia.com/gpu"]
+
+
+def queue_domain(queue: dict) -> str:
+    """A queue with no tenant is an internal team's queue; each external tenant is its own domain."""
+    tenant = spec(queue).get("tenant") or {}
+    return trust_domains([tenant]).pop() if tenant.get("name") else "internal"
+
+
 @rule("AIINF-033", "HIGH", 4, "Kueue ClusterQueue does not bound GPU use")
 def kueue_quota(inv: Inventory):
-    for r in inv.of("ClusterQueue"):
+    queues = inv.of("ClusterQueue")
+    for r in queues:
         s = spec(r)
         fleet = s.get("fleet_gpus")
-        gpu = [res for g in s.get("resourceGroups") or [] for f in g.get("flavors") or []
-               for res in f.get("resources") or [] if res.get("name") == "nvidia.com/gpu"]
+        gpu = gpu_quotas(r)
         if not gpu:
             yield ref(r), "nvidia.com/gpu is not a covered resource: GPU jobs are not bounded by this queue"
-        for res in gpu:
+        for _, res in gpu:
             quota = res.get("nominalQuota")
             if quota is None or (fleet and quota >= fleet):
                 yield ref(r), f"nominalQuota {quota} for nvidia.com/gpu (fleet {fleet}): one team can queue the whole fleet"
             if s.get("cohort") and res.get("borrowingLimit") is None:
                 yield ref(r), f"in cohort '{s['cohort']}' with no borrowingLimit: it can borrow every idle GPU"
+        # An external tenant that may borrow a GPU flavor which other trust domains' queues hold in the same
+        # cohort gets their capacity, and its pods run on their flavor's nodes (verify Kueue semantics).
+        if not s.get("cohort") or queue_domain(r) == "internal":
+            continue
+        others = {flavor for q in queues if q is not r and spec(q).get("cohort") == s["cohort"]
+                  and queue_domain(q) != queue_domain(r) for flavor, _ in gpu_quotas(q)}
+        for flavor, res in gpu:
+            if flavor in others and res.get("borrowingLimit") != 0:
+                yield ref(r), (f"external tenant can borrow '{flavor}' GPUs from other trust domains in cohort "
+                               f"'{s['cohort']}' (borrowingLimit {res.get('borrowingLimit')}): its jobs run on their "
+                               "nodes (borrowingLimit 0, its own flavor or its own cohort)")
 
 
 @rule("AIINF-034", "HIGH", 4, "RDMA / InfiniBand fabric not segmented per tenant")
@@ -363,6 +410,77 @@ def rdma(inv: Inventory):
                                                         or iso.get("dedicated_fabric")):
             yield ref(r), ("tenants share one RDMA segment; Kubernetes NetworkPolicy does not filter this "
                            "secondary network (use partition keys / VLANs per tenant)")
+
+
+
+@rule("AIINF-035", "HIGH", 4, "GPU MPS or unknown sharing mode across trust domains")
+def mps_sharing(inv: Inventory):
+    for r in inv.of("GPUNodePool"):
+        s = spec(r)
+        mode = s.get("sharing")
+        if not mixed_trust(s.get("tenants") or []):
+            continue
+        if mode == "mps":
+            yield ref(r), ("MPS clients run at the same time through one shared server: separate address spaces (Volta "
+                           "and later) but limited error containment, so a fatal fault in one client can take down the others "
+                           "(MIG or whole GPUs between domains; verify current NVIDIA MPS docs)")
+        elif mode not in SHARING_MODES:
+            yield ref(r), f"unknown sharing mode {mode!r}: treated as no isolation between trust domains (fail closed)"
+
+
+@rule("AIINF-036", "MEDIUM", 4, "vGPU host patch unknown, or time-sliced across domains")
+def vgpu_host(inv: Inventory):
+    for r in inv.of("GPUNodePool"):
+        s = spec(r)
+        if s.get("sharing") != "vgpu":
+            continue
+        v = s.get("vgpu") or {}
+        age = v.get("host_patch_age_days")
+        if age is None:
+            yield ref(r), ("hypervisor and vGPU manager patch level unknown: VM isolation is only as good as the "
+                           "host (track it against the vendor's security bulletins)")
+        elif age > PATCH_SLA_DAYS:
+            yield ref(r), f"hypervisor / vGPU manager last patched {age} days ago (SLA {PATCH_SLA_DAYS})"
+        if v.get("profile_type") != "mig-backed" and mixed_trust(s.get("tenants") or []):
+            yield ref(r), ("time-sliced vGPU profile shared by different trust domains: VMs take turns on the "
+                           "same compute, so noisy neighbours and vGPU manager bugs cross domains (prefer "
+                           "MIG-backed profiles where supported; verify)")
+
+
+@rule("AIINF-037", "HIGH", 4, "High-priority PriorityClass usable by any namespace")
+def priority_classes(inv: Inventory):
+    for r in inv.of("PriorityClass"):
+        s = spec(r)
+        value = s.get("value") or 0
+        if value < HIGH_PRIORITY_VALUE or s.get("preemptionPolicy", "PreemptLowerPriority") == "Never":
+            continue
+        allowed = set(s.get("admission_restricted_to") or [])
+        if not allowed or allowed & WIDE_PRINCIPALS:
+            yield ref(r), (f"value {value} preempts lower-priority pods and any namespace may use it: one team can "
+                           "evict other teams' training jobs (restrict it by admission policy or a quota scope)")
+        if s.get("globalDefault"):
+            yield ref(r), "globalDefault: every pod with no class gets this preempting priority"
+
+
+@rule("AIINF-038", "HIGH", 4, "Any namespace may tolerate a GPU pool's taint")
+def pool_placement(inv: Inventory):
+    for r in inv.of("GPUNodePool"):
+        s = spec(r)
+        if not s.get("taint"):
+            continue                                      # an untainted pool is AIINF-031
+        allowed = set((s.get("placement") or {}).get("toleration_admission") or [])
+        if not allowed or allowed & WIDE_PRINCIPALS:
+            yield ref(r), (f"nothing restricts who adds the toleration for '{s['taint']}': a tenant pod can "
+                           "schedule onto this pool (admission policy on tolerations and node selectors)")
+
+
+@rule("AIINF-039", "MEDIUM", 4, "GPU reused by another tenant without a memory scrub or reset")
+def gpu_scrub(inv: Inventory):
+    for r in inv.of("GPUNodePool"):
+        s = spec(r)
+        if s.get("reassigned_between_tenants") and s.get("scrub_on_reassign") not in GPU_SCRUB_METHODS:
+            yield ref(r), (f"GPUs move between tenants with scrub_on_reassign={s.get('scrub_on_reassign')!r}: "
+                           "do not assume the driver clears memory; reset or reprovision before reuse")
 
 
 # =========================================================================== lane 5: platform engineering

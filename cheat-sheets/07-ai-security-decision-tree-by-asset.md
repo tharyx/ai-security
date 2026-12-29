@@ -298,4 +298,4 @@ Because the score is a check on the team's own picture of its controls. If the t
 - Repo pages this sheet links instead of repeating: [Which guardrail when](../guardrails/07-which-guardrail-when.md) · [Agent autonomy levels](../guardrails/11-agent-autonomy-levels.md) · [Enterprise AI controls ecosystem](05-enterprise-ai-controls-ecosystem.md) · [Agent threat matrix](04-agent-threat-matrix.md) · [AI governance module](../07-ai-governance/README.md) · [Agent controls and audit evidence](../07-ai-governance/08-agent-controls-and-audit-evidence.md) · [Enterprise AI security audit](../10-capstone-project/06-enterprise-ai-security-audit-and-viva.md)
 - The "AI Security Decision Tree" infographic (a popular social-media graphic). The asset, case and risk structure follows it; the wording, evidence, fakes, mappings and labs are this repo's.
 
-[← 06 DevOps production issues](06-devops-production-issues.md) · [Cheat sheets home](README.md)
+[← 06 DevOps production issues](06-devops-production-issues.md) · [Cheat sheets home](README.md) · Next: [08 Enterprise AI build lifecycle →](08-enterprise-ai-build-lifecycle.md)

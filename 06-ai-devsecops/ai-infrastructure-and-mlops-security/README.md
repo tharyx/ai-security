@@ -1,7 +1,7 @@
 # AI Infrastructure and MLOps Security: Five Lanes on One DevOps Foundation
 
 > **Module:** 06 · AI DevSecOps · **Week:** 24 (extends weeks 22–24; after [AI quality monitoring](../ai-quality-monitoring/README.md)) · **Time:** ~10 hours
-> **You will:** take the five ways a DevOps engineer specialises in AI infrastructure (model deployment, serving and inference, MLOps, GPU and AI clusters, platform engineering for AI) and learn the attack surface and controls of each. Then you run 27 policy rules over FAKE KServe, vLLM, Triton, MLflow, notebook, pipeline, feature-store, GPU, Kueue and RDMA configs; block a faster model that fails its security eval at the canary gate; and price a token flood against an autoscaled GPU fleet with and without per-tenant quotas.
+> **You will:** take the five ways a DevOps engineer specialises in AI infrastructure (model deployment, serving and inference, MLOps, GPU and AI clusters, platform engineering for AI) and learn the attack surface and controls of each. Then you run 33 policy rules over FAKE KServe, vLLM, Triton, MLflow, notebook, pipeline, feature-store, GPU (time-slicing, MPS, MIG, vGPU), PriorityClass, Kueue and RDMA configs; block a faster model that fails its security eval at the canary gate; and price a token flood against an autoscaled GPU fleet with and without per-tenant quotas.
 
 | | |
 |---|---|
@@ -21,10 +21,10 @@ The OWASP lists were renumbered in 2026; the number in brackets is the 2025 numb
 - **Lane 1, model deployment:** the model file is a release artifact. Pin it by digest, sign it, refuse pickle, control who can promote it, and gate canary and shadow rollouts on **security evals**, not only latency. Shadow traffic is a copy of real user data.
 - **Lane 2, serving and inference:** inference servers (vLLM, Triton, NIM) often ship with **no auth** and expose metrics or model-management APIs. Shared prefix and KV caches can leak across tenants through timing. **Autoscaling turns a token flood into a GPU bill**: cap tokens, rate-limit per tenant, bound replicas.
 - **Lane 3, MLOps:** MLflow, notebooks, pipelines and feature stores were built for collaboration, and some run with **no authentication by default**. Treat the tracking server like a database, the feature store like a customer database, and each pipeline step as its own identity.
-- **Lane 4, GPU and AI clusters:** the GPU Operator runs privileged pods; time-slicing shares GPU memory with no isolation; Kueue quotas are your fairness and DoS control; **RDMA / InfiniBand traffic does not pass through Kubernetes NetworkPolicy**.
+- **Lane 4, GPU and AI clusters:** the GPU Operator runs privileged pods; of the four ways to share a GPU, **time-slicing and MPS stay inside one trust domain**, MIG and whole GPUs separate domains, vGPU depends on the profile and the host's patch level; the **one GPU queue every team shares is a control plane** (priority classes, borrowing, tolerations, idle notebooks); Kueue quotas are your fairness and DoS control; **RDMA / InfiniBand traffic does not pass through Kubernetes NetworkPolicy**.
 - **Lane 5, platform engineering:** put the controls in the **golden path** once (gateway, quotas, signed models, evals, redacted telemetry), so every team gets them by default.
 
-**DBA analogy.** The prefix cache is the shared pool of an inference server: sessions reuse work that others already parsed, which is great for speed, but here the "parsed work" is other customers' prompt text, so you scope it per tenant. Model registry promotion is change control for production schemas. An MLflow server with no auth is a listener with the demo password still set. Kueue quotas are Resource Manager consumer groups for GPUs.
+**DBA analogy.** The prefix cache is the shared pool of an inference server: sessions reuse work that others already parsed, which is great for speed, but here the "parsed work" is other customers' prompt text, so you scope it per tenant. Model registry promotion is change control for production schemas. An MLflow server with no auth is a listener with the demo password still set. Kueue quotas are Resource Manager consumer groups for GPUs, and a PriorityClass anyone may use is the top consumer group with the switch privilege granted to PUBLIC.
 
 ---
 
@@ -56,8 +56,8 @@ The foundation (Linux, networking with DNS and TCP/IP, Bash, Git/GitHub, Python/
 |---|---|---|---|---|
 | **1. Model deployment** | Package models into containers or model servers and roll them out safely | KServe, NVIDIA Dynamo, canary and shadow rollouts (Argo Rollouts, Flagger, service-mesh mirroring) | Swapped or unsigned weights, pickle files, public endpoints, rollouts gated on latency only, shadow copies of user data | AIINF-001…005, `rollout_gate.py` |
 | **2. Serving and inference** | Run models fast and cheap: batching, KV cache, GPU autoscaling | vLLM, NVIDIA Triton, NVIDIA NIM | Unauthenticated APIs, open metrics and model-control APIs, shared caches, mixed-tenant batches, autoscaling as a cost amplifier | AIINF-010…016, `gpu_cost_guard.py` |
-| **3. MLOps** | Track experiments, manage features, run training pipelines | MLflow, feature stores (for example Feast), Kubeflow Pipelines | Open tracking servers and notebooks, public or writable artifact stores, secrets in pipelines, one identity for all steps, no lineage | AIINF-020…026 |
-| **4. GPU and AI infrastructure** | Run the GPU fleet: drivers, scheduling, fast interconnects | NVIDIA GPU Operator, Kueue, RDMA / InfiniBand | Privileged driver stack, GPU sharing without isolation, unbounded queues, fabric that bypasses network policy | AIINF-030…034 |
+| **3. MLOps** | Track experiments, manage features, run training pipelines | MLflow, feature stores (for example Feast), Kubeflow Pipelines | Open tracking servers and notebooks, idle GPU notebooks, public or writable artifact stores, secrets in pipelines, one identity for all steps, no lineage | AIINF-020…027 |
+| **4. GPU and AI infrastructure** | Run the GPU fleet: drivers, scheduling, fast interconnects | NVIDIA GPU Operator, Kueue, RDMA / InfiniBand | Privileged driver stack, GPU sharing without isolation (time-slicing, MPS, vGPU), a shared scheduler (priority, borrowing, placement), GPU reuse between tenants, unbounded queues, fabric that bypasses network policy | AIINF-030…039 |
 | **5. Platform engineering for AI** | Build the internal platform every AI team uses | Internal developer platform (for example Backstage templates), AI gateway, central evals and observability | Insecure defaults copied by every team, gateway bypass, no central evals | AIINF-040…042 |
 
 ### 2.2 Lane 1: model deployment
@@ -106,6 +106,7 @@ The foundation (Linux, networking with DNS and TCP/IP, Bash, Git/GitHub, Python/
 | MLflow tracking server without auth | Read every run, parameter and artifact; register or overwrite models; MLflow file-read and deserialisation CVEs become reachable | SSO in front (OIDC proxy), or built-in basic auth (`mlflow server --app-name basic-auth`, change the default admin credentials; verify in the MLflow docs); private endpoint only; patch | AIINF-020 |
 | Artifact store public or writable by all | Model theft (weights are IP), or a model swap that the registry happily serves | Private bucket, write only for the training pipeline identity, versioning and object lock ([Terraform lesson](../terraform/README.md)) | AIINF-021 |
 | Notebook servers | Token disabled, bound to 0.0.0.0, on a public IP: a remote shell with cloud credentials (Qubitstrike) | SSO, private network, no long-lived cloud keys in the notebook, run notebooks on their own GPU pool | AIINF-022, AIINF-031 |
+| GPU notebooks left running | Notebooks are idle most of the day but hold their GPU: other teams queue, the bill grows, and a forgotten notebook stays an open session nobody watches | Idle culling (stop the server after a set idle time; work lives on persistent storage), small slices for notebooks ([§2.5](#25-lane-4-gpu-and-ai-cluster)) | AIINF-027 (LOW) |
 | Secrets in pipeline definitions | A hub token or registry password in a YAML parameter ends up in Git, the pipeline UI and logs | Secret references from a vault, short-lived workload identity, secret scanning ([CI/CD](../cicd/README.md)) | AIINF-023 |
 | One service account for every step | The step that downloads a third-party model (untrusted input) can also write the registry and deploy | One identity per step; the fetch and scan steps have no registry or deploy rights; isolate them (no egress except the source) | AIINF-024 |
 | Feature store | It holds customer attributes (spend, location, behaviour) and serves them online with low latency: it **is** a customer database, often with weaker controls | Classify features, access policy per consumer identity, private online store, audit reads, retention | AIINF-025 |
@@ -113,16 +114,75 @@ The foundation (Linux, networking with DNS and TCP/IP, Bash, Git/GitHub, Python/
 
 ### 2.5 Lane 4: GPU and AI cluster
 
-**What it is.** The GPU fleet: the NVIDIA GPU Operator installs and manages drivers, the container toolkit, the device plugin and monitoring on each GPU node; GPU sharing (whole GPUs, MIG partitions, time-slicing); batch scheduling and quotas (Kueue, for training and batch jobs); and high-speed interconnects (RDMA over InfiniBand or RoCE) for multi-node training and distributed inference.
+**What it is.** The GPU fleet: the NVIDIA GPU Operator installs and manages drivers, the container toolkit, the device plugin and monitoring on each GPU node; GPU sharing (whole GPUs, time-slicing, MPS, MIG partitions, vGPU); one shared scheduler with batch queues and quotas (Kueue, for training and batch jobs) and Kubernetes priority classes; and high-speed interconnects (RDMA over InfiniBand or RoCE) for multi-node training and distributed inference.
 
 | Attack surface | What goes wrong | Control | Rule |
 |---|---|---|---|
 | GPU Operator stack | Its driver and toolkit pods run **privileged** on every GPU node (they have to). If tenants can run pods in the operator namespace, or edit its ClusterPolicy and DaemonSets, they get the node. Toolkit bugs have allowed container escape | Operator namespace is platform-only (no tenant pods, no tenant RBAC, exempt from PSS only there); patch driver and toolkit inside an SLA; runtime detection on GPU nodes | AIINF-032 |
-| **Time-slicing across tenants** | Time-slicing gives several pods turns on one GPU with **no memory or fault isolation** between them (NVIDIA's own docs say so) | Time-slicing only inside one trust domain; MIG (hardware partitions of memory and compute on supported GPUs) or whole GPUs between domains; separate nodes or clusters for hostile tenants | AIINF-030 |
-| Residual GPU memory | Data left in GPU memory between jobs. LeftoverLocals (CVE-2023-4969, Trail of Bits) affected some Apple, AMD and Qualcomm GPUs; exposure depends on vendor and driver | Follow your vendor's guidance, patch, dedicated GPUs for sensitive tenants; confidential computing where offered ([01b §2.10](../../01-ai-security-fundamentals/01b-inside-the-llm-transformers-inference-and-training.md#210-the-hardware-under-the-model)) | (README only) |
-| Shared, untainted pools | Notebooks and evaluations of third-party models land next to production inference | Tainted pools per trust level and workload class ([K8S-017](../kubernetes/README.md#23-the-isolated-model-server)) | AIINF-031 |
-| **Kueue quotas** | A ClusterQueue whose GPU quota equals the whole fleet, or that can borrow without limit from its cohort (in Kueue an empty `borrowingLimit` means it may borrow up to the cohort's total; verify), lets one team, or one runaway job, starve everyone | `nominalQuota` per team, `borrowingLimit` (and lending limits), make sure GPU jobs actually go through a queue: it is a fairness **and** a denial-of-service control | AIINF-033 |
+| **Time-slicing across tenants** | Time-slicing gives several pods turns on one GPU with **no memory or fault isolation** between them (NVIDIA's own docs say so) | Time-slicing only inside one trust domain; MIG (hardware partitions of memory and compute on supported GPUs) or whole GPUs between domains; separate nodes or clusters for hostile tenants. MPS and vGPU: see the comparison below | AIINF-030 (035, 036) |
+| Residual GPU memory | Data left in GPU memory between jobs. LeftoverLocals (CVE-2023-4969, Trail of Bits) affected some Apple, AMD and Qualcomm GPUs; exposure depends on vendor and driver | Follow your vendor's guidance, patch, dedicated GPUs for sensitive tenants; an explicit reset or reprovision when a GPU moves to another tenant; confidential computing where offered ([01b §2.10](../../01-ai-security-fundamentals/01b-inside-the-llm-transformers-inference-and-training.md#210-the-hardware-under-the-model)) | AIINF-039 (reuse between tenants) |
+| Shared, untainted pools | Notebooks and evaluations of third-party models land next to production inference | Tainted pools per trust level and workload class ([K8S-017](../kubernetes/README.md#23-the-isolated-model-server)), and an admission policy on who may tolerate each taint | AIINF-031, AIINF-038 |
+| **Kueue quotas** | A ClusterQueue whose GPU quota equals the whole fleet, or that can borrow without limit from its cohort (in Kueue an empty `borrowingLimit` means it may borrow up to the cohort's total; verify), lets one team, or one runaway job, starve everyone | `nominalQuota` per team, `borrowingLimit` (and lending limits), make sure GPU jobs actually go through a queue: it is a fairness **and** a denial-of-service control. An external tenant's queue gets its own flavor (or `borrowingLimit: 0`) so it never borrows, and runs on, another domain's nodes | AIINF-033 |
 | **RDMA / InfiniBand fabric** | RDMA traffic goes through a secondary network interface (Multus / SR-IOV style) straight between GPUs or hosts. **Standard Kubernetes NetworkPolicy applies to the pod's primary network and does not filter it** | Partition the fabric per tenant (InfiniBand partition keys, P_Keys; VLANs or VRFs for RoCE), dedicated fabrics for external tenants; treat the fabric as a separate network zone with its own reviews | AIINF-034 |
+
+#### Four ways to share a GPU
+
+Enterprises rarely give every job its own GPU. The usual picture has four layers: **workloads** with very different shapes (training: big, long jobs; fine-tuning: short bursts; inference: needs low latency; notebooks: often idle), **one GPU scheduler** that every team submits to, a **sharing mode** on each GPU, and **GPU servers** joined by a high-speed network (the RDMA fabric above).
+
+```text
+workloads                 one GPU scheduler (every team)          sharing mode on the GPU        GPU servers
+training     (big, long) --+                                        1 time-slicing: take turns     + high-speed
+fine-tuning  (bursts)    --+--> queue -> prioritise -> place  -->   2 MPS: run at the same time    network
+inference    (latency)   --+    (Kueue, PriorityClass, taints)      3 MIG: isolated slices         (RDMA, §2.5
+notebooks    (idle)      --+                                        4 vGPU: VMs share one GPU      table above)
+```
+
+For security the question for each mode is the same: **what stops one job from seeing, crashing or starving the job next to it?**
+
+| | 1. Time-slicing | 2. MPS (Multi-Process Service) | 3. MIG (Multi-Instance GPU) | 4. vGPU |
+|---|---|---|---|---|
+| **How jobs share** | Take turns on the whole GPU | Kernels from several processes run **at the same time** through one MPS server | One chip split into hardware slices (up to seven on supported data-centre GPUs; verify per model) | Virtual machines share one GPU through the hypervisor |
+| **Memory isolation** | Each process has its own context, but **no memory limits**: one pod can take all GPU memory. NVIDIA's docs: no memory or fault isolation between replicas | Separate GPU address spaces per client on Volta and later; per-client memory limits can be set (verify) | **Yes**: each slice has its own memory, L2 cache slices and memory controllers | Each VM gets a fixed framebuffer slice, enforced by the vGPU manager (software); MIG-backed profiles get a MIG slice |
+| **Fault isolation** (one job's crash or Xid error hitting others) | **None**: a fault that needs a GPU reset hits every pod on that GPU | **Limited**: a fatal fault in one client can take down the other clients on that GPU (*hedge: error containment differs by GPU architecture; verify current NVIDIA MPS docs*) | Designed so a fault in one slice does not affect the others; a full GPU reset or some chip-level errors still affect all slices (*verify*) | Depends on the profile: time-sliced profiles share the engine; MIG-backed profiles behave like MIG (*verify*) |
+| **Performance isolation** (noisy neighbour) | **None**: equal turns, but a heavy job slows everyone; context-switch overhead | Partial: the share of compute can be capped per client; memory bandwidth and cache stay shared | **Strong**: dedicated compute, cache and memory bandwidth; power, thermal budget and the host links are still shared (*verify*) | Depends on the vGPU scheduler (best-effort vs fixed share; verify names) or MIG-backed |
+| **What enforces it** | The driver's context switching; the device plugin just advertises one GPU as N "replicas" | The MPS server: clients share it, and it applies the per-client limits | Hardware partitions, configured by the platform team (the GPU Operator's MIG manager) | The hypervisor plus the NVIDIA vGPU manager on the host, which itself time-slices or uses MIG-backed profiles; needs a **license service**, an availability dependency |
+| **Safe across trust domains?** | **No** | **No** (*hedge: built for cooperating processes of one user or job; verify*) | **Generally yes** for memory, cache and compute within NVIDIA's documented limits; some resources are still shared, so prefer whole GPUs for hostile tenants (*verify current NVIDIA docs*) | **Depends**: MIG-backed profile, hypervisor and vGPU manager patched inside the SLA, and a VM boundary you already trust |
+| **Typical fit** | Notebooks and dev work of one team | Many small inference models or MPI ranks of one team | Inference and notebooks that need a guaranteed slice; internal teams with different data | VM-based tenants, virtual workstations, regulated work that requires a VM boundary |
+| **Lab rule** | AIINF-030 | AIINF-035 | (none: the hardened choice) | AIINF-036 |
+
+Whole GPUs (`exclusive`) are the fifth, simplest answer: no sharing at all, at the highest cost. The checker treats a sharing mode it does not know as **no isolation** (fail closed, AIINF-035).
+
+**DBA analogy.** Time-slicing is several schemas in one instance with no Resource Manager plan: separate logins, but one runaway session can take all the memory, and an instance crash ends everyone. MPS is the same instance **with** a Resource Manager plan: compute per consumer group is capped, but it is still one instance, so one fatal error can still end every session. MIG is separate instances with their own SGA and instance caging on one server: memory and CPU are hard-split, but the box's power and I/O path are shared. vGPU is separate VMs on a hypervisor: as safe as the hypervisor's patch level. The rule is the same as PDB isolation vs schema sharing: give each trust domain its own container (PDB, pool, queue, flavor), not only its own schema.
+
+#### The scheduler is a shared control plane
+
+"One queue for every team" is good for utilisation, and it makes the scheduler a **shared control plane**: whoever can influence *queue, prioritise or place* can affect every other team. Each step has its own abuse:
+
+| Step | Threat | What goes wrong | Control | Rule |
+|---|---|---|---|---|
+| Prioritise | **Priority class / preemption abuse** | A team labels its job with a high PriorityClass (or a Kueue WorkloadPriorityClass) and the scheduler **evicts other teams' training jobs**: lost checkpoints, wasted GPU-hours, a cheap denial of service. A high class marked `globalDefault` makes every pod preempting | Restrict who may use preempting classes: an admission policy (ValidatingAdmissionPolicy, Kyverno or Gatekeeper), or a ResourceQuota scoped to the PriorityClass with the API server set to deny that class by default where no quota exists (verify for your version). `preemptionPolicy: Never` for batch classes; alert on preemption events | AIINF-037 |
+| Queue | **Quota gaming** | A queue with the whole fleet as quota, or unlimited borrowing in its cohort; GPU jobs submitted without a queue name so the queue never sees them (Kueue can be set to manage those too; verify); an **external tenant borrowing a flavor other domains hold** runs on their nodes | `nominalQuota` per team, `borrowingLimit`, lending limits; external tenants get their own flavor and cohort, or `borrowingLimit: 0`; check Kueue's preemption settings (`reclaimWithinCohort`, `borrowWithinCohort`; verify) | AIINF-033 |
+| Queue | **Notebooks hoarding GPUs** | Interactive notebooks hold a GPU all day while idle; real work waits | Idle culling (JupyterHub's idle culler, Kubeflow notebook culling; verify), small slices for notebooks | AIINF-027 (LOW) |
+| Place | **Placement leaks trust domains** | A missing taint, or a taint that **any namespace may tolerate**, or a missing node selector puts a tenant's pod on another domain's pool | Tainted pools per domain; an admission policy that limits each namespace's tolerations and node selectors (the PodTolerationRestriction and PodNodeSelector admission plugins, or a policy engine; verify) | AIINF-031, AIINF-038 |
+| Place | **Reuse between tenants** | An elastic burst pool hands the same GPU to tenant A, then tenant B. Do not assume the previous tenant's data is gone (LeftoverLocals showed some vendors did not clear GPU local memory) | Reset the GPU, reconfigure MIG, or reprovision the node or VM before it changes tenant; drain first | AIINF-039 |
+| All | **The GPU node is the blast radius** | The device plugin, GPU Operator and monitoring run privileged on every GPU node; one container escape there reaches every tenant's job on that node | Operator namespace platform-only, patch SLA, runtime detection; different tiers on different nodes | AIINF-032 |
+| All | **Who edits the scheduler** | Edit rights on ClusterQueues, ResourceFlavors, cohorts or PriorityClasses let a team raise its own quota or priority | Platform team only, changes through Git and review, like any other policy | (README only) |
+
+#### Which workload gets which mode
+
+Decide the **security tier** first, then pick the mode the tier allows:
+
+- **Tier 1, one trust domain** (one team, one data class): any mode, including time-slicing and MPS.
+- **Tier 2, internal but separate** (different teams or data classes): MIG, MIG-backed vGPU, or whole GPUs.
+- **Tier 3, external customers or untrusted code** (third-party model evaluations): whole GPUs on dedicated tainted nodes with their own queue, flavor and fabric partition, reset between tenants. MIG-backed vGPU behind a patched hypervisor when a VM boundary is required; plain MIG between external customers only with an explicit risk acceptance.
+
+| Workload | Shape | Tier 1 (same domain) | Tier 2 / 3 (across domains) | Rules |
+|---|---|---|---|---|
+| **Notebooks** | Small, interactive, often idle | Time-slicing or small MIG slices, with idle culling | Small MIG slices on a tainted notebook pool, never time-slicing with production | AIINF-027, 030, 031 |
+| **Fine-tuning** | Short bursts of one or a few GPUs | Whole GPUs from an elastic burst pool | Whole GPUs, reset before the next tenant, own queue | AIINF-033, 039 |
+| **Inference** | Steady, latency-sensitive | MIG slices or whole GPUs; MPS for many small models of one team | MIG (tier 2) or whole GPUs on dedicated nodes (tier 3); one engine per domain ([§2.3](#23-lane-2-serving-and-inference)) | AIINF-014, 035, 038 |
+| **Training** | Big, long, often multi-node | Whole GPUs plus the interconnect, through a queue with quota | Dedicated nodes and a fabric partition per tenant; restricted priority classes so nobody evicts it | AIINF-033, 034, 037 |
+| **VM tenants, virtual workstations** | One VM per user or tenant | vGPU | MIG-backed vGPU, patched host | AIINF-036 |
 
 ### 2.6 Lane 5: platform engineering for AI
 
@@ -146,7 +206,7 @@ Guardrails (input, tool, output and policy controls) plug into this platform; se
 | L2 | Auth on every inference, tracking and notebook API; private endpoints; gateway-only ingress | **Hard** | 1, 2, 3, 5 | No free model API, no open shell |
 | L3 | Management and metrics APIs restricted; model control off in production | **Hard** | 2 | Nobody swaps or unloads a model through the API |
 | L4 | Request and token limits, per-tenant quotas, bounded autoscaling, cost alerts to security | **Hard** + Detect | 2 | Bounded bill and bounded blast radius |
-| L5 | One engine, cache scope and GPU pool per trust domain; MIG or whole GPUs between domains; segmented RDMA | **Hard** | 2, 4 | Tenants cannot see or starve each other |
+| L5 | One engine, cache scope and GPU pool per trust domain; time-slicing and MPS only inside a domain, MIG or whole GPUs between domains; restricted priority classes and tolerations; GPUs reset between tenants; segmented RDMA | **Hard** | 2, 4 | Tenants cannot see, crash, evict or starve each other |
 | L6 | Per-step pipeline identity; secrets by reference; private, write-restricted artifact and feature stores | **Hard** | 3 | A poisoned input step cannot ship a model or read customers |
 | L7 | Rollout gate on security and safety evals; shadow traffic redacted or opt-in, side-effect free | **Hard** (gate) | 1 | Faster-but-weaker models stay out |
 | L8 | Patch SLA for drivers, toolkits, engines and MLOps servers; runtime detection on GPU nodes | Process + Detect | 2, 3, 4 | Known CVEs closed before they are scanned for |
@@ -166,6 +226,9 @@ Guardrails (input, tool, output and policy controls) plug into this platform; se
 - **A per-IP rate limit.** Stolen keys come from many IPs; limit per verified tenant key.
 - **NetworkPolicy for RDMA.** It does not see the secondary fabric.
 - **Time-slicing "with quotas".** Quotas share time fairly; they do not isolate memory.
+- **MPS "because the clients have separate address spaces".** Memory protection is not fault isolation: one client's fatal fault can still end the others.
+- **A taint on its own.** A taint keeps pods out only until someone adds the toleration; restrict who may add it.
+- **An "urgent" PriorityClass for emergencies, open to everyone.** Everything becomes urgent, and other teams' jobs get evicted.
 - **A latency-only canary.** It promotes the model that is fast because it stopped doing its safety work.
 
 ---
@@ -176,15 +239,15 @@ Guardrails (input, tool, output and policy controls) plug into this platform; se
 
 | File | What it is |
 |---|---|
-| [`lab/serving_config_check.py`](lab/serving_config_check.py) | 27 rules (AIINF-001…042) over FAKE configs, grouped by lane; `--lane`, `--disable`, `--fail-on` |
-| [`lab/fixtures/vulnerable/`](lab/fixtures/vulnerable/) | KServe-style InferenceService, model registry, vLLM-style and Triton-style servers, MLflow, notebook, pipeline, feature store, GPU node pool, GPU Operator, Kueue-style ClusterQueue, RDMA network, golden-path template. Each object lists the rules it must trigger in `_vuln` |
+| [`lab/serving_config_check.py`](lab/serving_config_check.py) | 33 rules (AIINF-001…042) over FAKE configs, grouped by lane; `--lane`, `--disable`, `--fail-on` |
+| [`lab/fixtures/vulnerable/`](lab/fixtures/vulnerable/) | KServe-style InferenceService, model registry, vLLM-style and Triton-style servers, MLflow, notebook, pipeline, feature store, GPU node pools (time-slicing, MPS, vGPU, a dedicated customer pool, an elastic burst pool), GPU Operator, PriorityClass, Kueue-style ClusterQueues, RDMA network, golden-path template. Each object lists the rules it must trigger in `_vuln` |
 | [`lab/fixtures/hardened/`](lab/fixtures/hardened/) | The fixed versions; each object says what changed in `_fix` |
 | [`lab/rollout_gate.py`](lab/rollout_gate.py) | Canary / shadow promotion gate: performance, eval evidence, security and safety regressions, shadow data handling (ROLL-001…010) |
 | [`lab/gpu_cost_guard.py`](lab/gpu_cost_guard.py) | A 4-hour simulation of a token flood on a leaked key against an autoscaled GPU service, under three guard settings |
 | [`lab/demo.py`](lab/demo.py) | Runs all three parts |
-| [`lab/test_ai_infra_security.py`](lab/test_ai_infra_security.py) | 40 tests |
+| [`lab/test_ai_infra_security.py`](lab/test_ai_infra_security.py) | 62 tests |
 
-The fixtures are **simplified and illustrative**: readable field names, not exact product schemas. `fleet_gpus`, `_vuln` and `_fix` are lab fields. All hosts are `example.com`, all IPs are documentation ranges, all tokens are obviously fake.
+The fixtures are **simplified and illustrative**: readable field names, not exact product schemas. `fleet_gpus`, `placement`, `reassigned_between_tenants`, `scrub_on_reassign`, `admission_restricted_to`, `_vuln` and `_fix` are lab fields. All hosts are `example.com`, all IPs are documentation ranges, all tokens are obviously fake.
 
 ### Step 1: Run the demo
 
@@ -219,18 +282,24 @@ AIINF-023  CRITICAL Secret value written in a pipeline definition               
 AIINF-024  HIGH     Untrusted-input step shares identity with a privileged step  FAIL x1     ok
 AIINF-025  HIGH     Feature store holds sensitive features with no access policy FAIL x2     ok
 AIINF-026  MEDIUM   Registered model has no lineage                              FAIL x1     ok
+AIINF-027  LOW      GPU notebook has no idle culling                             FAIL x1     ok
 -- lane 4: GPU and AI cluster
 AIINF-030  HIGH     GPU time-slicing shared across trust domains                 FAIL x1     ok
 AIINF-031  HIGH     Production GPU pool shared with untrusted work, or untainted FAIL x2     ok
 AIINF-032  HIGH     GPU Operator stack not contained or not patched              FAIL x3     ok
-AIINF-033  HIGH     Kueue ClusterQueue does not bound GPU use                    FAIL x2     ok
+AIINF-033  HIGH     Kueue ClusterQueue does not bound GPU use                    FAIL x3     ok
 AIINF-034  HIGH     RDMA / InfiniBand fabric not segmented per tenant            FAIL x1     ok
+AIINF-035  HIGH     GPU MPS or unknown sharing mode across trust domains         FAIL x1     ok
+AIINF-036  MEDIUM   vGPU host patch unknown, or time-sliced across domains       FAIL x2     ok
+AIINF-037  HIGH     High-priority PriorityClass usable by any namespace          FAIL x1     ok
+AIINF-038  HIGH     Any namespace may tolerate a GPU pool's taint                FAIL x1     ok
+AIINF-039  MEDIUM   GPU reused by another tenant without a memory scrub or reset FAIL x1     ok
 -- lane 5: Platform engineering for AI
 AIINF-040  HIGH     Model endpoint reachable without the AI gateway              FAIL x3     ok
 AIINF-041  MEDIUM   Golden-path template missing security defaults               FAIL x1     ok
 AIINF-042  MEDIUM   Serving not wired to central evals and redacted telemetry    FAIL x3     ok
 
-vulnerable: 47 findings from 27 rules    hardened: 0 findings
+vulnerable: 55 findings from 33 rules    hardened: 0 findings
 ```
 
 Part 2, the rollout gate (abridged: the PASS lines of the second and third runs are cut):
@@ -280,7 +349,7 @@ A burns about $547 extra per attack hour: about $32,800 over an unnoticed 60-hou
 
 Read it part by part:
 
-1. **Config check.** The vulnerable platform has 47 findings across all five lanes; the hardened one has none. Notice how the same exposure shows up in several lanes: the vLLM server is open (AIINF-010), reachable without the gateway (AIINF-040) and unbounded (AIINF-015, 016). Each fix is cheap on its own; together they are the platform.
+1. **Config check.** The vulnerable platform has 55 findings across all five lanes; the hardened one has none. Notice how the same exposure shows up in several lanes: the vLLM server is open (AIINF-010), reachable without the gateway (AIINF-040) and unbounded (AIINF-015, 016). Each fix is cheap on its own; together they are the platform.
 2. **Rollout gate.** Version 9 is a 4-bit quantised model with a shorter system prompt. It is **34% faster** and has fewer errors, so the latency-only gate promotes it. The full gate blocks it: injection success went from 2.0% to 9.5%, it leaked personal data 3 times in 400 eval cases, and it refuses fewer harmful requests. Version 9.1 keeps the speed and restores the prompt and the PII filter: promoted. The same safe candidate is still **blocked in shadow mode** when the mirrored traffic is unredacted, kept 30 days, and the shadow copy has live side-effect tools.
 3. **Cost guard.** Without guards, the autoscaler follows the flood to 134 GPUs: users are fine, the bill is not (about $547 per attack hour at the illustrative price). With only `max_replicas`, the bill is bounded, but the flood takes 89% of the capacity and every tenant gets 11% of what it asked for: a denial of service. With the full guard, the `max_tokens` cap cuts the attack demand by 70%, the per-key quota admits only tenant-c's quota, the alert fires 4 minutes after the attack starts (5 minutes over 3x the key's baseline), and the key is revoked 10 minutes later. Tenants a and b never notice. Tenant-c loses 8% of its traffic over the attack window, all of it in the 14 minutes before its key is rotated. That is what "blast radius" means in numbers.
 
@@ -299,9 +368,16 @@ HIGH     AIINF-032  lane 4  GPUOperator/gpu-operator: tenant roles can edit the 
 HIGH     AIINF-032  lane 4  GPUOperator/gpu-operator: driver / container toolkit last patched 140 days ago (SLA 30); toolkit bugs have allowed container escape
 HIGH     AIINF-033  lane 4  ClusterQueue/team-research: nominalQuota 64 for nvidia.com/gpu (fleet 64): one team can queue the whole fleet
 HIGH     AIINF-033  lane 4  ClusterQueue/team-research: in cohort 'all-gpus' with no borrowingLimit: it can borrow every idle GPU
+HIGH     AIINF-033  lane 4  ClusterQueue/tenant-acme: external tenant can borrow 'a100-80gb' GPUs from other trust domains in cohort 'all-gpus' (borrowingLimit 16): its jobs run on their nodes (borrowingLimit 0, its own flavor or its own cohort)
 HIGH     AIINF-034  lane 4  RDMANetwork/ib-fabric: tenants share one RDMA segment; Kubernetes NetworkPolicy does not filter this secondary network (use partition keys / VLANs per tenant)
+HIGH     AIINF-035  lane 4  GPUNodePool/gpu-inference-mps: MPS clients run at the same time through one shared server: separate address spaces (Volta and later) but limited error containment, so a fatal fault in one client can take down the others (MIG or whole GPUs between domains; verify current NVIDIA MPS docs)
+MEDIUM   AIINF-036  lane 4  GPUNodePool/gpu-vdi-vgpu: hypervisor and vGPU manager patch level unknown: VM isolation is only as good as the host (track it against the vendor's security bulletins)
+MEDIUM   AIINF-036  lane 4  GPUNodePool/gpu-vdi-vgpu: time-sliced vGPU profile shared by different trust domains: VMs take turns on the same compute, so noisy neighbours and vGPU manager bugs cross domains (prefer MIG-backed profiles where supported; verify)
+HIGH     AIINF-037  lane 4  PriorityClass/urgent: value 1000000 preempts lower-priority pods and any namespace may use it: one team can evict other teams' training jobs (restrict it by admission policy or a quota scope)
+HIGH     AIINF-038  lane 4  GPUNodePool/gpu-globex: nothing restricts who adds the toleration for 'nvidia.com/gpu=tenant-globex:NoSchedule': a tenant pod can schedule onto this pool (admission policy on tolerations and node selectors)
+MEDIUM   AIINF-039  lane 4  GPUNodePool/gpu-burst: GPUs move between tenants with scrub_on_reassign=None: do not assume the driver clears memory; reset or reprovision before reuse
 
-FAIL: 9 finding(s), fail-on=HIGH
+FAIL: 16 finding(s), fail-on=HIGH
 ```
 
 Then run it on `fixtures/hardened`: `PASS: 0 finding(s), fail-on=HIGH`. The checker **fails closed** on an unknown `kind` (a typo must not mean "nothing to check").
@@ -313,6 +389,7 @@ Open `fixtures/vulnerable/serving.json` and `fixtures/hardened/serving.json`. Fo
 - The hardened platform has **two** vLLM servers: internal teams share one (with a per-tenant cache salt); the external customer *acme* gets its own. That is AIINF-013 and AIINF-014 fixed by architecture, not by a flag.
 - The hardened `gpu-research` pool still uses **time-slicing**, and that is fine: one internal trust domain, no production work, its own taint.
 - The pipeline's download and scan steps handle untrusted files with identities that **cannot** write the registry.
+- In `gpu-sharing-and-scheduling.json` the hardened MPS pool is still MPS, but only for internal teams; acme moved to whole GPUs. The external tenant's ClusterQueue has its own flavor and no cohort, so it cannot borrow internal GPUs, and the `urgent` PriorityClass may be used only by the production serving namespace.
 
 ### Step 4: Run the tests
 
@@ -320,7 +397,7 @@ Open `fixtures/vulnerable/serving.json` and `fixtures/hardened/serving.json`. Fo
 python -m pytest 06-ai-devsecops/ai-infrastructure-and-mlops-security -v
 ```
 
-Expected: `40 passed`. Notice `test_each_vulnerable_object_triggers_exactly_its_annotated_rules` (the fixtures document themselves), `test_prefix_cache_isolation_and_trust_domains` (a cache salt fixes the timing leak, not the shared engine), `test_injection_has_an_absolute_ceiling_not_only_a_relative_one`, `test_max_replicas_alone_bounds_cost_but_starves_users`, and `test_fixtures_hold_only_fake_values`.
+Expected: `62 passed`. Notice `test_each_vulnerable_object_triggers_exactly_its_annotated_rules` (the fixtures document themselves), `test_prefix_cache_isolation_and_trust_domains` (a cache salt fixes the timing leak, not the shared engine), `test_injection_has_an_absolute_ceiling_not_only_a_relative_one`, `test_max_replicas_alone_bounds_cost_but_starves_users`, `test_mps_across_trust_domains_is_flagged_inside_one_domain_is_not`, `test_external_queue_borrowing_a_shared_flavor_across_domains`, and `test_fixtures_hold_only_fake_values`.
 
 ### Step 5: Break it yourself
 
@@ -332,6 +409,8 @@ Predict first, then run:
 4. Remove `alert_multiplier` from guard C. How long does tenant-c stay degraded now?
 5. In `fixtures/hardened/gpu-cluster.json`, delete the `borrowingLimit`. What does Kueue do with an empty borrowing limit in a cohort? Which rule fires?
 6. Set Triton's `model_control_mode` to `explicit` in the hardened file. Why does AIINF-011 stay quiet? Now empty `restricted_apis`.
+7. In `fixtures/hardened/gpu-sharing-and-scheduling.json`, put `tenant-acme` in cohort `all-gpus` and rename its flavor to `a100-80gb`. Which rule fires, and what does the message say happens to acme's jobs? Which `borrowingLimit` makes it quiet?
+8. Add `{"name": "acme", "trust": "external"}` to `gpu-inference-mps`'s tenants, then change its `sharing` to `mig`. Why does the finding disappear? Which resources does MIG still share (see the four-mode table)?
 
 **Revert your changes afterwards** (`git checkout -- 06-ai-devsecops/ai-infrastructure-and-mlops-security`).
 
@@ -341,7 +420,7 @@ None is needed for the tests. These are **examples; verify names, flags and feat
 
 - **Serving:** vLLM (`--api-key`, `--enable-prefix-caching`, `--max-model-len`, and the per-request cache salt; read its security page), NVIDIA Triton (`--model-control-mode`, `--http-restricted-api`; read "Secure Deployment Considerations"), KServe (`InferenceService`, cluster-local visibility, canary `canaryTrafficPercent`).
 - **MLOps:** MLflow (`mlflow server --app-name basic-auth`), Kubeflow Pipelines (per-step service accounts), Feast (feature store permissions).
-- **GPU:** NVIDIA GPU Operator (time-slicing and MIG configuration), Kueue (`ClusterQueue`, `nominalQuota`, `borrowingLimit`, cohorts), NVIDIA Network Operator for RDMA.
+- **GPU:** NVIDIA GPU Operator (time-slicing, MPS and MIG configuration), NVIDIA MPS (per-client limits, error containment), NVIDIA vGPU (profiles, schedulers, license service), Kueue (`ClusterQueue`, `nominalQuota`, `borrowingLimit`, cohorts, preemption, WorkloadPriorityClass), Kubernetes PriorityClass and the PodTolerationRestriction admission plugin, NVIDIA Network Operator for RDMA.
 - **Scanners:** Trivy and kube-linter on the real manifests ([Kubernetes lesson](../kubernetes/README.md)), ModelScan on model files ([Docker lesson](../docker/README.md)).
 
 Try: on a local `kind` cluster, deploy vLLM's CPU image (if available for your version) behind a ClusterIP Service with no `--api-key`, call `/v1/models` from another namespace, then add the key and a NetworkPolicy and call it again.
@@ -383,7 +462,9 @@ During a shadow test of a new support-agent model, some customers received two r
 - Turning on prefix caching for throughput on a multi-customer engine without scoping it.
 - Limiting requests per minute but not tokens; or limiting per IP instead of per tenant key.
 - Setting `max_replicas` and calling the cost problem solved.
-- Using time-slicing to "share GPUs between customers" because MIG is fiddly.
+- Using time-slicing or MPS to "share GPUs between customers" because MIG is fiddly.
+- Creating a high PriorityClass that every namespace may use, or tainting a pool without controlling who may tolerate it.
+- Handing a GPU from one tenant's burst job to the next with no reset.
 - Running notebooks and third-party model evaluations on the production GPU pool.
 - Giving every pipeline step the same service account because it is simpler.
 - Assuming NetworkPolicy covers the RDMA fabric.
@@ -463,12 +544,23 @@ RDMA traffic uses a secondary network attached to the pod (SR-IOV or similar thr
 Put it in the golden path: the "new LLM service" template creates a gateway route (no direct endpoint), per-tenant quotas, a signed and digest-pinned model reference, a registered security eval suite that gates rollouts, redacted telemetry to the SIEM, and the hardened pod and network baseline. A platform checker (like AIINF-040…042) and admission policies enforce it; opt-outs need an owner and an expiry date. Then I report coverage: the percentage of services on the golden path and the number of active waivers.
 </details>
 
+<details><summary><b>Q11. Compare time-slicing, MPS, MIG and vGPU. Which can separate two customers?</b></summary>
+
+Time-slicing gives jobs turns on one GPU: no memory limits and no fault isolation, so one trust domain only. MPS runs several processes at the same time through one server: clients have separate address spaces on recent GPUs, but error containment is limited and a fatal fault in one can end the others, so again one trust domain. MIG splits the chip into hardware slices with their own memory, cache and compute, so it is generally acceptable between internal teams, within NVIDIA's documented limits. vGPU shares a GPU between VMs: it depends on the profile (MIG-backed is better than time-sliced) and on the hypervisor and vGPU manager being patched. For two external customers I use whole GPUs on dedicated nodes, or MIG-backed vGPU when a VM boundary is required, and I verify the current vendor documentation.
+</details>
+
+<details><summary><b>Q12. All teams submit to one GPU queue. What can go wrong for security?</b></summary>
+
+The scheduler becomes a shared control plane. A team can use a high PriorityClass to evict other teams' training jobs, so preempting classes are restricted by admission policy. Queues can be gamed through quotas and unlimited borrowing, and an external tenant that borrows a shared flavor runs on another domain's nodes, so each queue has bounded quota and borrowing and external tenants get their own flavor. A taint that any namespace may tolerate places pods on the wrong pool, so tolerations are admission-controlled. Idle notebooks hoard GPUs, so they are culled. GPUs that move between tenants are reset first. And edit rights on queues and priority classes stay with the platform team.
+</details>
+
 ---
 
 ## 9. Checklist (definition of done)
 
 - [ ] I can name the five lanes and one new attack surface and one control for each, from memory.
-- [ ] `python -m pytest 06-ai-devsecops/ai-infrastructure-and-mlops-security` passes (40 tests).
+- [ ] `python -m pytest 06-ai-devsecops/ai-infrastructure-and-mlops-security` passes (62 tests).
+- [ ] I can fill in the four-mode table (time-slicing, MPS, MIG, vGPU) from memory and say which may cross a trust domain.
 - [ ] I ran `demo.py` and can explain why the latency-only gate promotes v9 and why guard B is a denial of service.
 - [ ] I did the six "break it yourself" steps and reverted them.
 - [ ] I picked a lane and wrote down three security skills I will add to it.
@@ -483,7 +575,9 @@ Put it in the golden path: the "new LLM service" template creates a gateway rout
 - MLflow, *Authentication* (`--app-name basic-auth`): https://mlflow.org/docs/latest/self-hosting/security/basic-http-auth/
 - Kubeflow Pipelines: https://www.kubeflow.org/docs/components/pipelines/ · Feast: https://docs.feast.dev/
 - NVIDIA GPU Operator (time-slicing and MIG): https://docs.nvidia.com/datacenter/cloud-native/
-- Kueue, *Cluster Queue* (nominalQuota, borrowingLimit, cohorts): https://kueue.sigs.k8s.io/docs/concepts/cluster_queue/
+- NVIDIA, *Multi-Process Service* (client isolation, per-client limits, error containment), *MIG User Guide* and *Virtual GPU Software* documentation: https://docs.nvidia.com/deploy/mps/ · https://docs.nvidia.com/datacenter/tesla/mig-user-guide/ · https://docs.nvidia.com/vgpu/ (verify for your GPU and driver)
+- Kubernetes, *Pod Priority and Preemption* (including limiting PriorityClass consumption by default) and admission controllers (PodTolerationRestriction, PodNodeSelector): https://kubernetes.io/docs/concepts/scheduling-eviction/pod-priority-preemption/ · https://kubernetes.io/docs/reference/access-authn-authz/admission-controllers/
+- Kueue, *Cluster Queue* (nominalQuota, borrowingLimit, cohorts, preemption) and *Workload Priority Class*: https://kueue.sigs.k8s.io/docs/concepts/cluster_queue/
 - NVIDIA, InfiniBand partitions (P_Keys) and the Network Operator: https://docs.nvidia.com/networking/
 - Oligo Security, *ShadowRay* (2024): https://www.oligo.security/blog
 - Cado Security, *Qubitstrike* (2023), reported on exposed Jupyter notebooks
@@ -496,4 +590,4 @@ Put it in the golden path: the "new LLM service" template creates a gateway rout
 
 ---
 
-**Previous:** [AI quality monitoring](../ai-quality-monitoring/README.md) · **Module home:** [06 · AI DevSecOps](../README.md) · **Next module:** [07 · AI Governance](../../07-ai-governance/README.md)
+**Previous:** [AI quality monitoring](../ai-quality-monitoring/README.md) · **Module home:** [06 · AI DevSecOps](../README.md) · **Next:** [Cutting AI cost without cutting controls](../ai-cost-optimisation-security/README.md)

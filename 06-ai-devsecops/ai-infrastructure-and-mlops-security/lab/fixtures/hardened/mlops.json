@@ -19,11 +19,13 @@
     {
       "kind": "Notebook",
       "name": "research-nb",
-      "_fix": "SSO and token, private only, on the research GPU pool (not production)",
+      "_fix": "SSO and token, private only, on the research GPU pool (not production); culled after 60 idle minutes",
       "spec": {
         "token_auth": true,
         "exposure": "private",
-        "node_pool": "gpu-research"
+        "node_pool": "gpu-research",
+        "gpus": 1,
+        "idle_cull_minutes": 60
       }
     },
     {

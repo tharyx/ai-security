@@ -12,7 +12,8 @@
           {"name": "sales", "trust": "internal"}
         ],
         "workloads": ["production-inference"],
-        "taint": "nvidia.com/gpu=prod-inference:NoSchedule"
+        "taint": "nvidia.com/gpu=prod-inference:NoSchedule",
+        "placement": {"toleration_admission": ["serving-prod"]}
       }
     },
     {
@@ -23,7 +24,8 @@
         "sharing": "exclusive",
         "tenants": [{"name": "acme", "trust": "external"}],
         "workloads": ["production-inference"],
-        "taint": "nvidia.com/gpu=tenant-acme:NoSchedule"
+        "taint": "nvidia.com/gpu=tenant-acme:NoSchedule",
+        "placement": {"toleration_admission": ["tenant-acme"]}
       }
     },
     {
@@ -35,7 +37,8 @@
         "replicas_per_gpu": 4,
         "tenants": [{"name": "research", "trust": "internal"}],
         "workloads": ["notebook", "research", "third-party-model-eval"],
-        "taint": "nvidia.com/gpu=research:NoSchedule"
+        "taint": "nvidia.com/gpu=research:NoSchedule",
+        "placement": {"toleration_admission": ["research"]}
       }
     },
     {

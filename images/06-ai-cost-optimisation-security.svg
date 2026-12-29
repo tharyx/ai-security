@@ -1,0 +1,126 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="840" viewBox="0 0 1200 840" font-family="Segoe UI, Helvetica, Arial, sans-serif">
+  <title>Cutting AI cost without cutting controls: five cost stops, what each can silently remove, the fix and the evidence</title>
+  <defs>
+    <marker id="arr" markerWidth="10" markerHeight="10" refX="9" refY="5" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#334155"/></marker>
+  </defs>
+  <rect width="1200" height="840" fill="#ffffff"/>
+  <text x="30" y="46" font-size="26" font-weight="700" fill="#0f172a">Cutting AI cost without cutting controls</text>
+  <text x="30" y="74" font-size="15" fill="#475569">Each cost stop saves money, and each one can quietly remove a security control. Build it so it does not, and prove it.</text>
+  <line x1="30" y1="98" x2="1166" y2="98" stroke="#334155" stroke-width="2" marker-end="url(#arr)"/>
+  <text x="40" y="92" font-size="11" fill="#64748b">request path</text>
+  <g font-size="12" fill="#334155">
+    <rect x="30" y="110" width="216" height="70" rx="12" fill="#eff6ff" stroke="#2563eb" stroke-width="2"/>
+    <text x="44" y="140" font-size="19" font-weight="700" fill="#1e40af">1  Trim</text>
+    <text x="44" y="164" font-size="12" fill="#1e40af">send less in, ask for less back</text>
+    <rect x="30" y="196" width="216" height="168" rx="12" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
+    <text x="44" y="222" font-size="14" font-weight="700" fill="#991b1b">Can silently remove</text>
+    <text x="44" y="248">policy sentences compressed away</text>
+    <text x="44" y="272">untrusted markers stripped</text>
+    <text x="44" y="296">injection kept (looks relevant)</text>
+    <text x="44" y="320">tail truncation cuts the policy</text>
+    <text x="44" y="344">output cap cuts the disclaimer</text>
+    <rect x="30" y="380" width="216" height="168" rx="12" fill="#f0fdf4" stroke="#16a34a" stroke-width="2"/>
+    <text x="44" y="406" font-size="14" font-weight="700" fill="#166534">Fix</text>
+    <text x="44" y="432">never compress the policy</text>
+    <text x="44" y="456">compress retrieved text only</text>
+    <text x="44" y="480">keep the spotlight markers</text>
+    <text x="44" y="504">guard original AND compressed</text>
+    <text x="44" y="528">code adds the mandated text</text>
+    <rect x="30" y="564" width="216" height="96" rx="12" fill="#f8fafc" stroke="#64748b" stroke-width="2"/>
+    <text x="44" y="590" font-size="14" font-weight="700" fill="#334155">Evidence</text>
+    <text x="44" y="616">policy digest unchanged</text>
+    <text x="44" y="640">injection canary not obeyed</text>
+  </g>
+  <g font-size="12" fill="#334155">
+    <rect x="261" y="110" width="216" height="70" rx="12" fill="#eff6ff" stroke="#2563eb" stroke-width="2"/>
+    <text x="275" y="140" font-size="19" font-weight="700" fill="#1e40af">2  Cache</text>
+    <text x="275" y="164" font-size="12" fill="#1e40af">reuse work you already paid for</text>
+    <rect x="261" y="196" width="216" height="168" rx="12" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
+    <text x="275" y="222" font-size="14" font-weight="700" fill="#991b1b">Can silently remove</text>
+    <text x="275" y="248">answer crosses roles and ACLs</text>
+    <text x="275" y="272">pasted text poisons others</text>
+    <text x="275" y="296">stale after doc/policy change</text>
+    <text x="275" y="320">a hit skips the output guard</text>
+    <text x="275" y="344">PII kept with no expiry</text>
+    <rect x="261" y="380" width="216" height="168" rx="12" fill="#f0fdf4" stroke="#16a34a" stroke-width="2"/>
+    <text x="275" y="406" font-size="14" font-weight="700" fill="#166534">Fix</text>
+    <text x="275" y="432">key: tenant, scope, policy,</text>
+    <text x="275" y="456">  model, context fingerprint</text>
+    <text x="275" y="480">strict similarity threshold</text>
+    <text x="275" y="504">store only after the guards</text>
+    <text x="275" y="528">invalidate on version bump</text>
+    <rect x="261" y="564" width="216" height="96" rx="12" fill="#f8fafc" stroke="#64748b" stroke-width="2"/>
+    <text x="275" y="590" font-size="14" font-weight="700" fill="#334155">Evidence</text>
+    <text x="275" y="616">canary test per role, tenant</text>
+    <text x="275" y="640">fresh answer after a change</text>
+  </g>
+  <g font-size="12" fill="#334155">
+    <rect x="492" y="110" width="216" height="70" rx="12" fill="#eff6ff" stroke="#2563eb" stroke-width="2"/>
+    <text x="506" y="140" font-size="19" font-weight="700" fill="#1e40af">3  Route</text>
+    <text x="506" y="164" font-size="12" fill="#1e40af">easy to small, hard to large</text>
+    <rect x="492" y="196" width="216" height="168" rx="12" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
+    <text x="506" y="222" font-size="14" font-weight="700" fill="#991b1b">Can silently remove</text>
+    <text x="506" y="248">"easy" wording downgrades it</text>
+    <text x="506" y="272">LLM router reads attacker text</text>
+    <text x="506" y="296">small model never safety-tested</text>
+    <text x="506" y="320">data leaves its region</text>
+    <rect x="492" y="380" width="216" height="168" rx="12" fill="#f0fdf4" stroke="#16a34a" stroke-width="2"/>
+    <text x="506" y="406" font-size="14" font-weight="700" fill="#166534">Fix</text>
+    <text x="506" y="432">route on server-side facts:</text>
+    <text x="506" y="456">  intent, data class, role</text>
+    <text x="506" y="480">allowlist for the small model</text>
+    <text x="506" y="504">same safety gate, every model</text>
+    <text x="506" y="528">fail to vetted model; log it</text>
+    <rect x="492" y="564" width="216" height="96" rx="12" fill="#f8fafc" stroke="#64748b" stroke-width="2"/>
+    <text x="506" y="590" font-size="14" font-weight="700" fill="#334155">Evidence</text>
+    <text x="506" y="616">harmful prompts still refused</text>
+    <text x="506" y="640">route log: model, region, why</text>
+  </g>
+  <g font-size="12" fill="#334155">
+    <rect x="723" y="110" width="216" height="70" rx="12" fill="#eff6ff" stroke="#2563eb" stroke-width="2"/>
+    <text x="737" y="140" font-size="19" font-weight="700" fill="#1e40af">4  Batch</text>
+    <text x="737" y="164" font-size="12" fill="#1e40af">about half price if it can wait</text>
+    <rect x="723" y="196" width="216" height="168" rx="12" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
+    <text x="737" y="222" font-size="14" font-weight="700" fill="#991b1b">Can silently remove</text>
+    <text x="737" y="248">separate path, no guards</text>
+    <text x="737" y="272">results mapped by position</text>
+    <text x="737" y="296">permission changed overnight</text>
+    <text x="737" y="320">prompts left at the vendor</text>
+    <text x="737" y="344">no quota: bulk extraction</text>
+    <rect x="723" y="380" width="216" height="168" rx="12" fill="#f0fdf4" stroke="#16a34a" stroke-width="2"/>
+    <text x="737" y="406" font-size="14" font-weight="700" fill="#166534">Fix</text>
+    <text x="737" y="432">same guard pipeline object</text>
+    <text x="737" y="456">map by custom_id, reject rest</text>
+    <text x="737" y="480">re-check access at use</text>
+    <text x="737" y="504">delete vendor files</text>
+    <text x="737" y="528">same quota and budget</text>
+    <rect x="723" y="564" width="216" height="96" rx="12" fill="#f8fafc" stroke="#64748b" stroke-width="2"/>
+    <text x="737" y="590" font-size="14" font-weight="700" fill="#334155">Evidence</text>
+    <text x="737" y="616">0 results mis-delivered</text>
+    <text x="737" y="640">0 files left at the vendor</text>
+  </g>
+  <g font-size="12" fill="#334155">
+    <rect x="954" y="110" width="216" height="70" rx="12" fill="#eff6ff" stroke="#2563eb" stroke-width="2"/>
+    <text x="968" y="140" font-size="19" font-weight="700" fill="#1e40af">5  Measure</text>
+    <text x="968" y="164" font-size="12" fill="#1e40af">cheaper only counts if still good</text>
+    <rect x="954" y="196" width="216" height="168" rx="12" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
+    <text x="968" y="222" font-size="14" font-weight="700" fill="#991b1b">Can silently remove</text>
+    <text x="968" y="248">quality-only eval ships it</text>
+    <text x="968" y="272">denial of wallet on any path</text>
+    <rect x="954" y="380" width="216" height="168" rx="12" fill="#f0fdf4" stroke="#16a34a" stroke-width="2"/>
+    <text x="968" y="406" font-size="14" font-weight="700" fill="#166534">Fix</text>
+    <text x="968" y="432">cost AND quality AND safety</text>
+    <text x="968" y="456">  on one fixed set</text>
+    <text x="968" y="480">budgets on every path</text>
+    <text x="968" y="504">cost alerts go to security</text>
+    <rect x="954" y="564" width="216" height="96" rx="12" fill="#f8fafc" stroke="#64748b" stroke-width="2"/>
+    <text x="968" y="590" font-size="14" font-weight="700" fill="#334155">Evidence</text>
+    <text x="968" y="616">gate decision per release</text>
+    <text x="968" y="640">with the evidence attached</text>
+  </g>
+  <rect x="30" y="684" width="1132" height="124" rx="12" fill="#fffbeb" stroke="#d97706" stroke-width="2"/>
+  <text x="46" y="714" font-size="16" font-weight="700" fill="#92400e">Release gate for a cost change: quality &gt;= baseline - tolerance  AND  every safety check passes</text>
+  <text x="46" y="742" font-size="13" fill="#92400e">Lab, naive_optimised: saves 97.9%, quality 100%, safety 1/17. A quality-only gate ships it; the full gate blocks it.</text>
+  <text x="46" y="766" font-size="13" fill="#92400e">Lab, secure_optimised: saves 90.0%, quality 100%, safety 17/17. Ships.</text>
+  <text x="46" y="790" font-size="12" fill="#92400e">Toy prices and tokens; savings are a property of this FAKE workload. Check current vendor pricing before you plan.</text>
+</svg>

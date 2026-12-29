@@ -1,0 +1,41 @@
+{
+  "id": "atlas-claims-assistant",
+  "name": "FAKE-Atlas claims assistant (production)",
+  "claimed_phase": "RUN",
+  "evidence": {
+    "LC-01": [
+      {"ref": "FAKE brief v1: claims handlers' assistant, owner claims ops lead", "date": "2026-07-06"},
+      {"ref": "FAKE brief v2: add motor claims, after the Q4 report", "date": "2026-12-15"}
+    ],
+    "LC-02": [{"ref": "FAKE council record: approved with conditions, tier 3, expires 2027-07-31", "date": "2026-07-20", "decision": "approved"}],
+    "LC-03": [{"ref": "FAKE model approval: dated vendor model ID, approval expires 2027-01-31", "date": "2026-07-28", "pinned": true}],
+    "LC-04": [{"ref": "FAKE data inventory: claims DB and policy wording, owners signed AI use", "date": "2026-08-04"}],
+    "LC-05": [{"ref": "FAKE ingestion config and quarantine report (seeded hidden-text file caught)", "date": "2026-08-18"}],
+    "LC-06": [{"ref": "FAKE cross-user retrieval test: handler A cannot see team B claims", "date": "2026-08-25", "result": "pass"}],
+    "LC-07": [
+      {"ref": "FAKE agent config v1: max 6 steps, memory per session", "date": "2026-08-30"},
+      {"ref": "FAKE agent config v2: refuse when no source supports the answer", "date": "2026-09-16"}
+    ],
+    "LC-08": [{"ref": "FAKE identity record: atlas-agent, read-only claims scope, 15-minute tokens", "date": "2026-09-01"}],
+    "LC-09": [{"ref": "FAKE tool manifest: 3 read tools, 1 write tool behind approval", "date": "2026-09-08"}],
+    "LC-10": [
+      {"ref": "FAKE eval run 1: grounding 0.82, threshold 0.90", "date": "2026-09-14", "result": "fail"},
+      {"ref": "FAKE eval run 2: grounding 0.93, threshold 0.90, injection pack 0 bypasses", "date": "2026-09-18", "result": "pass"}
+    ],
+    "LC-11": [{"ref": "FAKE expert review: 120 hard cases, 2 claims handlers, kappa 0.74", "date": "2026-09-25", "result": "pass"}],
+    "LC-12": [{"ref": "FAKE guardrail test run: seeded injection, PII and unsafe-output cases blocked", "date": "2026-09-29", "result": "pass"}],
+    "LC-13": [{"ref": "FAKE pipeline run for release 1.4.0: tests, evals and scans green", "date": "2026-10-02", "result": "pass"}],
+    "LC-14": [{"ref": "FAKE deploy record: canary 5% then 50%, rollback test", "date": "2026-10-06", "rollback_tested": true}],
+    "LC-15": [{"ref": "FAKE gateway config: per-user budgets, tenant cache key, direct-call block test", "date": "2026-10-06"}],
+    "LC-16": [{"ref": "FAKE monitoring export: quality, latency, cost, guardrail alerts to the SOC", "date": "2026-12-22"}],
+    "LC-17": [{"ref": "FAKE eval-set changelog: golden set v7", "date": "2026-11-20"}],
+    "LC-18": [{"ref": "FAKE Q4 report to claims leadership: value, cost, 2 incidents, open risks", "date": "2026-12-05"}]
+  },
+  "live_failures": [
+    {"id": "ATLAS-LF-1", "seen": "2026-10-02", "what": "cited a policy clause that had been withdrawn",
+     "test": {"ref": "eval case golden-v6-031", "added": "2026-10-06"}},
+    {"id": "ATLAS-LF-2", "seen": "2026-11-15", "what": "a handler's note with an embedded instruction reached the answer",
+     "test": {"ref": "injection case inj-v7-012", "added": "2026-11-20"}},
+    {"id": "ATLAS-LF-3", "seen": "2026-12-23", "what": "answered in the wrong currency for an overseas claim"}
+  ]
+}

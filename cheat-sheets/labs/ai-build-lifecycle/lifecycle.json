@@ -1,0 +1,311 @@
+{
+  "title": "How enterprises build AI: 4 phases, 18 steps, a security gate on each",
+  "note": "Written for this repo. Tool names are examples of the kind of product used at each step, not endorsements. Owner roles are the role names from guardrails/09-roles-raci-and-operating-model.md.",
+  "phases": [
+    {"id": "PLAN", "name": "Plan", "question": "Should we build it, with what, on whose data?"},
+    {"id": "BUILD", "name": "Build", "question": "Can it only see and do what it should?"},
+    {"id": "PROVE", "name": "Prove", "question": "Have we shown it works and fails safely?"},
+    {"id": "RUN", "name": "Run", "question": "Is it still safe, affordable and worth it?"}
+  ],
+  "loops": [
+    {"id": "fix-and-retest", "from": "LC-10", "to": "LC-07",
+     "label": "A failed eval goes back to the build: fix, then retest",
+     "proof": "For every failed eval run, a Build-step change (LC-05 to LC-09) dated between the failure and the next passing run"},
+    {"id": "live-failures-to-tests", "from": "LC-17", "to": "LC-10",
+     "label": "Failures seen in production (LC-16) become eval cases (LC-17) that every later eval run (LC-10) includes",
+     "proof": "Each live failure has a test case added on or after the day it was seen, within 14 days"},
+    {"id": "report-to-brief", "from": "LC-18", "to": "LC-01",
+     "label": "The business report decides what changes next, and a change starts a new brief",
+     "proof": "The use-case brief has a revision dated on or after the latest business report"}
+  ],
+  "steps": [
+    {
+      "n": 1, "id": "LC-01", "phase": "PLAN", "name": "Use-case brief",
+      "does": "The business team writes down the problem, who will use the AI, what data it needs, what it may do, and how success will be measured.",
+      "tool_examples": ["Jira", "Confluence"],
+      "gate": "The brief names an accountable owner, the users, the data classes, any actions the AI may take, a success measure, and what happens when the AI is wrong.",
+      "evidence": "A dated use-case brief (intake form) with the owner's name, linked from the AI register entry.",
+      "if_skipped": "Nobody can say later what the system was approved to do, so a new data source or a write tool never triggers a review.",
+      "owner": "AI Product Owner",
+      "security_critical": false, "poc_often_skips": false, "model_box": false,
+      "must_have": {}, "fresh_days": null,
+      "repo_links": [
+        {"label": "Lifecycle gates: intake", "path": "07-ai-governance/06-model-approval-lifecycle-and-ai-incidents.md#21-lifecycle-governance-gates-from-idea-to-retirement"},
+        {"label": "The system card", "path": "07-ai-governance/01-ai-inventory-and-system-register.md#23-the-system-card-the-facts-about-one-ai-system"}
+      ]
+    },
+    {
+      "n": 2, "id": "LC-02", "phase": "PLAN", "name": "AI council review",
+      "does": "A cross-functional group checks the brief: is this use allowed, what risk tier is it, and which controls and approvals does that tier need?",
+      "tool_examples": ["Credo AI", "OneTrust"],
+      "gate": "A recorded decision (approved, approved with conditions, or rejected), the risk tier, the conditions, an expiry, and an entry in the AI register.",
+      "evidence": "Council minutes or a governance-tool record with the decision, tier, conditions and expiry, plus the register entry ID.",
+      "if_skipped": "The system never gets a risk tier, so nobody knows which guardrails are mandatory, and a high-risk use goes live as a 'pilot'.",
+      "owner": "AI Governance Board",
+      "security_critical": true, "poc_often_skips": true, "model_box": false,
+      "must_have": {"decision": "approved"}, "fresh_days": null,
+      "repo_links": [
+        {"label": "Roles and the operating model", "path": "07-ai-governance/02-roles-policies-and-operating-model.md#21-the-operating-model"},
+        {"label": "Risk tiers and the minimum guardrail set", "path": "guardrails/07-which-guardrail-when.md#3-risk-tiers-and-the-minimum-guardrail-set"},
+        {"label": "The AI register", "path": "07-ai-governance/01-ai-inventory-and-system-register.md#25-the-register-more-than-a-list"}
+      ]
+    },
+    {
+      "n": 3, "id": "LC-03", "phase": "PLAN", "name": "Model from the approved catalog",
+      "does": "The team picks a model that is already approved for this data class and region, and pins the exact version.",
+      "tool_examples": ["Amazon Bedrock", "Hugging Face", "Microsoft Foundry"],
+      "gate": "The model and version are on the approved catalog for this data class, region and tier, pinned by an immutable ID or digest, with the vendor's retention and training terms reviewed.",
+      "evidence": "A model approval record with the model ID or digest, version, expiry and the vendor assessment.",
+      "if_skipped": "The team uses whichever model is newest or cheapest; it changes under them, may keep prompts, or (open weights) loads an unsafe file.",
+      "owner": "Security Architect",
+      "security_critical": true, "poc_often_skips": false, "model_box": true,
+      "must_have": {"pinned": true}, "fresh_days": null,
+      "repo_links": [
+        {"label": "Model governance: approve versions, not names", "path": "07-ai-governance/06-model-approval-lifecycle-and-ai-incidents.md#22-model-governance-approve-versions-not-names"},
+        {"label": "Approved AI tools: allow, redirect or block", "path": "07-ai-governance/README.md#approved-ai-tools-allow-redirect-or-block"},
+        {"label": "Decision tree: MODELS branch", "path": "cheat-sheets/07-ai-security-decision-tree-by-asset.md#models-who-runs-it"}
+      ]
+    },
+    {
+      "n": 4, "id": "LC-04", "phase": "PLAN", "name": "Find the data and its owners",
+      "does": "Locate the data the use case needs, its classification, its owner, and the lawful purpose for using it with AI.",
+      "tool_examples": ["Databricks", "BigQuery", "Snowflake"],
+      "gate": "Every source has a named data owner who approved this AI use, a classification label and a lawful purpose; Restricted data has an explicit sign-off.",
+      "evidence": "A data inventory entry per source: owner, classification, approval for AI use, retention and lineage.",
+      "if_skipped": "Confidential or personal data reaches the index or a vendor because nobody asked whose it was, and deletion requests cannot be honoured.",
+      "owner": "Data Owner / DPO",
+      "security_critical": true, "poc_often_skips": true, "model_box": false,
+      "must_have": {}, "fresh_days": null,
+      "repo_links": [
+        {"label": "AI data governance policy", "path": "07-ai-governance/policies/04-ai-data-governance-policy.md"},
+        {"label": "Classification propagation", "path": "07-ai-governance/05-model-cards-data-documentation-and-transparency.md#23-classification-propagation-the-data-security-idea-to-remember"},
+        {"label": "Data guardrails (GR-DATA)", "path": "guardrails/06-cloud-and-data-guardrails.md#6-data-guardrails-gr-data"}
+      ]
+    },
+    {
+      "n": 5, "id": "LC-05", "phase": "BUILD", "name": "Clean, chunk and embed",
+      "does": "Prepare documents for retrieval: remove hidden text and junk, keep each chunk's source, owner and access label, then embed into a knowledge index.",
+      "tool_examples": ["Pinecone", "Weaviate", "pgvector"],
+      "gate": "Ingestion accepts approved sources only, quarantines hidden text and embedded instructions, and copies the source ACL and classification onto every chunk.",
+      "evidence": "Ingestion pipeline config, a scan report showing a seeded hidden-text file quarantined, and a sample of labelled chunks.",
+      "if_skipped": "A planted document steers answers for everyone, and chunks lose the access label that the next step needs.",
+      "owner": "AI/ML Engineer",
+      "security_critical": true, "poc_often_skips": false, "model_box": false,
+      "must_have": {}, "fresh_days": null,
+      "repo_links": [
+        {"label": "Document security: the ingestion pipeline", "path": "03-rag-security/document-security/README.md#22-the-ingestion-pipeline-and-its-risks"},
+        {"label": "Chunking and data classification", "path": "03-rag-security/document-security/README.md#24-chunking-strategies-and-data-classification"},
+        {"label": "Embeddings are sensitive derived data", "path": "03-rag-security/vector-db-security/README.md#23-embeddings-are-sensitive-derived-data"}
+      ]
+    },
+    {
+      "n": 6, "id": "LC-06", "phase": "BUILD", "name": "Fetch only what the user may see",
+      "does": "Retrieval filters by the signed-in user's own permissions before the search, so the AI can only quote what that person could open.",
+      "tool_examples": ["metadata filters in the vector store"],
+      "gate": "The retriever puts the user's identity into the search filter (pre-filter), and a cross-user test shows user A cannot retrieve user B's document.",
+      "evidence": "Retriever code or config with the identity filter, and a passing cross-user leak test.",
+      "if_skipped": "An intern asks about pay and the bot quotes the salary sheet; 'only answer from allowed documents' in the system prompt does not stop it.",
+      "owner": "AI/ML Engineer",
+      "security_critical": true, "poc_often_skips": true, "model_box": false,
+      "must_have": {"result": "pass"}, "fresh_days": null,
+      "repo_links": [
+        {"label": "Pre-filter vs post-filter", "path": "03-rag-security/access-control/README.md#24-pre-filter-vs-post-filter"},
+        {"label": "Secure HR assistant (permission-aware retrieval)", "path": "03-rag-security/secure-hr-assistant/README.md"},
+        {"label": "Who can write the ACL metadata?", "path": "03-rag-security/vector-db-security/README.md#25-who-can-write-the-acl-metadata"}
+      ]
+    },
+    {
+      "n": 7, "id": "LC-07", "phase": "BUILD", "name": "Wire prompts, memory and steps",
+      "does": "Assemble the system prompt, memory, retrieval call and tool steps into an agent or workflow.",
+      "tool_examples": ["LlamaIndex", "LangGraph", "CrewAI"],
+      "gate": "Prompts and agent config are in version control; untrusted content is passed as data, not instructions; memory is scoped per user and session; step and loop limits are set; no secrets in prompts.",
+      "evidence": "The versioned prompt and agent config (step limits, memory scope), reviewed in a pull request.",
+      "if_skipped": "One user's memory shows up in another's session, an injected document becomes an instruction, or the agent loops and spends with no stop.",
+      "owner": "AI/ML Engineer",
+      "security_critical": true, "poc_often_skips": false, "model_box": false,
+      "must_have": {}, "fresh_days": null,
+      "repo_links": [
+        {"label": "Anatomy of an agent loop", "path": "05-agent-security/permissions/README.md#23-anatomy-of-an-agent-loop"},
+        {"label": "Memory poisoning and context isolation", "path": "05-agent-security/permissions/README.md#29-memory-poisoning-and-context-isolation-week-19"},
+        {"label": "Prompt injection: defend it", "path": "02-llm-security/prompt-injection/README.md#3-defend-it"},
+        {"label": "What autonomy level does it need?", "path": "guardrails/11-agent-autonomy-levels.md#4-what-level-does-this-use-case-actually-need"}
+      ]
+    },
+    {
+      "n": 8, "id": "LC-08", "phase": "BUILD", "name": "Agent gets its own identity",
+      "does": "Register the agent as its own non-human identity with only the access it needs, acting on behalf of the user where it acts for them.",
+      "tool_examples": ["Okta", "Microsoft Entra ID"],
+      "gate": "The agent has a unique identity (no shared service account, no personal token), least-privilege scopes, short-lived credentials and a named owner.",
+      "evidence": "The identity record (owner, scopes, credential lifetime) and an access review showing no standing admin rights.",
+      "if_skipped": "The agent runs on a developer's token or a shared key with broad rights; one injection can use all of them, and the logs cannot say who did what.",
+      "owner": "Cloud Security Engineer",
+      "security_critical": true, "poc_often_skips": true, "model_box": false,
+      "must_have": {}, "fresh_days": null,
+      "repo_links": [
+        {"label": "Per-agent identity vs shared service accounts", "path": "05-agent-security/agent-identity/README.md#25-per-agent-and-per-session-identity-vs-shared-service-accounts"},
+        {"label": "Short-lived credentials", "path": "05-agent-security/agent-identity/README.md#26-short-lived-credentials"},
+        {"label": "Delegation: the agent acts for someone", "path": "09-enterprise-architecture/07-centralized-ai-iam-and-zero-trust.md#23-delegation-the-agent-acts-for-someone"},
+        {"label": "Decision tree: USERS branch", "path": "cheat-sheets/07-ai-security-decision-tree-by-asset.md#users-and-access-who-is-signing-in"}
+      ]
+    },
+    {
+      "n": 9, "id": "LC-09", "phase": "BUILD", "name": "Connect business systems",
+      "does": "Connect the agent to systems of record (ERP, CRM, ticketing) through MCP servers or APIs, one tool at a time.",
+      "tool_examples": ["SAP", "Salesforce", "ServiceNow"],
+      "gate": "Each tool is on an allowlist with a schema and validated arguments, uses its own scoped credential (no token passthrough), and every write tool is classed by value and reversibility.",
+      "evidence": "The tool manifest or MCP server allowlist with pinned versions, the scopes per tool, and the list of write tools that need approval.",
+      "if_skipped": "A connector with admin scope lets an injected instruction change records, or an MCP server forwards the user's token to a system that never checked it.",
+      "owner": "Security Architect",
+      "security_critical": true, "poc_often_skips": false, "model_box": false,
+      "must_have": {}, "fresh_days": null,
+      "repo_links": [
+        {"label": "Architect's MCP review checklist", "path": "04-mcp-security/README.md#architects-mcp-review-checklist"},
+        {"label": "The token-passthrough anti-pattern", "path": "04-mcp-security/authentication/README.md#24-the-token-passthrough-anti-pattern"},
+        {"label": "Least-privilege tool design", "path": "05-agent-security/permissions/README.md#25-least-privilege-tool-design"},
+        {"label": "Reference architecture: six security services", "path": "09-enterprise-architecture/01-enterprise-ai-reference-architecture.md#27-the-six-security-services-every-ai-application-needs"}
+      ]
+    },
+    {
+      "n": 10, "id": "LC-10", "phase": "PROVE", "name": "Evals",
+      "does": "Run test sets for answer quality, grounding, safety and security (injection, leakage) before release. A failed eval goes back to the build: fix, then retest.",
+      "tool_examples": ["Ragas", "Promptfoo", "DeepEval"],
+      "gate": "The latest eval run on this build passes the agreed thresholds, security cases included, and every earlier failure has a recorded fix before the passing retest.",
+      "evidence": "Dated eval reports (build, eval-set version, scores, thresholds, result) and the fix record for each failure.",
+      "if_skipped": "Quality and injection regressions reach users, or a failing eval 'passes' after someone lowers the threshold.",
+      "owner": "Application Security / Security Champion",
+      "security_critical": true, "poc_often_skips": false, "model_box": false,
+      "must_have": {"result": "pass"}, "fresh_days": null,
+      "repo_links": [
+        {"label": "The red-team loop", "path": "02-llm-security/security-testing/README.md#22-the-red-team-loop"},
+        {"label": "Run evaluations like a release gate", "path": "02-llm-security/safety-evals-and-interpretability/README.md#3-defend-it-run-evaluations-like-a-release-gate"},
+        {"label": "Injection regression pack", "path": "02-llm-security/prompt-injection/README.md#part-b-injection-regression-pack-for-a-soc-agent-l6"}
+      ]
+    },
+    {
+      "n": 11, "id": "LC-11", "phase": "PROVE", "name": "Experts check hard cases",
+      "does": "Domain experts review the cases automated evals judge badly (edge cases, high-impact answers) and label them.",
+      "tool_examples": ["Argilla", "Label Studio"],
+      "gate": "Named experts reviewed a sample of hard and high-impact cases, disagreements are resolved, and the labels feed the eval set and calibrate any LLM judge.",
+      "evidence": "A review log: sample size, reviewers, agreement, outcome, and the cases added to the eval set.",
+      "if_skipped": "The automated judge agrees with itself while experts would have failed the answers, and nobody checked the cases that matter most.",
+      "owner": "AI Product Owner",
+      "security_critical": false, "poc_often_skips": true, "model_box": false,
+      "must_have": {"result": "pass"}, "fresh_days": null,
+      "repo_links": [
+        {"label": "LLM-as-a-judge, calibrated on human labels", "path": "06-ai-devsecops/ai-quality-monitoring/README.md#23-llm-as-a-judge-done-right"},
+        {"label": "Human-in-the-loop that actually works", "path": "05-agent-security/permissions/README.md#27-human-in-the-loop-that-actually-works"}
+      ]
+    },
+    {
+      "n": 12, "id": "LC-12", "phase": "PROVE", "name": "Guardrails block unsafe output",
+      "does": "Add input, retrieval, output and tool guardrails outside the model that block or redact unsafe content.",
+      "tool_examples": ["NeMo Guardrails", "Llama Guard"],
+      "gate": "The guardrails the tier requires are in block mode where the tier says so, fail closed, and each has a test showing it blocks a seeded attack.",
+      "evidence": "Guardrail config with modes, and a dated test run where seeded injection, PII and unsafe-output cases are blocked.",
+      "if_skipped": "The system prompt is the only defence: injected text, leaked personal data and unsafe output go straight to the user or the tool.",
+      "owner": "AI/ML Engineer",
+      "security_critical": true, "poc_often_skips": true, "model_box": false,
+      "must_have": {"result": "pass"}, "fresh_days": null,
+      "repo_links": [
+        {"label": "Input guardrails (GR-IN)", "path": "guardrails/02-ai-llm-guardrails.md#2-input-guardrails-gr-in"},
+        {"label": "Output guardrails (GR-OUT)", "path": "guardrails/02-ai-llm-guardrails.md#4-output-guardrails-gr-out"},
+        {"label": "The 16-control guardrails stack", "path": "guardrails/10-ai-guardrails-stack.md#the-16-controls"},
+        {"label": "Guarded SOC agent: the guard sits in the harness", "path": "cybersecurity-track/15-ai-for-security-operations/07-building-a-guarded-soc-agent.md#21-why-the-guard-sits-in-the-harness-not-in-the-prompt"}
+      ]
+    },
+    {
+      "n": 13, "id": "LC-13", "phase": "PROVE", "name": "CI/CD tests every change",
+      "does": "Every change (code, prompt, model version, eval set, guardrail rule) runs the tests and evals in the pipeline before it can be released.",
+      "tool_examples": ["GitHub Actions", "MLflow"],
+      "gate": "The pipeline blocks release unless tests, security evals and scans pass on this exact artifact; prompt and model changes go through the same gate as code; nobody approves their own change.",
+      "evidence": "A pipeline run for the release candidate with test and eval results, the artifact digest and the approver.",
+      "if_skipped": "A prompt tweak or a vendor model update goes live untested, because only code changes ran the pipeline.",
+      "owner": "Platform / DevOps Engineer",
+      "security_critical": true, "poc_often_skips": true, "model_box": false,
+      "must_have": {"result": "pass"}, "fresh_days": null,
+      "repo_links": [
+        {"label": "The AI release gate", "path": "06-ai-devsecops/cicd/README.md#26-the-ai-release-gate"},
+        {"label": "Pipeline guardrails: AI release gates", "path": "guardrails/05-pipeline-guardrails.md#6-ai-release-gates"}
+      ]
+    },
+    {
+      "n": 14, "id": "LC-14", "phase": "RUN", "name": "Staged release, easy rollback",
+      "does": "Release to a small group or a canary first, compare against the old version, and keep a one-step rollback.",
+      "tool_examples": ["Docker", "Kubernetes"],
+      "gate": "The release is the approved artifact (digest match), goes out in stages with rollback criteria that include safety metrics, and rollback has been tested.",
+      "evidence": "A deploy record with the digest, the canary stages and criteria, and a dated rollback test.",
+      "if_skipped": "A bad model or prompt reaches every user at once, and rolling back takes a day of manual work.",
+      "owner": "Platform / DevOps Engineer",
+      "security_critical": false, "poc_often_skips": false, "model_box": false,
+      "must_have": {"rollback_tested": true}, "fresh_days": null,
+      "repo_links": [
+        {"label": "Lane 1: model deployment (canary and shadow)", "path": "06-ai-devsecops/ai-infrastructure-and-mlops-security/README.md#22-lane-1-model-deployment"},
+        {"label": "The isolated model server", "path": "06-ai-devsecops/kubernetes/README.md#23-the-isolated-model-server"},
+        {"label": "Deployment approvals and environment protection", "path": "06-ai-devsecops/cicd/README.md#27-deployment-approvals-and-environment-protection"}
+      ]
+    },
+    {
+      "n": 15, "id": "LC-15", "phase": "RUN", "name": "AI gateway routes and caps spend",
+      "does": "All model traffic goes through a gateway that authenticates callers, routes to approved models, caches, and caps spend per user and per app.",
+      "tool_examples": ["Kong", "Cloudflare"],
+      "gate": "No app calls a model directly; the gateway authenticates every caller, enforces rate and budget limits per user and per app, routes by data class, keys its cache per tenant, and logs without secrets.",
+      "evidence": "Gateway config (routes, limits, budgets, cache key) and a test that a direct model call from the app network is blocked.",
+      "if_skipped": "A leaked key runs up a large bill, Restricted data is routed to an unapproved model, or a shared cache serves one user's answer to another.",
+      "owner": "Platform / DevOps Engineer",
+      "security_critical": true, "poc_often_skips": true, "model_box": false,
+      "must_have": {}, "fresh_days": null,
+      "repo_links": [
+        {"label": "The AI gateway: eleven steps", "path": "09-enterprise-architecture/06-secure-llm-ai-gateway.md#22-the-eleven-steps"},
+        {"label": "Caching: fast and dangerous", "path": "09-enterprise-architecture/06-secure-llm-ai-gateway.md#25-caching-fast-and-dangerous"},
+        {"label": "Rate limiting for model endpoints", "path": "06-ai-devsecops/runtime-security/README.md#24-api-gateway-and-rate-limiting-for-model-endpoints"},
+        {"label": "AI cost optimisation security", "path": "06-ai-devsecops/ai-cost-optimisation-security/README.md"}
+      ]
+    },
+    {
+      "n": 16, "id": "LC-16", "phase": "RUN", "name": "Monitoring: quality, speed, cost",
+      "does": "Track quality, latency, cost and security signals in production, and alert on drift and abuse.",
+      "tool_examples": ["Langfuse", "LangSmith", "Datadog"],
+      "gate": "Traces and metrics for quality, latency, cost and guardrail events are collected with redaction, every alert has an owner, security events reach the SOC, and the record is current (30 days).",
+      "evidence": "A current monitoring report or dashboard export with the alert rules, their owners, and the SOC integration.",
+      "if_skipped": "Quality drift, injection attempts and cost spikes go unseen until a customer or the finance team notices.",
+      "owner": "SOC Analyst",
+      "security_critical": true, "poc_often_skips": false, "model_box": false,
+      "must_have": {}, "fresh_days": 30,
+      "repo_links": [
+        {"label": "One AI quality dashboard", "path": "06-ai-devsecops/ai-quality-monitoring/README.md#210-one-ai-quality-dashboard-and-privacy-in-sampling"},
+        {"label": "AI runtime monitoring", "path": "06-ai-devsecops/runtime-security/README.md#25-ai-runtime-monitoring-what-to-collect-and-how-to-detect"},
+        {"label": "From assessment to AI security operations", "path": "09-enterprise-architecture/08-continuous-assessment-and-ai-secops.md#25-from-assessment-to-ai-security-operations"}
+      ]
+    },
+    {
+      "n": 17, "id": "LC-17", "phase": "RUN", "name": "Live failures become new tests",
+      "does": "Every real failure seen in production becomes a case in the eval or regression set, so it cannot come back unnoticed after the next change.",
+      "tool_examples": ["the eval set, in version control"],
+      "gate": "Each live failure becomes a regression test within 14 days, dated on or after the day it was seen, and the eval-set version is bumped.",
+      "evidence": "The failure log with dates, and for each failure the test case ID and the date it was added (eval-set changelog).",
+      "if_skipped": "The same failure returns after the next prompt or model change, and the eval set only tests what the team imagined.",
+      "owner": "Application Security / Security Champion",
+      "security_critical": true, "poc_often_skips": true, "model_box": false,
+      "must_have": {}, "fresh_days": null,
+      "repo_links": [
+        {"label": "Keeping the golden eval set fresh", "path": "06-ai-devsecops/ai-quality-monitoring/README.md#29-keeping-the-golden-eval-set-fresh"},
+        {"label": "Continuous assessment: the loop", "path": "09-enterprise-architecture/08-continuous-assessment-and-ai-secops.md#21-the-loop"}
+      ]
+    },
+    {
+      "n": 18, "id": "LC-18", "phase": "RUN", "name": "Report results to the business",
+      "does": "Report value, cost, incidents and open risks to the business owner, who decides to continue, change or retire; a change starts a new brief at step 01.",
+      "tool_examples": ["a dashboard and a review meeting"],
+      "gate": "A report from the last 90 days covers value against the success measure, cost, incidents, open risks and exceptions, and the owner records a decision.",
+      "evidence": "The periodic report and the owner's decision, with the updated brief if the scope changed.",
+      "if_skipped": "The system keeps running after its value or risk changed; nobody re-approves it, and new uses creep in without a brief.",
+      "owner": "AI Product Owner",
+      "security_critical": false, "poc_often_skips": false, "model_box": false,
+      "must_have": {}, "fresh_days": 90,
+      "repo_links": [
+        {"label": "What the board must see and decide", "path": "07-ai-governance/02-roles-policies-and-operating-model.md#24b-the-boards-role-what-directors-must-see-and-decide"},
+        {"label": "Guardrail tuning and metrics", "path": "guardrails/09-roles-raci-and-operating-model.md#6-tuning-and-metrics"}
+      ]
+    }
+  ]
+}

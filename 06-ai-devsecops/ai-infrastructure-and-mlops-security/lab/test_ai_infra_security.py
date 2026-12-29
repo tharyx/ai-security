@@ -192,6 +192,140 @@ def test_rdma_fabric_needs_per_tenant_partitions():
     assert ids(res) == {"AIINF-034"}
 
 
+# ---------- Part 1b: GPU sharing modes and the shared scheduler (AIINF-027, 033, 035 ... 039) ---------
+
+def test_new_scheduler_and_sharing_rules_have_the_intended_lane_and_severity():
+    expected = {"AIINF-027": ("LOW", 3), "AIINF-035": ("HIGH", 4), "AIINF-036": ("MEDIUM", 4),
+                "AIINF-037": ("HIGH", 4), "AIINF-038": ("HIGH", 4), "AIINF-039": ("MEDIUM", 4)}
+    assert {k: (C.RULES[k].severity, C.RULES[k].lane) for k in expected} == expected
+
+
+def test_only_whole_gpus_mig_and_vgpu_may_carry_several_trust_domains():
+    assert set(C.SHARING_MODES) == {"exclusive", "mig", "vgpu", "mps", "time-slicing"}
+    assert C.CROSS_DOMAIN_SHARING == {"exclusive", "mig", "vgpu"}     # vgpu with conditions (AIINF-036)
+
+
+def test_mps_across_trust_domains_is_flagged_inside_one_domain_is_not():
+    res = hard_copy()
+    pool = get(res, "gpu-inference-mps")["spec"]
+    assert "AIINF-035" not in ids(res)                    # support + sales: one internal domain
+    pool["tenants"].append({"name": "acme", "trust": "external"})
+    assert ids(res) == {"AIINF-035"}
+    assert "AIINF-030" not in ids(res)                    # MPS is not time-slicing: its own rule
+
+
+def test_mig_and_whole_gpus_across_domains_raise_no_sharing_finding():
+    res = hard_copy()
+    for name, mode in (("gpu-inference-mps", "mig"), ("gpu-research", "exclusive")):
+        pool = get(res, name)["spec"]
+        pool["sharing"] = mode
+        pool["tenants"].append({"name": "globex", "trust": "external"})
+    assert not {"AIINF-030", "AIINF-035"} & ids(res)      # residual risks of MIG are README hedges, not a rule
+
+
+def test_unknown_sharing_mode_across_domains_fails_closed():
+    res = hard_copy()
+    pool = get(res, "gpu-inference-mps")["spec"]
+    pool["sharing"] = "magic-share"
+    assert "AIINF-035" not in ids(res)                    # one domain: nothing to isolate
+    pool["tenants"].append({"name": "acme", "trust": "external"})
+    msgs = [f.message for f in C.check(res) if f.rule_id == "AIINF-035"]
+    assert msgs and "fail closed" in msgs[0]
+
+
+@pytest.mark.parametrize("age, flagged", [(None, True), (45, True), (30, False), (9, False)])
+def test_vgpu_host_patch_level_must_be_known_and_inside_the_sla(age, flagged):
+    res = hard_copy()
+    get(res, "gpu-vdi-vgpu")["spec"]["vgpu"]["host_patch_age_days"] = age
+    assert ("AIINF-036" in ids(res)) is flagged
+
+
+def test_time_sliced_vgpu_profile_across_domains_is_flagged_mig_backed_is_not():
+    res = hard_copy()
+    v = get(res, "gpu-vdi-vgpu")["spec"]
+    v["vgpu"]["profile_type"] = "time-sliced"
+    assert ids(res) == {"AIINF-036"}
+    v["tenants"] = [{"name": "research", "trust": "internal"}]     # one domain: time-sliced vGPU is fine
+    assert C.check(res) == []
+
+
+def test_preempting_priority_class_must_be_restricted_by_admission():
+    res = hard_copy()
+    urgent = get(res, "urgent")["spec"]
+    urgent["admission_restricted_to"] = ["*"]
+    assert ids(res) == {"AIINF-037"}
+    urgent["preemptionPolicy"] = "Never"                  # high but never evicts anyone
+    assert C.check(res) == []
+
+
+def test_low_priority_class_needs_no_restriction_global_default_high_class_is_flagged():
+    res = hard_copy()
+    assert get(res, "batch-low")["spec"]["admission_restricted_to"] is None and C.check(res) == []
+    get(res, "urgent")["spec"]["globalDefault"] = True    # every pod without a class becomes "urgent"
+    msgs = [f.message for f in C.check(res) if f.rule_id == "AIINF-037"]
+    assert msgs == ["globalDefault: every pod with no class gets this preempting priority"]
+
+
+def test_external_queue_borrowing_a_shared_flavor_across_domains():
+    res = hard_copy()
+    acme = get(res, "tenant-acme")["spec"]
+    gpu = acme["resourceGroups"][0]["flavors"][0]
+    acme["cohort"] = "all-gpus"                           # joins the internal teams' cohort ...
+    assert "AIINF-033" in ids(res)                        # ... with no borrowingLimit (the original check)
+    assert len([f for f in C.check(res) if f.obj == "ClusterQueue/tenant-acme"]) == 1   # own flavor: nothing to cross
+    gpu["name"] = "a100-80gb"                             # now it shares the internal flavor
+    gpu["resources"][2]["borrowingLimit"] = 16
+    msgs = [f.message for f in C.check(res) if f.obj == "ClusterQueue/tenant-acme"]
+    assert len(msgs) == 1 and "external tenant can borrow" in msgs[0]
+    gpu["resources"][2]["borrowingLimit"] = 0             # borrows nothing from the other domain
+    assert C.check(res) == []
+
+
+def test_internal_queues_sharing_a_cohort_are_not_a_cross_domain_finding():
+    res = hard_copy()
+    other = copy.deepcopy(get(res, "team-research"))
+    other["name"] = "team-support"
+    res.append(other)
+    assert C.check(res) == []
+
+
+def test_gpu_notebook_without_idle_culling_is_low_cpu_notebook_is_not():
+    res = hard_copy()
+    nb = get(res, "research-nb")["spec"]
+    del nb["idle_cull_minutes"]
+    assert [(f.rule_id, f.severity) for f in C.check(res)] == [("AIINF-027", "LOW")]   # cost, not a breach
+    nb["gpus"] = 0
+    assert C.check(res) == []
+
+
+def test_toleration_on_a_tainted_pool_must_be_admission_controlled():
+    res = hard_copy()
+    get(res, "gpu-globex")["spec"]["placement"] = {"toleration_admission": ["*"]}
+    assert ids(res) == {"AIINF-038"}
+
+
+def test_untainted_pool_reports_031_not_038():
+    res = hard_copy()
+    pool = get(res, "gpu-globex")["spec"]
+    pool["taint"] = None
+    pool["placement"] = {}
+    assert ids(res) == {"AIINF-031"}                      # one root cause, one rule
+
+
+@pytest.mark.parametrize("scrub, flagged", [(None, True), ("driver-default", True), ("gpu-reset", False),
+                                            ("node-reimage", False)])
+def test_gpu_moving_between_tenants_needs_an_explicit_scrub(scrub, flagged):
+    res = hard_copy()
+    get(res, "gpu-burst")["spec"]["scrub_on_reassign"] = scrub
+    assert ("AIINF-039" in ids(res)) is flagged
+
+
+def test_lane_4_cli_lists_the_new_rules():
+    vuln = C.check(VULN, lanes={4})
+    assert {"AIINF-035", "AIINF-036", "AIINF-037", "AIINF-038", "AIINF-039"} <= {f.rule_id for f in vuln}
+    assert "AIINF-027" not in {f.rule_id for f in vuln}   # notebook culling lives with the notebook (lane 3)
+
+
 def test_gateway_bypass_and_golden_path():
     res = hard_copy()
     get(res, "support-llm")["spec"]["ingress_from"] = ["ai-gateway", "team-sales"]

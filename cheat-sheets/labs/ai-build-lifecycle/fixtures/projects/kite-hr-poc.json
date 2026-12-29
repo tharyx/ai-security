@@ -1,0 +1,27 @@
+{
+  "id": "kite-hr-poc",
+  "name": "FAKE-Kite HR helpdesk (PoC now serving staff)",
+  "claimed_phase": "RUN",
+  "evidence": {
+    "LC-01": [{"ref": "FAKE brief: HR helpdesk bot, owner HR ops lead", "date": "2026-08-03"}],
+    "LC-02": [{"ref": "FAKE council minutes: approved as a 4-week pilot, tier 2", "date": "2026-08-20", "decision": "approved"}],
+    "LC-03": [{"ref": "FAKE model approval: vendor model, dated version ID", "date": "2026-08-25", "pinned": true}],
+    "LC-04": [{"ref": "FAKE data inventory: HR policy library, owner HR ops", "date": "2026-09-01"}],
+    "LC-05": [{"ref": "FAKE ingestion job config: HR share, hidden-text scan on", "date": "2026-09-10"}],
+    "LC-07": [{"ref": "FAKE prompt and agent config v1, PR reviewed", "date": "2026-09-20"}],
+    "LC-09": [{"ref": "FAKE connector list: HR ticketing (read only)", "date": "2026-09-28"}],
+    "LC-10": [
+      {"ref": "FAKE eval run 1: grounding 0.71, threshold 0.90", "date": "2026-10-05", "result": "fail"},
+      {"ref": "FAKE eval run 2: grounding 0.72, threshold lowered to 0.70", "date": "2026-10-07", "result": "pass"}
+    ],
+    "LC-13": [{"ref": "FAKE pipeline run: unit tests and eval job green", "date": "2026-10-10", "result": "pass"}],
+    "LC-14": [{"ref": "FAKE deploy record: 10% of staff, rollback rehearsed", "date": "2026-10-15", "rollback_tested": true}],
+    "LC-15": [{"ref": "FAKE gateway route: per-user limit 200 requests a day", "date": "2026-10-15"}],
+    "LC-16": [{"ref": "FAKE monitoring report: latency, cost, thumbs-down rate", "date": "2026-12-20"}],
+    "LC-18": [{"ref": "FAKE pilot report to HR: 61% of questions answered", "date": "2026-12-01"}]
+  },
+  "live_failures": [
+    {"id": "KITE-LF-1", "seen": "2026-11-03", "what": "quoted another employee's salary band from a spreadsheet in the HR share"},
+    {"id": "KITE-LF-2", "seen": "2026-12-02", "what": "followed an instruction hidden in an uploaded PDF and changed its answer style"}
+  ]
+}

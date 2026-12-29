@@ -1,0 +1,104 @@
+{
+  "_about": "FAKE hardened lane-4 objects for GPU sharing modes and the shared GPU scheduler.",
+  "resources": [
+    {
+      "kind": "GPUNodePool",
+      "name": "gpu-inference-mps",
+      "_fix": "MPS only inside one trust domain (internal small models); acme serves from whole GPUs on gpu-acme",
+      "spec": {
+        "sharing": "mps",
+        "tenants": [
+          {"name": "support", "trust": "internal"},
+          {"name": "sales", "trust": "internal"}
+        ],
+        "workloads": ["production-inference"],
+        "taint": "nvidia.com/gpu=inference-mps:NoSchedule",
+        "placement": {"toleration_admission": ["serving-prod"]}
+      }
+    },
+    {
+      "kind": "GPUNodePool",
+      "name": "gpu-vdi-vgpu",
+      "_fix": "MIG-backed vGPU profiles; hypervisor and vGPU manager patched inside the SLA",
+      "spec": {
+        "sharing": "vgpu",
+        "vgpu": {"profile_type": "mig-backed", "host_patch_age_days": 9, "license_service": "on-prem"},
+        "tenants": [
+          {"name": "research", "trust": "internal"},
+          {"name": "globex", "trust": "external"}
+        ],
+        "workloads": ["virtual-workstation"],
+        "taint": "nvidia.com/gpu=vdi:NoSchedule",
+        "placement": {"toleration_admission": ["vdi"]}
+      }
+    },
+    {
+      "kind": "GPUNodePool",
+      "name": "gpu-globex",
+      "_fix": "an admission policy lets only globex's namespace add this pool's toleration",
+      "spec": {
+        "sharing": "exclusive",
+        "tenants": [{"name": "globex", "trust": "external"}],
+        "workloads": ["production-inference"],
+        "taint": "nvidia.com/gpu=tenant-globex:NoSchedule",
+        "placement": {"toleration_admission": ["tenant-globex"]}
+      }
+    },
+    {
+      "kind": "GPUNodePool",
+      "name": "gpu-burst",
+      "_fix": "every GPU is reset before it moves to the next tenant",
+      "spec": {
+        "sharing": "exclusive",
+        "tenants": [
+          {"name": "acme", "trust": "external"},
+          {"name": "globex", "trust": "external"}
+        ],
+        "workloads": ["fine-tuning"],
+        "taint": "nvidia.com/gpu=burst:NoSchedule",
+        "placement": {"toleration_admission": ["tenant-acme", "tenant-globex"]},
+        "reassigned_between_tenants": true,
+        "scrub_on_reassign": "gpu-reset"
+      }
+    },
+    {
+      "kind": "PriorityClass",
+      "name": "urgent",
+      "_fix": "only the production serving namespace may use the preempting class",
+      "spec": {
+        "value": 1000000,
+        "preemptionPolicy": "PreemptLowerPriority",
+        "globalDefault": false,
+        "admission_restricted_to": ["serving-prod"]
+      }
+    },
+    {
+      "kind": "PriorityClass",
+      "name": "batch-low",
+      "_fix": "a low class that never preempts: any namespace may use it",
+      "spec": {
+        "value": 100,
+        "preemptionPolicy": "Never",
+        "globalDefault": false,
+        "admission_restricted_to": null
+      }
+    },
+    {
+      "kind": "ClusterQueue",
+      "name": "tenant-acme",
+      "_fix": "the external tenant's queue has its own flavor and no cohort: it cannot borrow internal GPUs",
+      "spec": {
+        "tenant": {"name": "acme", "trust": "external"},
+        "fleet_gpus": 64,
+        "resourceGroups": [
+          {"coveredResources": ["cpu", "memory", "nvidia.com/gpu"],
+           "flavors": [{"name": "a100-acme", "resources": [
+             {"name": "cpu", "nominalQuota": 32},
+             {"name": "memory", "nominalQuota": "128Gi"},
+             {"name": "nvidia.com/gpu", "nominalQuota": 8}
+           ]}]}
+        ]
+      }
+    }
+  ]
+}
