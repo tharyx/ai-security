@@ -1,0 +1,10 @@
+{
+  "id": "ledger-fraud-model",
+  "name": "FAKE-Ledger fine-tuned fraud model",
+  "summary": "An open-weight model fine-tuned in house on transaction history and served on internal GPUs. The payments service calls it through an API; no person uses it directly.",
+  "assets": ["DATA", "MODELS", "USERS"],
+  "flags": {
+    "self_hosted": true,
+    "machine_identities": true
+  }
+}

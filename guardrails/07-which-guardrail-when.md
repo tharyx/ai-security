@@ -3,6 +3,8 @@
 > [Handbook home](README.md) · Previous: [06 Cloud and data guardrails](06-cloud-and-data-guardrails.md) · **07 Which guardrail when** · Next: [08 Rules catalog](08-rules-catalog.md)
 >
 > **Use this page when** someone asks "we want to build X with AI, which guardrails do we need?". It gives you a decision tree, a risk tier, a minimum guardrail set per tier, and a matrix of use cases × guardrails with required / recommended / optional, mode and owner.
+>
+> **See also:** the [AI security decision tree by asset](../cheat-sheets/07-ai-security-decision-tree-by-asset.md) starts from the asset (data, models, agents, users) instead of the use case; use both and take the union.
 
 ## In one minute
 

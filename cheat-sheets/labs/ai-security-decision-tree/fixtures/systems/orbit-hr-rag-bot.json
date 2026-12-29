@@ -1,0 +1,13 @@
+{
+  "id": "orbit-hr-rag-bot",
+  "name": "FAKE-Orbit HR RAG bot",
+  "summary": "Staff ask HR questions in chat. The bot searches the HR policy library and payroll FAQs, answers with citations, and cannot change anything. The model is hosted by a vendor. Staff sign in with company accounts.",
+  "assets": ["DATA", "MODELS", "AGENTS", "USERS"],
+  "flags": {
+    "staff_prompts": true,
+    "rag": true,
+    "vendor_model": true,
+    "agent_reads": true,
+    "human_users": true
+  }
+}

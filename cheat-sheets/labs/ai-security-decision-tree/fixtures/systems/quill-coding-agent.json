@@ -1,0 +1,12 @@
+{
+  "id": "quill-coding-agent",
+  "name": "FAKE-Quill coding agent",
+  "summary": "Developers paste stack traces and code into the agent. It reads issues, edits files, runs tests in CI and opens pull requests. The model is hosted by a vendor.",
+  "assets": ["DATA", "MODELS", "AGENTS", "USERS"],
+  "flags": {
+    "staff_prompts": true,
+    "vendor_model": true,
+    "agent_acts": true,
+    "human_users": true
+  }
+}

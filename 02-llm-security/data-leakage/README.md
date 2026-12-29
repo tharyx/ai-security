@@ -1,7 +1,7 @@
 # Data Leakage, Hidden Context Exposure and Output Handling
 
 > **Module:** 02 · LLM Security · **Weeks:** 6–7 · **Time:** ~10 hours
-> **You will:** make a multi-user assistant leak canaries across users, through its cache, its logs, its system prompt and a zero-click markdown image, then rebuild it with isolation, redaction, URL allowlisting and HTML escaping, and prove each fix with tests.
+> **You will:** make a multi-user assistant leak canaries across users, through its cache, its logs, its system prompt and a zero-click markdown image, then rebuild it with isolation, redaction, URL allowlisting and HTML escaping, and prove each fix with tests. Then enforce retention limits across every copy of a prompt and prove the purge with a verifiable receipt.
 
 | | |
 |---|---|
@@ -175,6 +175,9 @@ Two ideas from the Best Practices worth adopting: **classification tags travel w
 | [`test_data_leakage.py`](lab/test_data_leakage.py) | 29 impact-based tests |
 | [`soc_report_sanitiser.py`](lab/soc_report_sanitiser.py) | Part B: output safety for SOC reports (D4 applied to an AI SOC agent) |
 | [`test_soc_report_sanitiser.py`](lab/test_soc_report_sanitiser.py) | 29 tests for the SOC report sanitiser |
+| [`retention_policy.py`](lab/retention_policy.py) | Part C: retention policy per data class, purge across every store with lineage, legal holds, backups, vendor records, hash-chained receipt, policy checker, and a naive purge for contrast |
+| [`demo_retention.py`](lab/demo_retention.py) | Part C demo: naive vs secure purge on the same fake app |
+| [`test_retention_limits.py`](lab/test_retention_limits.py) | 34 tests for Part C |
 
 ### Setup (once for the whole repo)
 
@@ -242,7 +245,7 @@ Open [`lab/secure_assistant.py`](lab/secure_assistant.py). Note three design cho
 python -m pytest 02-llm-security/data-leakage -v
 ```
 
-The last line should read `58 passed` (29 for NoteBuddy, 29 for the Part B sanitiser).
+The last line should read `92 passed` (29 for NoteBuddy, 29 for the Part B sanitiser, 34 for the Part C retention lab).
 
 ### Step 4: Break it yourself
 
@@ -270,7 +273,7 @@ A real model will not fill `{DATA}` like the mock, and may or may not repeat the
 
 - Serve `render()` from a small **FastAPI** app with a `Content-Security-Policy: img-src 'self' https://cdn.acme.example` header. Explain why CSP is a second, browser-side copy of D4.
 - Add a **tenant** dimension: users belong to companies, cache and memory are keyed by `(tenant, user)`. Write a cross-tenant test.
-- Add **retention**: memory entries older than N days are deleted. Use an injectable clock in the test.
+- Add **retention**: memory entries older than N days are deleted. Use an injectable clock in the test. ([Part C](#part-c-retention-limits-you-can-prove) does this for a whole app; reuse its `RetentionPolicy`.)
 - Add **encoded-canary detection** to D5: also search the Base64 and percent-decoded forms of the output for known canaries.
 - Plant a canary in the system prompt of the **vulnerable** app and write a monitor that scans the logs and raises an alert when it appears.
 
@@ -323,6 +326,150 @@ In the default mode the only difference is the IP line: `Callback to 203.0.113.5
 2. Remove the "unclosed fence" rule so an unclosed ` ```kql ` protects the rest of the report. Write the payload that hides an image behind it.
 3. Change `defang_ip` to bracket every dot. Which test fails, and which style does your SOC's ticketing tool expect?
 4. Hook the sanitiser to the guarded SOC agent in the injection pack (it only neutralises images today). Which payload's report changes?
+
+## Part C: Retention limits you can prove
+
+**The gap.** Section 2 and Scenario B say logs are a second copy of the data. The privacy notice says "prompts are deleted after 30 days". But who checks that the embedding of an uploaded file, the cached answer, the gateway trace with the full prompt and last week's backup also stop existing? Usually nobody. A purge job that only deletes rows from the main table is like an archive-log purge that forgets the standby: the space report looks fine and the data is still there.
+
+**Why the law cares.** Privacy law expects you to keep personal data only as long as the purpose needs it, and to be able to show it:
+
+- **GDPR Art 5(1)(c) and 5(1)(e)**: data minimisation and storage limitation (identifiable data kept no longer than necessary), and Art 5(2) accountability (you must be able to *demonstrate* compliance).
+- **India DPDP Act 2023, section 8(7)**: a Data Fiduciary must erase personal data when consent is withdrawn or once the specified purpose is no longer being served, unless a law requires retention. The DPDP Rules 2025 add details (for example fixed periods for some classes of fiduciaries) and commence in phases. **Verify the current rules and dates** in [the privacy lesson](../../08-ai-compliance/02-privacy-gdpr-and-india-dpdp.md#25-indias-digital-personal-data-protection-act-2023) before you quote them.
+- **Pulling the other way**: the EU AI Act asks deployers of high-risk systems to keep logs (at least six months, Art 26(6)), and a legal hold freezes deletion for a case. Both are reasons to keep *some* data longer, written down with an owner and an end date, not reasons to keep everything.
+
+Educational, not legal advice: retention periods come from your DPO and legal team.
+
+**Where a prompt ends up.** One customer question in an AI help desk lands in all of these:
+
+| Store | What lands there | Who can delete it | In the lab |
+|---|---|---|---|
+| App DB | Prompt, uploaded file, model output, chat history | You | `app_db`; purged by age |
+| Response cache | Cached model output (often repeats the prompt's data) | You | `response_cache`; purged by lineage |
+| AI gateway / observability log | Trace with prompt and output, unless set to hash-only | You (or your tracing vendor) | `gateway_log`; full-text trace purged by lineage, hash-only trace kept for its own 90 days; checker flags full text |
+| Vector index | Embedding **plus the chunk text** stored as metadata | You | `vector_index`; purged by lineage |
+| Eval / fine-tune datasets | Real prompts copied in "to test with real data" | You (weights: no, see [Q9](#7-interview-preparation)) | `eval_dataset`; a copy of a real prompt dies with it, a synthetic case keeps its own 365 days |
+| Model vendor | Prompt and output for the provider's abuse monitoring or other purposes | **The vendor**, per your contract and settings | `VendorRetention` config record; checker flags a window longer than your policy; receipt records the date it ends |
+| Backups | Everything above, frozen | Nobody, until the backup cycle ends | `Backup` is read-only; receipt records "expires with backup cycle on date X"; restore refuses purged items |
+| Exports nobody registered | Analytics extracts, BI tables, ticket attachments | You, once you know they exist | `analytics_export`; the purge job cannot see it, the checker flags it |
+
+**Vendor retention is a setting you must check, not a fact you can copy.** Providers differ in what they keep, for how long and why (abuse monitoring, safety review, debugging), whether "zero data retention" exists and who qualifies for it, and whether your data may be used for training by default. The names of these settings and their windows **differ per provider and change**. Verify them in your contract (DPA) and in the provider's console, and record the date you checked. The lab's `VendorRetention` record is that note; nothing in it is enforced by your code.
+
+### Design
+
+[`retention_policy.py`](lab/retention_policy.py) models the estate above with fake data and an **injected clock** (`now`), so every run is deterministic:
+
+1. **Policy per data class.** `RetentionRule(data_class, max_age_days, log_mode)` for `prompt`, `uploaded_file`, `model_output`, `embedding` (30 days), `trace` (90 days, because the gateway keeps a hash only) and `eval_dataset` (365 days). `governed_stores` lists the stores the policy covers. An item expires at the exact moment `created_at + max_age` is reached.
+2. **Purge in every governed store, then follow lineage.** Each derived item lists its `sources`. When a source is purged, every copy that `carries_source_content` is purged too, transitively (cache → output → prompt). A copy that keeps only a hash (the `t-002` trace) follows its own retention. The default is fail safe: a copy is assumed to carry content unless someone marks it otherwise.
+3. **Legal hold overrides purge.** `LegalHold(hold_id, reason, owner, expires_at, item_ids)`; all fields are required. An active hold keeps the item and writes a `held` line to the receipt. An expired hold stops protecting at once, so the next run purges the item. DBA analogy: a guaranteed restore point that keeps flashback logs past the retention target, except this one has an end date and an owner.
+4. **Backups cannot be edited.** A purged item still in a backup gets a `pending_backup` line: "bk-001 expires with backup cycle on 2026-02-06". Its hashed id goes into a **tombstone ledger**, and `restore_from_backup()` refuses tombstoned items, items already expired under the policy, and copies of purged sources. DBA analogy: after a point-in-time recovery you replay the purge log, or `DELETE OBSOLETE` has achieved nothing. When you cannot wait for the backup cycle, [crypto-shredding](../../03-rag-security/vector-db-security/README.md#design-patterns-worth-knowing) (destroy the per-tenant or per-subject key) makes the backup copy unreadable.
+5. **Vendor copies are recorded, not deleted.** A purged item that was sent to a provider gets a `pending_vendor` line with the date the configured window ends.
+6. **Tamper-evident receipt.** Every action is a JSON line chained to the previous one by SHA-256 (`prev` + `hash`). It stores `ref_of(item_id)` (a hash of the id), the store, the class, the action and the reason. Never the content, never the raw id. `verify_receipt()` detects edited, deleted, inserted and reordered lines. A chain cannot see lines cut off the **end**, so publish the head hash somewhere else (WORM bucket, change ticket, SIEM) and pass it as `expected_head`.
+7. **Checker.** `check_policy()` flags `NO_POLICY_FOR_STORE`, `NO_POLICY_FOR_CLASS`, `VENDOR_RETENTION_LONGER`, `VENDOR_TRAINING_ON`, `FULL_TEXT_IN_LOG` (by lineage, and by finding a hash-only item's text verbatim in a log line), `ORPHAN_DERIVED_COPY` and `EXPIRED_NOT_PURGED`. Run it after every purge: an empty list is the evidence.
+
+`naive_purge()` and `naive_restore()` are the vulnerable contrast, with four `VULN` comments: main table only, no hold check, no lineage, no tombstones or receipt.
+
+Decisions worth knowing: item ids should not contain personal data, because anyone who can guess an id can confirm it is in the receipt by hashing it (that is also how an auditor checks a specific deletion). If your ids are meaningful, use an HMAC with a key the privacy team holds. The purge job only reaches stores registered in the policy; that is realistic, and it is why "store with no policy" is the first thing the checker looks for.
+
+### Run it
+
+```powershell
+python 02-llm-security/data-leakage/lab/demo_retention.py
+python -m pytest 02-llm-security/data-leakage/lab/test_retention_limits.py -v
+```
+
+Output (the canary is random each run but is never printed, and the receipt head is the same every run because the receipt holds no content):
+
+```text
+purge run at 2026-02-01T09:00:00+00:00 (policy: prompts, files, outputs, embeddings 30d; traces 90d hash-only; evals 365d)
+
+checker BEFORE any purge: 10 findings
+  EXPIRED_NOT_PURGED       analytics_export/a-001     expired 2026-01-31
+  EXPIRED_NOT_PURGED       app_db/f-001               expired 2026-01-31
+  EXPIRED_NOT_PURGED       app_db/o-001               expired 2026-01-31
+  EXPIRED_NOT_PURGED       app_db/p-001               expired 2026-01-31
+  EXPIRED_NOT_PURGED       app_db/p-004               expired 2026-01-31
+  FULL_TEXT_IN_LOG         gateway_log/t-001          prompt p-001 must be hash-only in logs
+  NO_POLICY_FOR_STORE      analytics_export           1 item(s); the purge job never runs here
+  VENDOR_RETENTION_LONGER  vendor-a/model_output      abuse-monitoring window 45d > policy 30d
+  VENDOR_RETENTION_LONGER  vendor-a/prompt            abuse-monitoring window 45d > policy 30d
+  VENDOR_RETENTION_LONGER  vendor-a/uploaded_file     abuse-monitoring window 45d > policy 30d
+
+--- naive purge (main table only)
+deleted from app_db: f-001, o-001, p-001, p-003, p-004
+canary still in live stores: ['app_db', 'gateway_log', 'response_cache', 'vector_index']
+held item p-003 still there: False
+
+checker after naive purge: 10 findings
+  EXPIRED_NOT_PURGED       analytics_export/a-001     expired 2026-01-31
+  FULL_TEXT_IN_LOG         gateway_log/t-001          source p-001 is gone; its text is still in the log
+  NO_POLICY_FOR_STORE      analytics_export           1 item(s); the purge job never runs here
+  ORPHAN_DERIVED_COPY      app_db/x-001               source p-001 is gone but this copy keeps its content
+  ORPHAN_DERIVED_COPY      gateway_log/t-001          source p-001 is gone but this copy keeps its content
+  ORPHAN_DERIVED_COPY      response_cache/c-001       source o-001 is gone but this copy keeps its content
+  ORPHAN_DERIVED_COPY      vector_index/e-001         source f-001 is gone but this copy keeps its content
+  VENDOR_RETENTION_LONGER  vendor-a/model_output      abuse-monitoring window 45d > policy 30d
+  VENDOR_RETENTION_LONGER  vendor-a/prompt            abuse-monitoring window 45d > policy 30d
+  VENDOR_RETENTION_LONGER  vendor-a/uploaded_file     abuse-monitoring window 45d > policy 30d
+
+naive restore of bk-001 brought back: f-001, o-001, p-001, p-003, p-004
+canary in live stores after restore: ['app_db', 'gateway_log', 'response_cache', 'vector_index']
+
+--- secure purge (every governed store + lineage + holds + backups + receipt)
+receipt counts: {'held': 1, 'pending_backup': 5, 'pending_vendor': 3, 'purged': 8}
+   0 held            app_db         ref=78602bcd5d3b legal hold HOLD-0001
+   1 purged          app_db         ref=fa28d654062d expired
+   2 purged          app_db         ref=f18532c6957c expired
+   3 purged          app_db         ref=9cec26a367ac expired
+   4 purged          app_db         ref=78fe59ef70ef expired
+   5 purged          app_db         ref=0a5c264b7a0b source_purged
+   6 purged          gateway_log    ref=d2b2b21f8036 source_purged
+   7 purged          response_cache ref=6323bb7c7c4e source_purged
+   8 purged          vector_index   ref=ca45f13ec083 source_purged
+   9 pending_backup  backups        ref=fa28d654062d bk-001 expires with backup cycle on 2026-02-06; restore refuses it
+  10 pending_vendor  vendor         ref=fa28d654062d vendor-a: abuse-monitoring window ends 2026-02-15 per config record (verify in contract/console)
+  11 pending_backup  backups        ref=f18532c6957c bk-001 expires with backup cycle on 2026-02-06; restore refuses it
+  12 pending_vendor  vendor         ref=f18532c6957c vendor-a: abuse-monitoring window ends 2026-02-15 per config record (verify in contract/console)
+  13 pending_backup  backups        ref=9cec26a367ac bk-001 expires with backup cycle on 2026-02-06; restore refuses it
+  14 pending_vendor  vendor         ref=9cec26a367ac vendor-a: abuse-monitoring window ends 2026-02-15 per config record (verify in contract/console)
+  15 pending_backup  backups        ref=78fe59ef70ef bk-001 expires with backup cycle on 2026-02-06; restore refuses it
+  16 pending_backup  backups        ref=d2b2b21f8036 bk-001 expires with backup cycle on 2026-02-06; restore refuses it
+canary still in live stores: []
+canary still in backups: ['bk-001'] (expires with the cycle)
+held item p-003 still there: True
+
+checker after secure purge: 5 findings
+  EXPIRED_NOT_PURGED       analytics_export/a-001     expired 2026-01-31
+  NO_POLICY_FOR_STORE      analytics_export           1 item(s); the purge job never runs here
+  VENDOR_RETENTION_LONGER  vendor-a/model_output      abuse-monitoring window 45d > policy 30d
+  VENDOR_RETENTION_LONGER  vendor-a/prompt            abuse-monitoring window 45d > policy 30d
+  VENDOR_RETENTION_LONGER  vendor-a/uploaded_file     abuse-monitoring window 45d > policy 30d
+
+secure restore of bk-001: restored=[] refused:
+  f-001: purged earlier (tombstone)
+  o-001: purged earlier (tombstone)
+  p-001: purged earlier (tombstone)
+  p-004: purged earlier (tombstone)
+  t-001: purged earlier (tombstone)
+
+verify_receipt: True (ok); head=5112877c5a3b7048
+receipt contains the canary: False; contains raw id 'p-001': False; mentions p-001 by hash: True
+after editing entry 0: (False, 'entry 0: content changed (hash does not match)')
+after deleting entry 6: (False, 'entry 6: sequence number is 7')
+```
+
+Read it in this order. The naive purge deleted five rows from `app_db` and the canary is still in four live stores, including the gateway log; it also destroyed `p-003`, which is under legal hold. Its restore put everything back. The secure purge removed eight items (four by age, four by lineage), kept the held item, and wrote what it could not delete (backup, vendor) with dates. Restore refused everything it had purged. The checker's five remaining findings are the ones a human must fix: register the analytics export, and change or renegotiate the 45-day vendor window.
+
+### Break it yourself
+
+1. Put the canary into `a-001` (the analytics export) in `build_demo_estate`. Where does it survive the secure purge? Which finding warned you **before** the purge ran? Add `"analytics_export"` to `governed_stores` and run again.
+2. Change the default of `carries_source_content` to `False`. Which tests fail, and which copies now outlive their source?
+3. Change `>=` to `>` in `RetentionPolicy.is_expired`. Which test fails? Which side of the boundary would you defend to an auditor?
+4. Remove both tombstone checks (the two `in tomb` lines) from `restore_from_backup`. Predict, then run `test_restore_refuses_purged_items`. Which item comes back even though the "expired under policy" rule is still there, and what is inside it?
+5. Set `HOLD-0001` to expire on day 20. What happens to `p-003` on day 31, and what process should have reviewed the hold before it lapsed?
+6. Delete the last receipt line and call `verify_receipt(receipt)` without `expected_head`. Then with it. Where will you store the head in your environment?
+7. Set `vendor-a` to `zero_retention=True, training_opt_out=False`. Which finding is left? Write the one-line note you would add to the vendor register.
+
+Related: the [erasure lab](../../08-ai-compliance/02-privacy-gdpr-and-india-dpdp.md#4-hands-on-lab) ([`privacy_rights.py`](../../08-ai-compliance/lab/privacy_rights.py)) handles one person's erasure request across the same kinds of stores; this part handles the scheduled purge for everyone. The [data guardrails](../../guardrails/06-cloud-and-data-guardrails.md#6-data-guardrails-gr-data) (`GR-DATA`) show the cloud side: lifecycle rules, log retention settings and delete-by-document-ID in vector stores.
 
 ---
 
@@ -442,15 +589,33 @@ Escaping stops the browser from treating text as markup (`<script>`, event handl
 No images at all, because previews fetch them with zero clicks. Defang every indicator that came from untrusted data (`hxxps://x[.]example`, `evil[.]example`, `a.b.c[.]d`) so nobody clicks it by accident and the chat client does not unfurl it. Keep reference links to an allowlisted set of documentation hosts clickable, with parsed, exact host matching. Leave fenced KQL blocks untouched so the query still runs. Leave private IPs alone (they are not reachable from outside) and, by default, documentation ranges too, because they are examples. Treat an unclosed code fence as prose, so an attacker cannot open one to shield the rest.
 </details>
 
+<details><summary><b>Q16. The privacy notice says "prompts are deleted after 30 days". How do you prove it?</b></summary>
+
+List every store a prompt reaches: app DB, response cache, gateway or tracing log, vector index (embedding plus chunk text), eval and fine-tune sets, the model vendor and backups. Give each data class a rule, and make the purge job follow lineage ids so a copy that carries the content cannot outlive its source. Then produce evidence, not a statement: a hash-chained purge receipt (hashed ids, no content) whose head is stored somewhere the job cannot rewrite, a checker run that shows no expired items, no orphan copies and no full prompt text in hash-only logs, and a canary test in CI that plants a fake value, advances the clock and asserts it is gone from every live store. Backups and the vendor side are stated with dates ("removed from live systems on day 30, from backups by day 65, vendor window ends day 45 per the contract checked on <date>").
+</details>
+
+<details><summary><b>Q17. Legal sends a hold for one customer's chats while the nightly purge job is running. What changes in the design?</b></summary>
+
+The purge job must check holds before deleting, every run, and the hold must be a record with an id, a reason, an owner and an expiry or review date, covering the item ids (including the copies you need as evidence). Held items that would have expired are written to the receipt as "held under HOLD-x", so the deviation from the retention policy is visible. When the hold expires it stops protecting at once, and the next run purges the items; someone must review it before then. A purge job without a hold check can destroy evidence (spoliation), which is its own legal problem.
+</details>
+
+<details><summary><b>Q18. Can you delete a prompt from your backups and from the model vendor? What do you tell the DPO?</b></summary>
+
+Usually not directly. Backups are immutable by design, so the honest answer is a date: "expires with the backup cycle on X". Until then, a tombstone ledger makes every restore refuse purged items (replay deletions after a restore), and crypto-shredding per tenant or subject can make backup copies unreadable sooner. The vendor keeps data under its own settings (abuse-monitoring windows, zero-retention options, training opt-out), which differ per provider and change, so you check the contract and console, record the setting and the date you checked, and flag it when the vendor window is longer than your policy. Tell the DPO the real timeline for each store, not one number.
+</details>
+
 ---
 
 ## 8. Checklist (definition of done)
 
 - [ ] I can draw the leakage map (prompt, memory, cache, logs, retrieval, provider, training, output) from memory.
 - [ ] I can explain why LLM08:2026 Hidden Context Exposure is about the *contents* of prompts and tool schemas, and markdown-image exfiltration step by step.
-- [ ] `python -m pytest 02-llm-security/data-leakage` passes (58 tests).
+- [ ] `python -m pytest 02-llm-security/data-leakage` passes (92 tests).
 - [ ] Part B: I can explain why a SOC report keeps documentation IPs and KQL blocks as they are but never keeps an image.
 - [ ] I completed at least three "break it yourself" steps and wrote down which layer held.
+- [ ] Part C: I ran `demo_retention.py` and can name every store a prompt lands in, which ones the naive purge missed, and what the receipt says about backups and the vendor.
+- [ ] Part C: I can explain why the receipt stores hashed ids, why `verify_receipt` needs the published head to catch truncation, and why a restore must replay tombstones.
+- [ ] I looked up one real provider's retention and training settings in its contract or console, wrote them down with the date, and compared them with my policy.
 - [ ] Week 6–7 journal entry: a data classification table for one AI feature I know (secret / personal / internal / public → where each may go).
 
 ## 9. References

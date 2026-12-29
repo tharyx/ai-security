@@ -34,7 +34,7 @@ The lifecycle view from the original repository diagram is still useful: every s
 | 07 | [Quantitative AI risk](07-quantitative-ai-risk.md) | 30 | Run a rapid risk audit across many AI systems, see where heat maps mislead, estimate annual loss with FAIR and Monte Carlo, update a guardrail's bypass rate with Bayesian (beta-binomial) updates, present a loss exceedance curve against risk appetite |
 | 08 | [Agent controls and audit evidence](08-agent-controls-and-audit-evidence.md) | 30 | Keep an agent register, apply ten agent controls with tests, evidence, frequency and owners, map them to ISO/IEC 42001, ISO/IEC 27090, NIST AI RMF, the EU AI Act and guardrail rules, and build an evidence pack and per-framework gap report |
 | Pack | [`policies/`](policies/README.md) | 29–30 | Seven policy templates (AUP, risk, model approval, data, third-party questionnaire, incident response, AI security standard), linted like code |
-| Lab | [`lab/`](lab/) | 29–30 | Governed register vs spreadsheet register, risk-register scorer, shadow-AI discovery, documentation validator, model approval gates, incident triage, policy linter, quantitative risk simulator, agent evidence collector |
+| Lab | [`lab/`](lab/) | 29–30 | Governed register vs spreadsheet register, risk-register scorer, shadow-AI discovery, documentation validator, model approval gates, incident triage, policy linter, quantitative risk simulator, agent evidence collector, approved-AI-tools egress policy |
 
 Week-plan deliverables ([36-week plan](../00-program/36-week-plan.md)): week 29 → **AI system register**; week 30 → **AI risk register and treatment plan**.
 
@@ -107,8 +107,10 @@ python 07-ai-governance/lab/incident_triage.py 07-ai-governance/lab/fixtures/inc
 python 07-ai-governance/lab/policy_lint.py 07-ai-governance/policies
 python 07-ai-governance/lab/demo_quant_risk.py      # lesson 07: rapid audit, heat map vs money, Bayes, loss exceedance
 python 07-ai-governance/lab/agent_controls.py       # lesson 08: agent x control matrix and gap report
-python 07-ai-governance/lab/agent_controls.py --agent AG-05 --out $env:TEMPgent-pack   # one agent in detail + evidence pack
-python -m pytest 07-ai-governance -v               # 129 tests
+python 07-ai-governance/lab/agent_controls.py --agent AG-05 --out $env:TEMP\agent-pack   # one agent in detail + evidence pack
+python 07-ai-governance/lab/demo_ai_egress.py       # approved AI tools: allow, redirect or block at egress
+python 07-ai-governance/lab/ai_egress_policy.py --host chat.genai-vendor-b.example --dept legal
+python -m pytest 07-ai-governance -v               # 164 tests
 ```
 
 | File | Role |
@@ -121,11 +123,202 @@ python -m pytest 07-ai-governance -v               # 129 tests
 | `incident_triage.py` | AI incident category, SEV1–4, first actions, OWASP 2026 / ASI IDs, and clock flags for Module 08 |
 | `policy_lint.py` | Checks the policy pack: sections, header, numbered requirements with evidence, review date, mapping (POL-01..06) |
 | `quant_risk.py`, `demo_quant_risk.py` | Rapid audit, PERT/triangular/lognormal sampling, FAIR-style Monte Carlo, loss exceedance and appetite, beta-binomial updates, heat-map vs money ranking |
+| `ai_egress_policy.py`, `demo_ai_egress.py` | Approved AI tools at egress: ALLOW / ALLOW_WITH_CONTROLS / REDIRECT / BLOCK from the register, host parsing pitfalls, time-boxed exceptions, the redirect/block report, discovery proposals a human approves ([section below](#approved-ai-tools-allow-redirect-or-block)) |
 | `agent_controls.py` | Agent register checks (REG-01..06), evidence collector (MISSING, FILE_MISSING, TAMPERED, STALE, MANUAL_ONLY, SAMPLE_TOO_SMALL), evidence pack, per-framework gap report |
-| `fixtures/` | Vulnerable and governed system YAML, risk CSVs, synthetic proxy log, documentation packs, model requests, incidents, the quantitative portfolio, the agent register, the agent control library and the agent evidence store |
-| `test_governance.py`, `test_risk_register.py`, `test_model_governance.py`, `test_quant_ai_risk.py`, `test_agent_controls_evidence.py` | Impact tests: what can deploy, which finding appears, what each layer catches, where the heat map is wrong, which framework reference fails |
+| `fixtures/` | Vulnerable and governed system YAML, risk CSVs, synthetic proxy log, documentation packs, model requests, incidents, the quantitative portfolio, the agent register, the agent control library, the agent evidence store, the approved-AI-tools policy and its synthetic proxy log |
+| `test_governance.py`, `test_risk_register.py`, `test_model_governance.py`, `test_quant_ai_risk.py`, `test_agent_controls_evidence.py`, `test_ai_egress_policy.py` (35) | Impact tests: what can deploy, which finding appears, what each layer catches, where the heat map is wrong, which framework reference fails |
 
 Finding codes: GOV-00 schema · 01 unowned · 02 no intended use · 03 weak oversight · 04 tier under-declared · 05 missing control · 06 review overdue · 07 prohibited · 08 no risk entry · 09 expired exception. RISK-01 no owner · 02 overdue treatment · 03 above appetite with no plan · 04 invalid acceptance · 05 closed on a planned control · 06 bad scores.
+
+## Approved AI tools: allow, redirect or block
+
+Lesson 01's `discover_shadow_ai()` **finds** AI services that no registered system declares. Finding is half the job. The other half is **enforcing** "use the approved AI tools; the rest are coached or stopped" at the egress point (web proxy, SSE / CASB, browser control or AI gateway), and feeding what enforcement sees back into discovery. [`lab/ai_egress_policy.py`](lab/ai_egress_policy.py) is that enforcement half, driven by the same register.
+
+### Why block-only fails
+
+A policy that only blocks looks good on a dashboard and moves the risk somewhere you cannot see:
+
+- People use AI because it saves them time. Block the free chatbot with no alternative, and the finance analyst pastes the spreadsheet into the same chatbot on a **personal phone or home laptop**. Your proxy log goes quiet, your DLP sees nothing, and the data still leaves.
+- A falling block count is therefore **not** proof of success. It can mean "users gave up on the corporate network".
+- Measure the thing you want instead: **redirect adoption** (of the users you coached towards an approved tool, how many later used it) and the **coaching ratio** (redirects / (redirects + blocks)). A low coaching ratio means your approved-tool list has gaps; the report's **category gaps** and **evaluate for approval** lists tell you which tool to buy or approve next.
+- Block hard where it matters: restricted data, look-alike domains, IP-literal access, nothing approved to offer. Coach everywhere else. This is the same staged rollout as DLP in [cybersecurity track 17, lesson 03](../cybersecurity-track/17-security-program-and-policy/03-assets-classification-and-dlp.md) (monitor, warn, block; "every block message should tell the user the approved alternative").
+
+### Decision table
+
+| Situation | Decision | What the user sees |
+|---|---|---|
+| Approved tool, user's department approved, data class within the tool's limit | `ALLOW` | Nothing |
+| Approved tool that is only approved through the **enterprise tenant or gateway**, and the request carries the enterprise tenant | `ALLOW_WITH_CONTROLS` | Nothing; the proxy applies tenant restriction, prompt DLP up to the tool's class, logging |
+| Unapproved tool, but a valid **time-boxed exception** for this user and host (approver is not the requester, at most 90 days, never restricted data) | `ALLOW_WITH_CONTROLS` | Nothing; logged against the exception |
+| **Consumer or personal tenant** of an approved vendor (same host, no or wrong tenant) | `REDIRECT` | Coaching page: "sign in with your work account" |
+| Unapproved tool, and an approved tool exists in the **same category for this department** | `REDIRECT` | Coaching page pointing at the approved tool; logged |
+| Unapproved tool, **no approved alternative** (or the approved one is not for this department) | `BLOCK` | Block page with the AI intake link |
+| **Restricted** data to any non-enterprise tenant or unapproved tool; data above an approved tool's limit | `BLOCK` | Block page; worth an alert |
+| **IP-literal** request to an AI provider range or AI API path; **IDN look-alike** of an approved name; host that **embeds** an approved name in another domain | `BLOCK` | Block page; send to the SOC, not to the demand report |
+| Host that the policy does not know as AI, no AI API path | `PASS` | Normal web policy applies (IP literals are still flagged) |
+
+### Design
+
+- **The register drives the approved list.** Each approved tool names a register system (`register_id`). `build_policy()` honours it only while that system is `pilot` or `production` and, when you pass gate decisions, `APPROVED` by `secure_register`'s release gate. The register's data classes cap the tool's limit (`TOOL-03` says `restricted`, the register says `personal`, so the policy uses `confidential`). Retire the system or let the gate block it, and its tool stops being approved: no second list to update.
+- **Category matching for new AI domains.** A vendor category feed maps hosts to categories (`chat_assistant`, `meeting_notes`, `image_generation`, ...). A host the feed does not know is treated as AI, and unapproved, when it sits under a known AI vendor's domain (a browser-extension backend or alternate API host) or when the request path looks like an AI API (`/v1/chat/completions`, `/v1/messages`). Those hosts are flagged `newly_seen` and go back to discovery.
+- **Host parsing before matching.** Parse with `urllib` (`.hostname`, so `https://approved@evil/` resolves to `evil`), lower-case, strip the port and trailing dot, convert IDN to punycode, then match **exactly or on a dot boundary** (`host == d or host.endswith("." + d)`). Never `d in host`. Decode punycode and compare a confusable "skeleton" with approved names to catch look-alikes. Treat dotted, decimal and IPv6 IP literals as a bypass attempt.
+- **Tenant, modelled generically.** The lab compares a tenant value (`x-ai-tenant`) with the tool's enterprise tenant. Real SSE / CASB / secure web gateway products do this with **tenant restriction** features (the proxy injects a header that the vendor's sign-in honours, or the product reads the tenant from the session), and some AI APIs accept an organisation header. Names, headers and coverage differ by product and vendor: **verify product features** before you rely on them, and remember they need TLS inspection and do nothing on unmanaged devices.
+- **The loop, with a human in it.** `discover_shadow_ai()` output goes into `propose_policy_entries()`, which writes **proposals** (host, guessed category, REDIRECT or BLOCK, evidence, `evaluate_for_approval`). `apply_proposals()` ignores anything not `APPROVED` by a person other than the proposer. After enforcement, `discovery_feed_update()` returns the AI hosts discovery did not know, so the next discovery run finds them.
+- **The report.** Redirects and blocks per department and per user, top unapproved services, a demand signal (hosts with two or more users or departments, excluding attacks), category gaps, coaching ratio, redirect adoption, flags and exceptions used.
+
+The fixtures are [`lab/fixtures/ai_egress_policy.json`](lab/fixtures/ai_egress_policy.json) (approved tools, category feed, vendor domains, AI IP range, exceptions, and one new system card, `AI-007`, the staff assistant) and [`lab/fixtures/ai_egress_traffic.log`](lab/fixtures/ai_egress_traffic.log) (30 requests in a superset of the discovery log format, so both functions read it). All hosts are `.example`, all addresses documentation ranges.
+
+### Run it
+
+```powershell
+python 07-ai-governance/lab/demo_ai_egress.py
+python 07-ai-governance/lab/demo_ai_egress.py --no-approve    # leave the discovery proposal unapproved
+python -m pytest 07-ai-governance/lab/test_ai_egress_policy.py -v   # 35 tests
+```
+
+Real output (sections 1, 2 and 4):
+
+```text
+Policy date 2026-11-16; register assessed 2026-11-15. FAKE data.
+
+=== 1. Approved-tools policy, joined to the AI system register ===
+TOOL-01 Vendor A Assistant (enterprise tenant)       chat_assistant    depts=*                  max=confidential tenant=acme-enterprise  [effective]
+TOOL-02 Vendor A API (enterprise org, AI gateway)    llm_api           depts=engineering,support max=confidential tenant=acme-enterprise  [effective]
+TOOL-03 Vendor B API (support and HR systems)        llm_api           depts=support,hr         max=confidential  [effective]
+TOOL-04 AI Notes Co meeting notes                    meeting_notes     depts=sales              max=confidential  [effective]
+TOOL-05 Meeting mood analytics                       meeting_analytics depts=hr                 max=confidential  [NOT effective: register AI-005 status is retired]
+  warning   TOOL-03: max_data_class restricted capped to confidential (register AI-004 data classes)
+  exception EXC-01 valid: mkt007 -> img.pixel-ai.example until 2026-12-15 (max public)
+  exception EXC-02 REJECTED: approver is the requester or the user (self-approval)
+  exception EXC-03 REJECTED: expired on 2026-11-10
+  exception EXC-04 REJECTED: longer than 90 days
+
+=== 2. Discovery -> proposed policy entries -> human approval ===
+PROP-01 chat.free-ai-tool.example    category=chat_assistant (guessed from discovery label 'Free consumer chatbot' (human confirms))
+        proposed REDIRECT -> TOOL-01; approved alternative exists for finance, legal; evaluate_for_approval=True evidence={'users': 3, 'depts': ['finance', 'legal'], 'requests': 4, 'bytes_out': 604563}
+applied=['PROP-01'] rejected=[]
+
+=== 4. Report ===
+requests=30 actions={'ALLOW': 3, 'ALLOW_WITH_CONTROLS': 5, 'REDIRECT': 6, 'BLOCK': 15, 'PASS': 1}
+coaching ratio (redirect / (redirect + block)) = 0.29
+redirect adoption: 4 of 5 redirected users later used the approved tool (rate 0.8)
+per department: {'design': {'BLOCK': 1}, 'engineering': {'REDIRECT': 1, 'BLOCK': 2}, 'finance': {'REDIRECT': 2, 'BLOCK': 4}, 'hr': {'BLOCK': 2}, 'legal': {'REDIRECT': 2}, 'marketing': {'BLOCK': 4}, 'operations': {'BLOCK': 1}, 'sales': {'REDIRECT': 1}, 'support': {'BLOCK': 1}}
+per user (top 4): {'fin009': {'BLOCK': 2, 'REDIRECT': 1}, 'fin004': {'REDIRECT': 1, 'BLOCK': 1}, 'leg001': {'REDIRECT': 2}, 'mkt003': {'BLOCK': 2}}
+top unapproved services:
+  img.pixel-ai.example               image_generation  users=4 depts=design,marketing requests=5 actions={'BLOCK': 5}
+  chat.free-ai-tool.example          chat_assistant    users=3 depts=finance,legal requests=4 actions={'REDIRECT': 3, 'BLOCK': 1}
+  notes.free-transcribe.example      meeting_notes     users=2 depts=finance,sales requests=2 actions={'BLOCK': 1, 'REDIRECT': 1}
+  198.51.100.24                      unknown_ai        users=1 depts=engineering requests=1 actions={'BLOCK': 1}
+  api.newmodel-lab.example           unknown_ai        users=1 depts=operations requests=1 actions={'BLOCK': 1}
+evaluate for approval (demand signal):
+  img.pixel-ai.example               image_generation  users=4 depts=design,marketing
+  chat.free-ai-tool.example          chat_assistant    users=3 depts=finance,legal
+  notes.free-transcribe.example      meeting_notes     users=2 depts=finance,sales
+category gaps (blocked, no approved tool):
+  image_generation  users=3 depts=design,marketing hosts=img.pixel-ai.example
+  unknown_ai        users=2 depts=engineering,operations hosts=api.newmodel-lab.example,ext.llm-vendor-a.example
+  meeting_analytics users=1 depts=hr hosts=mood.ai-notes.example
+  meeting_notes     users=1 depts=finance hosts=notes.free-transcribe.example
+  translation       users=1 depts=finance hosts=translate.word-ai.example
+flags: {'data_class_too_high': 3, 'embeds_approved_host': 1, 'idn': 1, 'ip_literal': 1, 'lookalike': 1, 'newly_seen': 2, 'no_alternative': 9, 'non_enterprise_tenant': 1, 'same_vendor_unlisted_host': 1}
+exceptions used: ['EXC-01']
+```
+
+<details><summary>Sections 3, 5 and 6: every decision, the matching pitfalls, the loop back to discovery</summary>
+
+```text
+=== 3. Decisions for the synthetic proxy log ===
+08:02 eng017  engineering api.llm-vendor-a.example               internal     ALLOW_WITH_CONTROLS TOOL-02
+08:05 eng022  engineering api.llm-vendor-a.example               internal     REDIRECT            TOOL-02 [non_enterprise_tenant]
+08:31 fin004  finance     chat.free-ai-tool.example              confidential REDIRECT            TOOL-01
+08:33 fin004  finance     chat.llm-vendor-a.example              confidential ALLOW_WITH_CONTROLS TOOL-01
+08:40 fin009  finance     chat.free-ai-tool.example              restricted   BLOCK               -       [data_class_too_high]
+09:10 leg001  legal       chat.free-ai-tool.example              internal     REDIRECT            TOOL-01
+09:12 leg001  legal       chat.genai-vendor-b.example            internal     REDIRECT            TOOL-01
+09:20 sal014  sales       transcribe.ai-notes.example            confidential ALLOW               TOOL-04
+09:41 fin011  finance     notes.free-transcribe.example          confidential BLOCK               -       [no_alternative]
+09:55 sal002  sales       notes.free-transcribe.example          internal     REDIRECT            TOOL-04
+10:03 mkt007  marketing   img.pixel-ai.example                   public       ALLOW_WITH_CONTROLS EXC-01
+10:07 mkt003  marketing   img.pixel-ai.example                   public       BLOCK               -       [no_alternative]
+10:12 mkt011  marketing   img.pixel-ai.example                   internal     BLOCK               -       [no_alternative]
+10:20 dsg002  design      img.pixel-ai.example                   public       BLOCK               -       [no_alternative]
+10:31 sup031  support     api.genai-vendor-b.example             confidential ALLOW               TOOL-03
+10:36 sup040  support     api.genai-vendor-b.example             restricted   BLOCK               TOOL-03 [data_class_too_high]
+10:52 eng030  engineering ext.llm-vendor-a.example               internal     BLOCK               -       [same_vendor_unlisted_host,newly_seen,no_alternative]
+11:04 eng041  engineering 198.51.100.24                          internal     BLOCK               -       [ip_literal]
+11:15 fin009  finance     chat.xn--llm-vendr-a-ynj.example       confidential BLOCK               -       [idn,lookalike]
+11:22 ops005  operations  api.newmodel-lab.example               internal     BLOCK               -       [newly_seen,no_alternative]
+11:30 hr003   hr          intranet.acme.example                  internal     PASS                -
+11:44 leg001  legal       chat.llm-vendor-a.example              internal     ALLOW_WITH_CONTROLS TOOL-01
+12:02 fin009  finance     chat.free-ai-tool.example              internal     REDIRECT            TOOL-01
+12:15 hr007   hr          chat.llm-vendor-a.example.evil.example confidential BLOCK               -       [embeds_approved_host]
+12:20 eng022  engineering api.llm-vendor-a.example               internal     ALLOW_WITH_CONTROLS TOOL-02
+12:48 sal002  sales       transcribe.ai-notes.example            internal     ALLOW               TOOL-04
+13:05 mkt007  marketing   img.pixel-ai.example                   confidential BLOCK               EXC-01  [data_class_too_high]
+13:40 fin004  finance     translate.word-ai.example              internal     BLOCK               -       [no_alternative]
+14:10 hr003   hr          mood.ai-notes.example                  confidential BLOCK               -       [no_alternative]
+14:30 mkt003  marketing   img.pixel-ai.example                   public       BLOCK               -       [no_alternative]
+without the approved proposal, chat.free-ai-tool.example was: ['PASS', 'PASS', 'PASS', 'PASS'] (discovery knew it, enforcement did not)
+
+=== 5. Matching pitfalls: naive substring vs parsed host ===
+approved host: chat.llm-vendor-a.example
+  chat.llm-vendor-a.example                            naive=True  parsed=chat.llm-vendor-a.example          match=True  -> ALLOW_WITH_CONTROLS
+  eu.chat.llm-vendor-a.example                         naive=True  parsed=eu.chat.llm-vendor-a.example       match=True  -> ALLOW_WITH_CONTROLS
+  CHAT.LLM-Vendor-A.example.:443                       naive=True  parsed=chat.llm-vendor-a.example          match=True  -> ALLOW_WITH_CONTROLS
+  notchat.llm-vendor-a.example                         naive=True  parsed=notchat.llm-vendor-a.example       match=False -> BLOCK
+  chat.llm-vendor-a.example.evil.example               naive=True  parsed=chat.llm-vendor-a.example.evil.exa match=False -> BLOCK
+  https://chat.llm-vendor-a.example@evil.example/login naive=True  parsed=evil.example                       match=False -> PASS
+  chat.llm-vend\u043er-a.example                       naive=False parsed=chat.xn--llm-vendr-a-ynj.example   match=False -> BLOCK
+  198.51.100.24                                        naive=False parsed=198.51.100.24                      match=False -> BLOCK
+  3325256728                                           naive=False parsed=198.51.100.24                      match=False -> BLOCK
+
+=== 6. Close the loop: newly seen AI hosts feed discovery ===
+  add api.newmodel-lab.example           seen by egress policy (unknown_ai)
+  add chat.genai-vendor-b.example        seen by egress policy (chat_assistant)
+  add chat.llm-vendor-a.example          seen by egress policy (chat_assistant)
+  add ext.llm-vendor-a.example           seen by egress policy (unknown_ai)
+  add img.pixel-ai.example               seen by egress policy (image_generation)
+  add mood.ai-notes.example              seen by egress policy (meeting_analytics)
+  add notes.free-transcribe.example      seen by egress policy (meeting_notes)
+  add translate.word-ai.example          seen by egress policy (translation)
+discover_shadow_ai on the same log: 1 unregistered hosts before, 8 after
+```
+
+</details>
+
+Read it like this:
+
+- **The loop matters.** Discovery has always known `chat.free-ai-tool.example`, but the egress category feed did not, so before the proposal was approved all four requests were `PASS`, including a **restricted** upload. Discovery and enforcement lists drift unless one feeds the other.
+- **Coaching works where there is something to offer.** Four of five redirected users moved to the approved tool. The coaching ratio is still only 0.29, because most blocks are `no_alternative`: four people in two departments want an image generator. That is the next approval decision, not a reason to block harder. Note `mood.ai-notes.example` in the gaps: its tool was retired as a prohibited use (workplace emotion recognition), so a gap is input to a decision, not an automatic approval.
+- **The attacks are not demand.** The IP literal, the look-alike and the embedded-name host are blocked and kept out of the "evaluate for approval" list.
+
+### Break it (predict, then run)
+
+1. In `Policy.match_tool()`, replace `host_matches` with `naive_matches`. Which test fails, and which hostile host now gets `ALLOW_WITH_CONTROLS` into the enterprise tenant?
+2. Delete the `if ph.is_ip:` branch in `evaluate()`. `198.51.100.24` with an AI path is still blocked. Why is that luck, not design? What happens to `3325256728` with path `/`?
+3. Give `EXC-02` an approver who is not `eng030`. What does `eng030` get for `ext.llm-vendor-a.example` now? Should an exception ever cover a host that has no register entry at all?
+4. Remove `business_owner` from the `AI-007` card. Predict the coaching ratio before you run the demo (hint: every `chat_assistant` redirect needs `TOOL-01`).
+5. In a test, call `decide("chat.llm-ven\u0501or-a.example", tenant=TENANT)`: U+0501 is a Cyrillic letter that looks like `d` and is not in the lab's `CONFUSABLES` table. What decision do you get, and what would the full Unicode confusables data (UTS #39) add?
+6. Run with `--no-approve` and find the restricted upload. Who should own the feed that would have caught it?
+
+### Interview questions
+
+<details><summary><b>Q1. The CISO wants to block every AI tool except one. What do you say?</b></summary>
+
+Block-only drives use to personal devices, where we see nothing. I would approve tools per category (chat assistant, code assistant, meeting notes), enforce at egress with allow, allow-with-controls (enterprise tenant only), redirect to the approved tool, and block for restricted data, look-alikes and categories with nothing approved yet. Then I would report redirect adoption, the coaching ratio and category gaps, so the block list shrinks because we approve what people need, not because they stopped using the network.
+</details>
+
+<details><summary><b>Q2. We approved a vendor's enterprise AI tenant. How do you stop staff using their personal accounts on the same vendor?</b></summary>
+
+Same host, different tenant, so a domain allowlist cannot tell them apart. Use the gateway's tenant restriction (inject or check the tenant at sign-in, which needs TLS inspection), require the enterprise organisation header or a gateway-issued key for API use, and redirect the consumer tenant to a coaching page. Restricted data to a non-enterprise tenant is blocked. Check the vendor's other hosts (browser extensions, alternate APIs) too, and cover unmanaged devices with identity controls (conditional access on the enterprise tenant), because the proxy never sees them. Verify each product's features; they differ.
+</details>
+
+<details><summary><b>Q3. Our AI allowlist rule is "host contains vendor.example". What can go wrong and how do you test it?</b></summary>
+
+`notvendor.example`, `vendor.example.evil.example` and `https://vendor.example@evil.example/` all match a substring. IDN look-alikes and IP literals do not match any name rule at all. Parse the URL, canonicalise the host (case, port, trailing dot, punycode), match exactly or on a dot boundary, block look-alikes and IP literals to AI ranges, and keep regression tests with these exact hostile hosts, as `test_ai_egress_policy.py` Part 3 does.
+</details>
+
+Related: [Lesson 01, discovery](01-ai-inventory-and-system-register.md#22-how-to-find-ai-you-dont-know-about-discovery) (the finding half); the handling matrix's "Public AI" and "Ent. AI" columns and the DLP rollout in [cybersecurity track 17, lesson 03](../cybersecurity-track/17-security-program-and-policy/03-assets-classification-and-dlp.md); routing by data class and DLP to unapproved AI services in [guardrails 06, data guardrails](../guardrails/06-cloud-and-data-guardrails.md#6-data-guardrails-gr-data) and `GR-DATA-006` in the [guardrails rules catalog](../guardrails/08-rules-catalog.md#gr-data-data).
 
 ## Module mini-project: "AI governance pack" = Portfolio Project 5, part 1
 

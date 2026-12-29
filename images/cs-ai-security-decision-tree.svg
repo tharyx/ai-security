@@ -1,0 +1,161 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 760" width="1200" height="760" font-family="Segoe UI, Arial, sans-serif">
+<rect width="1200" height="760" fill="#ffffff"/>
+<defs><marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#4b5563"/></marker></defs>
+<text x="600" y="36" text-anchor="middle" font-size="24" font-weight="bold" fill="#111827">AI security decision tree by asset: 4 assets, 8 cases, 24 starter controls</text>
+<text x="600" y="60" text-anchor="middle" font-size="14" fill="#4b5563">pick the asset, answer its question, start with the three controls of every case that applies</text>
+<rect x="420" y="76" width="360" height="40" rx="10" fill="#111827"/>
+<text x="600" y="102" text-anchor="middle" font-size="17" font-weight="bold" fill="#ffffff">Which asset are you protecting?</text>
+<line x1="600" y1="116" x2="600" y2="128" stroke="#4b5563" stroke-width="2"/>
+<line x1="156.5" y1="128" x2="1041.5" y2="128" stroke="#4b5563" stroke-width="2"/>
+<line x1="156.5" y1="128" x2="156.5" y2="146" stroke="#4b5563" stroke-width="2" marker-end="url(#arr)"/>
+<line x1="451.5" y1="128" x2="451.5" y2="146" stroke="#4b5563" stroke-width="2" marker-end="url(#arr)"/>
+<line x1="746.5" y1="128" x2="746.5" y2="146" stroke="#4b5563" stroke-width="2" marker-end="url(#arr)"/>
+<line x1="1041.5" y1="128" x2="1041.5" y2="146" stroke="#4b5563" stroke-width="2" marker-end="url(#arr)"/>
+<rect x="15" y="148" width="283" height="430" rx="12" fill="#f9fafb" stroke="#0f766e" stroke-width="2"/>
+<rect x="15" y="148" width="283" height="52" rx="12" fill="#0f766e"/>
+<rect x="15" y="186" width="283" height="14" fill="#0f766e"/>
+<text x="156.5" y="171" text-anchor="middle" font-size="18" font-weight="bold" fill="#ffffff">DATA</text>
+<text x="156.5" y="191" text-anchor="middle" font-size="13" fill="#ffffff">How could it leak?</text>
+<rect x="23" y="212" width="267" height="172" rx="8" fill="#ffffff" stroke="#0f766e" stroke-width="1.2"/>
+<text x="35" y="235" font-size="14" font-weight="bold" fill="#0f766e">Staff paste it into prompts</text>
+<text x="35" y="254" font-size="12" font-style="italic" fill="#4b5563">risk: sensitive data disclosure</text>
+<line x1="35" y1="264" x2="278" y2="264" stroke="#e5e7eb" stroke-width="1"/>
+<circle cx="40" cy="279.5" r="3.5" fill="#0f766e"/>
+<text x="50" y="284" font-size="13" font-weight="bold" fill="#111827">Data redaction before sending</text>
+<text x="50" y="299" font-size="11.5" fill="#4b5563">mask personal data and secrets</text>
+<circle cx="40" cy="313.5" r="3.5" fill="#0f766e"/>
+<text x="50" y="318" font-size="13" font-weight="bold" fill="#111827">Approved AI tools</text>
+<text x="50" y="333" font-size="11.5" fill="#4b5563">a sanctioned tool; redirect the rest</text>
+<circle cx="40" cy="347.5" r="3.5" fill="#0f766e"/>
+<text x="50" y="352" font-size="13" font-weight="bold" fill="#111827">Retention limits</text>
+<text x="50" y="367" font-size="11.5" fill="#4b5563">delete prompts and files on schedule</text>
+<rect x="23" y="396" width="267" height="172" rx="8" fill="#ffffff" stroke="#0f766e" stroke-width="1.2"/>
+<text x="35" y="419" font-size="14" font-weight="bold" fill="#0f766e">The AI searches your documents</text>
+<text x="35" y="438" font-size="12" font-style="italic" fill="#4b5563">risk: vector and retrieval weaknesses</text>
+<line x1="35" y1="448" x2="278" y2="448" stroke="#e5e7eb" stroke-width="1"/>
+<circle cx="40" cy="463.5" r="3.5" fill="#0f766e"/>
+<text x="50" y="468" font-size="13" font-weight="bold" fill="#111827">Permission check</text>
+<text x="50" y="483" font-size="11.5" fill="#4b5563">retrieve only what this user may read</text>
+<circle cx="40" cy="497.5" r="3.5" fill="#0f766e"/>
+<text x="50" y="502" font-size="13" font-weight="bold" fill="#111827">Source vetting</text>
+<text x="50" y="517" font-size="11.5" fill="#4b5563">approve and scan each source</text>
+<circle cx="40" cy="531.5" r="3.5" fill="#0f766e"/>
+<text x="50" y="536" font-size="13" font-weight="bold" fill="#111827">Vector encryption</text>
+<text x="50" y="551" font-size="11.5" fill="#4b5563">encrypted store, named readers</text>
+<rect x="310" y="148" width="283" height="430" rx="12" fill="#f9fafb" stroke="#2563eb" stroke-width="2"/>
+<rect x="310" y="148" width="283" height="52" rx="12" fill="#2563eb"/>
+<rect x="310" y="186" width="283" height="14" fill="#2563eb"/>
+<text x="451.5" y="171" text-anchor="middle" font-size="18" font-weight="bold" fill="#ffffff">MODELS</text>
+<text x="451.5" y="191" text-anchor="middle" font-size="13" fill="#ffffff">Who runs it?</text>
+<rect x="318" y="212" width="267" height="172" rx="8" fill="#ffffff" stroke="#2563eb" stroke-width="1.2"/>
+<text x="330" y="235" font-size="14" font-weight="bold" fill="#2563eb">A vendor hosts it</text>
+<text x="330" y="254" font-size="12" font-style="italic" fill="#4b5563">risk: AI supply chain</text>
+<line x1="330" y1="264" x2="573" y2="264" stroke="#e5e7eb" stroke-width="1"/>
+<circle cx="335" cy="279.5" r="3.5" fill="#2563eb"/>
+<text x="345" y="284" font-size="13" font-weight="bold" fill="#111827">Vendor review</text>
+<text x="345" y="299" font-size="11.5" fill="#4b5563">training use, region, contract</text>
+<circle cx="335" cy="313.5" r="3.5" fill="#2563eb"/>
+<text x="345" y="318" font-size="13" font-weight="bold" fill="#111827">Version pinning</text>
+<text x="345" y="333" font-size="11.5" fill="#4b5563">no silent upgrades; eval first</text>
+<circle cx="335" cy="347.5" r="3.5" fill="#2563eb"/>
+<text x="345" y="352" font-size="13" font-weight="bold" fill="#111827">Two-way filters</text>
+<text x="345" y="367" font-size="11.5" fill="#4b5563">your own input and output checks</text>
+<rect x="318" y="396" width="267" height="172" rx="8" fill="#ffffff" stroke="#2563eb" stroke-width="1.2"/>
+<text x="330" y="419" font-size="14" font-weight="bold" fill="#2563eb">You host or fine-tune it</text>
+<text x="330" y="438" font-size="12" font-style="italic" fill="#4b5563">risk: data and model poisoning</text>
+<line x1="330" y1="448" x2="573" y2="448" stroke="#e5e7eb" stroke-width="1"/>
+<circle cx="335" cy="463.5" r="3.5" fill="#2563eb"/>
+<text x="345" y="468" font-size="13" font-weight="bold" fill="#111827">Signed models</text>
+<text x="345" y="483" font-size="11.5" fill="#4b5563">unknown digest = not loaded</text>
+<circle cx="335" cy="497.5" r="3.5" fill="#2563eb"/>
+<text x="345" y="502" font-size="13" font-weight="bold" fill="#111827">Dataset checks</text>
+<text x="345" y="517" font-size="11.5" fill="#4b5563">provenance and poison checks per run</text>
+<circle cx="335" cy="531.5" r="3.5" fill="#2563eb"/>
+<text x="345" y="536" font-size="13" font-weight="bold" fill="#111827">Locked weights</text>
+<text x="345" y="551" font-size="11.5" fill="#4b5563">private storage, logged reads</text>
+<rect x="605" y="148" width="283" height="430" rx="12" fill="#f9fafb" stroke="#db2777" stroke-width="2"/>
+<rect x="605" y="148" width="283" height="52" rx="12" fill="#db2777"/>
+<rect x="605" y="186" width="283" height="14" fill="#db2777"/>
+<text x="746.5" y="171" text-anchor="middle" font-size="18" font-weight="bold" fill="#ffffff">AGENTS</text>
+<text x="746.5" y="191" text-anchor="middle" font-size="13" fill="#ffffff">What can it do?</text>
+<rect x="613" y="212" width="267" height="172" rx="8" fill="#ffffff" stroke="#db2777" stroke-width="1.2"/>
+<text x="625" y="235" font-size="14" font-weight="bold" fill="#db2777">It only reads</text>
+<text x="625" y="254" font-size="12" font-style="italic" fill="#4b5563">risk: prompt injection</text>
+<line x1="625" y1="264" x2="868" y2="264" stroke="#e5e7eb" stroke-width="1"/>
+<circle cx="630" cy="279.5" r="3.5" fill="#db2777"/>
+<text x="640" y="284" font-size="13" font-weight="bold" fill="#111827">Injection testing</text>
+<text x="640" y="299" font-size="11.5" fill="#4b5563">plant attacks in what it reads</text>
+<circle cx="630" cy="313.5" r="3.5" fill="#db2777"/>
+<text x="640" y="318" font-size="13" font-weight="bold" fill="#111827">Read-only tools</text>
+<text x="640" y="333" font-size="11.5" fill="#4b5563">narrow scopes, no write rights</text>
+<circle cx="630" cy="347.5" r="3.5" fill="#db2777"/>
+<text x="640" y="352" font-size="13" font-weight="bold" fill="#111827">Outbound limits</text>
+<text x="640" y="367" font-size="11.5" fill="#4b5563">egress allowlist in block mode</text>
+<rect x="613" y="396" width="267" height="172" rx="8" fill="#ffffff" stroke="#db2777" stroke-width="1.2"/>
+<text x="625" y="419" font-size="14" font-weight="bold" fill="#db2777">It takes actions</text>
+<text x="625" y="438" font-size="12" font-style="italic" fill="#4b5563">risk: excessive agency</text>
+<line x1="625" y1="448" x2="868" y2="448" stroke="#e5e7eb" stroke-width="1"/>
+<circle cx="630" cy="463.5" r="3.5" fill="#db2777"/>
+<text x="640" y="468" font-size="13" font-weight="bold" fill="#111827">Human approval for risky steps</text>
+<text x="640" y="483" font-size="11.5" fill="#4b5563">bound to the exact action</text>
+<circle cx="630" cy="497.5" r="3.5" fill="#db2777"/>
+<text x="640" y="502" font-size="13" font-weight="bold" fill="#111827">Sandboxing</text>
+<text x="640" y="517" font-size="11.5" fill="#4b5563">no prod credentials, no network</text>
+<circle cx="630" cy="531.5" r="3.5" fill="#db2777"/>
+<text x="640" y="536" font-size="13" font-weight="bold" fill="#111827">Kill switch</text>
+<text x="640" y="551" font-size="11.5" fill="#4b5563">held by people, not the agent</text>
+<rect x="900" y="148" width="283" height="430" rx="12" fill="#f9fafb" stroke="#7c3aed" stroke-width="2"/>
+<rect x="900" y="148" width="283" height="52" rx="12" fill="#7c3aed"/>
+<rect x="900" y="186" width="283" height="14" fill="#7c3aed"/>
+<text x="1041.5" y="171" text-anchor="middle" font-size="18" font-weight="bold" fill="#ffffff">USERS</text>
+<text x="1041.5" y="191" text-anchor="middle" font-size="13" fill="#ffffff">Who is signing in?</text>
+<rect x="908" y="212" width="267" height="172" rx="8" fill="#ffffff" stroke="#7c3aed" stroke-width="1.2"/>
+<text x="920" y="235" font-size="14" font-weight="bold" fill="#7c3aed">A person</text>
+<text x="920" y="254" font-size="12" font-style="italic" fill="#4b5563">risk: account misuse and shadow AI</text>
+<line x1="920" y1="264" x2="1163" y2="264" stroke="#e5e7eb" stroke-width="1"/>
+<circle cx="925" cy="279.5" r="3.5" fill="#7c3aed"/>
+<text x="935" y="284" font-size="13" font-weight="bold" fill="#111827">SSO and MFA</text>
+<text x="935" y="299" font-size="11.5" fill="#4b5563">company sign-in, leavers cut off</text>
+<circle cx="925" cy="313.5" r="3.5" fill="#7c3aed"/>
+<text x="935" y="318" font-size="13" font-weight="bold" fill="#111827">Role-based access</text>
+<text x="935" y="333" font-size="11.5" fill="#4b5563">features and data by job role</text>
+<circle cx="925" cy="347.5" r="3.5" fill="#7c3aed"/>
+<text x="935" y="352" font-size="13" font-weight="bold" fill="#111827">Shadow AI scans</text>
+<text x="935" y="367" font-size="11.5" fill="#4b5563">proxy, OAuth and expense checks</text>
+<rect x="908" y="396" width="267" height="172" rx="8" fill="#ffffff" stroke="#7c3aed" stroke-width="1.2"/>
+<text x="920" y="419" font-size="14" font-weight="bold" fill="#7c3aed">An agent or app</text>
+<text x="920" y="438" font-size="12" font-style="italic" fill="#4b5563">risk: identity and privilege abuse</text>
+<line x1="920" y1="448" x2="1163" y2="448" stroke="#e5e7eb" stroke-width="1"/>
+<circle cx="925" cy="463.5" r="3.5" fill="#7c3aed"/>
+<text x="935" y="468" font-size="13" font-weight="bold" fill="#111827">Unique agent ID</text>
+<text x="935" y="483" font-size="11.5" fill="#4b5563">never a shared service account</text>
+<circle cx="925" cy="497.5" r="3.5" fill="#7c3aed"/>
+<text x="935" y="502" font-size="13" font-weight="bold" fill="#111827">Short-lived tokens</text>
+<text x="935" y="517" font-size="11.5" fill="#4b5563">minutes or hours, task-scoped</text>
+<circle cx="925" cy="531.5" r="3.5" fill="#7c3aed"/>
+<text x="935" y="536" font-size="13" font-weight="bold" fill="#111827">Activity logs</text>
+<text x="935" y="551" font-size="11.5" fill="#4b5563">who, what, for whom, to the SOC</text>
+<text x="15" y="604" font-size="16" font-weight="bold" fill="#111827">A control only counts with evidence that matches its level</text>
+<rect x="15" y="616" width="196" height="68" rx="10" fill="#f9fafb" stroke="#9ca3af" stroke-width="2"/>
+<text x="27" y="642" font-size="14" font-weight="bold" fill="#9ca3af">0  None</text>
+<text x="27" y="664" font-size="11.5" fill="#111827">nothing in place</text>
+<line x1="211" y1="650" x2="218" y2="650" stroke="#4b5563" stroke-width="2" marker-end="url(#arr)"/>
+<rect x="219" y="616" width="196" height="68" rx="10" fill="#f9fafb" stroke="#ca8a04" stroke-width="2"/>
+<text x="231" y="642" font-size="14" font-weight="bold" fill="#ca8a04">1  Written down</text>
+<text x="231" y="664" font-size="11.5" fill="#111827">a document, or a claim on trust</text>
+<line x1="415" y1="650" x2="422" y2="650" stroke="#4b5563" stroke-width="2" marker-end="url(#arr)"/>
+<rect x="423" y="616" width="196" height="68" rx="10" fill="#f9fafb" stroke="#2563eb" stroke-width="2"/>
+<text x="435" y="642" font-size="14" font-weight="bold" fill="#2563eb">2  Enforced</text>
+<text x="435" y="664" font-size="11.5" fill="#111827">config, policy as code, test output</text>
+<line x1="619" y1="650" x2="626" y2="650" stroke="#4b5563" stroke-width="2" marker-end="url(#arr)"/>
+<rect x="627" y="616" width="196" height="68" rx="10" fill="#f9fafb" stroke="#0f766e" stroke-width="2"/>
+<text x="639" y="642" font-size="14" font-weight="bold" fill="#0f766e">3  Monitored and tested</text>
+<text x="639" y="664" font-size="11.5" fill="#111827">level 2 + fresh records (90 days)</text>
+<rect x="839" y="586" width="346" height="98" rx="10" fill="#fff7ed" stroke="#c2410c" stroke-width="2"/>
+<text x="853" y="610" font-size="15" font-weight="bold" fill="#c2410c">One system, several branches</text>
+<text x="853" y="634" font-size="12.5" fill="#111827">a FAKE RAG agent hits DATA (documents),</text>
+<text x="853" y="653" font-size="12.5" fill="#111827">AGENTS (only reads) and USERS (agent or app).</text>
+<text x="853" y="672" font-size="12.5" fill="#111827">Starter controls are a floor, not the finish.</text>
+<text x="600" y="724" text-anchor="middle" font-size="13" fill="#111827">Use it with guardrails 07 (use case and risk tier) and cheat sheet 05 (do we own a tool for it?). This tree starts from the asset.</text>
+<text x="600" y="746" text-anchor="middle" font-size="12.5" fill="#4b5563">Control names are examples of good practice, not a complete list. OWASP and NIST mappings in the sheet are judgement: verify at source.</text>
+</svg>

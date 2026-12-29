@@ -58,6 +58,8 @@ Discovery is not a one-time project. Run it on a schedule. In the lab, `discover
 
 **What to do when you find shadow AI.** Do not only block it. People use it because it helps them. The usual response is: (1) block or warn for high-risk data flows, (2) offer an approved alternative, (3) register the tool if the business wants it, and (4) send it through the normal intake.
 
+**From discovery to enforcement.** Steps (1) and (2) need an egress point (proxy, SSE / CASB, AI gateway) that knows the approved-tools list, and that list should come from this register, not from a second spreadsheet. The module README section [Approved AI tools: allow, redirect or block](README.md#approved-ai-tools-allow-redirect-or-block) builds it: `lab/ai_egress_policy.py` approves a tool only while its register system is live and passes the release gate, turns `discover_shadow_ai()` findings into proposed policy entries that a person approves, decides ALLOW, ALLOW_WITH_CONTROLS (enterprise tenant only), REDIRECT (coaching page to the approved tool) or BLOCK per request, and sends newly seen AI hosts back to discovery. Its report measures redirect adoption, so you can tell coaching that works from users who moved to personal devices.
+
 ### 2.3 The system card: the facts about one AI system
 
 A **system card** is a short, structured description of one AI system. (It is related to a *model card*, which describes a model. A system card describes the whole system: the model plus data, tools, users and controls.) Keep it in a machine-readable format such as YAML, so code can check it.
@@ -244,7 +246,7 @@ With L2 off, the team's "low" is trusted. Only 3 controls are required instead o
 python -m pytest 07-ai-governance -v
 ```
 
-All 129 tests in the module should pass. Read `test_governance.py` Part 4: each test switches off one layer and shows what gets through.
+All 164 tests in the module should pass. Read `test_governance.py` Part 4: each test switches off one layer and shows what gets through.
 
 ### Step 6: Break it yourself (predict, then run)
 

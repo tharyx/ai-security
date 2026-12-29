@@ -1,0 +1,149 @@
+{
+  "_comment": "Approved-AI-tools egress policy for the lab. FAKE data: every host is under .example, every IP is a documentation range. Each approved tool names the register system that justifies it; ai_egress_policy.build_policy() only honours a tool whose register system is live and approved.",
+  "as_of": "2026-11-16",
+  "new_system_cards": [
+    {
+      "id": "AI-007",
+      "name": "Staff AI assistant (enterprise tenant)",
+      "business_owner": "CIO",
+      "technical_owner": "Workplace Technology team",
+      "intended_use": "General drafting, summarizing and question answering for staff on internal and confidential data, only inside the company's enterprise tenant.",
+      "prohibited_uses": ["restricted data", "customer personal data", "decisions about people"],
+      "status": "production",
+      "declared_tier": "medium",
+      "provider": "LLM Vendor A",
+      "model": "vendor-a-chat-2025-06",
+      "data_classes": ["internal", "confidential"],
+      "affected_people": ["employees"],
+      "use_domains": ["productivity"],
+      "decision_impact": "none",
+      "human_oversight": "sample_review",
+      "controls": ["CTL-REG", "CTL-AUP", "CTL-TM", "CTL-EVAL", "CTL-LOG", "CTL-VEND"],
+      "last_review": "2026-10-01",
+      "egress_domains": ["chat.llm-vendor-a.example"]
+    }
+  ],
+  "approved_tools": [
+    {
+      "id": "TOOL-01",
+      "name": "Vendor A Assistant (enterprise tenant)",
+      "register_id": "AI-007",
+      "category": "chat_assistant",
+      "hosts": ["chat.llm-vendor-a.example"],
+      "tenant_header": "x-ai-tenant",
+      "tenant_value": "acme-enterprise",
+      "depts": ["*"],
+      "max_data_class": "confidential",
+      "coach_url": "https://ai-tools.acme.example/assistant"
+    },
+    {
+      "id": "TOOL-02",
+      "name": "Vendor A API (enterprise org, AI gateway)",
+      "register_id": "AI-003",
+      "category": "llm_api",
+      "hosts": ["api.llm-vendor-a.example"],
+      "tenant_header": "x-ai-tenant",
+      "tenant_value": "acme-enterprise",
+      "depts": ["engineering", "support"],
+      "max_data_class": "confidential",
+      "coach_url": "https://ai-tools.acme.example/llm-api"
+    },
+    {
+      "id": "TOOL-03",
+      "name": "Vendor B API (support and HR systems)",
+      "register_id": "AI-004",
+      "category": "llm_api",
+      "hosts": ["api.genai-vendor-b.example"],
+      "depts": ["support", "hr"],
+      "max_data_class": "restricted",
+      "coach_url": "https://ai-tools.acme.example/vendor-b"
+    },
+    {
+      "id": "TOOL-04",
+      "name": "AI Notes Co meeting notes",
+      "register_id": "AI-006",
+      "category": "meeting_notes",
+      "hosts": ["transcribe.ai-notes.example"],
+      "depts": ["sales"],
+      "max_data_class": "confidential",
+      "coach_url": "https://ai-tools.acme.example/meeting-notes"
+    },
+    {
+      "id": "TOOL-05",
+      "name": "Meeting mood analytics",
+      "register_id": "AI-005",
+      "category": "meeting_analytics",
+      "hosts": ["mood.ai-notes.example"],
+      "depts": ["hr"],
+      "max_data_class": "confidential",
+      "coach_url": "https://ai-tools.acme.example/retired"
+    }
+  ],
+  "category_feed": {
+    "chat.llm-vendor-a.example": "chat_assistant",
+    "api.llm-vendor-a.example": "llm_api",
+    "www.llm-vendor-a.example": "not_ai",
+    "chat.genai-vendor-b.example": "chat_assistant",
+    "api.genai-vendor-b.example": "llm_api",
+    "transcribe.ai-notes.example": "meeting_notes",
+    "mood.ai-notes.example": "meeting_analytics",
+    "notes.free-transcribe.example": "meeting_notes",
+    "img.pixel-ai.example": "image_generation",
+    "translate.word-ai.example": "translation"
+  },
+  "vendor_domains": {
+    "llm-vendor-a.example": "LLM Vendor A",
+    "genai-vendor-b.example": "GenAI Vendor B",
+    "ai-notes.example": "AI Notes Co"
+  },
+  "ai_ip_ranges": {
+    "198.51.100.0/24": "LLM Vendor A"
+  },
+  "ai_path_signals": ["/v1/chat/completions", "/v1/completions", "/v1/messages", "/v1/embeddings"],
+  "exceptions": [
+    {
+      "id": "EXC-01",
+      "user": "mkt007",
+      "host": "img.pixel-ai.example",
+      "reason": "Campaign image mock-ups while the image tool evaluation runs; public data only",
+      "requested_by": "mkt007",
+      "approved_by": "secgov01",
+      "starts": "2026-11-01",
+      "expires": "2026-12-15",
+      "max_data_class": "public"
+    },
+    {
+      "id": "EXC-02",
+      "user": "eng030",
+      "host": "ext.llm-vendor-a.example",
+      "reason": "Browser extension is faster",
+      "requested_by": "eng030",
+      "approved_by": "eng030",
+      "starts": "2026-11-10",
+      "expires": "2026-12-10",
+      "max_data_class": "internal"
+    },
+    {
+      "id": "EXC-03",
+      "user": "dsg002",
+      "host": "img.pixel-ai.example",
+      "reason": "Trade-show artwork",
+      "requested_by": "dsg002",
+      "approved_by": "secgov01",
+      "starts": "2026-10-01",
+      "expires": "2026-11-10",
+      "max_data_class": "public"
+    },
+    {
+      "id": "EXC-04",
+      "user": "fin011",
+      "host": "notes.free-transcribe.example",
+      "reason": "Board meeting minutes",
+      "requested_by": "finmgr02",
+      "approved_by": "secgov01",
+      "starts": "2026-11-01",
+      "expires": "2027-06-01",
+      "max_data_class": "confidential"
+    }
+  ]
+}

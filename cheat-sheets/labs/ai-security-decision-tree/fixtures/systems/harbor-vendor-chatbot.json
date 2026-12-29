@@ -1,0 +1,11 @@
+{
+  "id": "harbor-vendor-chatbot",
+  "name": "FAKE-Harbor vendor chatbot",
+  "summary": "A licensed vendor chat assistant for office staff. No documents connected, no tools. The team filled in the description as 'just a vendor chatbot' and only listed MODELS and USERS.",
+  "assets": ["MODELS", "USERS"],
+  "flags": {
+    "staff_prompts": true,
+    "vendor_model": true,
+    "human_users": true
+  }
+}

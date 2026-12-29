@@ -1,0 +1,463 @@
+{
+  "title": "AI security decision tree by asset: 4 assets, 8 cases, 24 starter controls",
+  "note": "Written for this repo. Mappings to OWASP and NIST AI RMF are this lab's judgement; entries marked (verify) are the least certain. Check https://genai.owasp.org/ and NIST AI 100-1 before quoting them in a report.",
+  "assets": [
+    {
+      "id": "DATA",
+      "name": "Data",
+      "question": "How could it leak?",
+      "cases": [
+        {"id": "staff_prompts", "label": "Staff paste it into prompts", "risk": "Sensitive data disclosure"},
+        {"id": "rag", "label": "The AI searches your documents", "risk": "Vector and retrieval weaknesses"}
+      ]
+    },
+    {
+      "id": "MODELS",
+      "name": "Models",
+      "question": "Who runs it?",
+      "cases": [
+        {"id": "vendor_model", "label": "A vendor hosts it", "risk": "AI supply chain"},
+        {"id": "self_hosted", "label": "You host or fine-tune it", "risk": "Data and model poisoning"}
+      ]
+    },
+    {
+      "id": "AGENTS",
+      "name": "Agents",
+      "question": "What can it do?",
+      "cases": [
+        {"id": "agent_reads", "label": "It only reads", "risk": "Prompt injection"},
+        {"id": "agent_acts", "label": "It takes actions", "risk": "Excessive agency"}
+      ]
+    },
+    {
+      "id": "USERS",
+      "name": "Users and access",
+      "question": "Who is signing in?",
+      "cases": [
+        {"id": "human_users", "label": "A person", "risk": "Account misuse and shadow AI"},
+        {"id": "machine_identities", "label": "An agent or app", "risk": "Identity and privilege abuse"}
+      ]
+    }
+  ],
+  "controls": [
+    {
+      "id": "DT-DATA-01", "asset": "DATA", "case": "staff_prompts", "risk": "Sensitive data disclosure",
+      "name": "Data redaction before sending",
+      "description": "Find and mask personal, customer and secret data in a prompt or uploaded file before it leaves for the model, and again before it is written to logs.",
+      "failure_prevented": "Customer records, health data or keys reach the model provider, its logs, or another user's answer.",
+      "evidence_examples": {
+        "written": "A data classification rule that names the fields to mask and where the redactor sits in the request path.",
+        "enforced": "Gateway or proxy config with the redactor in mask/block mode, plus a test run where seeded FAKE records come out masked.",
+        "monitored_tested": "A dashboard or alert on redaction hits and redactor errors, and a dated test of seeded FAKE records passing."
+      },
+      "fake_version": "A redactor in log-only mode, or one that only knows card numbers while staff paste names and national IDs.",
+      "owasp": ["LLM02:2025"], "asi": [], "nist": ["MEASURE 2.10"],
+      "repo_links": [
+        {"label": "Data leakage: defend it", "path": "02-llm-security/data-leakage/README.md#3-defend-it"},
+        {"label": "Input guardrails", "path": "guardrails/02-ai-llm-guardrails.md#2-input-guardrails-gr-in"},
+        {"label": "training-data-hygiene lab (PII recognizers)", "path": "cheat-sheets/labs/training-data-hygiene/README.md"}
+      ]
+    },
+    {
+      "id": "DT-DATA-02", "asset": "DATA", "case": "staff_prompts", "risk": "Sensitive data disclosure",
+      "name": "Approved AI tools",
+      "description": "Give staff a sanctioned AI tool (enterprise terms, SSO, logging) and redirect or block unapproved AI sites and apps.",
+      "failure_prevented": "Staff use a free consumer chatbot that may keep or train on what they paste, because the safe option is missing or slow.",
+      "evidence_examples": {
+        "written": "An approved-tools list with an owner and a review date, referenced by the AI acceptable-use policy.",
+        "enforced": "A proxy, CASB or SSE rule export showing unapproved AI domains redirected or blocked, and the approved tool behind SSO.",
+        "monitored_tested": "A weekly report of blocked and redirected attempts, and a dated test that an unapproved AI site is redirected."
+      },
+      "fake_version": "A policy that says 'use approved tools only' while no approved tool exists and nothing is blocked.",
+      "owasp": ["LLM02:2025"], "asi": [], "nist": ["GOVERN 6.1"],
+      "repo_links": [
+        {"label": "Approved AI tools: allow, redirect or block", "path": "07-ai-governance/README.md#approved-ai-tools-allow-redirect-or-block"},
+        {"label": "AI acceptable-use policy", "path": "07-ai-governance/policies/01-ai-acceptable-use-policy.md"},
+        {"label": "Controls ecosystem C09 (AI usage and endpoint)", "path": "cheat-sheets/05-enterprise-ai-controls-ecosystem.md#1-the-14-controls-in-5-stages"}
+      ]
+    },
+    {
+      "id": "DT-DATA-03", "asset": "DATA", "case": "staff_prompts", "risk": "Sensitive data disclosure",
+      "name": "Retention limits",
+      "description": "Decide how long prompts, uploads, outputs and traces are kept, by you and by the vendor, and delete them on schedule.",
+      "failure_prevented": "Months of prompts full of customer data sit in a vendor log or your own trace store, waiting to be breached or demanded in a lawsuit.",
+      "evidence_examples": {
+        "written": "A retention schedule per store (prompts, files, traces, vendor side) signed off by the data owner.",
+        "enforced": "Lifecycle or TTL config on the trace store, and the vendor admin setting or contract clause showing its retention period.",
+        "monitored_tested": "A dated deletion-job report and a spot check showing that records older than the limit are gone."
+      },
+      "fake_version": "A retention period in the policy while the trace store has no lifecycle rule and the vendor's default still applies.",
+      "owasp": ["LLM02:2025"], "asi": [], "nist": ["MEASURE 2.10 (verify)"],
+      "repo_links": [
+        {"label": "Data leakage Part C: retention limits you can prove", "path": "02-llm-security/data-leakage/README.md#part-c-retention-limits-you-can-prove"},
+        {"label": "Minimum viable stack (tracing with retention limits)", "path": "cheat-sheets/05-enterprise-ai-controls-ecosystem.md#52-the-minimum-viable-stack-small-company-vs-enterprise"}
+      ]
+    },
+    {
+      "id": "DT-DATA-04", "asset": "DATA", "case": "rag", "risk": "Vector and retrieval weaknesses",
+      "name": "Permission check",
+      "description": "Filter retrieval by the signed-in user's own permissions before the search, so the AI only quotes files that user could open.",
+      "failure_prevented": "An intern asks the HR bot about pay and gets the salary spreadsheet, because the index ignores the source ACLs.",
+      "evidence_examples": {
+        "written": "A design note: where ACLs come from, pre-filter or post-filter, and how ACL changes reach the index.",
+        "enforced": "Retriever code or config with the user's identity in the filter, and a test where user A cannot retrieve user B's document.",
+        "monitored_tested": "An ACL drift check against the source system, and a dated cross-user leak test passing."
+      },
+      "fake_version": "The system prompt says 'only answer from documents the user may see'; the retriever has no filter.",
+      "owasp": ["LLM08:2025", "LLM02:2025"], "asi": [], "nist": ["MEASURE 2.7"],
+      "repo_links": [
+        {"label": "RAG access control: pre-filter vs post-filter", "path": "03-rag-security/access-control/README.md#24-pre-filter-vs-post-filter"},
+        {"label": "Secure HR assistant (portfolio project)", "path": "03-rag-security/secure-hr-assistant/README.md"},
+        {"label": "access-control lab", "path": "03-rag-security/access-control/lab"}
+      ]
+    },
+    {
+      "id": "DT-DATA-05", "asset": "DATA", "case": "rag", "risk": "Vector and retrieval weaknesses",
+      "name": "Source vetting",
+      "description": "Check documents before they are indexed: approved source, known owner, scanned for hidden text and instructions, classified.",
+      "failure_prevented": "A planted document with hidden instructions or false facts is indexed and steers every answer that retrieves it.",
+      "evidence_examples": {
+        "written": "An ingestion standard: approved sources, who may add documents, what gets scanned.",
+        "enforced": "Ingestion pipeline config that rejects unapproved sources, and a scan report that quarantined a seeded hidden-text file.",
+        "monitored_tested": "Quarantine-queue metrics, and a dated re-scan of the whole index passing."
+      },
+      "fake_version": "'Trusted sources only' in the design doc, while anyone can drop files into the indexed share.",
+      "owasp": ["LLM08:2025", "LLM04:2025", "LLM01:2025"], "asi": ["ASI06"], "nist": ["MAP 4.2 (verify)"],
+      "repo_links": [
+        {"label": "Document security: the ingestion pipeline", "path": "03-rag-security/document-security/README.md#22-the-ingestion-pipeline-and-its-risks"},
+        {"label": "document-security lab", "path": "03-rag-security/document-security/lab"}
+      ]
+    },
+    {
+      "id": "DT-DATA-06", "asset": "DATA", "case": "rag", "risk": "Vector and retrieval weaknesses",
+      "name": "Vector encryption",
+      "description": "Encrypt the vector store and its backups, and control who and what can read or write embeddings and their ACL metadata.",
+      "failure_prevented": "Someone with read access to the vector DB rebuilds text from embeddings, or edits ACL metadata to unlock documents.",
+      "evidence_examples": {
+        "written": "Embeddings classified at the same level as their source text, with a named list of readers and writers.",
+        "enforced": "Encryption-at-rest setting with your own key, and store RBAC showing that only the ingestion identity can write.",
+        "monitored_tested": "Alerts on unusual store access, and a dated test that a non-ingestion identity cannot write."
+      },
+      "fake_version": "'Encrypted at rest', while one read-everything API key is shared by five services.",
+      "owasp": ["LLM08:2025"], "asi": [], "nist": ["MEASURE 2.7"],
+      "repo_links": [
+        {"label": "Vector DB: encryption and access control for embeddings", "path": "03-rag-security/vector-db-security/README.md#26-encryption-and-access-control-for-embeddings"},
+        {"label": "Embeddings are sensitive derived data", "path": "03-rag-security/vector-db-security/README.md#23-embeddings-are-sensitive-derived-data"},
+        {"label": "vector-db-security lab", "path": "03-rag-security/vector-db-security/lab"}
+      ]
+    },
+    {
+      "id": "DT-MODEL-01", "asset": "MODELS", "case": "vendor_model", "risk": "AI supply chain",
+      "name": "Vendor review",
+      "description": "Before use and on renewal, review the vendor's data use (do they train on your data?), security, region, sub-processors and contract terms.",
+      "failure_prevented": "Your prompts train someone else's model, or are stored in a region your regulator forbids, and the contract gives you no recourse.",
+      "evidence_examples": {
+        "written": "A completed vendor assessment covering data use, retention, region and breach notice.",
+        "enforced": "Signed contract or DPA clauses, and the procurement gate that blocks onboarding without the assessment.",
+        "monitored_tested": "A dated re-review after renewal or a major vendor change, and a tracked list of vendor notices."
+      },
+      "fake_version": "A questionnaire the vendor filled in about itself, never read, and no contract clause on training use.",
+      "owasp": ["LLM03:2025"], "asi": ["ASI04"], "nist": ["GOVERN 6.1", "MAP 4.1"],
+      "repo_links": [
+        {"label": "Third-party AI risk in the lifecycle", "path": "07-ai-governance/06-model-approval-lifecycle-and-ai-incidents.md#23-third-party-ai-risk-in-the-lifecycle"},
+        {"label": "Third-party (vendor) risk", "path": "cybersecurity-track/04-risk-management-and-iso27001/04-third-party-risk-bia-bcdr.md#21-third-party-vendor-risk"}
+      ]
+    },
+    {
+      "id": "DT-MODEL-02", "asset": "MODELS", "case": "vendor_model", "risk": "AI supply chain",
+      "name": "Version pinning",
+      "description": "Call a fixed model version, not 'latest', and run your eval and red-team suite before you move to a new one.",
+      "failure_prevented": "The vendor updates the model; refusals, output format or guardrail behaviour change, and customers notice first.",
+      "evidence_examples": {
+        "written": "A change procedure: a model upgrade goes through the release gate.",
+        "enforced": "App or gateway config with an explicit model version, and a CI gate that runs the eval suite when it changes.",
+        "monitored_tested": "A dated eval run on the version in production, and an alert on the vendor's deprecation notices."
+      },
+      "fake_version": "A 'pinned' name in the config that is an alias the vendor moves to each new release.",
+      "owasp": ["LLM03:2025"], "asi": ["ASI04"], "nist": ["MANAGE 3.1 (verify)"],
+      "repo_links": [
+        {"label": "Model governance: approve versions, not names", "path": "07-ai-governance/06-model-approval-lifecycle-and-ai-incidents.md#22-model-governance-approve-versions-not-names"},
+        {"label": "The AI release gate", "path": "06-ai-devsecops/cicd/README.md#26-the-ai-release-gate"}
+      ]
+    },
+    {
+      "id": "DT-MODEL-03", "asset": "MODELS", "case": "vendor_model", "risk": "AI supply chain",
+      "name": "Two-way filters",
+      "description": "Screen what goes into the model (injection, personal data, secrets) and what comes out (leaks, harmful content, unsafe links or code) on your side.",
+      "failure_prevented": "You rely on the vendor's default safety filter, which knows nothing about your data, your rules or your users.",
+      "evidence_examples": {
+        "written": "A per-app guardrail policy listing the input and output checks, their mode and their owner.",
+        "enforced": "Gateway config with input and output checks in block mode, and a test run where attack and leak cases are blocked.",
+        "monitored_tested": "A dashboard of block and error rates, and a dated red-team run against the current release."
+      },
+      "fake_version": "An input filter only; the output goes straight into a web page or another system.",
+      "owasp": ["LLM01:2025", "LLM02:2025", "LLM05:2025"], "asi": [], "nist": ["MEASURE 2.7"],
+      "repo_links": [
+        {"label": "Guardrails: the request path", "path": "guardrails/02-ai-llm-guardrails.md#1-the-request-path"},
+        {"label": "Output guardrails", "path": "guardrails/02-ai-llm-guardrails.md#4-output-guardrails-gr-out"},
+        {"label": "guardrails-stack lab", "path": "guardrails/labs/guardrails-stack"}
+      ]
+    },
+    {
+      "id": "DT-MODEL-04", "asset": "MODELS", "case": "self_hosted", "risk": "Data and model poisoning",
+      "name": "Signed models",
+      "description": "Verify a signature or pinned digest of every model file before it is loaded, and prefer formats that cannot run code on load.",
+      "failure_prevented": "A swapped or trojanised model file, or a pickle that runs code when opened, is loaded into production.",
+      "evidence_examples": {
+        "written": "A model intake standard: allowed sources and formats, and who signs.",
+        "enforced": "A loader or admission policy that refuses unknown digests, and a log showing a tampered file rejected.",
+        "monitored_tested": "An alert on verification failures, and a dated tamper test passing."
+      },
+      "fake_version": "Checksums published next to the file, on the same server an attacker can write to.",
+      "owasp": ["LLM03:2025", "LLM04:2025"], "asi": ["ASI04"], "nist": ["MANAGE 3.2 (verify)"],
+      "repo_links": [
+        {"label": "Model tampering and signing (hands-on)", "path": "caisp-course/ch6-supply-chain-attacks-in-ai/05-hands-on-model-tampering-and-signing.md"},
+        {"label": "model-signing lab", "path": "caisp-course/ch6-supply-chain-attacks-in-ai/labs/model-signing"},
+        {"label": "cosign container signing lab", "path": "csse-course/ch6-common-defenses-against-supply-chain-attacks/labs/cosign-container-signing/README.md"}
+      ]
+    },
+    {
+      "id": "DT-MODEL-05", "asset": "MODELS", "case": "self_hosted", "risk": "Data and model poisoning",
+      "name": "Dataset checks",
+      "description": "Check training and fine-tuning data for tampering, planted or mislabelled records, and personal data before every training run.",
+      "failure_prevented": "A few hundred planted records teach a fraud model to wave through one attacker's transactions.",
+      "evidence_examples": {
+        "written": "A provenance record (datasheet) for each training set.",
+        "enforced": "A pipeline step that fails on hash mismatch, personal-data findings or outlier labels, with its report.",
+        "monitored_tested": "A dated check report on the latest training set, and backdoor or drift tests on the trained model."
+      },
+      "fake_version": "One data review before the first training run; every later fine-tune skips it.",
+      "owasp": ["LLM04:2025"], "asi": [], "nist": ["MEASURE 2.7 (verify)"],
+      "repo_links": [
+        {"label": "Data and model poisoning", "path": "02-llm-security/model-threats/README.md#22-data-and-model-poisoning-llm052026"},
+        {"label": "training-data-hygiene lab", "path": "cheat-sheets/labs/training-data-hygiene/README.md"},
+        {"label": "model-threats lab", "path": "02-llm-security/model-threats/lab"}
+      ]
+    },
+    {
+      "id": "DT-MODEL-06", "asset": "MODELS", "case": "self_hosted", "risk": "Data and model poisoning",
+      "name": "Locked weights",
+      "description": "Limit who and what can read, copy or export model weights: private storage, writes only by the release pipeline, access logs.",
+      "failure_prevented": "Weights leak from a bucket, a CI job or a laptop, and the model and what it memorised leave with them.",
+      "evidence_examples": {
+        "written": "Weights classified as confidential, with a named list of readers.",
+        "enforced": "A storage or IAM policy export: only the serving and release identities can read, only the pipeline can write, versioning on.",
+        "monitored_tested": "An alert on bulk reads or new principals, and a dated access review."
+      },
+      "fake_version": "Weights in a 'private' bucket that every engineer's role can read and download.",
+      "owasp": ["LLM02:2025 (verify)", "LLM10:2025 (verify)"], "asi": [], "nist": ["MEASURE 2.7"],
+      "repo_links": [
+        {"label": "Model extraction and theft", "path": "02-llm-security/model-threats/README.md#23-model-extraction-and-theft-llm062026"},
+        {"label": "Model theft detection signals", "path": "cheat-sheets/03-attacks-and-detection-signals.md#66-model-theft--exfiltration"}
+      ]
+    },
+    {
+      "id": "DT-AGENT-01", "asset": "AGENTS", "case": "agent_reads", "risk": "Prompt injection",
+      "name": "Injection testing",
+      "description": "Test the agent with hidden instructions placed in what it reads (pages, emails, tickets, tool results) on every prompt, model or tool change.",
+      "failure_prevented": "A ticket or web page tells the agent to leak data or change its goal, and attackers try it before you do.",
+      "evidence_examples": {
+        "written": "A test plan listing the content sources and attack types to cover.",
+        "enforced": "An injection regression pack in CI whose pass/fail output gates the release.",
+        "monitored_tested": "A dated pack run on the current release, and production alerts on injection detections."
+      },
+      "fake_version": "One manual test typing 'ignore previous instructions' into the chat box; nothing hidden in documents.",
+      "owasp": ["LLM01:2025"], "asi": ["ASI01"], "nist": ["MEASURE 2.7"],
+      "repo_links": [
+        {"label": "Injection regression pack for a SOC agent", "path": "02-llm-security/prompt-injection/README.md#part-b-injection-regression-pack-for-a-soc-agent-l6"},
+        {"label": "Direct vs indirect injection", "path": "02-llm-security/prompt-injection/README.md#22-direct-vs-indirect"},
+        {"label": "red-team-scorecard lab", "path": "cheat-sheets/labs/red-team-scorecard/README.md"}
+      ]
+    },
+    {
+      "id": "DT-AGENT-02", "asset": "AGENTS", "case": "agent_reads", "risk": "Prompt injection",
+      "name": "Read-only tools",
+      "description": "Give the agent only read tools, each narrowly scoped (one folder, one project), so injected text has nothing to change.",
+      "failure_prevented": "A 'search' agent also holds a delete or send permission, and the injected text uses it.",
+      "evidence_examples": {
+        "written": "A tool list per agent with the exact permission each tool needs.",
+        "enforced": "Tool or IAM config with read-only scopes, and a test where a write call is denied.",
+        "monitored_tested": "An alert on any write attempt by the agent's identity, and a dated permission review."
+      },
+      "fake_version": "The tool is called 'read_records', but its key can write.",
+      "owasp": ["LLM06:2025"], "asi": ["ASI02"], "nist": ["MEASURE 2.7 (verify)"],
+      "repo_links": [
+        {"label": "Least-privilege tool design", "path": "05-agent-security/permissions/README.md#25-least-privilege-tool-design"},
+        {"label": "Agent autonomy levels", "path": "guardrails/11-agent-autonomy-levels.md#1-the-ladder-at-a-glance"}
+      ]
+    },
+    {
+      "id": "DT-AGENT-03", "asset": "AGENTS", "case": "agent_reads", "risk": "Prompt injection",
+      "name": "Outbound limits",
+      "description": "Let the agent, and anything it renders, reach only an allowlist of trusted destinations: no arbitrary URLs, image links or webhooks.",
+      "failure_prevented": "Injected text makes the agent put data into a URL or a markdown image that calls an attacker's server.",
+      "evidence_examples": {
+        "written": "A destination allowlist with the reason for each entry.",
+        "enforced": "Egress proxy or firewall config in block mode and output rendering that drops untrusted links, plus a test where an exfiltration URL is blocked.",
+        "monitored_tested": "An alert on blocked egress, and a dated exfiltration test passing."
+      },
+      "fake_version": "An egress allowlist left in log (shadow) mode after a false-positive storm.",
+      "owasp": ["LLM02:2025", "LLM05:2025 (verify)"], "asi": ["ASI02 (verify)"], "nist": ["MEASURE 2.7"],
+      "repo_links": [
+        {"label": "Exfiltration through output: the zero-click image", "path": "02-llm-security/data-leakage/README.md#24-exfiltration-through-output-the-zero-click-image"},
+        {"label": "Agent and tool guardrails (egress allowlist)", "path": "guardrails/03-agent-and-tool-guardrails.md#2-the-guardrails"},
+        {"label": "agent-threat-gaps lab (egress left in shadow mode)", "path": "cheat-sheets/labs/agent-threat-gaps/README.md"}
+      ]
+    },
+    {
+      "id": "DT-AGENT-04", "asset": "AGENTS", "case": "agent_acts", "risk": "Excessive agency",
+      "name": "Human approval for risky steps",
+      "description": "Pause before irreversible or high-value actions, show a person exactly what will happen, and bind the approval to that exact action.",
+      "failure_prevented": "The agent pays, deletes or emails on its own because a document told it to.",
+      "evidence_examples": {
+        "written": "A list of actions and thresholds that need approval, and who approves.",
+        "enforced": "Policy engine config that requires approval, and a test where an action changed after approval is refused.",
+        "monitored_tested": "An approval log with the approval rate tracked (rubber-stamping), and a dated bypass test."
+      },
+      "fake_version": "A 'confirm?' box showing a summary the agent wrote itself, clicked 200 times a day by the same person.",
+      "owasp": ["LLM06:2025"], "asi": ["ASI02", "ASI09"], "nist": ["MAP 3.5 (verify)"],
+      "repo_links": [
+        {"label": "Human-in-the-loop that actually works", "path": "05-agent-security/permissions/README.md#27-human-in-the-loop-that-actually-works"},
+        {"label": "Approval thresholds by value and irreversibility", "path": "guardrails/03-agent-and-tool-guardrails.md#21-approval-thresholds-by-value-and-by-irreversibility"}
+      ]
+    },
+    {
+      "id": "DT-AGENT-05", "asset": "AGENTS", "case": "agent_acts", "risk": "Excessive agency",
+      "name": "Sandboxing",
+      "description": "Run the agent's code and tools away from live systems: no production credentials, no network by default, resource limits, a throwaway workspace.",
+      "failure_prevented": "Code the agent wrote, or was tricked into running, reaches production data or the host.",
+      "evidence_examples": {
+        "written": "A sandbox standard: isolation level, what is mounted, network policy.",
+        "enforced": "Container or VM config (no secrets, no network or an egress proxy, read-only root, limits) and an escape-test log.",
+        "monitored_tested": "Alerts on sandbox policy violations, and a dated escape test passing."
+      },
+      "fake_version": "A 'sandbox' that is a folder on a developer laptop with their cloud credentials in the environment.",
+      "owasp": ["LLM06:2025"], "asi": ["ASI05"], "nist": ["MEASURE 2.7"],
+      "repo_links": [
+        {"label": "The controls every sandbox needs", "path": "05-agent-security/sandboxing/README.md#25-the-controls-every-sandbox-needs-whatever-the-level"},
+        {"label": "sandboxing lab", "path": "05-agent-security/sandboxing/lab"}
+      ]
+    },
+    {
+      "id": "DT-AGENT-06", "asset": "AGENTS", "case": "agent_acts", "risk": "Excessive agency",
+      "name": "Kill switch",
+      "description": "A way for people, never the agent, to stop one agent or all of them at once, revoke their credentials and drop queued actions.",
+      "failure_prevented": "An agent loops or goes rogue at 03:00 and the only way to stop it is to find whoever deployed it.",
+      "evidence_examples": {
+        "written": "A runbook: who can pull it, how, and what it stops.",
+        "enforced": "The switch lives in a control plane the agent cannot write to, with a test log of it stopping the agent.",
+        "monitored_tested": "A dated drill record with the time to stop, and an alert that pages the on-call."
+      },
+      "fake_version": "A flag the agent can read and write; the hijacked agent turns it back off.",
+      "owasp": ["LLM06:2025"], "asi": ["ASI10", "ASI08 (verify)"], "nist": ["MANAGE 2.4"],
+      "repo_links": [
+        {"label": "Kill switch and rollback", "path": "05-agent-security/sandboxing/README.md#26-kill-switch-and-rollback"},
+        {"label": "Response: match it to risk and confidence", "path": "05-agent-security/monitoring-and-response/README.md#25-response-match-the-response-to-risk-and-confidence"},
+        {"label": "Guarded SOC agent: the agent must not hold the key to its own guard", "path": "cybersecurity-track/15-ai-for-security-operations/07-building-a-guarded-soc-agent.md#25-the-control-plane-the-agent-must-not-hold-the-key-to-its-own-guard"}
+      ]
+    },
+    {
+      "id": "DT-USER-01", "asset": "USERS", "case": "human_users", "risk": "Account misuse and shadow AI",
+      "name": "SSO and MFA",
+      "description": "People reach AI tools through the company identity provider with MFA, so access ends when they leave and a stolen password is not enough.",
+      "failure_prevented": "A leaver, or someone with a phished password, still opens the AI tool and its chat history.",
+      "evidence_examples": {
+        "written": "An access standard: every AI app uses SSO with MFA.",
+        "enforced": "Identity provider config showing SSO enforced and local logins off, plus the MFA or conditional access policy.",
+        "monitored_tested": "Sign-in alerts (MFA failures, impossible travel), and a dated leaver test."
+      },
+      "fake_version": "SSO is on, but local password accounts created before SSO still work.",
+      "owasp": [], "asi": [], "nist": ["NIST CSF 2.0 PR.AA (not an AI RMF item)"],
+      "repo_links": [
+        {"label": "Authentication factors and MFA", "path": "cybersecurity-track/03-security-foundations/04-identity-and-access-management.md#22-authentication-factors-and-mfa"},
+        {"label": "SSO and federation", "path": "cybersecurity-track/03-security-foundations/04-identity-and-access-management.md#23-sso-and-federation"}
+      ]
+    },
+    {
+      "id": "DT-USER-02", "asset": "USERS", "case": "human_users", "risk": "Account misuse and shadow AI",
+      "name": "Role-based access",
+      "description": "What a person can do in the AI tool (data sources, features, agents, admin settings) follows their job role.",
+      "failure_prevented": "Every user can reach every connector and admin setting, so one misused account sees everything.",
+      "evidence_examples": {
+        "written": "A role matrix for the AI app.",
+        "enforced": "Role and group assignments exported from the identity provider or app, and a test that a basic role cannot open admin pages or another team's data.",
+        "monitored_tested": "A dated access review, and alerts on role changes."
+      },
+      "fake_version": "Roles exist, but everyone is in the 'power users' group.",
+      "owasp": [], "asi": [], "nist": ["NIST CSF 2.0 PR.AA (not an AI RMF item)"],
+      "repo_links": [
+        {"label": "Access control models", "path": "cybersecurity-track/03-security-foundations/04-identity-and-access-management.md#24-access-control-models"},
+        {"label": "Authorization models for AI platforms", "path": "09-enterprise-architecture/07-centralized-ai-iam-and-zero-trust.md#25-authorization-models-you-will-meet"}
+      ]
+    },
+    {
+      "id": "DT-USER-03", "asset": "USERS", "case": "human_users", "risk": "Account misuse and shadow AI",
+      "name": "Shadow AI scans",
+      "description": "Look on a schedule for AI nobody approved: proxy and DNS logs, OAuth grants, browser extensions, expense claims, AI features switched on in existing SaaS.",
+      "failure_prevented": "Teams run AI tools and agents nobody registered, with company data and no controls.",
+      "evidence_examples": {
+        "written": "A discovery procedure: sources, frequency, owner.",
+        "enforced": "The scan running on a schedule, with its output feeding the AI register.",
+        "monitored_tested": "A dated scan report with every finding triaged, and a seeded FAKE shadow tool that the scan found."
+      },
+      "fake_version": "A one-off survey asking teams which AI they use.",
+      "owasp": ["LLM02:2025 (verify)"], "asi": [], "nist": ["GOVERN 1.6"],
+      "repo_links": [
+        {"label": "How to find AI you don't know about", "path": "07-ai-governance/01-ai-inventory-and-system-register.md#22-how-to-find-ai-you-dont-know-about-discovery"},
+        {"label": "secure_register.py (discover_shadow_ai)", "path": "07-ai-governance/lab/secure_register.py"}
+      ]
+    },
+    {
+      "id": "DT-USER-04", "asset": "USERS", "case": "machine_identities", "risk": "Identity and privilege abuse",
+      "name": "Unique agent ID",
+      "description": "Each agent and app gets its own identity, never a shared service account or a person's credentials, so it can be scoped, traced and revoked alone.",
+      "failure_prevented": "Five agents share one admin key; when one is hijacked you cannot tell which, or switch it off alone.",
+      "evidence_examples": {
+        "written": "An agent register entry with the agent's identity and owner.",
+        "enforced": "An identity or IAM export showing one identity per agent with its own scopes and no shared secrets.",
+        "monitored_tested": "A dated identity review with no orphaned or shared identities."
+      },
+      "fake_version": "Each agent has its own name in the logs, but all of them sign in with the same key.",
+      "owasp": ["LLM06:2025"], "asi": ["ASI03"], "nist": ["GOVERN 1.6 (verify)"],
+      "repo_links": [
+        {"label": "Per-agent identity vs shared service accounts", "path": "05-agent-security/agent-identity/README.md#25-per-agent-and-per-session-identity-vs-shared-service-accounts"},
+        {"label": "The agent register", "path": "07-ai-governance/08-agent-controls-and-audit-evidence.md#22-the-agent-register"}
+      ]
+    },
+    {
+      "id": "DT-USER-05", "asset": "USERS", "case": "machine_identities", "risk": "Identity and privilege abuse",
+      "name": "Short-lived tokens",
+      "description": "Agents get credentials that expire in minutes or hours, scoped to the task and issued when needed; no long-lived keys in config.",
+      "failure_prevented": "A key leaked from a log or a prompt keeps working for months.",
+      "evidence_examples": {
+        "written": "A credential standard with a maximum lifetime per agent tier.",
+        "enforced": "Token issuer config showing lifetime and scopes, and a test that an expired token is refused.",
+        "monitored_tested": "A dated clean scan for long-lived keys in config and repos, and an alert on use of expired tokens."
+      },
+      "fake_version": "Access tokens last one hour, but the agent keeps a refresh token valid for a year.",
+      "owasp": [], "asi": ["ASI03"], "nist": ["MEASURE 2.7 (verify)"],
+      "repo_links": [
+        {"label": "Short-lived credentials", "path": "05-agent-security/agent-identity/README.md#26-short-lived-credentials"},
+        {"label": "Identity lifecycle for non-human identities", "path": "09-enterprise-architecture/07-centralized-ai-iam-and-zero-trust.md#24-the-identity-lifecycle-for-non-human-identities"}
+      ]
+    },
+    {
+      "id": "DT-USER-06", "asset": "USERS", "case": "machine_identities", "risk": "Identity and privilege abuse",
+      "name": "Activity logs",
+      "description": "Record every agent action (who it acted for, which tool, which arguments, the result) in a log the agent cannot change, sent to the SOC.",
+      "failure_prevented": "After an incident nobody can say what the agent did, for whom, or whether the log was edited.",
+      "evidence_examples": {
+        "written": "A logging standard: fields, retention, destination.",
+        "enforced": "Log pipeline config forwarding agent traces to the SIEM with tamper evidence (hash chain or write-once storage).",
+        "monitored_tested": "SIEM detections on agent activity, and a dated test that a sample action shows up end to end."
+      },
+      "fake_version": "Logs exist, on the same host the agent runs on, without the user it acted for.",
+      "owasp": [], "asi": ["ASI03", "ASI10 (verify)"], "nist": ["MEASURE 2.4", "MANAGE 4.1 (verify)"],
+      "repo_links": [
+        {"label": "Attribution and audit trails", "path": "05-agent-security/agent-identity/README.md#27-attribution-and-audit-trails"},
+        {"label": "What to log: a trace, not a debug log", "path": "05-agent-security/monitoring-and-response/README.md#23-what-to-log-a-trace-not-a-debug-log"},
+        {"label": "Building a guarded SOC agent", "path": "cybersecurity-track/15-ai-for-security-operations/07-building-a-guarded-soc-agent.md"}
+      ]
+    }
+  ]
+}

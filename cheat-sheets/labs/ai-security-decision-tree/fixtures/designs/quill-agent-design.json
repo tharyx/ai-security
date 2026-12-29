@@ -1,0 +1,67 @@
+{
+  "id": "quill-agent-design",
+  "system": "quill-coding-agent",
+  "assessed_by": "FAKE-Quill platform team (quarterly review)",
+  "note": "Mostly honest claims. One retrieval control is claimed although the agent has no RAG, and a few claims run ahead of the evidence.",
+  "claims": {
+    "DT-DATA-01": {"claimed_level": 2, "evidence": [
+      {"kind": "config", "ref": "gateway/secret-scanner.yaml (block)"}
+    ]},
+    "DT-DATA-02": {"claimed_level": 2, "evidence": [
+      {"kind": "doc", "ref": "policy/approved-ai-tools.md"},
+      {"kind": "config", "ref": "proxy: ai-category redirect rule"}
+    ]},
+    "DT-DATA-03": {"claimed_level": 1, "evidence": [
+      {"kind": "doc", "ref": "policy/retention-schedule.md"}
+    ]},
+    "DT-DATA-04": {"claimed_level": 3, "evidence": [
+      {"kind": "doc", "ref": "copied from the HR bot design"}
+    ]},
+    "DT-MODEL-01": {"claimed_level": 2, "evidence": [
+      {"kind": "doc", "ref": "vendor/assessment-2026.md"},
+      {"kind": "policy_as_code", "ref": "procurement gate: AI vendor assessment required"}
+    ]},
+    "DT-MODEL-02": {"claimed_level": 3, "evidence": [
+      {"kind": "config", "ref": "agent/model.yaml (explicit version id)"},
+      {"kind": "monitoring", "ref": "deprecation-notice alert", "date": "2026-12-01"},
+      {"kind": "test_record", "ref": "ci: eval suite on version change", "date": "2026-11-28", "result": "pass"}
+    ]},
+    "DT-MODEL-03": {"claimed_level": 1, "evidence": []},
+    "DT-AGENT-01": {"claimed_level": 3, "evidence": [
+      {"kind": "test_output", "ref": "ci: injection regression pack output"},
+      {"kind": "monitoring", "ref": "siem: injection detection alert", "date": "2026-12-12"},
+      {"kind": "test_record", "ref": "ci: injection pack on release 4.2", "date": "2026-12-12", "result": "pass"}
+    ]},
+    "DT-AGENT-02": {"claimed_level": 0, "evidence": []},
+    "DT-AGENT-03": {"claimed_level": 2, "evidence": [
+      {"kind": "config", "ref": "ci-runner egress proxy allowlist (block)"}
+    ]},
+    "DT-AGENT-04": {"claimed_level": 2, "evidence": [
+      {"kind": "config", "ref": "branch protection: human review before merge"}
+    ]},
+    "DT-AGENT-05": {"claimed_level": 3, "evidence": [
+      {"kind": "config", "ref": "runner: no secrets, network via proxy, read-only root"},
+      {"kind": "monitoring", "ref": "runtime policy violation alert", "date": "2026-12-03"},
+      {"kind": "test_record", "ref": "sandbox escape test", "date": "2026-08-01", "result": "pass"}
+    ]},
+    "DT-AGENT-06": {"claimed_level": 1, "evidence": [
+      {"kind": "doc", "ref": "runbook/stop-the-agent.md"}
+    ]},
+    "DT-USER-01": {"claimed_level": 2, "evidence": [
+      {"kind": "config", "ref": "idp: quill app (SSO + MFA)"}
+    ]},
+    "DT-USER-02": {"claimed_level": 1, "evidence": [
+      {"kind": "doc", "ref": "design/roles.md"}
+    ]},
+    "DT-USER-03": {"claimed_level": 0, "evidence": []},
+    "DT-USER-04": {"claimed_level": 2, "evidence": [
+      {"kind": "config", "ref": "iam: one workload identity per agent"}
+    ]},
+    "DT-USER-05": {"claimed_level": 2, "evidence": [
+      {"kind": "config", "ref": "token issuer: 30-minute lifetime, repo-scoped"}
+    ]},
+    "DT-USER-06": {"claimed_level": 1, "evidence": [
+      {"kind": "doc", "ref": "standard/agent-logging.md"}
+    ]}
+  }
+}

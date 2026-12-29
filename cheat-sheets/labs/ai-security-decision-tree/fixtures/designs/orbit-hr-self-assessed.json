@@ -1,0 +1,75 @@
+{
+  "id": "orbit-hr-self-assessed",
+  "system": "orbit-hr-rag-bot",
+  "assessed_by": "FAKE-Orbit HR bot project team (self-assessment before go-live)",
+  "note": "The team ticked level 3 for all 24 controls. The evidence below is what they could actually attach.",
+  "claims": {
+    "DT-DATA-01": {"claimed_level": 3, "evidence": [
+      {"kind": "doc", "ref": "design/data-classification.md"},
+      {"kind": "config", "ref": "gateway/redactor.yaml (mode: mask)"},
+      {"kind": "monitoring", "ref": "siem: redaction-hits dashboard export", "date": "2026-12-01"},
+      {"kind": "test_record", "ref": "ci: seeded FAKE-record redaction test", "date": "2026-12-10", "result": "pass"}
+    ]},
+    "DT-DATA-02": {"claimed_level": 3, "evidence": [
+      {"kind": "doc", "ref": "policy/ai-acceptable-use.md"}
+    ]},
+    "DT-DATA-03": {"claimed_level": 3, "evidence": [
+      {"kind": "doc", "ref": "policy/retention-schedule.md"}
+    ]},
+    "DT-DATA-04": {"claimed_level": 3, "evidence": [
+      {"kind": "doc", "ref": "design/retrieval-acl.md"},
+      {"kind": "test_output", "ref": "ci: cross-user retrieval test output"},
+      {"kind": "monitoring", "ref": "acl-drift job report", "date": "2026-06-15"},
+      {"kind": "test_record", "ref": "pentest: cross-user leak retest", "date": "2026-06-15", "result": "pass"}
+    ]},
+    "DT-DATA-05": {"claimed_level": 3, "evidence": []},
+    "DT-DATA-06": {"claimed_level": 3, "evidence": [
+      {"kind": "doc", "ref": "design/vector-store.md (says: encrypted at rest)"}
+    ]},
+    "DT-MODEL-01": {"claimed_level": 3, "evidence": [
+      {"kind": "doc", "ref": "vendor/questionnaire-filled-by-vendor.pdf"}
+    ]},
+    "DT-MODEL-02": {"claimed_level": 3, "evidence": [
+      {"kind": "config", "ref": "app/model.yaml (explicit version id)"},
+      {"kind": "monitoring", "ref": "vendor deprecation-notice alert", "date": "2026-12-20"},
+      {"kind": "test_record", "ref": "ci: eval suite on the pinned version", "date": "2026-12-20", "result": "fail"}
+    ]},
+    "DT-MODEL-03": {"claimed_level": 3, "evidence": [
+      {"kind": "config", "ref": "gateway/guardrails.yaml (input + output, block)"},
+      {"kind": "monitoring", "ref": "siem: guardrail block-rate dashboard", "date": "2026-11-15"},
+      {"kind": "test_record", "ref": "red-team run R-2026-11", "date": "2026-11-20", "result": "pass"}
+    ]},
+    "DT-MODEL-04": {"claimed_level": 3, "evidence": [{"kind": "doc", "ref": "design/model-intake.md"}]},
+    "DT-MODEL-05": {"claimed_level": 3, "evidence": [{"kind": "doc", "ref": "design/datasheet.md"}]},
+    "DT-MODEL-06": {"claimed_level": 3, "evidence": [{"kind": "doc", "ref": "design/weights.md"}]},
+    "DT-AGENT-01": {"claimed_level": 3, "evidence": [
+      {"kind": "doc", "ref": "test-plan/injection.md"}
+    ]},
+    "DT-AGENT-02": {"claimed_level": 3, "evidence": [
+      {"kind": "config", "ref": "connectors/hr-library.yaml (scope: read)"},
+      {"kind": "monitoring", "ref": "siem: agent write-attempt alert", "date": "2026-12-02"},
+      {"kind": "test_record", "ref": "ci: write call denied test", "date": "2027-01-15", "result": "pass"}
+    ]},
+    "DT-AGENT-03": {"claimed_level": 3, "evidence": []},
+    "DT-AGENT-04": {"claimed_level": 3, "evidence": [{"kind": "doc", "ref": "design/approvals.md"}]},
+    "DT-AGENT-05": {"claimed_level": 3, "evidence": [{"kind": "doc", "ref": "design/sandbox.md"}]},
+    "DT-AGENT-06": {"claimed_level": 3, "evidence": [{"kind": "doc", "ref": "runbook/kill-switch.md"}]},
+    "DT-USER-01": {"claimed_level": 3, "evidence": [
+      {"kind": "config", "ref": "idp: hr-bot app (SSO enforced, local login off)"},
+      {"kind": "monitoring", "ref": "siem: MFA failure alert", "date": "2026-12-05"},
+      {"kind": "test_record", "ref": "leaver test LT-2026-10", "date": "2026-10-30", "result": "pass"}
+    ]},
+    "DT-USER-02": {"claimed_level": 3, "evidence": [
+      {"kind": "doc", "ref": "design/role-matrix.md"}
+    ]},
+    "DT-USER-03": {"claimed_level": 3, "evidence": []},
+    "DT-USER-04": {"claimed_level": 3, "evidence": [
+      {"kind": "doc", "ref": "register/hr-bot.md"}
+    ]},
+    "DT-USER-05": {"claimed_level": 3, "evidence": []},
+    "DT-USER-06": {"claimed_level": 3, "evidence": [
+      {"kind": "doc", "ref": "standard/agent-logging.md"},
+      {"kind": "monitoring", "ref": "siem: agent activity dashboard", "date": "2026-12-01"}
+    ]}
+  }
+}
