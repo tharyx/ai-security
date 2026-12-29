@@ -7,3 +7,6 @@
 **/lab/** text=auto eol=lf
 **/labs/** text=auto eol=lf
 python-for-security-course/** text=auto eol=lf
+# Notebooks and the 30-day path page are checked byte-for-byte by tests: keep LF on every OS
+*.ipynb text eol=lf
+00-program/30-day-ai-security-path.md text eol=lf
