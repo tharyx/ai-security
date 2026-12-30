@@ -192,6 +192,7 @@ Predict first, then run:
 
 - Install Sysmon (lesson 02), start `winword.exe` normally, and look at event 1 and its `ParentImage`.
 - Run one **Atomic Red Team** test for T1059.001 on a disposable VM and find the event in the log.
+- For the dropped file itself (`update.dll`, `svc.exe` in this lab's story), follow the order hash → `strings` → sandbox in [module 05 lesson 04, section 2.8](../05-soc-fundamentals/04-threat-intelligence-basics.md#28-file-analysis-by-hand-hash-strings-and-a-sandbox-detonation-walk-through), and read the sandbox report with the same five steps as an EDR alert.
 
 ---
 

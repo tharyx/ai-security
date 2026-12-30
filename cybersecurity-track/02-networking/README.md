@@ -1,6 +1,6 @@
 # Module 02: Networking (CompTIA Network+ level)
 
-> **Weeks:** 2-4 · **Time:** ~40 hours (10 lessons + lab) · **Level:** beginner to intermediate
+> **Weeks:** 2-4 · **Time:** ~46 hours (11 lessons + lab) · **Level:** beginner to intermediate
 > **You will:** understand how networks work, read firewall and DNS logs like a SOC analyst, do subnetting by hand and with code, and know the controls (firewalls, VLANs, VPN, cloud security groups) that stop an attacker from moving.
 
 ## Learning path
@@ -17,7 +17,8 @@
 | 8 | [Cloud networking](08-cloud-networking.md) | 4 | Network+ domain 1; SC-500; AWS Security Specialty |
 | 9 | [Packet analysis (Wireshark/tshark)](09-packet-analysis-wireshark-tshark.md) | 4 | Network+ domain 5; SOC skills |
 | 10 | [Physical layer, operations and resilience](10-physical-layer-operations-and-resilience.md) | 4 | Network+ 1.5, 1.6, 2.1, 2.2, 2.4, 3.1-3.3, 4.1 (deception), 5.2-5.5 |
-| Lab | [`lab/`](lab/) subnet trainer, firewall and DNS analyzers, STP simulator, monitoring config auditor | 3-4 | Hands-on for lessons 2, 4, 6, 10 |
+| 11 | [Modern networks: SDN, SD-WAN, VXLAN, SASE, QoS and IPv6](11-modern-networks-sdn-sdwan-qos-and-ipv6.md) | 4 | Network+ 1.2 (NAS/SAN, CDN, QoS), 1.8, 2.1 (route selection, subinterfaces), 2.2 (LACP, voice VLAN, duplex), 3.4 (SLAAC, NTP/PTP/NTS), 3.5 (out-of-band), 4.1 (geofencing), 5.4; Security+ 3.3 (geofencing) |
+| Lab | [`lab/`](lab/) subnet trainer, firewall and DNS analyzers, STP simulator, monitoring config auditor, route selection simulator, QoS/duplex/MTU checker, IPv6 helper | 3-4 | Hands-on for lessons 2, 4, 6, 10, 11 |
 
 *The Network+ exam is N10-009 at the time of writing. Check the official CompTIA page for the current code and objectives before booking.*
 
@@ -47,9 +48,10 @@
 ## Lab: run it
 
 ```bash
-.venv/Scripts/python -m pytest cybersecurity-track/02-networking      # 58 tests, offline
+.venv/Scripts/python -m pytest cybersecurity-track/02-networking      # 100 tests, offline
 .venv/Scripts/python cybersecurity-track/02-networking/lab/demo.py    # subnet quiz + firewall + DNS findings
 .venv/Scripts/python cybersecurity-track/02-networking/lab/demo_ops.py  # STP election, rogue switch, monitoring audit, DR/MTU numbers
+.venv/Scripts/python cybersecurity-track/02-networking/lab/demo_modern.py  # route selection, duplex, MTU, QoS audit, voice/TCP numbers, IPv6
 ```
 
 Files in `lab/` (data is synthetic, documentation IP ranges and `*.example` domains only):
@@ -65,6 +67,10 @@ Files in `lab/` (data is synthetic, documentation IP ranges and `*.example` doma
 | `netmon_audit.py`, `fixtures/netmon_*.json` | SNMP, syslog, NTP and flow-export config auditor; syslog PRI decoding (lesson 10) |
 | `resilience.py` | Availability from MTBF/MTTR, downtime per "nines", RPO check, MTU/MSS (lesson 10) |
 | `demo_ops.py`, `test_network_ops.py` | Lesson 10 demo and tests |
+| `route_select.py` | Route selection: AD and metric build the routing table, longest prefix picks the route; ECMP, floating static (lesson 11) |
+| `netperf_check.py`, `fixtures/qos_*.json` | Speed/duplex negotiation and mismatch, interface counter diagnosis, path MTU and black holes, QoS policy auditor, voice jitter/loss, BDP and TCP window ceiling (lesson 11) |
+| `ipv6_check.py` | IPv6 address types, EUI-64 (MAC read-back), solicited-node multicast, NAT64 to IPv4, rogue RA / RA guard review (lesson 11) |
+| `demo_modern.py`, `test_modern_networks.py` | Lesson 11 demo and tests |
 
 ## Mini-project (4 hours)
 

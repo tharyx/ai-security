@@ -17,8 +17,6 @@ Rule codes
     python cybersecurity-track/17-security-program-and-policy/lab/handling_matrix.py
 """
 
-from __future__ import annotations
-
 import json
 import sys
 from dataclasses import dataclass

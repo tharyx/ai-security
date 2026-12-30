@@ -1,7 +1,7 @@
 # 04 · Third-party risk, BIA and BC/DR
 
 > **Module:** 04 Risk Management and ISO 27001 · **Week:** 8 · **Time:** ~6 hours
-> **You will:** assess a supplier's risk, run a simple business impact analysis (BIA), set RTO and RPO, and explain how BCP and DRP fit together.
+> **You will:** assess a supplier's risk, take part in vendor selection (EOI, RFI, RFP, RFQ, conflict of interest, right to audit), run a simple business impact analysis (BIA), set RTO and RPO, explain how BCP and DRP fit together, and choose resilience techniques (clustering, load balancing, autoscaling, platform diversity, capacity planning).
 > **Certification:** Security+ SY0-701/801 domains 3 and 5 · ISC2 CC domain 2 · ISO/IEC 27001 controls 5.19–5.23 (suppliers), 5.29–5.30 (continuity), 8.13–8.14 (backup, redundancy)
 
 ---
@@ -93,6 +93,54 @@ Backups should survive an attacker with admin rights: offline or **immutable** c
 > - **Dependencies:** a database restore is useless without the network, storage, directory, application and DNS. A BIA asks the same.
 > - **Vendors:** Oracle support, cloud providers, hosting. You already manage vendors. Now add the security questions.
 
+### 2.6 Choosing a vendor: RFI, RFP, RFQ, EOI, conflict of interest, right to audit
+
+Security+ SY0-801 objective 5.3 adds the **selection** step that comes before section 2.1's due diligence. Security should be inside the buying process from the first document, not asked to "approve" a vendor the business already picked.
+
+| Document | What the buyer is asking | Security's part |
+|---|---|---|
+| **EOI** (expression of interest) | "Who is interested and able to do this?" A short first filter | Ask for certifications held (with scope) and the countries data would be in, so unsuitable vendors drop out early |
+| **RFI** (request for information) | "Tell us how you would do this." Learning the market, no commitment | Ask how they handle identity, logging, encryption, incidents and subcontractors |
+| **RFP** (request for proposal) | "Propose a solution and a price against our requirements." The main evaluation | Put security requirements, the questionnaire and evidence requests in the RFP, with a **weight** in the scoring, and define deal-breakers (no MFA for admins, no breach notice clause) |
+| **RFQ** (request for quotation) | "Price this exact, already-defined item." | Make sure the specification being priced already includes the security features (SSO, log export) so they are not a costly extra later |
+
+A common order is EOI or RFI, then RFP, then RFQ for a well-defined part, but organisations mix them; what matters is that security requirements are in writing before vendors answer.
+
+**Conflict of interest.** A person who scores or approves a vendor must not have a personal stake in it: shares, a relative working there, a recent job there, a gift or a promised job. Each evaluator declares interests before the evaluation and steps out where one exists, and the declaration is kept with the decision. A hidden conflict can turn into a bribery case (see [module 17, AML and anti-bribery](../17-security-program-and-policy/01-building-a-cybersecurity-program.md#210-compliance-areas-beyond-security-amlctf-and-anti-bribery)).
+
+**Agreement types** you will see: **NDA** (confidentiality, signed before sensitive details are shared), **MSA** (the master terms), **SOW** or work order (one specific piece of work under the MSA), **SLA** (measurable service levels, with credits), **MOU/MOA** (a memorandum of understanding or agreement, often less binding, common between public bodies or partners), **BPA** (business partners agreement: how two partners share work, profit and responsibility), and the **DPA** for personal data.
+
+**Right to audit.** A clause that lets you, or an auditor you appoint, check the vendor's controls: on site, by document review, or by technical testing. Large cloud providers rarely accept individual audits; they offer independent reports (SOC 2 Type II, ISO/IEC 27001 certificates with their scope) instead. Ask for the report, check its period and scope, and read the "complementary user entity controls": those are your part of the work. Keep the right to audit for smaller vendors that hold sensitive data.
+
+**Rules of engagement.** Before anyone tests a vendor's systems (or a vendor tests yours, such as a penetration testing firm), agree in writing: scope (IP ranges, apps, accounts), allowed techniques, testing windows, emergency contacts, a stop condition, and how findings and any data seen are handled. Scanning a vendor without permission is an attack, however good the reason. Details are in [pentesting lesson 01](../09-pentesting-fundamentals/01-ethics-scope-and-methodology.md#24-types-of-tests).
+
+**Vendor monitoring** after signature: reassessment by tier (yearly for high-tier, more often after incidents), renewal of certificates and assurance reports (and the bridge letter that covers the gap between reports), security ratings and breach news, SLA reports, changes of subcontractor (fourth parties) or data location, and an exit plan that is tested.
+
+**For a SOC analyst:** vendors appear in your logs as guest accounts, VPN users, OAuth apps with consent to your data, API keys and support sessions. Give each one an owner and an expiry, alert on use outside agreed hours or from new places, and treat a vendor's breach notice as the start of your own incident. Attackers use vendors in two ways: compromising a managed service provider to reach all its customers, and posing as a vendor to change bank details for an invoice (business email compromise).
+
+### 2.7 Resilience by design: diversity, clustering, load balancing, autoscaling, capacity
+
+Section 2.4 covers sites and recovery plans; [networking lesson 10](../02-networking/10-physical-layer-operations-and-resilience.md#211-dr-and-high-availability-metrics) covers availability numbers and [FHRP virtual IPs](../02-networking/10-physical-layer-operations-and-resilience.md#24-first-hop-redundancy-fhrp-and-virtual-ips). Security+ SY0-801 objective 3.4 also asks how systems are **built** to keep running.
+
+| Technique | What it is | What it protects against | Security catch |
+|---|---|---|---|
+| **High availability** | Removing single points of failure so the service survives a component loss | Hardware and component failure | HA pairs must be patched and hardened the same; the standby is often forgotten |
+| **Clustering** | Several servers act as one system, sharing state; another node takes over when one fails (active-active or active-passive) | Server failure; planned maintenance with no downtime | Shared storage and cluster credentials are high-value; a "split brain" (both nodes think they lead) can corrupt data |
+| **Load balancing** | A device or service spreads requests over many servers and skips unhealthy ones | Overload and single-server failure | It sees all traffic, so it is often where TLS ends and where a WAF sits; protect its admin interface and certificates. Load balancing is not clustering: the servers behind it may not share any state |
+| **Autoscaling** | Adding or removing instances automatically based on load | Demand spikes | New instances must start from a hardened, scanned image, join the inventory and get their agents automatically; set a maximum, or a flood of requests becomes a huge bill ("denial of wallet") |
+| **Platform diversity** | Using different operating systems, vendors or technologies for the same function | One vulnerability or one bad update taking down everything | More skills, patching and tooling to maintain; diversity only helps where the copies really are independent |
+| **Multi-cloud** | Using more than one cloud provider | One provider's outage, commercial lock-in | Several identity models, logging formats and consoles to secure; misconfiguration risk grows with each one |
+| **Geographic dispersion** | Copies in different regions or sites | Regional disasters and power or network loss | Each copy must meet the data-residency rule (see [module 17, geofencing](../17-security-program-and-policy/03-assets-classification-and-dlp.md#211-geolocation-and-geofencing)) |
+| **Power resilience** | UPS, generators, dual power supplies and feeds | Power cuts and surges | Covered with equipment protection in [module 17, lesson 05](../17-security-program-and-policy/05-physical-and-environmental-security.md#23-protecting-equipment) |
+
+**Capacity planning** asks, before the crisis, whether there is enough of three things:
+
+- **People:** enough trained staff for on-call and incidents, cross-training so no single person is the only one who can restore a system, and succession for key roles.
+- **Technology:** tools and licences that scale (the SIEM ingestion limit, the EDR licence count, the backup software's limits).
+- **Infrastructure:** compute, storage, network bandwidth, power and cooling, with headroom for growth and for a failover that moves all the load to one site.
+
+**For a SOC analyst:** resilience features show up in alerts. A health-check failure storm can be an attack or a failed deployment; a sudden autoscaling event can be a DDoS, a crypto-mining compromise or a product launch; a cluster failover at 03:00 deserves a look at what failed. Attackers target the shared parts: the load balancer's certificate, the cluster's storage, the image pipeline that every autoscaled instance comes from.
+
 ---
 
 ## 3. Hands-on
@@ -103,7 +151,9 @@ No new code lab. Reuse and extend the risk register lab.
 2. **Vendor questionnaire.** Write a 10-question security questionnaire for a SaaS vendor that will hold customer data. Mark which answers are red flags.
 3. **Mini BIA (1 hour).** List 5 processes of a fictional shop (take orders, pay staff, ship goods, support customers, run the website). For each give MTD, RTO and RPO, and the systems that support it. Decide the restore order.
 4. **RTO check.** For a 500 GB database, estimate the restore time from your backup tool and storage. Is it shorter than the RTO you wrote? If not, what changes (faster storage, standby, snapshots)?
-5. **Optional free tools:** OpenSSF Scorecard and `pip-audit` / `npm audit` show the health of open-source dependencies (software supply chain). Use them on a small personal project.
+5. **RFP security section (45 minutes).** For a fictional payroll SaaS, write the security part of an RFP: ten requirements, which are deal-breakers, how many of the 100 scoring points security gets, the evidence you will ask for (assurance report, pen test summary), and a right-to-audit and breach-notice clause in your own words. Add a one-line conflict-of-interest declaration for the evaluators.
+6. **Resilience review.** For the order system in your mini BIA, mark which of clustering, load balancing, autoscaling, multi-region and platform diversity it would need to meet its RTO, and write one security catch for each choice.
+7. **Optional free tools:** OpenSSF Scorecard and `pip-audit` / `npm audit` show the health of open-source dependencies (software supply chain). Use them on a small personal project.
 
 ---
 
@@ -187,6 +237,34 @@ Get facts from the vendor, find what data and access of ours are involved, rotat
 Practical backup, restore, standby and failover design against real RPO and RTO, plus restore testing discipline and knowledge of dependencies between systems.
 </details>
 
+<details><summary><b>Q13. RFI vs RFP vs RFQ vs EOI?</b></summary>
+EOI: who is interested and qualified. RFI: how would you do it (learning, no commitment). RFP: propose a solution and price against our written requirements (the main evaluation, where security requirements and their scoring weight go). RFQ: price this exact, already-defined item. Security must be in the requirements before vendors answer.
+</details>
+
+<details><summary><b>Q14. A large cloud provider refuses your right-to-audit clause. What do you do?</b></summary>
+Rely on its independent assurance instead: the SOC 2 Type II report and ISO/IEC 27001 certificate, checking period, scope and exceptions, plus the complementary user entity controls that are our job. Record the reliance in the vendor file, keep contractual breach-notice and data-location terms, and keep the right to audit for smaller vendors holding sensitive data.
+</details>
+
+<details><summary><b>Q15. How do you handle a conflict of interest in a vendor evaluation?</b></summary>
+Every evaluator declares interests before scoring (shares, relatives, past or promised jobs, gifts). Anyone with a conflict steps out of that evaluation, and the declarations are filed with the decision. An undeclared conflict found later is escalated to compliance; it may be a bribery issue.
+</details>
+
+<details><summary><b>Q16. Clustering vs load balancing?</b></summary>
+A cluster is several nodes acting as one system with shared state, so another node takes over the work when one fails. A load balancer spreads independent requests across servers and skips unhealthy ones; the servers may share nothing. They are often combined. Security-wise, protect the cluster's shared storage and credentials and the load balancer's certificates and admin interface.
+</details>
+
+<details><summary><b>Q17. What security problems does autoscaling create?</b></summary>
+Every new instance must be secure from its first second: built from a hardened, scanned golden image, registered in the inventory, with EDR and logging installed automatically. Without a maximum, an attack that drives load can scale up the bill ("denial of wallet"). Short-lived instances also mean evidence must be in central logs, not on the host.
+</details>
+
+<details><summary><b>Q18. Does platform diversity always improve resilience?</b></summary>
+Only when the copies really are independent. Two operating systems that share one identity system, one network or one admin team can still fail together. Diversity also costs skills, tooling and patching effort, so use it where one shared flaw would hurt most.
+</details>
+
+<details><summary><b>Q19. What are the three areas of capacity planning?</b></summary>
+People (enough trained staff, cross-training, succession), technology (tools and licences that scale) and infrastructure (compute, storage, bandwidth, power and cooling, with headroom for a full failover to one site).
+</details>
+
 ---
 
 ## 8. Checklist
@@ -195,6 +273,8 @@ Practical backup, restore, standby and failover design against real RPO and RTO,
 - [ ] I can explain shared responsibility for IaaS, PaaS and SaaS.
 - [ ] I did a mini BIA and can state MTD, RTO and RPO for each process.
 - [ ] I can explain why restore tests matter in numbers, not words.
+- [ ] I can put EOI, RFI, RFP and RFQ in order and say where security requirements go, and explain right to audit, conflict of interest and rules of engagement.
+- [ ] I can explain clustering, load balancing, autoscaling, platform diversity, multi-cloud and capacity planning, with one security catch for each.
 
 ## 9. References
 
@@ -202,6 +282,6 @@ Practical backup, restore, standby and failover design against real RPO and RTO,
 - ISO/IEC 27001:2022 controls 5.19–5.23 and 5.29–5.30; ISO 22301 (business continuity management).
 - CISA Cybersecurity Tabletop Exercise Packages (CTEP).
 - NIST IR 8374 Rev. 1 (ransomware profile).
-- CompTIA Security+ objectives; ISC2 CC domain 2.
+- CompTIA Security+ objectives (SY0-801 objectives 3.4 and 5.3): https://www.comptia.org/en-us/certifications/security/v8/; ISC2 CC domain 2.
 
 **Back to:** [Module 04 overview](README.md)

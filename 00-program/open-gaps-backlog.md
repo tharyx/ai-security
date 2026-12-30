@@ -1,31 +1,34 @@
 # Open gaps backlog
 
-> **What this is:** the gaps that framework and exam audits found but that are not built yet. The first backlog (2026-12-30, items 1–14) was built on 2026-12-31: the cybersecurity-track [syllabus map](../cybersecurity-track/SYLLABUS-MAP.md), SC-200 and CySA+ depth, Splunk User and Power User, Network+, A+, ISC2 CC 2026 topics, the ATT&CK v19 rename, ATLAS mitigation labs, SecAI+ gaps, the notebook run, and the broken syllabus anchors (see the git log). Each item below names its source, where it should live, and its size (S = an hour or two, M = half a day, L = a day or more).
-> **How to use it:** pick an item, build it the way the rest of the repo is built (lesson + offline lab + tests), then delete its line here.
+> **What this is:** what is still open after the audits of December 2026. Two build rounds (31 December 2026) closed every exam-objective gap the [cybersecurity-track syllabus map](../cybersecurity-track/SYLLABUS-MAP.md) found: all rows for A+ 220-1201/1202, Network+ N10-009, Security+ SY0-801, CySA+ CS0-004, ISC2 CC (Sep 2026), SC-200 (Jan 2027) and Splunk User / Power User now link a lesson, and most link a lab. The AI exams are tracked in [certification-maps/](../certification-maps/README.md). See the git log for what was built.
+> **How to use it:** pick an item, check it on the primary source or build it the way the rest of the repo is built (lesson + offline lab + tests), then delete its line here.
 
-## Exam objectives the syllabus map still marks GAP or PARTIAL
+"COVERED" in the syllabus map means a lesson teaches the objective. It does not mean you are ready for the exam. Read each official objectives PDF line by line before you book, and do the SC-200 hands-on in a real (trial) tenant.
 
-| # | Gap | Source | Suggested home | Size |
-|---|---|---|---|---|
-| 1 | Diamond Model of Intrusion Analysis (adversary, capability, infrastructure, victim) next to the kill chain and ATT&CK | Security+ SY0-801 5.5, CySA+ CS0-004 3.1 | `cybersecurity-track/05-soc-fundamentals/03-…` | S |
-| 2 | Internet connection and network types (fibre, cable, DSL, satellite, cellular, WISP; LAN/WAN/PAN/MAN/SAN/WLAN) | A+ 220-1201 2.7 | `cybersecurity-track/01-it-fundamentals/06-…` | S |
-| 3 | Governance extras: AML/CTF and anti-bribery, RFP/RFI/RFQ/EOI, SCAP, geofencing, gMSAs, fail-open vs fail-closed | Security+ SY0-801 3.2, 3.3, 4.4, 5.3, 5.4 | modules 03, 04, 17 | S |
-| 4 | Modern network topics: SDN, SD-WAN, VXLAN, SLAAC, PTP/NTS, link aggregation, out-of-band management | Network+ N10-009 | `cybersecurity-track/02-networking/` | M |
-| 5 | Reading tool output: Masscan, Maltego, Metasploit, Nuclei (what an analyst sees and how to judge it); OWASP SAMM | CySA+ CS0-004 2.2, 2.4 | `08-vulnerability-management/02-…`, `09-pentesting-fundamentals/` | M |
-| 6 | Splunk UI topics: timeline, job control, fields sidebar, `rename` | Splunk Core Certified User | `06-siem-sentinel-splunk/04-splunk.md` | S |
-| 7 | Any further PARTIAL rows in the [syllabus map](../cybersecurity-track/SYLLABUS-MAP.md) summary | the map itself | per row | — |
+## Watch list: facts that were hedged because no primary source confirmed them
 
-## Checks that need a primary source
+Re-check these when the vendor updates its pages. Each is already hedged in the lesson.
 
-| # | Gap | Where | Size |
+| # | Fact | Where | Why it is hedged |
 |---|---|---|---|
-| 8 | Whether SigmaHQ rules now tag `attack.stealth` / `attack.defense-impairment` after ATT&CK v19 (the spec page returned 404) | `06-siem-sentinel-splunk/lab/rules/encoded_powershell.yml` comment | S |
-| 9 | `Timestamp` vs `TimeGenerated` on Defender email tables streamed into Sentinel: the pitfalls lesson says never use `Timestamp`; one Microsoft page discusses both for Defender tables in the Defender portal | `06-siem-sentinel-splunk/06-real-world-pitfalls.md` §5 | S |
-| 10 | Re-check the other ATT&CK entries in the module 15 and appsec fixtures against ATT&CK v20 (only the Defense Evasion split was applied) | `15-ai-for-security-operations/lab/fixtures/`, `appsec-course` ch04 personas | S |
-| 11 | Exam codes SPLK-1001/1002 are not printed on the Splunk blueprints | `06-siem-sentinel-splunk/07-…` | S |
+| 1 | Splunk exam codes SPLK-1001 / SPLK-1002 | `cybersecurity-track/06-siem-sentinel-splunk/07-…` | Not printed on the Splunk blueprints, the candidate handbook or Pearson VUE's Splunk page (checked 30 Dec 2026) |
+| 2 | Whether Defender unified RBAC for Sentinel is GA or preview | `cybersecurity-track/06-siem-sentinel-splunk/03-microsoft-sentinel.md` §2.11.10 | Microsoft Learn pages disagree |
+| 3 | Whether Defender XDR incident cases are GA | `cybersecurity-track/07-edr-xdr-mdr/07-…` | One page says preview, another says recommended |
+| 4 | Whether GitHub App / bot approvals count towards required PR reviews | `cybersecurity-track/15-ai-for-security-operations/08-…` | GitHub docs do not say; test it in your own repo |
+| 5 | PMLA reporting thresholds and deadlines | `cybersecurity-track/17-security-program-and-policy/01-…` §2.10 | Taken from the FIU-IND FAQ; confirm against the current Act, Rules and KYC directions |
+| 6 | Voice-quality targets (about 150 ms one way, 30 ms jitter, 1% loss) | `cybersecurity-track/02-networking/11-…` | Common design guidance; the ITU-T G.114 index page does not show the figure |
+
+## Keep current
+
+| # | Item | Where | When |
+|---|---|---|---|
+| 7 | ATT&CK release used by the fixtures (now v20.2, 23 Dec 2026) | `cybersecurity-track/15-ai-for-security-operations/lab/fixtures/`, `appsec-course` ch04 personas | Each new ATT&CK release (April and October) |
+| 8 | ATLAS release used by the extract (now 2026.12) | `cheat-sheets/labs/atlas-map/atlas-extract.json` | Each ATLAS release |
+| 9 | Re-run the day 8–16 notebooks (last run 30 Dec 2026, scikit-learn 1.9, transformers 5.27) | `01-ai-security-fundamentals/00b-machine-learning-from-zero/README.md#notebook-run-log` | Every six months, or when Colab changes its Python |
+| 10 | Exam versions: Security+ SY0-801, CySA+ CS0-004, ISC2 CC Sep 2026 outline, SC-200 Jan 2027 study guide | `cybersecurity-track/SYLLABUS-MAP.md`, `cybersecurity-track/03-security-foundations/06-cert-map.md` | When a vendor announces a new version |
 
 ## Known link note
 
-| # | Gap | Where | Size |
-|---|---|---|---|
-| 12 | Placeholder image link in the authoring guide (intentional example) | `00-program/AUTHORING-GUIDE.md` | — |
+| # | Item | Where |
+|---|---|---|
+| 11 | Placeholder image link in the authoring guide (intentional example) | `00-program/AUTHORING-GUIDE.md` |

@@ -1,13 +1,13 @@
 # 03 · Frameworks: MITRE ATT&CK, Cyber Kill Chain, Pyramid of Pain, IOCs vs IOAs
 
 > **Module:** 05 · SOC Fundamentals · **Week:** 5 · **Time:** ~8 hours
-> **You will:** map any alert to an ATT&CK tactic and technique, explain the Kill Chain, and use the Pyramid of Pain to choose better detections.
+> **You will:** map any alert to an ATT&CK tactic and technique, explain the Kill Chain, use the Pyramid of Pain to choose better detections, and link alerts into campaigns with the Diamond Model.
 
 | | |
 |---|---|
 | **Prerequisites** | Lessons 01-02 |
-| **Lab** | The ATT&CK table in [`lab/triage.py`](lab/triage.py) (`RULES`) and `demo.py` |
-| **Maps to** | Security+ SY0-701/801 domains 2 and 4 (threats, security operations); SC-200 (map incidents to ATT&CK); TryHackMe SOC Level 1 (threat intel and frameworks rooms) |
+| **Lab** | The ATT&CK table in [`lab/triage.py`](lab/triage.py) (`RULES`) and `demo.py`; the Diamond Model lab [`lab/diamond.py`](lab/diamond.py) (section 3.4) |
+| **Maps to** | Security+ SY0-701/801 domains 2 and 4 (threats, security operations; SY0-801 5.5 names the Diamond Model); CySA+ CS0-004 3.1 (Kill Chain, Diamond Model, ATT&CK); SC-200 (map incidents to ATT&CK); TryHackMe SOC Level 1 (threat intel and frameworks rooms) |
 
 ---
 
@@ -131,6 +131,66 @@ Use both. IOCs are fast and cheap for known threats. IOAs find new ones.
 > - **IOC vs IOA = error code vs behavior.** An ORA error is an artifact (IOC). A sudden full-table scan by an unknown user at 03:00 is a behavior (IOA).
 > - **Pyramid of Pain = fixing root cause.** Killing one session is like blocking one IP. Fixing the missing privilege control is like detecting the TTP.
 
+### 2.8 The Diamond Model of Intrusion Analysis
+
+ATT&CK tells you **what** the attacker did. The Kill Chain tells you **where in the attack** you are. The third model on the exams answers a different question: **how are these events connected, and what should I look at next?** It is the **Diamond Model of Intrusion Analysis**, written by Sergio Caltagirone, Andrew Pendergast and Christopher Betz in a 2013 report (DTIC ADA586960, approved for public release). Security+ SY0-801 names it under 5.5 and CySA+ CS0-004 under 3.1.
+
+**The event and its four corners.** The smallest unit is one **event**: one step an adversary took against a victim. Every event has four **core features**, drawn as the corners of a diamond, with an edge between each pair:
+
+```text
+                 ADVERSARY
+        (who: a person, group, persona;
+         often "unknown" at first)
+               /           \
+              /             \
+     CAPABILITY ----------- INFRASTRUCTURE
+ (what they used: malware   (what they used to reach you:
+  hash, tool, exploit,       IP, domain, mail sender,
+  technique)                 cloud account, C2 server)
+              \             /
+               \           /
+                  VICTIM
+        (who or what was hit: host,
+         user, mailbox, app, data)
+```
+
+The reading is a sentence: *an adversary used a capability over some infrastructure against a victim.* For a SOC alert, the fields fall onto the corners like this:
+
+| Alert field (Sentinel / EDR / mail) | Corner |
+|---|---|
+| Source or destination IP outside your estate, domain, URL host, sender domain, C2 address | Infrastructure |
+| File hash, tool or binary name, exploit / CVE, ATT&CK technique | Capability |
+| Host name, user (UPN), mailbox, cloud resource | Victim |
+| A named group from threat intel (with its source and confidence) | Adversary |
+
+**Meta-features.** Each event also carries six **meta-features** (the paper's list): **timestamp** (start and end), **phase** (where it sits in a phased model; the paper lets you use the Kill Chain), **result** (success, failure or unknown, or which of C, I, A was hit), **direction** (seven values: victim-to-infrastructure, infrastructure-to-victim, infrastructure-to-infrastructure, adversary-to-infrastructure, infrastructure-to-adversary, bidirectional, unknown), **methodology** (the class of activity: spear-phish, port scan, password spray) and **resources** (what the event needed: software, knowledge, money for domains, network access). Every feature also has a **confidence**. The paper also writes the model as seven numbered axioms; you do not need to recite them.
+
+**The extended diamond** adds two more meta-features across the middle: **social-political** (the relationship between adversary and victim: why *this* victim?) and **technology** (what links capability and infrastructure, for example DNS or HTTPS).
+
+**Pivoting** is the real reason analysts use it. You take one known element and use your data sources to find related elements. The empty corner is the question; the edges tell you where to look. The paper's own example: malware found on a host (victim → capability), reversing it gives the C2 domain (capability → infrastructure), the domain resolves to an IP, firewall logs for that IP show other infected hosts (infrastructure → victim), and the IP registration gives clues about the adversary (infrastructure → adversary). The paper names six starting points: **victim-, capability-, infrastructure-, adversary-, social-political- and technology-centred** approaches. In a SOC you will mostly use the first three, because those are the corners your logs hold.
+
+| Pivot | SOC version |
+|---|---|
+| Infrastructure → victim | "Which other hosts talked to `update-check.example` or `203.0.113.77`?" (proxy, DNS, firewall, `DeviceNetworkEvents`) |
+| Capability → victim | "Where else does this SHA-256 exist?" (EDR file events, `DeviceFileEvents`) |
+| Capability → infrastructure | Sandbox or reverse engineering shows the C2 domains inside the sample |
+| Infrastructure → infrastructure | Passive DNS and certificate data: what else resolves to that IP, what else uses that certificate? |
+| Infrastructure → adversary | Registration and hosting data. Weak: often fake, but a reused fake persona can still link campaigns |
+
+**Threads and groups.** Events against one victim, ordered by phase, form an **activity thread**: the story of one intrusion, with gaps that become hypotheses ("we see delivery and C2 but no exploitation event; how did the document run code?"). Events and threads that look **alike** (shared infrastructure, shared capability, same methodology) form an **activity group**. A group is a cluster built from similarity, **not proof of who did it**. A name from a feed in one event of the group is a lead to check, not an attribution.
+
+**How it complements the Kill Chain and ATT&CK.**
+
+| Model | Question it answers | Unit |
+|---|---|---|
+| Cyber Kill Chain | Where in the intrusion are we? What comes next? | Phase |
+| MITRE ATT&CK | Exactly which behaviour was this? What detection and mitigation apply? | Tactic / technique |
+| Diamond Model | How are these events related? Which corner do I pivot from next? Is this one campaign or three? | Event, thread, group |
+
+They fit together in one event: the Diamond's **phase** meta-feature holds the Kill Chain step, and the **capability** corner holds the ATT&CK technique. The Diamond adds the relationships the other two do not draw.
+
+**Two traps the lab makes you hit.** (1) **Shared infrastructure glues unrelated incidents together**: a CDN or shared-hosting address, a cloud provider range or a popular file-sharing domain is used by thousands of unrelated sites. Pivoting on it merges an adware download with an intrusion. Keep a "do not pivot on" list. (2) **A technique is not a link**: thousands of unrelated intrusions use T1071.001 (web protocols for C2). Two events that share only a technique ID are not related; a shared hash, C2 address or unusual domain is a much stronger link.
+
 ---
 
 ## 3. Hands-on
@@ -159,6 +219,66 @@ Answers: step 2 is *exploitation* and the start of *C2* (the domain fetches a se
 - **TryHackMe:** the *MITRE* room and the *Cyber Defense Frameworks* content in SOC Level 1.
 - **HTB Academy:** *SOC Analyst* path (search the catalog for the detection and threat-hunting modules).
 
+### 3.4 Repo lab: the Diamond Model (section 2.8)
+
+[`lab/diamond.py`](lab/diamond.py) reads seven FAKE alerts from [`lab/diamond_events.json`](lab/diamond_events.json), puts each field on a corner, lists the empty corners, pivots, and builds activity groups and a thread. Tests: [`lab/test_diamond_model.py`](lab/test_diamond_model.py) (15).
+
+```bash
+python cybersecurity-track/05-soc-fundamentals/lab/diamond.py
+python -m pytest cybersecurity-track/05-soc-fundamentals/lab/test_diamond_model.py -p no:cacheprovider
+```
+
+Real output (parts):
+
+```text
+[A-2003] 2026-12-01T08:20:00Z  phase=command-and-control  result=success  direction=bidirectional
+  adversary      : FAKE-GROUP-7
+  capability     : sha256:FAKE-LOADER-01, T1071.001
+  infrastructure : 203.0.113.77, update-check.example
+  victim         : WS-FIN-03, alice@contoso.example
+  methodology    : HTTPS beacon every 60 s
+
+=== GAPS IN A-2004 (where to pivot next) ===
+ - adversary: unknown adversary: pivot from infrastructure (registration, passive DNS, hosting) or capability (code reuse) - and keep it unknown until the evidence says otherwise
+
+=== PIVOT ON 203.0.113.77 ===
+[('A-2003', 'infrastructure'), ('A-2004', 'infrastructure')]
+
+=== ACTIVITY GROUPS, NAIVE (shared hosting address counted) ===
+  ['A-2001']
+  ['A-2002', 'A-2003', 'A-2004', 'A-2005', 'A-2006']
+  ['A-2007']
+
+=== ACTIVITY GROUPS, shared hosting ignored: 192.0.2.80 ===
+  ['A-2001']
+  ['A-2002', 'A-2003', 'A-2004', 'A-2005']
+  ['A-2006']
+  ['A-2007']
+
+=== WHAT HOLDS THE BIG GROUP TOGETHER ===
+  203.0.113.77             ['A-2003', 'A-2004']
+  sha256:FAKE-LOADER-01    ['A-2002', 'A-2003']
+  sha256:FAKE-LOADER-02    ['A-2004', 'A-2005']
+  events: ['A-2002', 'A-2003', 'A-2004', 'A-2005']
+  victims: ['SRV-HR-01', 'WS-ENG-11', 'WS-FIN-03', 'alice@contoso.example', 'bob@contoso.example', 'carol@contoso.example']
+  adversary_claims: [('A-2003', 'FAKE-GROUP-7', 'intel feed, low confidence')]
+  attribution: 1 of 4 events carry an adversary name; treat it as a lead, not a fact
+
+=== ACTIVITY THREAD FOR WS-FIN-03 ===
+{'victim': 'WS-FIN-03', 'events': ['A-2001', 'A-2002', 'A-2003'], 'missing_phases': ['exploitation']}
+```
+
+How to read it:
+
+1. **The chain of pivots.** A-2002 and A-2003 share the loader hash; A-2003 and A-2004 share the C2 address; A-2004 and A-2005 share a second loader hash. Three victims, one campaign, and no single indicator is on all four events. That is why you pivot step by step instead of searching for one IOC.
+2. **The naive run pulls in A-2006** (an adware download that the proxy blocked) only because both touched `192.0.2.80`, a shared-hosting address. Same IP, unrelated activity.
+3. **A-2001 (the phishing email) is not in the group** but is in the thread for `WS-FIN-03`. Thread = cause and effect against one victim; group = similarity across victims. Both are true at once.
+4. **The thread has a hole at `exploitation`**: delivery, then installation, but no event that shows how the document ran code. That is your next query (Office child processes on `WS-FIN-03` around 08:10-08:14).
+
+**By hand (no lab).** Take any three alerts from your queue or from `lab/alerts.json`. For each, draw a diamond on paper and fill the four corners from the alert fields; write `?` where you have nothing. Then for each `?` write the one query that could fill it and the table you would run it on. If two diamonds share a corner value, check whether that value is shared infrastructure before you call them related.
+
+**Break it yourself.** (a) Remove `192.0.2.80` from `shared_infrastructure` in the JSON and re-run: the adware joins the campaign. (b) Call `dm.activity_groups(events, link_techniques=True)` in a Python shell: with the technique IDs as links, does anything new merge? (Not in this data; the test `test_technique_ids_do_not_link_events_by_default` shows two unrelated beacons that do.) (c) Give A-2005 the actor `FAKE-GROUP-7` too and re-run `describe_group`: two events now carry the name, but the source is still one low-confidence feed.
+
 ---
 
 ## 4. Real-world scenarios
@@ -168,6 +288,8 @@ Answers: step 2 is *exploitation* and the start of *C2* (the domain fetches a se
 **Scenario 2: Block list vs behavior.** Your team blocks 200 IPs from a feed each week, yet an attacker keeps returning. *Investigate:* they rotate IPs, so you are at the bottom of the Pyramid. *Do:* add detections on behavior: many failed logins across accounts (spray), new MFA method registered, mailbox forwarding rule created.
 
 **Scenario 3: Coverage report.** A manager shows a green ATT&CK heat map. You test two rules and find one never fires (the log source is not collected). *Do:* separate "rule exists" from "rule tested with data". Add a test for each.
+
+**Scenario 4: Three tickets, one campaign?** Three beacon alerts on three hosts over five days, three different hashes. Your AI triage skill closed each one separately as "contained, host reimaged". *Investigate:* draw the three diamonds. Two share a C2 address, two share a hash. *Do:* reopen as one incident, pivot from the C2 address across the proxy and DNS logs for the whole estate (infrastructure → victim) to find hosts that never alerted, and ask the AI to show the query it used for scope. Per-alert closure hides campaigns.
 
 ---
 
@@ -179,6 +301,9 @@ Answers: step 2 is *exploitation* and the start of *C2* (the domain fetches a se
 - Believing a hash block stops a group.
 - Reading a coverage heat map as security.
 - Copying the technique ID without the evidence.
+- Linking incidents on a shared CDN, hosting or cloud-provider address, or on a technique ID alone.
+- Treating an activity group as attribution ("it was group X") because one feed named a group once.
+- Filling the adversary corner with a guess. Write "unknown" and the confidence.
 
 ---
 
@@ -224,6 +349,26 @@ A technique can serve different goals. Valid Accounts (T1078) can be used to ent
 Execution (T1059.003 Windows Command Shell) and Discovery (T1033 System Owner/User Discovery). One behavior can show two goals. Then check the parent process and the user for context.
 </details>
 
+<details><summary><b>Q11. What are the four core features of the Diamond Model?</b></summary>
+Adversary, capability, infrastructure and victim, connected by edges. Each intrusion event has all four, even if some are still unknown. The meta-features are timestamp, phase, result, direction, methodology and resources, each with a confidence.
+</details>
+
+<details><summary><b>Q12. What is pivoting in the Diamond Model? Give a SOC example.</b></summary>
+Using one known element plus your data sources to find related elements. Example: an EDR alert gives a hash (capability); the sandbox shows its C2 domain (infrastructure); DNS and proxy logs show three more hosts resolving that domain (victims). The edges of the diamond tell you which corner to try next.
+</details>
+
+<details><summary><b>Q13. How does the Diamond Model differ from the Kill Chain and ATT&CK?</b></summary>
+The Kill Chain orders an intrusion into phases; ATT&CK names the exact behaviours. The Diamond Model describes each event and the relationships between events, so you can link alerts into campaigns and find the next pivot. They combine: the phase meta-feature holds the Kill Chain step and the capability corner holds the ATT&CK technique.
+</details>
+
+<details><summary><b>Q14. Activity thread vs activity group?</b></summary>
+A thread is the ordered chain of events against one victim (cause and effect, phase by phase); its gaps become hypotheses. A group is a cluster of events and threads that look alike (shared infrastructure, capability, methodology). A group is an analytic grouping, not proof of who the adversary is.
+</details>
+
+<details><summary><b>Q15. Two incidents share one IP address. Are they related?</b></summary>
+Not yet. First check what the IP is: a CDN, shared hosting, a cloud provider range or a VPN exit is shared by many unrelated users. Look for a second, rarer link (same hash, same unusual domain, same certificate, same methodology) before you merge them.
+</details>
+
 ---
 
 ## 7. Checklist
@@ -233,6 +378,8 @@ Execution (T1059.003 Windows Command Shell) and Discovery (T1033 System Owner/Us
 - [ ] I can name the seven Kill Chain steps and place one alert on it.
 - [ ] I can place five indicators on the Pyramid of Pain.
 - [ ] I built a small Navigator layer for the lab rules.
+- [ ] I can draw a diamond for one alert, name the six meta-features, and say which corner I would pivot from next.
+- [ ] I ran `diamond.py` and can explain why A-2006 leaves the group when `192.0.2.80` is ignored.
 
 ## 8. References
 
@@ -240,3 +387,4 @@ Execution (T1059.003 Windows Command Shell) and Discovery (T1033 System Owner/Us
 - ATT&CK Navigator: https://mitre-attack.github.io/attack-navigator/
 - Lockheed Martin Cyber Kill Chain: search the Lockheed Martin site, "Cyber Kill Chain".
 - David Bianco, "The Pyramid of Pain" (2013 blog post, still available online).
+- Sergio Caltagirone, Andrew Pendergast, Christopher Betz, "The Diamond Model of Intrusion Analysis" (2013), DTIC ADA586960: https://apps.dtic.mil/sti/pdfs/ADA586960.pdf (the PDF is also mirrored on the authors' former site, activeresponse.org).

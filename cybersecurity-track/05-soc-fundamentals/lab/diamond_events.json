@@ -1,0 +1,65 @@
+{
+  "_note": "FAKE alerts for the Diamond Model lab (lesson 03). Documentation IP ranges, *.example domains, made-up hashes and users. Not from any real environment.",
+  "shared_infrastructure": {
+    "192.0.2.80": "Shared hosting / CDN address: hundreds of unrelated sites resolve here, so it must not join incidents on its own"
+  },
+  "alerts": [
+    {
+      "id": "A-2001", "time": "2026-12-01T08:10:00Z", "rule": "phishing_attachment_opened",
+      "phase": "delivery", "result": "success", "direction": "infrastructure-to-victim",
+      "methodology": "spear-phish email with attachment",
+      "host": "WS-FIN-03", "user": "alice@contoso.example",
+      "sender_domain": "invoice-portal.example", "src_ip": "203.0.113.40",
+      "file_hash": "sha256:FAKE-DOC-01", "technique": "T1566.001",
+      "resources": ["mail relay", "registered look-alike domain"]
+    },
+    {
+      "id": "A-2002", "time": "2026-12-01T08:14:00Z", "rule": "office_child_downloads_dll",
+      "phase": "installation", "result": "success", "direction": "victim-to-infrastructure",
+      "methodology": "second-stage download",
+      "host": "WS-FIN-03", "user": "alice@contoso.example",
+      "domain": "cdn-stage.example", "dst_ip": "192.0.2.80",
+      "file_hash": "sha256:FAKE-LOADER-01", "tool": "loader.dll", "technique": "T1105"
+    },
+    {
+      "id": "A-2003", "time": "2026-12-01T08:20:00Z", "rule": "beacon_to_rare_domain",
+      "phase": "command-and-control", "result": "success", "direction": "bidirectional",
+      "methodology": "HTTPS beacon every 60 s",
+      "host": "WS-FIN-03", "user": "alice@contoso.example",
+      "domain": "update-check.example", "dst_ip": "203.0.113.77",
+      "file_hash": "sha256:FAKE-LOADER-01", "technique": "T1071.001",
+      "actor": "FAKE-GROUP-7", "actor_source": "intel feed, low confidence"
+    },
+    {
+      "id": "A-2004", "time": "2026-12-03T22:05:00Z", "rule": "beacon_to_rare_domain",
+      "phase": "command-and-control", "result": "success", "direction": "bidirectional",
+      "methodology": "HTTPS beacon every 60 s",
+      "host": "SRV-HR-01", "user": "bob@contoso.example",
+      "dst_ip": "203.0.113.77",
+      "file_hash": "sha256:FAKE-LOADER-02", "technique": "T1071.001"
+    },
+    {
+      "id": "A-2005", "time": "2026-12-05T03:40:00Z", "rule": "beacon_to_rare_domain",
+      "phase": "command-and-control", "result": "unknown", "direction": "victim-to-infrastructure",
+      "methodology": "HTTPS beacon every 60 s",
+      "host": "WS-ENG-11", "user": "carol@contoso.example",
+      "dst_ip": "198.51.100.66",
+      "file_hash": "sha256:FAKE-LOADER-02", "technique": "T1071.001"
+    },
+    {
+      "id": "A-2006", "time": "2026-12-06T11:30:00Z", "rule": "adware_installer_download",
+      "phase": "delivery", "result": "failure", "direction": "victim-to-infrastructure",
+      "methodology": "bundled adware download (blocked by proxy)",
+      "host": "WS-OPS-02", "user": "dave@contoso.example",
+      "domain": "bulk-promo.example", "dst_ip": "192.0.2.80",
+      "file_hash": "sha256:FAKE-ADWARE-01", "technique": "T1204.002"
+    },
+    {
+      "id": "A-2007", "time": "2026-12-07T05:00:00Z", "rule": "password_spray",
+      "phase": "exploitation", "result": "failure", "direction": "infrastructure-to-victim",
+      "methodology": "password spray against cloud sign-in",
+      "user": "erin@contoso.example",
+      "src_ip": "198.51.100.23", "technique": "T1110.003"
+    }
+  ]
+}

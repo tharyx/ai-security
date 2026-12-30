@@ -6,8 +6,8 @@
 | | |
 |---|---|
 | **Prerequisites** | Lessons 02-03 |
-| **Lab** | [`lab/threat_intel.json`](lab/threat_intel.json) (an offline intel table) used by `triage.py` |
-| **Maps to** | Security+ SY0-701/801 domain 4 (threat intelligence sources); SC-200 (Sentinel threat intelligence); TryHackMe SOC Level 1 (threat intelligence rooms) |
+| **Lab** | [`lab/threat_intel.json`](lab/threat_intel.json) (an offline intel table) used by `triage.py`; [`lab/strings_lite.py`](lab/strings_lite.py) (file triage, section 3.4) |
+| **Maps to** | Security+ SY0-701/801 domain 4 (threat intelligence sources); CySA+ CS0-004 1.3 (file analysis, `strings`, sandboxing); SC-200 (Sentinel threat intelligence); TryHackMe SOC Level 1 (threat intelligence rooms) |
 
 ---
 
@@ -123,6 +123,64 @@ The lab encodes exactly that: a malicious hit adds `35 x confidence` points, a b
 > - **Staleness = stale statistics.** Old optimizer stats give wrong plans; old indicators give wrong verdicts. Both need a refresh schedule.
 > - **Data classification = what you may upload.** A DBA would never send a production export to an external site. The same rule applies to sandboxes.
 
+### 2.8 File analysis by hand: hash, `strings`, and a sandbox detonation walk-through
+
+A suspicious file reaches you as an EDR alert ("unknown DLL in `C:\Users\Public`"), a mail attachment, or a download in proxy logs. Before anyone runs it, work from cheap and safe to expensive and risky. CySA+ CS0-004 1.3 names these tools (file analysis, sandboxing, `strings`); the order below is ours.
+
+**Step 1: identify, do not open.**
+
+| Check | How (Windows / Linux) | What it tells you |
+|---|---|---|
+| Hash | `Get-FileHash .\sample.bin -Algorithm SHA256` / `sha256sum sample.bin` | The identifier you look up (section 2.5: look up the identifier, do not send the object) |
+| Real file type | First bytes: `MZ` = Windows program (PE), `%PDF` = PDF, `PK` = ZIP (also `.docx` / `.xlsx` / `.jar`). Linux `file sample.bin` | An `invoice.pdf` that starts with `MZ` is a program wearing a costume |
+| Signature | File properties → Digital Signatures, or `Get-AuthenticodeSignature` | Signed by whom? A valid signature is not a verdict (stolen certificates exist), but an unsigned "Microsoft" file in a user folder is a red flag |
+| Reputation | Hash search in your TIP / EDR / enterprise sandbox | Known bad, known good, or (most often) **unknown** |
+
+**Step 2: `strings`.** `strings` prints every run of readable characters inside a binary file. It is static (nothing runs) and fast, and it often gives you the C2 URL, a registry key or a command line in seconds.
+
+| Tool | Default | Command for triage |
+|---|---|---|
+| **Sysinternals Strings** (Windows) | ASCII **and** Unicode (UTF-16), minimum length 3 | `strings -n 6 -o sample.bin` (`-o` prints the offset) |
+| **GNU `strings`** (Linux, binutils) | Single-byte characters only, minimum length 4 | `strings -n 6 -t x sample.bin`, **and again** with `-e l` for 16-bit little-endian (wide) strings |
+
+The trap: Windows programs store many strings as UTF-16LE ("wide": every letter followed by a zero byte). GNU `strings` without `-e l` **does not show them**, so the URL you were looking for is "not there". The lab in section 3.4 shows exactly this.
+
+What to look for, and what each lead means:
+
+| You see | Lead |
+|---|---|
+| `http://...`, an IP, a domain | Possible C2 or download server: hunt it in proxy / DNS / firewall logs (a Diamond Model infrastructure pivot, lesson 03) |
+| `\CurrentVersion\Run`, `schtasks /create`, a service name | Persistence |
+| `VirtualAllocEx`, `WriteProcessMemory`, `CreateRemoteThread` | Code injection APIs (legitimate software uses them too) |
+| `cmd.exe /c`, `powershell -enc` | Command execution |
+| A PDB path (`C:\Users\<dev>\...\x.pdb`) | Build-machine path: sometimes links samples to one author |
+| Almost nothing readable, high **entropy** (close to 8 bits per byte) | Packed or encrypted. `strings` cannot clear it; go to the sandbox |
+
+Strings are **leads, never a verdict**: an attacker can plant fake strings, and a clean-looking result proves nothing about a packed file.
+
+**Step 3: sandbox detonation (a walk-through).** A sandbox runs the file in a throw-away, instrumented virtual machine and records what it does. Follow your company policy: an **enterprise or private** sandbox, never a public one for company files (section 2.5).
+
+1. **Choose the environment like the victim**: same Windows version and Office version as the host that received the file, same language if the lure is localised. Malware often checks.
+2. **Set the network mode**: no internet, a simulated internet (fake DNS and HTTP answers), or controlled egress through a monitored proxy. Real egress lets the sample fetch its second stage, which is more informative but tells the attacker someone opened it. Your policy decides.
+3. **Give it time and a user**: run for minutes, not seconds, with simulated mouse clicks. Many samples sleep, wait for a click, or need the macro enabled.
+4. **Collect**: process tree, files written, registry changes, network (DNS, HTTP, TLS server names), dropped files and their hashes, screenshots, and memory if available.
+5. **Read the report** like an EDR alert (module 07): parent-child chain, command lines, persistence, network. Map behaviours to ATT&CK.
+6. **Check for evasion before you call it clean**: "no activity" may mean the sample detected the VM, the C2 is dead, it needed a password (password-protected ZIP, the password is usually in the email), it only runs on one country's keyboard layout, or it waits longer than your run. **No behaviour is not benign.**
+7. **Feed it back**: hunt the dropped hashes and contacted domains across the estate, block what is confirmed, write or tune a detection on the **behaviour** (Pyramid of Pain, lesson 03), and attach the report to the case.
+
+A FAKE report summary (written for this lesson, not from a real tool) and how to read it:
+
+```text
+sample sha256 ...a91f   type: PE32 DLL   signed: no   verdict: malicious (score 88/100)
+process tree : rundll32.exe sample.dll,Run -> cmd.exe /c whoami -> powershell.exe -nop -w hidden
+network      : DNS update-check.example -> 203.0.113.77 ; HTTPS POST every 60 s
+files        : C:\ProgramData\upd\svc.exe (sha256 ...44c2)
+registry     : HKCU\Software\Microsoft\Windows\CurrentVersion\Run\Updater = C:\ProgramData\upd\svc.exe
+attck        : T1218.011, T1059.001, T1071.001, T1547.001
+```
+
+Read it in this order: what started it (`rundll32` loading a DLL from an odd place), what it ran (discovery and hidden PowerShell), where it talked (one domain, one IP, a regular beacon), what it left (a second file and a Run key). Every line is a pivot: the second hash and the domain go into your EDR and SIEM searches. The vendor's score is the least useful line.
+
 ---
 
 ## 3. Hands-on
@@ -176,6 +234,60 @@ Exercises:
 
 - **TryHackMe:** the *Cyber Threat Intelligence* content in the SOC Level 1 path (look for rooms about threat intelligence tools, MISP, and OpenCTI).
 - **HTB Academy:** see the SOC Analyst path for intel-driven modules (check the current list).
+
+### 3.4 Repo lab: `strings` without running anything (section 2.8)
+
+[`lab/strings_lite.py`](lab/strings_lite.py) is a small `strings` in Python. It builds two FAKE, harmless byte blobs at runtime (one shaped like a Windows program, one "packed"), extracts ASCII and UTF-16LE strings, computes the SHA-256 and the entropy, classifies leads and defangs URLs. Tests: [`lab/test_strings_lite.py`](lab/test_strings_lite.py) (10).
+
+```bash
+python cybersecurity-track/05-soc-fundamentals/lab/strings_lite.py
+```
+
+Real output:
+
+```text
+=== strings, GNU-default style (single-byte only, min 4) ===
+     62  ascii     This program cannot be run in DOS mode.
+    109  ascii     VirtualAllocEx
+    124  ascii     WriteProcessMemory
+    143  ascii     CreateRemoteThread
+    330  ascii     cmd.exe /c whoami
+
+=== strings, ASCII + UTF-16LE (like Sysinternals default, or GNU -e l) ===
+     62  ascii     This program cannot be run in DOS mode.
+    109  ascii     VirtualAllocEx
+    124  ascii     WriteProcessMemory
+    143  ascii     CreateRemoteThread
+    168  utf-16le  http://203.0.113.50/stage2.ps1
+    234  utf-16le  Software\Microsoft\Windows\CurrentVersion\Run
+    330  ascii     cmd.exe /c whoami
+
+=== triage of the sample ===
+  sha256: 354535b4d98b430b06ac79adc43305e92f90da0aa21838f04c430bb9e55a14f4
+  size: 367
+  entropy: 4.12
+  strings: 7
+  note: strings give leads to check, not a verdict
+  lead: (109, 'ascii', 'injection_api', 'VirtualAllocEx')
+  lead: (124, 'ascii', 'injection_api', 'WriteProcessMemory')
+  lead: (143, 'ascii', 'injection_api', 'CreateRemoteThread')
+  lead: (168, 'utf-16le', 'url', 'hxxp://203[.]0[.]113[.]50/stage2.ps1')
+  lead: (234, 'utf-16le', 'registry_run_key', 'Software\\Microsoft\\Windows\\CurrentVersion\\Run')
+  lead: (330, 'ascii', 'shell_command', 'cmd.exe /c whoami')
+
+=== triage of the 'packed' sample ===
+  size: 4096
+  entropy: 7.96
+  strings: 51
+  note: entropy above 7.2 bits per byte: probably packed or encrypted; the few strings are random noise and 'no useful strings' is not 'clean' - detonate in a sandbox or unpack
+  leads: none
+```
+
+How to read it: the single-byte run **misses the URL and the Run key**, the two most useful leads, because they are stored wide. The packed sample has 51 "strings", all random noise of four or five characters, and an entropy of 7.96: nothing to learn statically, so the next step is the sandbox.
+
+**By hand.** On your own Windows lab VM, run Sysinternals `strings -n 8 C:\Windows\System32\notepad.exe | findstr /i "http"` and then the same on a copy of a file you made yourself. On Linux, compare `strings -n 6 /bin/ls | wc -l` with `strings -e l -n 6 /bin/ls | wc -l`. Never run either on a suspicious file outside an analysis VM.
+
+**Break it yourself.** In a Python shell, call `extract_strings(make_sample(), min_len=2)`: the short noise (`ok`) appears. Then raise the threshold in `triage` from 7.2 to 8.1 and run the packed sample again: the note no longer warns you, and a tired analyst would read "no leads" as "clean".
 
 ---
 
@@ -243,6 +355,22 @@ Trust the behavior. New attacker infrastructure often has no history. Use the si
 Track how many alerts the feed produced, how many were true positives, how many were unique (not seen in other feeds), and the false-positive and staleness rates. Drop feeds that only add noise.
 </details>
 
+<details><summary><b>Q11. What does `strings` tell you, and what are its limits?</b></summary>
+It prints readable character runs from a binary without running it: URLs, IPs, registry keys, commands, API names. Limits: strings are leads, not proof; attackers can plant fake ones; packed or encrypted files show almost nothing; and GNU strings misses UTF-16 strings unless you add `-e l`.
+</details>
+
+<details><summary><b>Q12. Walk me through a sandbox detonation.</b></summary>
+Hash lookup first. Then a private sandbox with an image like the victim's, a chosen network mode, enough run time and simulated user activity. Collect the process tree, files, registry, network and dropped files. Read it like an EDR alert, map to ATT&CK, check for evasion, then hunt the new indicators across the estate and write a behaviour detection.
+</details>
+
+<details><summary><b>Q13. The sandbox shows no activity. Is the file safe?</b></summary>
+No. It may detect the VM, sleep longer than the run, need a click, a password or a specific locale, or its C2 may be down. Treat it as unknown, look at static signs (entropy, signature, file type) and the host's EDR telemetry, and consider a longer run or a different image.
+</details>
+
+<details><summary><b>Q14. A file named `invoice.pdf` starts with the bytes `MZ`. What does that mean?</b></summary>
+It is a Windows executable, not a PDF. The extension is a disguise (often with a hidden double extension). Treat it as malicious until analysed.
+</details>
+
 ---
 
 ## 7. Checklist
@@ -252,12 +380,16 @@ Track how many alerts the feed produced, how many were true positives, how many 
 - [ ] I know the "hash, not file" rule and can defang an IOC.
 - [ ] I changed the intel table and saw the effect on scores.
 - [ ] I know why "benign" reputation can not excuse behavior.
+- [ ] I ran `strings_lite.py` and can explain why the single-byte run misses the URL.
+- [ ] I can list the seven sandbox steps and three reasons a sandbox shows nothing.
 
 ## 8. References
 
 - OASIS STIX 2.1 and TAXII 2.1 specifications: https://oasis-open.github.io/cti-documentation/
 - MISP project: https://www.misp-project.org
 - FIRST Traffic Light Protocol: https://www.first.org/tlp/
+- Microsoft Sysinternals, Strings: https://learn.microsoft.com/sysinternals/downloads/strings
+- GNU binutils, `strings`: https://sourceware.org/binutils/docs/binutils/strings.html
 - CISA Known Exploited Vulnerabilities catalog: https://www.cisa.gov/known-exploited-vulnerabilities-catalog
 - abuse.ch projects (URLhaus, MalwareBazaar): https://abuse.ch
 - Microsoft Learn, "Threat intelligence in Microsoft Sentinel".

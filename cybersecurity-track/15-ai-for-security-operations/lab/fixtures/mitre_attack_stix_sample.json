@@ -1,5 +1,5 @@
 {
- "_note": "LAB SAMPLE: a tiny, hand-made STIX 2.1 bundle shaped like MITRE's enterprise-attack.json (attack-pattern objects, mitre-attack external ids, revoked, x_mitre_deprecated, a revoked-by relationship). Object ids are fake zero GUIDs. Technique names follow ATT&CK at the time of writing; verify against the real file before relying on any of them.",
+ "_note": "LAB SAMPLE: a tiny, hand-made STIX 2.1 bundle shaped like MITRE's enterprise-attack.json (attack-pattern objects, mitre-attack external ids, revoked, x_mitre_deprecated, a revoked-by relationship). Object ids are fake zero GUIDs. x_mitre_version 18.0 is the release the sample was first modelled on; all 14 technique names, the revoked and deprecated flags and the revoked-by link (T1086 -> T1059.001) were re-checked against MITRE's enterprise-attack-20.2.json (23 Dec 2026) and still match. Verify against the real file before relying on any of them.",
  "type": "bundle",
  "id": "bundle--00000000-0000-4000-8000-000000000000",
  "objects": [

@@ -91,6 +91,34 @@ Rules like "allow sign-in only from a compliant device, block risky countries, r
 > - **Profiles** (password lifetime, failed-login limits) are authentication policy.
 > - **Locked, unused accounts** = the leaver clean-up problem.
 
+### 2.7 Service accounts and group Managed Service Accounts (gMSAs)
+
+Security+ SY0-801 objective 3.2 names gMSAs. They solve an old, very common problem.
+
+**The problem.** A Windows service, IIS app pool or scheduled task needs a domain identity. The classic answer was an ordinary user account (`svc-backup`) with a password someone typed once, set to "never expires", often a Domain Admin "to make it work", and shared across every server in the farm. Attackers love these accounts:
+
+- **Kerberoasting.** Any domain user can request a Kerberos service ticket for an account with a service principal name (SPN). Part of the ticket is encrypted with a key derived from the service account's password, so the attacker cracks it offline. A human-chosen password falls quickly. In the logs: a burst of event **4769** (Kerberos service ticket requested) from one user for many SPNs, often asking for the old RC4 encryption type (`0x17`).
+- **Password reuse and no rotation.** The same password on many servers, unchanged for years, often in a script or a runbook.
+- **Interactive use.** Someone logs on with the service account because it "has the rights", so it now shows up in places it should never be.
+
+**The answer.** A **group Managed Service Account** is a domain account whose password Windows manages. The domain controllers compute it from a Key Distribution Service (KDS) root key, change it automatically (every 30 days by default; the interval is set when the account is created), and hand it only to the computers you list. It was introduced with Windows Server 2012 (the single-server sMSA came earlier, with Windows Server 2008 R2) and works across a server farm, which the sMSA cannot.
+
+| | Ordinary user account as a service account | gMSA |
+|---|---|---|
+| Password | Chosen by a person, rarely changed | Long, random, rotated by the domain |
+| Who knows it | Whoever set it up, plus every script that contains it | Nobody types it; only the listed hosts can retrieve it |
+| Kerberoasting | Crackable if the password is weak | Not practical: the password is machine-generated |
+| Multiple servers | Same password copied everywhere | Designed for farms (load-balanced web servers) |
+| Interactive logon | Possible, and it happens | Not how it is meant to be used |
+
+Setup in one line each (see Microsoft Learn for the full steps): create the KDS root key once per domain; `New-ADServiceAccount -Name <name> -DNSHostName <fqdn> -PrincipalsAllowedToRetrieveManagedPassword <group>`; `Install-ADServiceAccount` on each host; `Test-ADServiceAccount` to check.
+
+**How a gMSA is still abused.** The password is only as safe as the list of principals allowed to retrieve it. If an attacker controls one of those computers or groups, they can read the managed password from the directory and use the account anywhere (attack-path tools such as BloodHound draw this as a "read gMSA password" edge). So: keep that group small, treat member servers as Tier 0 or Tier 1 when the gMSA is powerful, give the gMSA least privilege (it is not a Domain Admin), and alert on changes to the gMSA's retrieval list and on the gMSA logging on from a host not in it.
+
+**Newer and cloud equivalents.** Windows Server 2025 added the **delegated Managed Service Account (dMSA)**, designed to replace an old-style service account with a managed one; researchers published a privilege-escalation path through dMSA permissions in 2025 (reported by Akamai's security research team; check Microsoft's current guidance before you deploy dMSAs). In cloud the same idea is a **managed identity** (Azure) or an **IAM role** for a workload (AWS): no stored secret at all.
+
+**Privilege creep** is the other half of objective 3.2: accounts, human or service, collect rights over time and never lose them. Access reviews find it ([what a UAR finds](../19-grc-and-audit/03-user-access-reviews-and-segregation-of-duties.md#22-what-a-uar-finds)); last-used data proves which rights a service account really needs.
+
 ---
 
 ## 3. Hands-on
@@ -199,6 +227,18 @@ Signature, issuer, audience, expiry, and nonce or state. Skipping any lets an at
 Inventory with an owner, least privilege, no interactive login, secrets in a vault with rotation, and alerts on unusual use. Prefer managed identities over long-lived keys in cloud.
 </details>
 
+<details><summary><b>Q14. What is a gMSA and what problem does it solve?</b></summary>
+A group Managed Service Account: a domain account for services whose password the domain controllers generate and rotate (every 30 days by default) and give only to the hosts you list. It replaces user accounts with human-set, never-changing passwords, which are easy to Kerberoast and get copied into scripts, and it works across a server farm.
+</details>
+
+<details><summary><b>Q15. Scenario: one workstation user requests Kerberos service tickets for 60 SPNs in two minutes, RC4 encryption. What is it and what do you do?</b></summary>
+Likely Kerberoasting (many 4769 events, encryption type 0x17). Check the user and host, contain the host if the activity is not explained, then find which requested accounts are user-based service accounts with weak or old passwords: rotate them now and move them to gMSAs. Also disable RC4 where you can.
+</details>
+
+<details><summary><b>Q16. Can a gMSA still be abused?</b></summary>
+Yes. Any principal allowed to retrieve its password can read it and use the account. Keep that list small, protect the member hosts at the gMSA's privilege level, give the gMSA least privilege, and alert on changes to the retrieval list and on logons from unexpected hosts.
+</details>
+
 ---
 
 ## 8. Checklist
@@ -207,12 +247,16 @@ Inventory with an owner, least privilege, no interactive login, secrets in a vau
 - [ ] I can choose RBAC or ABAC for a given case and explain why.
 - [ ] I can describe joiner/mover/leaver and PAM.
 - [ ] I can explain how an attacker beats MFA by stealing the session.
+- [ ] I can explain why a gMSA resists Kerberoasting and how its retrieval list can still be abused.
 
 ## 9. References
 
 - NIST SP 800-63 (Digital Identity Guidelines).
 - OpenID Connect Core 1.0 and OAuth 2.0 (RFC 6749) specs.
 - Microsoft Learn: Entra ID, Conditional Access and PIM documentation.
+- Microsoft Learn, Group Managed Service Accounts overview: https://learn.microsoft.com/windows-server/identity/ad-ds/manage/group-managed-service-accounts/group-managed-service-accounts/group-managed-service-accounts-overview
+- Microsoft Learn, Manage group Managed Service Accounts (KDS root key, `New-ADServiceAccount`, 30-day default interval): https://learn.microsoft.com/windows-server/identity/ad-ds/manage/group-managed-service-accounts/group-managed-service-accounts/manage-group-managed-service-accounts
+- Microsoft Learn, Delegated Managed Service Accounts overview: https://learn.microsoft.com/windows-server/security/delegated-managed-service-accounts/delegated-managed-service-accounts-overview
 - OWASP Authentication and Session Management Cheat Sheets.
 - CompTIA Security+ objectives, identity and access management; ISC2 CC domain 3.
 

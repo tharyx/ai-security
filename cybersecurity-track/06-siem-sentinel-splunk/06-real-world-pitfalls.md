@@ -140,7 +140,8 @@ SecurityAlert
 
 - **Pitfall:** "the phish reached 40 mailboxes" when it reached 17; "it is in quarantine" when only some copies are.
 - **Why:** `EmailEvents` can write more than one row for the same message and recipient (for example as delivery details update). The location **at delivery** is in `DeliveryLocation`; later moves (ZAP, admin purge, user moves) are written to **`EmailPostDeliveryEvents`**. `OriginalThreatTypes` is the verdict **at the time of delivery**, `ThreatTypes` may be newer.
-- **Pattern:** dedupe per `NetworkMessageId` + recipient, then overlay the newest post-delivery event. Sentinel tables use `TimeGenerated`; `Timestamp` exists only in Defender advanced hunting.
+- **Pattern:** dedupe per `NetworkMessageId` + recipient, then overlay the newest post-delivery event.
+- **Which time column (checked on Microsoft Learn, 30 Dec 2026):** in **Defender advanced hunting** the event time is `Timestamp` (the EmailEvents schema page lists it). In **Sentinel / Log Analytics**, filter on `TimeGenerated`: the Azure Monitor reference page for `EmailEvents` lists `TimeGenerated` and no `Timestamp`, and analytics rules use `TimeGenerated` for their lookback. Microsoft's advanced-hunting page adds a known issue for Defender tables **streamed** to Log Analytics: the two columns can differ, and a row that arrives more than 48 hours late gets `TimeGenerated` set to the ingestion time, so use `Timestamp` for the real event time when the streamed row has it. Run `EmailEvents | getschema` in your workspace to see which columns you really have, and name the column in your timeline. Microsoft's streaming advice for one row per email and recipient is the same `arg_max(TimeGenerated, *)` used below. `LatestDeliveryLocation` and `LatestDeliveryAction` are **not** sent by the Streaming API, so in Sentinel they can be empty: that is why the query falls back to `EmailPostDeliveryEvents`.
 
 ```kusto
 let Window = 2d;
@@ -505,7 +506,7 @@ Run 2.1 and 2.2 on the last 14 days. Write down: rows, incidents after dedupe, i
 - Reporting a count without time and tables.
 - Linking incidents through your own domain or mail relay.
 - Counting `EmailEvents` rows as recipients, or taking the location at delivery as the current location.
-- Using `Timestamp` on Sentinel email tables (it exists in Defender advanced hunting, not in the Azure Monitor tables).
+- Filtering Sentinel email tables on `Timestamp` (the Azure Monitor reference lists `TimeGenerated`; `Timestamp` is the advanced hunting column), or trusting `TimeGenerated` as the event time for streamed rows that arrived more than 48 hours late.
 - Joining clicks on `NetworkMessageId` only; treating "no click row" as "no click".
 - Treating 53000/53003 as a failed attack.
 - Trusting risk-based rules without checking for `hidden`.
@@ -575,6 +576,7 @@ Because an attacker can use Run Command too. Scope it to the alert type, the exa
 
 - Microsoft Learn, Azure Monitor table reference: [SecurityIncident](https://learn.microsoft.com/azure/azure-monitor/reference/tables/securityincident), [EmailEvents](https://learn.microsoft.com/azure/azure-monitor/reference/tables/emailevents), [EmailPostDeliveryEvents](https://learn.microsoft.com/azure/azure-monitor/reference/tables/emailpostdeliveryevents), [EmailUrlInfo](https://learn.microsoft.com/azure/azure-monitor/reference/tables/emailurlinfo), [UrlClickEvents](https://learn.microsoft.com/azure/azure-monitor/reference/tables/urlclickevents), [SigninLogs](https://learn.microsoft.com/azure/azure-monitor/reference/tables/signinlogs), [AADNonInteractiveUserSignInLogs](https://learn.microsoft.com/azure/azure-monitor/reference/tables/aadnoninteractiveusersigninlogs).
 - Microsoft Learn, [EmailUrlInfo in advanced hunting](https://learn.microsoft.com/defender-xdr/advanced-hunting-emailurlinfo-table) (the `UrlLocation == "QRCode"` tip).
+- Microsoft Learn, [EmailEvents in advanced hunting](https://learn.microsoft.com/defender-xdr/advanced-hunting-emailevents-table) (`Timestamp`; columns not in the Streaming API; `arg_max(TimeGenerated, *)` in a SIEM) and [Advanced hunting with Microsoft Sentinel data in Microsoft Defender](https://learn.microsoft.com/defender-xdr/advanced-hunting-microsoft-defender) (known issue: `Timestamp` vs `TimeGenerated` for streamed tables, 48 hours).
 - Microsoft Learn, [Alert correlation and incident merging in the Microsoft Defender portal](https://learn.microsoft.com/defender-xdr/alerts-incidents-correlation).
 - Microsoft Learn, [Microsoft Defender XDR integration with Microsoft Sentinel](https://learn.microsoft.com/azure/sentinel/microsoft-365-defender-sentinel-integration) (150-alert limit).
 - Microsoft Learn, [Microsoft Entra authentication and authorization error codes](https://learn.microsoft.com/entra/identity-platform/reference-error-codes) (50126, 53000, 53003, 50074, 50140).

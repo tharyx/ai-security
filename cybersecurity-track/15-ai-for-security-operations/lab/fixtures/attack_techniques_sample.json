@@ -1,6 +1,6 @@
 {
   "_note": "SAMPLE ONLY: a small, hand-picked subset of MITRE ATT&CK Enterprise technique IDs, names and tactics for the lab validator. It is NOT the full matrix and may lag the current ATT&CK release. In real work, load the official STIX bundle from https://github.com/mitre-attack/attack-stix-data and verify at https://attack.mitre.org.",
-  "attack_version_assumed": "18, with the v19 (April 2026) tactic split applied: TA0005 Defense Evasion -> stealth, new defense-impairment (TA0112); T1562.001 was revoked in favour of T1685 (verify at source)",
+  "attack_version_assumed": "20.2 (enterprise-attack-20.2.json, 23 Dec 2026): every id, name and tactic below was re-checked against it. v19 (April 2026) renamed TA0005 Defense Evasion -> stealth and added defense-impairment (TA0112); T1562.001 was revoked in favour of T1685. Re-check when a new release ships",
   "techniques": {
     "T1003.001": {"name": "LSASS Memory", "tactics": ["credential-access"], "defence": "Credential Guard / LSA protection; alert on handles to lsass.exe"},
     "T1021.001": {"name": "Remote Desktop Protocol", "tactics": ["lateral-movement"], "defence": "Restrict RDP to jump hosts; alert on workstation-to-workstation RDP"},

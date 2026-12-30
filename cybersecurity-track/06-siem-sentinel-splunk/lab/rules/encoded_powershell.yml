@@ -3,8 +3,10 @@ id: cyb06-0005
 status: stable
 description: powershell.exe launched with -enc or -EncodedCommand. Attackers use it to hide the command.
 author: ai-security lab
-# attack.stealth = ATT&CK TA0005, called Defense Evasion before ATT&CK v19 (April 2026);
-# older Sigma rules tag the same tactic attack.defense_evasion.
+# attack.stealth = ATT&CK TA0005, called Defense Evasion before ATT&CK v19 (April 2026).
+# SigmaHQ rules now use attack.stealth and attack.defense-impairment (TA0112), checked
+# 30 Dec 2026; older rules and the spec tags appendix v2.1.0 still show attack.defense-evasion
+# (Sigma v1 rules: attack.defense_evasion).
 tags: [attack.execution, attack.t1059.001, attack.stealth, attack.t1027]
 level: high
 logsource:

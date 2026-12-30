@@ -3,7 +3,7 @@
 > **Module:** 17 · Security Program and Policy · **Time:** ~4 hours
 > **You will:** build an asset inventory that security can use, choose a classification scheme (government vs private sector, with the Indian context), write a labeling and handling standard as a matrix, reclassify and declassify safely, and pick the right DLP technology, including DLP for GenAI prompts.
 > **Certification map:** CISSP Domain 2 (asset security); Security+ (data classification, DLP); ISO/IEC 27001:2022 A.5.9 to A.5.14, A.8.10, A.8.12; NIST CSF 2.0 ID.AM, PR.DS.
-> **Lab:** [`lab/handling_matrix.py`](lab/handling_matrix.py) with [`lab/fixtures/data_flows.json`](lab/fixtures/data_flows.json).
+> **Lab:** [`lab/handling_matrix.py`](lab/handling_matrix.py) with [`lab/fixtures/data_flows.json`](lab/fixtures/data_flows.json); [`lab/data_protection.py`](lab/data_protection.py) (tokenisation, masking, pseudonyms, geofencing).
 
 ---
 
@@ -161,6 +161,115 @@ The inventory does not end when an asset stops being useful. The ISC2 CC outline
 - Then delete the key. Providers protect keys with a waiting period or soft delete (for example a 7 to 30 day deletion window for AWS KMS keys, and soft delete with 7 to 90 days retention in Azure Key Vault, at the time of writing; check your provider's documentation). Record the scheduled and the final deletion date; key escrow or backup copies must go too.
 - Keep the provider's assurance reports (ISO/IEC 27001, SOC 2) as evidence that their physical media disposal meets the standard, and your own key-deletion records as evidence for yours.
 
+### 2.8 Data types and data states
+
+Security+ SY0-801 objective 3.3 starts with "what kind of data is it?". The class (Public to Restricted) says how sensitive it is; the **type** says which rules and which detection methods apply.
+
+**By what it is:**
+
+| Type | Examples (fictional bank) | Why it matters |
+|---|---|---|
+| **Regulated** | Personal data under DPDP or GDPR, card data under PCI DSS, health data | A law or contract sets the rules and the breach-notification duty |
+| **Financial** | Transactions, account balances, unpublished results | Fraud, market abuse, sector regulators |
+| **Legal** | Contracts, litigation files, advice from counsel | Privilege and legal hold ([module 18](../18-incident-forensics-and-regulatory-compliance/02-digital-forensics-and-evidence-handling.md#26-legal-hold-privilege-and-law-enforcement)) |
+| **Intellectual property and trade secrets** | Source code, credit-scoring models, product designs | Value is in secrecy; once out, it cannot be recalled |
+| **Human-readable vs non-human-readable** | A PDF statement vs a binary database file, a barcode or an encoded token | DLP that only reads text misses data in non-human-readable form |
+
+**By structure** (the lab's `structure_of()` and `HOW_TO_FIND`):
+
+| Structure | Examples | How you find sensitive data in it | How it leaks |
+|---|---|---|---|
+| **Structured** | Database tables, CSV exports | Tag the column once in the data catalogue | Bulk: one query or export takes millions of rows |
+| **Semi-structured** | JSON, XML, log lines | Rules on field paths; schemas change, so re-scan | Through logs and APIs: a debug log that prints the whole request body |
+| **Unstructured** | Emails, PDFs, chat, images, recordings | Content inspection: patterns with checksums, exact data match, trained classifiers, OCR for images | Everywhere, one file at a time; also into AI prompts |
+
+**By state:** **at rest** (on disk, in backups; encrypt and control access), **in transit** (on the network; TLS, VPN), **in use** (in memory while being processed; hard to protect, which is why confidential computing and secure enclaves exist). For a SOC analyst the state tells you which logs to read: storage access logs for at rest, proxy and flow logs for in transit, EDR process and memory telemetry for in use.
+
+### 2.9 Data roles: owner, controller, processor, steward, custodian
+
+Security language and privacy law use different words for overlapping roles. Know both, because an incident report needs the privacy words and an access request needs the security words.
+
+| Role | Who | Does | DBA-world example |
+|---|---|---|---|
+| **Owner** | A senior business role | Accountable: classifies, approves access, accepts residual risk | Head of HR for payroll data |
+| **Controller** (GDPR) / **Data Fiduciary** (DPDP) | The organisation | Decides why and how personal data is processed; carries the legal duty | The bank, for its customers' data |
+| **Processor** (GDPR) / **Data Processor** (DPDP) | A third party acting on the controller's instructions | Processes only as instructed, under a contract | The SaaS CRM provider, a payroll bureau |
+| **Steward** | A subject-matter person in the business | Day-to-day data quality, definitions, metadata and correct labelling | The analyst who maintains the customer data dictionary |
+| **Custodian** | IT or cloud operations | Runs the controls: encryption, backups, access grants, logging | The DBA running TDE and RMAN |
+| **User / data subject** | Staff who use the data / the person the data is about | Follow the rules / hold rights over their data | A clerk / a customer |
+
+The steward is the role most often missing: the owner is too senior to check labels and the custodian does not know what the data means. Privacy officers by law (DPO and similar) are compared in [module 18, lesson 05](../18-incident-forensics-and-regulatory-compliance/05-privacy-laws-compared.md#24-accountability-roles). **For a SOC analyst:** when a bucket is exposed, the custodian fixes the configuration, the owner decides how bad it is, and if a processor is involved the controller's contract says how fast they must tell you.
+
+### 2.10 Tokenisation, masking, obfuscation and pseudonymisation
+
+All of these hide data. They differ in whether the original can come back, and who can bring it back. The lab [`lab/data_protection.py`](lab/data_protection.py) runs each one on the same fake customer record.
+
+- **Tokenisation** replaces a value with a random stand-in (a token). The real value is kept in a **token vault**; only allowed systems can swap the token back (detokenise). The token has no mathematical link to the value, so stealing tokens gives nothing. It is how card numbers leave most of a payments estate: systems that only ever see tokens can reduce the PCI DSS scope (the PCI Security Standards Council publishes tokenisation guidance; the assessor decides the scope). Tokens can keep the **format** (same length, last four digits) so old systems still work. In the lab the token is built to **fail the Luhn check**, so no DLP rule or payment system mistakes it for a real card.
+- **Masking** shows only part of a value. **Static masking** changes a copy for good (test databases, exports); **dynamic masking** changes what each role sees at query time while the stored data stays whole ([static vs dynamic](../03-security-foundations/07-defense-in-depth-and-control-testing.md#242-data-masking-static-vs-dynamic)).
+- **Pseudonymisation** replaces identifiers with a consistent alias, for example a keyed HMAC. Records for the same person still join, so analytics work, but nobody without the key can rebuild the mapping. It is **still personal data** under GDPR and DPDP, because the organisation can link it back.
+- **Obfuscation** is the umbrella word for making data hard to understand: tokenisation, masking and pseudonymisation are kinds of it. Encoding (Base64) only looks like obfuscation: anyone can reverse it, so it is not protection.
+- **Hashing without a key** is not anonymisation when the value space is small. The lab hashes an employee ID with SHA-256 and gets it back by trying all 9,000 possible IDs.
+
+Real output of the lab, sections 2 to 5:
+
+```text
+== 2. One record, many protections ==
+original      pan=4000001588139980  luhn=True
+token         pan=5260181590839980  luhn=False  same token again: True
+static mask   pan=************9980  email=a***@contoso.example
+base64        email=YWxpY2VAY29udG9zby5leGFtcGxl  (decodes to alice@contoso.example: not protection)
+
+== 3. Dynamic masking: the same row per role ==
+support-agent     {'id': 'C-0001', 'name': 'Alice Example', 'email': 'a***@contoso.example', 'phone': '*********01', 'pan': '************9980'}
+fraud-analyst     {'id': 'C-0001', 'name': 'Alice Example', 'email': 'alice@contoso.example', 'phone': '+1-555-0101', 'pan': '5260181590839980'}
+data-scientist    {'id': 'C-0001', 'email': 'p_ce84fd84a907'}
+payments-service  {'id': 'C-0001', 'name': 'Alice Example', 'pan': '4000001588139980'}
+intern            {'id': 'C-0001'}
+
+== 4. Detokenisation is a privileged, logged action ==
+payments-service  allowed
+support-agent     DENIED (role 'support-agent' may not detokenize)
+audit trail: [{'role': 'payments-service', 'token_last4': '9980', 'allowed': True}, {'role': 'support-agent', 'token_last4': '9980', 'allowed': False}]
+
+== 5. Plain hash vs keyed pseudonym ==
+plain sha256 of an employee id, reversed by trying E1000..E9999: E4821
+keyed pseudonym of the same id: p_36549bcbcab9 (no key, no way back)
+```
+
+(The card number is a fake test-style number generated at run time from the prefix 400000.) What to notice: the role with no policy (`intern`) gets nothing, which is deny by default; the data scientist gets a pseudonym, so customers can still be counted and joined; and the **vault and its detokenise log** are now the crown jewels. **For a SOC analyst:** alert on detokenise calls from roles or hosts that never make them, and on bulk detokenisation; an attacker who reaches the vault, or an app account allowed to detokenise, has the real data.
+
+| Technique | Reversible? | Who can reverse | Still personal data? |
+|---|---|---|---|
+| Encryption | Yes | Holder of the key | Yes |
+| Tokenisation (vault) | Yes | The vault, for allowed roles | Yes, inside the vault |
+| Static masking | No | Nobody (the copy is changed) | Often yes (partial values) |
+| Dynamic masking | Stored data is unchanged | Anyone with direct access to the store | Yes |
+| Keyed pseudonym (HMAC) | No, but linkable | Nobody without the key | Yes |
+| Plain hash of a small space | In practice yes | Anyone who can enumerate | Yes |
+| Encoding (Base64) | Yes | Anyone | Yes: not protection |
+
+### 2.11 Geolocation and geofencing
+
+**Geolocation** estimates where a device or a request is: from the IP address (a geo-IP database), GPS on a phone, or Wi-Fi positioning. **Geofencing** turns that into a rule: allow, block or ask for more proof depending on location. For data there are two kinds of rule:
+
+- **Where data may live (residency).** Some classes may only be stored in certain countries, for example payment-system data that RBI's 2018 direction requires to be stored in India (section 2.2). The rule covers **every copy**: replicas, backups, logs and AI indexes. In the lab the KYC store passes on its primary and replica but fails on a backup in another region.
+- **Where data may be read from (access).** Conditional access blocks or steps up sign-ins from countries where the company has no staff; MDM can lock or wipe a device that leaves a site.
+
+Real output of the lab, section 6:
+
+```text
+== 6. Geofencing ==
+kyc-docs  kyc-docs: Restricted copy in SG, allowed only in IN
+crm       OK
+wiki      OK
+Restricted read from 192.0.2.10    (IN): allow
+Restricted read from 198.51.100.7  (SG): deny
+Restricted read from 203.0.113.5   (US): deny
+Restricted read from 100.64.0.9    (??): step-up
+```
+
+(The country of each documentation IP range is made up for the lab.) Limits to remember: geo-IP is an estimate, and VPNs, cloud egress IPs and mobile carriers move people "abroad"; attackers rent servers in the victim's own country to pass geofences. So use location as one signal, combine it with device and MFA strength, and when the location is unknown ask for more proof (`step-up`) rather than guess. **For a SOC analyst:** an "impossible travel" alert is a geolocation rule; check whether one side is a VPN or cloud egress range before you escalate. The network view of geofencing (Network+ 4.1) is in [networking lesson 11, geofencing](../02-networking/11-modern-networks-sdn-sdwan-qos-and-ipv6.md#219-geofencing).
+
 ---
 
 ## 3. Hands-on: check a data-flow inventory against the standard
@@ -197,6 +306,15 @@ What to notice:
 ```bash
 .venv/Scripts/python -m pytest cybersecurity-track/17-security-program-and-policy -p no:cacheprovider -k handling
 ```
+
+### Lab 2: tokenisation, masking, pseudonyms and geofencing
+
+```bash
+.venv/Scripts/python cybersecurity-track/17-security-program-and-policy/lab/data_protection.py
+.venv/Scripts/python -m pytest cybersecurity-track/17-security-program-and-policy -p no:cacheprovider -k data_protection
+```
+
+The output is explained in sections 2.10 and 2.11. **Break it yourself** (predict first, then run): add a `"backups": ["US"]` entry to the `crm` store in `main()` and predict the finding; give the `support-agent` role `"pan": "token"` in `VIEW_POLICY` and decide whether that is better or worse than masking for a support desk; change `tokenize()` so it no longer fixes the Luhn digit and run `test_tokens_never_pass_luhn_across_many_values` to see why that line exists.
 
 ---
 
@@ -244,6 +362,18 @@ A support analyst at a fictional fintech exports 20,000 support tickets to a CSV
 
 <details><summary><b>Q10. What should a certificate of sanitisation contain, and how do you use it?</b></summary>One per item: manufacturer, model, serial number, media type and source, method (clear, purge, destroy) and technique, tool and version, verification method, and who did and verified it, when and where. Reconcile certificates against the inventory: any disposed asset without one is a finding.</details>
 
+<details><summary><b>Q11. Structured vs semi-structured vs unstructured data: why does it matter for DLP?</b></summary>Structured data (tables) is classified once per column in a catalogue and leaks in bulk through queries and exports. Semi-structured data (JSON, logs) needs rules on field paths and leaks through logs and APIs. Unstructured data (email, PDFs, chat, images) needs content inspection such as patterns with checksums, exact data match, classifiers and OCR, and leaks one file or one prompt at a time.</details>
+
+<details><summary><b>Q12. Owner, steward, custodian, controller, processor: who does what?</b></summary>The owner is accountable and decides classification and access. The steward looks after the data's meaning, quality and labels day to day. The custodian runs the technical controls. In privacy law the controller (DPDP: Data Fiduciary) is the organisation that decides why and how personal data is processed, and the processor acts on its instructions under a contract.</details>
+
+<details><summary><b>Q13. Tokenisation vs encryption vs masking?</b></summary>Encryption is reversible by anyone with the key and the ciphertext is mathematically tied to the data. A token has no link to the value; only the vault can map it back, for allowed roles. Masking hides part of the value: static masking changes a copy for good, dynamic masking changes only what a role sees. Use tokenisation to keep card numbers out of most systems, masking for support screens and test data, and encryption for data at rest and in transit.</details>
+
+<details><summary><b>Q14. Is a SHA-256 hash of a customer's phone number anonymous?</b></summary>No. The space of phone numbers is small enough to hash every possibility and match, so an unkeyed hash is reversible in practice. A keyed HMAC (pseudonymisation) stops that for anyone without the key, but it is still personal data because the organisation can link it back.</details>
+
+<details><summary><b>Q15. Scenario: the token vault's API logs 40,000 detokenise calls in an hour from a reporting service that normally makes none. What do you do?</b></summary>Treat it as possible bulk exfiltration of real card data. Check which identity made the calls and from where, whether a change explains it, and where the results went (egress, files written). Suspend the service's detokenise permission if it is not explained, preserve the logs, and involve the payments owner: if real numbers left, card-brand and regulatory reporting may apply.</details>
+
+<details><summary><b>Q16. What are the limits of geofencing?</b></summary>Geo-IP is an estimate: VPNs, cloud egress and mobile carriers place users in the wrong country, and attackers rent servers in the victim's country to pass. Use location as one signal with device and MFA strength, step up rather than guess when it is unknown, and remember that residency rules apply to every copy, including backups and replicas.</details>
+
 ---
 
 ## 7. Checklist
@@ -253,6 +383,9 @@ A support analyst at a fictional fintech exports 20,000 support tickets to a CSV
 - [ ] I added one flow to the fixture and predicted its rule before running.
 - [ ] I can name four DLP locations and one weakness of each.
 - [ ] I can walk through a decommissioning ticket, from legal hold to the certificate of sanitisation, including cloud crypto-erase.
+- [ ] I can sort data by type, structure and state, and name the owner, steward, custodian, controller and processor for one data set.
+- [ ] I ran `lab/data_protection.py` and can explain why the token fails Luhn and why the plain hash was reversed.
+- [ ] I can explain a residency rule that covers every copy, and why geofencing alone is not enough.
 
 ---
 
@@ -266,4 +399,6 @@ A support analyst at a fictional fintech exports 20,000 support tickets to a CSV
 - UK Government Security Classifications: https://www.gov.uk/government/publications/government-security-classifications
 - RBI, Storage of Payment System Data (April 2018): https://www.rbi.org.in/
 - Microsoft Purview sensitivity labels and DLP: https://learn.microsoft.com/purview/
+- PCI Security Standards Council document library (tokenisation guidance): https://www.pcisecuritystandards.org/document_library/
+- CompTIA Security+ SY0-801 exam objectives (objective 3.3): https://www.comptia.org/en-us/certifications/security/v8/
 - **Further reading from your library:** *Developing Cybersecurity Programs and Policies in an AI-Driven World*, 4th ed. (Omar Santos, Pearson, 2025), chapter 6 (asset management, classification, labeling and handling, inventory, DLP).

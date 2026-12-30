@@ -81,7 +81,7 @@ This chapter merges the Threat Modeling course's **basics chapter** with the Sec
 | Syllabus wording | What to know now (Nov 2026; verify at source) |
 |---|---|
 | **DREAD** as a rating method | Subjective and not repeatable; Microsoft moved away from it. Use **OWASP Risk Rating**, a calibrated matrix, **CVSS v4.0** (Nov 2023) for vulnerability severity, and bug bars for release gates. |
-| **MITRE ATT&CK** (version not stated) | ATT&CK is versioned; Enterprise **v18** was released in October 2025. Re-check technique IDs (sub-techniques like T1110.004 change over time). Add **CAPEC** for app attack patterns and **MITRE ATLAS** for AI. |
+| **MITRE ATT&CK** (version not stated) | ATT&CK is versioned; Enterprise **v18** was released in October 2025, **v19** (28 April 2026) split Defense Evasion into Stealth and Defense Impairment, and the current release is **v20.2** (23 December 2026). Re-check technique IDs (sub-techniques like T1110.004 change over time). Add **CAPEC** for app attack patterns and **MITRE ATLAS** for AI. |
 | **OCTAVE** | Largely legacy; **OCTAVE Allegro** (2007) is the streamlined variant. For apps use STRIDE/PASTA/RTMP. |
 | Card games (Elevation of Privilege, Cornucopia) | EoP is also maintained as an OWASP project; **OWASP Cornucopia v2** adds a mobile edition; **OWASP Cumulus** covers cloud/DevOps; **LINDDUN GO** for privacy. |
 | Password policy examples with complexity rules and rotation | **NIST SP 800-63B-4** (final 2025): length over complexity (15+ characters when password is the only factor), blocklists, no forced rotation or composition rules. |

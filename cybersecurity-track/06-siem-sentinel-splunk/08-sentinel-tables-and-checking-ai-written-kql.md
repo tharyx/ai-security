@@ -65,7 +65,7 @@ SigninLogs | getschema | project ColumnName, ColumnType
 | Column / function | Meaning | Trap |
 |---|---|---|
 | `TimeGenerated` | Time of the event in Log Analytics tables | If the source sends a time more than two days old or more than one day in the future, Azure Monitor replaces it with the receive time |
-| `Timestamp` | Time of the event in Defender XDR advanced hunting tables | The Log Analytics reference pages for the same tables list `TimeGenerated`. A query written for one portal can fail in the other. Microsoft says that for Defender data streamed to Log Analytics, if it arrives more than 48 hours late, `TimeGenerated` is overwritten, so rely on `Timestamp` for the real event time |
+| `Timestamp` | Time of the event in Defender XDR advanced hunting tables | The Log Analytics reference pages for the same tables list `TimeGenerated`. A query written for one portal can fail in the other. Microsoft says that for Defender data streamed to Log Analytics, if it arrives more than 48 hours late, `TimeGenerated` is overwritten, so rely on `Timestamp` for the real event time. Run `<Table> \| getschema` to see whether your streamed rows carry `Timestamp` (lesson 06, [2.5](06-real-world-pitfalls.md#25-emailevents-has-several-rows-per-message-and-recipient)) |
 | `_TimeReceived` | When Azure Monitor received the record | Not optimised for filtering large datasets |
 | `ingestion_time()` | When the record became queryable | Use it to measure delay, or to find records that arrived in a window (also add a wider `TimeGenerated` filter) |
 

@@ -562,4 +562,4 @@ Every SNMP version and community (v2c may still be on), the SNMPv3 security leve
 - RFC 1191, Path MTU discovery: https://www.rfc-editor.org/rfc/rfc1191 · RFC 8201, Path MTU discovery for IPv6: https://www.rfc-editor.org/rfc/rfc8201
 - IEEE 802.1D and 802.1Q (bridging and spanning tree; the current spanning tree text lives in 802.1Q), published by the IEEE Standards Association
 - NSA/CISA *Network Infrastructure Security Guidance* (SNMP, logging, NTP, management plane hardening)
-- Previous: [Packet analysis with Wireshark and tshark](09-packet-analysis-wireshark-tshark.md) · Back to the [module README](README.md) · Next module: [03 Security foundations](../03-security-foundations/README.md)
+- Previous: [Packet analysis with Wireshark and tshark](09-packet-analysis-wireshark-tshark.md) · Back to the [module README](README.md) · Next: [Modern networks: SDN, SD-WAN, VXLAN, SASE, QoS and IPv6](11-modern-networks-sdn-sdwan-qos-and-ipv6.md)

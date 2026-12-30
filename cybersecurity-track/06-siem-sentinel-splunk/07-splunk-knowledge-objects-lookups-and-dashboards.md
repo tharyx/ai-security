@@ -62,7 +62,7 @@ Splunk publishes a test blueprint for each exam (see References). These are the 
 | 9.0 | Data models and pivot (10%) | [§2.10](#210-data-models-and-pivot) |
 | 10.0 | The CIM add-on (10%) | [§2.10](#210-data-models-and-pivot) and [§2.13](#213-splunk-to-sentinel-map-and-how-asim-solves-the-same-problem) |
 
-The exam codes are not printed on these blueprints. Training sites and Splunk Community posts list them as SPLK-1001 (User) and SPLK-1002 (Power User) (reported by Splunk Community and training providers, 2026; verify on the registration page). The Power User product page listed the price as USD 130 per attempt when checked. Prices change, so check before you book.
+The exam codes are not printed on any official page we could find. On 30 Dec 2026 we checked the two blueprints, the User and Power User certification pages, the Splunk certification candidate handbook (October 2026), the exam registration tutorial, Splunk's Pearson VUE registration form page, and Pearson VUE's own Splunk page (last updated 2 Nov 2026): all name the exams by title only ("Splunk Core Certified User", "Splunk Core Certified Power User"). Training sites and Splunk Community forum posts call them SPLK-1001 (User) and SPLK-1002 (Power User) (reported by Splunk Community and training providers, 2026; not confirmed on an official page). Search for the exam **by its title** when you register in Pearson VUE. The User certification page lists 60 questions, 60 minutes and USD 130 per attempt, delivered by Pearson VUE; the Power User page also listed USD 130 when checked. Prices change, so check before you book.
 
 ### 2.2 Field extractions and the Field Extractor
 

@@ -12,7 +12,7 @@
 | 01 | [SIEM concepts](01-siem-concepts.md) | 5 | Security+ SY0-701/801 domain 4; SC-200 (configure Sentinel) |
 | 02 | [Detection engineering basics and Sigma](02-detection-engineering.md) | 6-7 | SC-200 (analytics rules); Splunk Power User topics |
 | 03 | [Microsoft Sentinel and KQL](03-microsoft-sentinel.md) | 7-9 | **SC-200** (Defender XDR, Sentinel, KQL) |
-| 04 | [Splunk and SPL](04-splunk.md) | 8-10 | Splunk Core Certified User / Power User (verify current names) |
+| 04 | [Splunk and SPL](04-splunk.md) | 8-10 | Splunk Core Certified User (topics 1-5, incl. UI, search jobs, fields sidebar, `rename`) / Power User basics |
 | 05 | [KQL and SPL cheat sheet: 20 SOC queries](05-kql-spl-cheat-sheet.md) | 9-10 | SC-200; interviews |
 | 06 | [Real-world Sentinel and Defender pitfalls](06-real-world-pitfalls.md) | 10 | SC-200 (incidents, advanced hunting); real SOC shift work |
 | 07 | [Splunk knowledge objects, lookups, alerts and dashboards](07-splunk-knowledge-objects-lookups-and-dashboards.md) | 10 | Splunk Core Certified User (topics 6-8) and Power User (topics 1-10); CIM vs ASIM |
@@ -38,15 +38,18 @@ Folder: [`lab/`](lab/). Offline, synthetic data only, standard library + PyYAML.
 | `test_splunk_knowledge_objects.py` | 33 tests for the knowledge-objects lab |
 | `kql_review.py` · `fixtures/kql_review_catalog.json` · `fixtures/kql_review_cases.json` | Lesson 08: reviews 12 fake AI triage reports (claim + KQL + incident window) against a fake workspace catalog: unknown tables and columns, missing or short time windows, retention and ingestion delay, interactive-only sign-in checks, exact-case UPN filters, `take` before a count, "none" from a table that is not ingested; "accept as-is" baseline vs checked |
 | `test_kql_review.py` | 32 tests for the KQL review lab |
+| `splunk_ui.py` | Lesson 04 (2.8-2.14): the Search app rules on the 173 lab events: fields sidebar (selected vs interesting, 20% line), field summary, Fast/Smart/Verbose field discovery, timeline and zoom, `rename` rules, search job pause/finalize/share/expiry |
+| `test_splunk_ui.py` | 21 tests for the Search app lab |
 | `export_for_tools.py` | Writes `queries/events.csv` (Splunk) and `queries/events_datatable.kql` (KQL) |
 | `queries/` | 12 KQL and SPL exercises, solutions, and `check_answers.py` |
 
-Module total: 135 tests (`python -m pytest cybersecurity-track/06-siem-sentinel-splunk -p no:cacheprovider`).
+Module total: 156 tests (`python -m pytest cybersecurity-track/06-siem-sentinel-splunk -p no:cacheprovider`).
 
 ```bash
 python cybersecurity-track/06-siem-sentinel-splunk/lab/demo.py
 python cybersecurity-track/06-siem-sentinel-splunk/lab/sentinel_pitfalls.py
 python cybersecurity-track/06-siem-sentinel-splunk/lab/splunk_ko.py
+python cybersecurity-track/06-siem-sentinel-splunk/lab/splunk_ui.py
 python -m pytest cybersecurity-track/06-siem-sentinel-splunk
 python cybersecurity-track/06-siem-sentinel-splunk/lab/queries/check_answers.py --show
 ```

@@ -138,7 +138,7 @@ More in lesson 05 (cheat sheet).
 | **NRT (near real-time)** | Runs about every minute for fast detections; simpler queries |
 | **Microsoft security** | Turn alerts from other Microsoft products into incidents |
 | **Fusion** | Machine-learning correlation of multi-stage attacks (on by default in many setups) |
-| **Anomaly** | ML-based anomaly detections (often used as evidence, not as direct alerts) |
+| **Anomaly** | ML-based anomaly detections (often used as evidence, not as direct alerts); tuning in [2.11.11](#21111-anomaly-rules-and-how-to-tune-them) |
 | **Threat intelligence** | Match logs to your indicators |
 
 Important rule settings: query + **frequency** and **lookback** (they must make sense together, with a margin for ingestion delay), **threshold**, **entity mapping** (account, host, IP: needed for investigation and UEBA), **MITRE tactics and techniques**, **alert grouping** into incidents, **suppression**, and **custom details** (extra fields in the alert).
@@ -181,7 +181,7 @@ Weights: **Manage a security operations environment 40-45%**, **Respond to secur
 | | MDE advanced features, rules settings, custom data collection | [07 · 07 §2.3](../07-edr-xdr-mdr/07-defender-xdr-settings-notifications-and-cases.md#23-endpoint-advanced-features-that-change-risk) (advanced features), [§2.4](../07-edr-xdr-mdr/07-defender-xdr-settings-notifications-and-cases.md#24-rules-settings-indicators-your-own-threat-intelligence) (indicators), [§2.8](../07-edr-xdr-mdr/07-defender-xdr-settings-notifications-and-cases.md#28-custom-data-collection-rules) (custom data collection); live response in [07 · 03 §2.6](../07-edr-xdr-mdr/03-response-actions-and-products.md#26-microsoft-defender-xdr-depth-sc-200). Lab: `defender_settings_audit.py` |
 | | ASR rules, AIR, attack disruption, device groups and automation levels | [07 · 03 §2.6](../07-edr-xdr-mdr/03-response-actions-and-products.md#26-microsoft-defender-xdr-depth-sc-200); ASR mode values and precedence, device groups and RBAC: [07 · 07 §2.6-2.7](../07-edr-xdr-mdr/07-defender-xdr-settings-notifications-and-cases.md#26-asr-rule-modes-as-values-and-who-wins-a-conflict) |
 | | Sentinel automation rules and playbooks | §2.6 of this lesson |
-| **Configure the Sentinel SIEM and platform** | Sentinel roles | §2.10 of this lesson (brief). Data lake roles: [§2.11.1](#2111-data-lake-analytics-tier-vs-data-lake-tier) |
+| **Configure the Sentinel SIEM and platform** | Sentinel roles | [§2.11.10](#21110-roles-and-scope-who-can-see-and-change-what) (built-in roles incl. Automation Contributor, resource-group vs workspace scope, resource-context and table-level RBAC, Defender unified RBAC). Data lake roles: [§2.11.1](#2111-data-lake-analytics-tier-vs-data-lake-tier) |
 | | Retention across Analytics, Data lake and XDR tiers | [§2.11.1](#2111-data-lake-analytics-tier-vs-data-lake-tier) |
 | | Workbooks | §2.6 of this lesson |
 | | SOC optimization recommendations | [§2.11.3](#2113-soc-optimization-recommendations) |
@@ -191,11 +191,11 @@ Weights: **Manage a security operations environment 40-45%**, **Respond to secur
 | | Threat indicators | [05 · 04 Threat intelligence basics](../05-soc-fundamentals/04-threat-intelligence-basics.md), §2.5 of this lesson |
 | | Custom log tables | [§2.11.8](#2118-custom-log-tables) |
 | **Configure detections** | Custom detection rules from Advanced Hunting (create, manage) | [07 · 03 §2.6](../07-edr-xdr-mdr/03-response-actions-and-products.md#26-microsoft-defender-xdr-depth-sc-200) |
-| | Sentinel analytics rules: scheduled, NRT, TI, ML; anomalies | §2.5 of this lesson, [02 · Detection engineering](02-detection-engineering.md). Anomaly rule tuning: partial |
+| | Sentinel analytics rules: scheduled, NRT, TI, ML; anomalies | §2.5 of this lesson, [02 · Detection engineering](02-detection-engineering.md). Anomalies and their tuning (duplicate, Flighting vs Production): [§2.11.11](#21111-anomaly-rules-and-how-to-tune-them) |
 | | MITRE ATT&CK coverage | [05 · 03 Frameworks](../05-soc-fundamentals/03-frameworks-attack-killchain-pyramid.md), [§2.11.3](#2113-soc-optimization-recommendations) |
 | **Respond to alerts and incidents in Defender XDR** | Defender for Office 365, Defender for Identity, Defender for Cloud Apps, Entra ID, Purview Audit | [07 · 05 §2.6](../07-edr-xdr-mdr/05-xdr-cross-domain-correlation.md#26-responding-across-defender-xdr-workloads-sc-200) |
-| | Purview compromised entities (beyond Audit) | Partial: [07 · 05 §2.6](../07-edr-xdr-mdr/05-xdr-cross-domain-correlation.md#26-responding-across-defender-xdr-workloads-sc-200) |
-| | Defender for Cloud workload protection alerts | Partial: [10 · 03 Cloud logging and detection](../10-cloud-security/03-cloud-logging-and-detection.md), [10 · 06 Cloud IR](../10-cloud-security/06-cloud-incident-response.md) |
+| | Purview compromised entities (beyond Audit) | [07 · 07 §2.11](../07-edr-xdr-mdr/07-defender-xdr-settings-notifications-and-cases.md#211-purview-insider-risk-and-dlp-alerts-as-incident-sources) (insider risk and DLP alerts as incident sources); Purview Audit: [07 · 05 §2.6](../07-edr-xdr-mdr/05-xdr-cross-domain-correlation.md#26-responding-across-defender-xdr-workloads-sc-200) |
+| | Defender for Cloud workload protection alerts | [07 · 07 §2.12](../07-edr-xdr-mdr/07-defender-xdr-settings-notifications-and-cases.md#212-defender-for-cloud-plans-and-the-alerts-they-raise) (plans, alert types, flow into XDR and Sentinel); [10 · 03 Cloud logging and detection](../10-cloud-security/03-cloud-logging-and-detection.md), [10 · 06 Cloud IR](../10-cloud-security/06-cloud-incident-response.md) |
 | | Sentinel incidents | §2.6 and section 4 of this lesson, [05 · 02 Alert triage](../05-soc-fundamentals/02-alert-triage.md) |
 | | Agentic AI and Security Copilot | [15 · 05 SOC copilot and hunting](../15-ai-for-security-operations/05-soc-copilot-and-threat-hunting.md), [15 · 07 Guarded SOC agent](../15-ai-for-security-operations/07-building-a-guarded-soc-agent.md) |
 | | Multi-stage, multi-domain, lateral movement | [07 · 05 XDR correlation](../07-edr-xdr-mdr/05-xdr-cross-domain-correlation.md) |
@@ -204,7 +204,7 @@ Weights: **Manage a security operations environment 40-45%**, **Respond to secur
 | | Live response, investigation packages, attack disruption incidents | [07 · 03 §2.6](../07-edr-xdr-mdr/03-response-actions-and-products.md#26-microsoft-defender-xdr-depth-sc-200) |
 | **Investigate Microsoft 365 activity** | Purview Audit, eDiscovery content search, Graph activity logs | [07 · 05 §2.6](../07-edr-xdr-mdr/05-xdr-cross-domain-correlation.md#26-responding-across-defender-xdr-workloads-sc-200) |
 | **Detect threats with Defender XDR** | Choose the table, KQL, Advanced Hunting queries | §2.3-2.4 of this lesson, [05 · KQL/SPL cheat sheet](05-kql-spl-cheat-sheet.md) |
-| | Interpret threat intelligence in Defender XDR | Partial: [05 · 04](../05-soc-fundamentals/04-threat-intelligence-basics.md) |
+| | Interpret threat intelligence in Defender XDR | [07 · 07 §2.13](../07-edr-xdr-mdr/07-defender-xdr-settings-notifications-and-cases.md#213-threat-analytics-reports-reading-one-like-an-analyst) (threat analytics reports and the analyst workflow); [05 · 04](../05-soc-fundamentals/04-threat-intelligence-basics.md) |
 | | Hunting graphs, blast radius, Sentinel graph | [§2.11.4](#2114-sentinel-graph) |
 | **Detect threats with the Sentinel platform** | Hunting queries | §2.1 of this lesson, [15 · 05](../15-ai-for-security-operations/05-soc-copilot-and-threat-hunting.md) |
 | | KQL jobs in the data lake, summary rule tables | [§2.11.2](#2112-kql-jobs-and-summary-rules) |
@@ -495,6 +495,78 @@ CommonSecurityLog
 
 **Common mistake:** creating the DCR in the portal, seeing "connected", and skipping the installation script. AMA is installed, but the daemon never listens on the network, so only the forwarder's own logs arrive. A second mistake is collecting `LOG_DEBUG` for every facility "to be safe", which multiplies cost and fills the forwarder's disk.
 
+#### 2.11.10 Roles and scope: who can see and change what
+
+Checked on Microsoft Learn on 2026-12-30 (Sentinel roles page and resource-context RBAC page updated 2026-12-05; Defender unified RBAC page updated 2026-12-21). SC-200 skill: "Specify Microsoft Sentinel roles".
+
+**Why the SOC cares.** Roles decide who can close an incident, who can switch off a rule, and who can read a table full of sign-ins. Attackers who steal an analyst's or a service principal's token get exactly that role. Reviews after an incident always ask "who could have changed this?".
+
+**Built-in Azure roles for Sentinel (the SIEM part):**
+
+| Role | Can do | Typical holder |
+|---|---|---|
+| **Microsoft Sentinel Reader** | View data, incidents, workbooks, recommendations | Auditors, read-only staff |
+| **Microsoft Sentinel Responder** | Reader + **manage incidents** (assign, status, comment, close) | Tier 1 and 2 analysts |
+| **Microsoft Sentinel Contributor** | Responder + create and edit analytics rules, workbooks and other resources, install and update Content hub solutions | Detection and SOC engineers; an automation service principal |
+| **Microsoft Sentinel Playbook Operator** | List, view and **run** playbooks manually | Analysts who run playbooks |
+| **Microsoft Sentinel Automation Contributor** | Lets **Sentinel itself** add playbooks to automation rules. **Not for user accounts** | The Sentinel service account, on the playbooks' resource group |
+
+Extra roles: **Logic App Contributor** to create or edit playbooks; **Workbook Contributor** (with a Sentinel role) to create or delete workbooks; **Directory Reader** plus Responder for guest users who assign incidents; write permission on the workspace (and per-connector rights) to connect data. Broad roles such as **Owner**, **Contributor**, **Reader**, **Log Analytics Contributor/Reader** also reach Sentinel data. **Role assignments add up**: Reader plus Contributor is Contributor.
+
+**Scope.** Microsoft recommends assigning the roles on the **resource group** that holds the workspace, so playbooks (Logic Apps) and other resources are covered too. If you assign on the **workspace** instead, you must also assign the same role on the **SecurityInsights solution resource** and keep other resources in step. For automation rules to run playbooks, the Sentinel service account needs explicit permission on the **playbooks' resource group** (you need Owner to grant it); after that, **any automation rule can run any playbook in that group**, so keep dangerous playbooks (disable user, delete mail) in their own resource group.
+
+**Giving less than the whole workspace:**
+
+- **Resource-context RBAC.** A non-SOC team (for example the owners of some servers) gets Azure RBAC on **their resources**, and sees those resources' logs in the workspace through the resource or Azure Monitor, **without** Sentinel access. Non-Azure data (Syslog, CEF, Entra ID, custom collectors) needs a resource ID: separate log forwarders per team (Azure Arc for non-Azure VMs), Logstash `azure_resource_id`, or the `x-ms-AzureResourceId` header. Functions and saved searches do not work in resource context, so ASIM parsers do not either.
+- **Table-level RBAC.** Grant access to one table (for example an audit team gets `OfficeActivity` only).
+- **Separate workspaces** when a subsidiary needs its own full SOC.
+
+**Data lake and the Defender portal.** Data lake roles are **Microsoft Entra** roles, not Azure roles (lesson [2.11.1](#2111-data-lake-analytics-tier-vs-data-lake-tier)): Security Reader/Operator/Administrator or Global Reader read the lake; Security Operator or Administrator write tables and manage jobs. In the Defender portal, **Microsoft Defender unified RBAC** can manage Sentinel, activated **per workspace**: assignments sync to Azure RBAC, unified RBAC becomes the source of permissions, service principals are not supported (keep Azure RBAC for them), and Sentinel pages still respect Azure (ARM) roles, so a user with more Azure rights can see more than the unified role says. Microsoft's pages differ on its status (the unified RBAC page lists Sentinel as supported; the Sentinel roles page still mentions a preview programme), so check your tenant. In unified RBAC, Global Administrator does not get workspace data automatically, but can assign it.
+
+Recommended split from Microsoft: analysts **Responder + Playbook Operator**; engineers **Contributor + Logic App Contributor**; automation service principal **Contributor**, all on the Sentinel resource group.
+
+> **DBA view.** Reader/Responder/Contributor are `SELECT` / `SELECT, UPDATE` on incidents / DDL. Resource-context RBAC is a **view with a row filter** on `_ResourceId`; table-level RBAC is a `GRANT SELECT` on one table. The Automation Contributor is like the scheduler's own account: it runs jobs for you, never log in as it.
+
+**What it looks like in logs.** Role changes are Azure activity:
+
+```kusto
+// Who granted roles on the Sentinel resource group this week? (FAKE resource group)
+AzureActivity
+| where TimeGenerated > ago(7d)
+| where OperationNameValue =~ "MICROSOFT.AUTHORIZATION/ROLEASSIGNMENTS/WRITE"
+| where _ResourceId has "/resourcegroups/rg-sentinel-lab"
+| project TimeGenerated, Caller, CallerIpAddress, ActivityStatusValue, Properties
+```
+
+**Common mistakes.** Giving analysts Contributor "so they can tune rules" (they can then disable any rule); assigning only on the workspace and forgetting the solution resource; putting the "delete mailbox" playbook in the same resource group as harmless enrichment playbooks; expecting a resource-context user to run ASIM parsers.
+
+#### 2.11.11 Anomaly rules and how to tune them
+
+Checked on Microsoft Learn on 2026-12-30 (both anomaly pages updated 2026-12-05). SC-200 skill: "Configure anomalies in Microsoft Sentinel" under *Configure detections*.
+
+**What they are.** **Customizable anomalies** are machine-learning analytics rule templates (Microsoft builds the models; you tune thresholds and parameters). Some anomalies come from the **UEBA** engine, which baselines each entity against its own history, its peers and the organization. Anomaly rules are **on by default** and write to the **`Anomalies`** table. Microsoft is clear that one anomaly is **not a strong signal**: use them as extra evidence in an investigation, to start a hunt, or as a condition in another rule ("spray success **and** an anomaly for that user"). They are noisy by nature.
+
+**Where.** Analytics > **Anomalies** tab (Defender portal: Microsoft Sentinel > Configuration > Analytics). Each rule shows description, tactics and techniques, **parameters**, **threshold** (how unusual an event must be), **rule frequency**, **rule status** (**Production** or **Flighting**), and the anomaly **version** (to change version you recreate the rule).
+
+**Tune without losing the original:**
+
+1. Check quality: copy the rule ID, then `Anomalies | where RuleId contains "<RuleId>"` over 24 hours; expand **AnomalyReasons**. Too many results usually means the threshold is too low.
+2. **Duplicate** the rule (built-in anomaly rules cannot be edited or deleted). The copy is named "... - Customized", starts **Disabled** and in **Flighting** (FLGT badge). Only **one** customized copy per rule.
+3. Edit the copy's threshold and parameters; use the results preview; enable it. The original keeps running in Production so you can compare: `Anomalies | where AnomalyTemplateId contains "<original RuleId>"` returns both.
+4. When the copy is better, switch it to **Production**. The original moves to Flighting automatically (only one version can be in production).
+
+```kusto
+// Compare original and customized copy over a week (FAKE template ID)
+Anomalies
+| where TimeGenerated > ago(7d)
+| where AnomalyTemplateId contains "00000000-0000-0000-0000-00000000a001"
+| summarize Anomalies = count(), Users = dcount(UserPrincipalName) by RuleName, RuleStatus
+```
+
+**Status note.** Microsoft now puts a banner on both anomaly pages saying that **custom detections** are the recommended way to create **new** rules across Sentinel and Defender XDR. Anomaly templates are still documented and still in the SC-200 list; nothing on the pages says they are retired. Learn both, and check the banner again before the exam.
+
+**Attacker angle.** Slow, quiet attackers try to stay under thresholds ("low and slow" sprays, small daily exfiltration). Raising a threshold to cut noise also raises the bar for them, so record why and when, compare Flighting vs Production on a real past incident before you promote, and keep a hunting query for the activity you tuned away.
+
 ---
 
 ## 3. Hands-on
@@ -633,6 +705,22 @@ Filter and choose events at the source (DCR), use appropriate table plans and re
 Filter successful sign-ins, `sort by UserPrincipalName asc, TimeGenerated asc`, use `prev()` to get the previous user, country and time, then keep rows for the same user where the country differs within a time limit. Exclude known VPN egress ranges.
 </details>
 
+<details><summary><b>Q13. Which Sentinel role does a tier 1 analyst need, and at what scope?</b></summary>
+Microsoft Sentinel Responder (view and manage incidents), plus Playbook Operator if they run playbooks, assigned on the resource group that holds the workspace. Not Contributor: that lets them edit or disable analytics rules.
+</details>
+
+<details><summary><b>Q14. What is the Microsoft Sentinel Automation Contributor role for?</b></summary>
+It lets Sentinel's own service account attach playbooks to automation rules. It is not for user accounts. Once that account has rights on a playbook resource group, any automation rule can run any playbook in it, so keep risky playbooks in a separate group.
+</details>
+
+<details><summary><b>Q15. A server team must see the logs of their own VMs but nothing else in the workspace. How?</b></summary>
+Resource-context RBAC: give them Azure RBAC (log reader) on their resources or resource group; they query through the resource or Azure Monitor and see only rows with those resource IDs. For Syslog/CEF, use a separate forwarder per team so the rows carry that forwarder's resource ID. Table-level RBAC is the option when the need is one table, not some resources.
+</details>
+
+<details><summary><b>Q16. How do you tune a built-in anomaly rule?</b></summary>
+You cannot edit it. Duplicate it (one copy only; it starts disabled in Flighting), change the threshold and parameters, enable it, compare both in the Anomalies table by AnomalyTemplateId, then switch the copy to Production; the original moves to Flighting.
+</details>
+
 ---
 
 ## 7. Checklist
@@ -645,6 +733,8 @@ Filter successful sign-ins, `sort by UserPrincipalName asc, TimeGenerated asc`, 
 - [ ] I can say which tables belong in the analytics tier and which in the data lake tier, and write a KQL job and a summary rule with the right delay and no time filter.
 - [ ] I can explain WEF vs AMA (`WindowsEvent` vs `SecurityEvent`), write an XPath DCR filter and a masking transformation, and list the guards for an AI agent using the Sentinel MCP server.
 - [ ] I can set up Syslog and CEF via AMA in the right order (solution, forwarder, DCR, install script, appliance, test), test with `logger`, avoid Syslog/CEF duplicates, and walk the failure table from 514 to the workspace.
+- [ ] I can pick Sentinel roles and scope for analysts, engineers and automation, and explain resource-context vs table-level RBAC and Defender unified RBAC.
+- [ ] I can read the Anomalies table and tune an anomaly rule with a Flighting copy.
 
 ## 8. References
 
@@ -666,5 +756,7 @@ Filter successful sign-ins, `sort by UserPrincipalName asc, TimeGenerated asc`, 
 - DCR transformations and supported KQL: https://learn.microsoft.com/azure/azure-monitor/data-collection/data-collection-transformations and https://learn.microsoft.com/azure/azure-monitor/data-collection/data-collection-transformations-kql
 - Diagnostic settings at scale with Azure Policy: https://learn.microsoft.com/azure/azure-monitor/data-collection/diagnostic-settings-policy
 - Custom tables: https://learn.microsoft.com/azure/azure-monitor/logs/create-custom-table
+- Sentinel roles: https://learn.microsoft.com/azure/sentinel/roles; resource-context RBAC: https://learn.microsoft.com/azure/sentinel/resource-context-rbac; Defender unified RBAC: https://learn.microsoft.com/defender-xdr/manage-rbac
+- Customizable anomalies: https://learn.microsoft.com/azure/sentinel/soc-ml-anomalies and https://learn.microsoft.com/azure/sentinel/work-with-anomaly-rules; Anomalies table: https://learn.microsoft.com/azure/azure-monitor/reference/tables/anomalies
 - Syslog and CEF via AMA: overview https://learn.microsoft.com/azure/sentinel/cef-syslog-ama-overview, setup https://learn.microsoft.com/azure/sentinel/connect-cef-syslog-ama, troubleshooting https://learn.microsoft.com/azure/sentinel/cef-syslog-ama-troubleshooting, CEF field mapping https://learn.microsoft.com/azure/sentinel/cef-name-mapping
 - AMA migration for Sentinel (legacy agent retirement): https://learn.microsoft.com/azure/sentinel/ama-migrate

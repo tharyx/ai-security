@@ -69,6 +69,13 @@ CC is an entry-level exam. The free "One Million" program closed to new particip
 | Segmentation, hardening, secure design | 05 |
 | Logging, SIEM basics | 05 |
 | Backups, BC/DR, incident response | 05 |
+| Service accounts, gMSAs, privilege creep | 04 (section 2.7) |
+| Technical implications of change, architecture models (serverless, microservices, air gap, embedded) | 05 (sections 2.8, 2.9) |
+| Zones, attack surface, inline vs tap, fail-open vs fail-closed | 05 (section 2.10), lab `fail_modes.py` |
+| SCAP (XCCDF, OVAL, CPE, CCE, CVE, CVSS) | 05 (section 2.11) |
+| Data types, data roles, tokenisation, masking, geofencing | module 17, lesson 03 (sections 2.8 to 2.11) |
+| Resilience design, vendor selection documents | module 04, lesson 04 (sections 2.6, 2.7) |
+| AML/CTF and anti-bribery compliance | module 17, lesson 01 (section 2.10) |
 | Risk, compliance, frameworks | module 04 |
 
 ## A simple study plan (weeks 4–7)

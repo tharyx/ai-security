@@ -1,5 +1,5 @@
 {
-  "_comment": "Small hand-copied subset of MITRE ATT&CK Enterprise for teaching. Verify IDs, names and tactics at attack.mitre.org (ATT&CK is versioned). ATT&CK v19 (April 2026) renamed TA0005 Defense Evasion to Stealth and added Defense Impairment (TA0112).",
+  "_comment": "Small hand-copied subset of MITRE ATT&CK Enterprise for teaching. Verify IDs, names and tactics at attack.mitre.org (ATT&CK is versioned). ATT&CK v19 (April 2026) renamed TA0005 Defense Evasion to Stealth and added Defense Impairment (TA0112). All 15 entries re-checked against Enterprise ATT&CK v20.2 (enterprise-attack-20.2.json, 23 Dec 2026): ids live, names and tactics match; sub-technique names are written 'Parent: Sub' as on the website.",
   "T1566": {"name": "Phishing", "tactics": ["Initial Access"]},
   "T1190": {"name": "Exploit Public-Facing Application", "tactics": ["Initial Access"]},
   "T1195": {"name": "Supply Chain Compromise", "tactics": ["Initial Access"]},

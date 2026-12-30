@@ -17,7 +17,7 @@ Most attacks run on an endpoint. In your Cloud Security + SOC role you will read
 | 04 | [Investigating an EDR alert (+ lab)](04-investigating-an-edr-alert.md) | 10-11 | SC-200 investigate; ATT&CK |
 | 05 | [XDR: cross-domain correlation](05-xdr-cross-domain-correlation.md) | 11 | SC-200 Defender XDR |
 | 06 | [MDR: managed detection and response](06-mdr-managed-detection-and-response.md) | 11 | Security+ D5 (third-party risk, SLAs) |
-| 07 | [Defender XDR settings: notifications, endpoint rules, alert tuning and cases (+ lab)](07-defender-xdr-settings-notifications-and-cases.md) | 11 | SC-200 configure automation (notifications, tuning, MDE advanced features and rules, custom data collection, device groups); case management |
+| 07 | [Defender XDR settings: notifications, endpoint rules, alert tuning and cases (+ lab)](07-defender-xdr-settings-notifications-and-cases.md) | 11 | SC-200 configure automation (notifications, tuning, MDE advanced features and rules, custom data collection, device groups); case management; Purview insider risk and DLP alerts, Defender for Cloud plan alerts, threat analytics reports |
 
 Certification codes: Security+ SY0-701 is still available and SY0-801 launched on 17 November 2026; the core concepts are the same. Check the official CompTIA and Microsoft pages before booking.
 

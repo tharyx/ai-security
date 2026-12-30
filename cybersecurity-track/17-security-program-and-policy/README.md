@@ -29,7 +29,7 @@ Check the official ISC2 and CompTIA pages before booking any exam.
 [`lab/`](lab/) is offline, deterministic, standard library + `aisec_lab` only. Every policy, person, dataset, host and system is fake (`.example` names, fictional bank). The lab's "today" is fixed at 2026-12-17 so results never change.
 
 ```bash
-.venv/Scripts/python -m pytest cybersecurity-track/17-security-program-and-policy -p no:cacheprovider     # 30 tests
+.venv/Scripts/python -m pytest cybersecurity-track/17-security-program-and-policy -p no:cacheprovider     # 46 tests
 .venv/Scripts/python cybersecurity-track/17-security-program-and-policy/lab/demo.py
 ```
 
@@ -39,9 +39,11 @@ Check the official ISC2 and CompTIA pages before booking any exam.
 | `handling_matrix.py` | (b) Classification + handling standard as data; checks a data-flow inventory for personal-mail, unencrypted, public-AI, enterprise-AI-over-class, print, storage and disposal violations |
 | `joiner_mover_leaver.py` | (c) Reconciles HR events with access grants: leavers past SLA (and used after leaving), privilege creep on movers, missing NDA/AUP/AI-AUP, access before NDA, overdue training, orphan accounts |
 | `pqc_inventory.py` | (d) Scores a crypto inventory by quantum risk x data shelf life x exposure, applies Mosca's inequality, assigns waves, flags agility and vendor issues, exports a CBOM-shaped JSON |
+| `data_protection.py` | (e) Lesson 03 sections 2.8 to 2.11: data structure types, vault tokenisation (format-preserving, fails Luhn, logged detokenise), static and role-based masking, keyed pseudonyms vs a reversible plain hash, residency and geofenced access; run it directly |
 | `fixtures/` | Fake policy library (8 documents), data flows, HR and access data, crypto inventory |
-| `demo.py` | Prints all four parts |
+| `demo.py` | Prints parts (a) to (d) |
 | `test_security_program_policy.py` | 30 tests, one per claim in the lessons |
+| `test_data_protection_lab.py` | 16 tests for `data_protection.py` |
 
 Real output (summary lines from `demo.py`):
 

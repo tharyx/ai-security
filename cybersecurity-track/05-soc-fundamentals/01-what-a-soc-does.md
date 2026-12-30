@@ -7,7 +7,7 @@
 |---|---|
 | **Prerequisites** | Module 03 (security basics: CIA, logs, authentication) |
 | **Lab** | [`lab/`](lab/): run `demo.py` to see a queue of 17 alerts; run `soc_operating_model_demo.py` for the daily state ledger ([`state_ledger.py`](lab/state_ledger.py)) and ops metrics ([`ops_metrics.py`](lab/ops_metrics.py)) |
-| **Maps to** | Security+ SY0-701/801 domain 4 (security operations); CySA+ (verify the current exam code on the CompTIA page); Microsoft SC-200; TryHackMe SOC Level 1; HTB CDSA |
+| **Maps to** | Security+ SY0-701/801 domain 4 (security operations); CySA+ CS0-004 (1.1 secrets and APIs in section 2.8); Microsoft SC-200; TryHackMe SOC Level 1; HTB CDSA |
 
 ---
 
@@ -123,6 +123,41 @@ log source -> collection -> SIEM/EDR rule -> alert -> queue (ticket) -> L1 triag
 > - **AWR baselines = detection baselines.** "Normal" load vs "abnormal" load is the same thinking as "normal sign-ins vs anomaly".
 > - **On-call and runbooks = shifts and playbooks.** You already know the discipline of runbooks, handover and escalation paths.
 > - **Change tickets = the way to tell benign from bad.** A DBA who sees a `DROP USER` asks "is there a change request?" A SOC analyst asks the same.
+
+### 2.8 Two pieces of architecture the SOC watches: secrets and APIs
+
+CySA+ CS0-004 1.1 asks you to understand the architecture you defend. Two parts of it produce a large share of modern cloud incidents, and an L1 analyst meets both every week.
+
+**Secrets.** A *secret* is anything that proves identity to a machine: API keys, OAuth client secrets, access tokens and refresh tokens, service-account passwords, database connection strings, SSH keys, signing keys and certificates. Attackers want them because a secret skips MFA and looks like normal automation. The integrations an AI triage skill or agent uses (a Sentinel or Jira connector, a Slack or GitHub token) are secrets too, and often powerful ones.
+
+What good looks like (the OWASP Secrets Management Cheat Sheet, in short):
+
+| Practice | Meaning | What the SOC checks |
+|---|---|---|
+| **Central store (vault)** | Secrets live in one managed service (Azure Key Vault, AWS Secrets Manager, HashiCorp Vault as examples), not in code, config files, tickets or chat | Secrets found anywhere else are findings |
+| **Least privilege** | Each workload can read only its own secrets; admins of the vault are not its readers | Who can read which secret, and is it still needed? |
+| **Short-lived or no secret** | Prefer dynamic, expiring credentials, or a managed / workload identity that has no secret to steal | Long-lived keys with no expiry |
+| **Rotation** | Automated, by risk; immediate when compromise is suspected | Key age; keys older than the policy |
+| **Audit every access** | Log reads, creates, rotations, failures and policy changes, to the SIEM | Reads from new identities, new IPs, or many secrets at once |
+| **Detect secrets in code** | Pre-commit hooks and CI scanning ([devsecops 05: secrets scanning](../../devsecops-course/05-static-analysis-and-secrets/02-secrets-scanning-and-pre-commit.md)) | Scanner alerts are incidents, not hygiene tickets |
+
+What it looks like in logs: Azure Key Vault writes `AuditEvent` records whose `operationName` is `SecretGet`, `SecretList`, `KeyDecrypt` and so on, with the caller identity and IP; AWS CloudTrail records the Secrets Manager call `GetSecretValue`. The attacker pattern is an identity that **lists** the vault and then **reads many secrets** in minutes, or a normal workload's secret being used from an IP that is not that workload.
+
+**When a secret leaks** (a key in a public repository, a token pasted in a ticket): **revoke or rotate first**, then remove it from the history (deleting the line is not enough; it is in the git history and in every clone), then read the access logs for the whole time it was exposed, because "we rotated it" does not tell you whether someone used it. Full treatment: [devsecops 13: secrets management](../../devsecops-course/13-secrets-management/README.md).
+
+**APIs.** Cloud consoles, mobile apps and SaaS integrations all talk through APIs, usually HTTPS + JSON with a token in a header. The OWASP API Security Top 10 (2023 edition) lists the main risks: broken object level authorization (API1), broken authentication (API2), broken object property level authorization (API3), unrestricted resource consumption (API4), broken function level authorization (API5), unrestricted access to sensitive business flows (API6), server side request forgery (API7), security misconfiguration (API8), improper inventory management (API9) and unsafe consumption of APIs (API10). The application-security view is in [appsec 13](../../appsec-course/13-owasp-api-top-10-and-other-threats/01-owasp-api-top-10-2019-and-2023.md); the SOC view is what each looks like in gateway, WAF and application logs:
+
+| Pattern in API / gateway logs | Likely abuse |
+|---|---|
+| One token requests `/orders/1001`, `/orders/1002`, `/orders/1003` ... and gets `200` for orders that are not its own | Object-level authorization flaw being enumerated (API1) |
+| Many `401` then a `200` for one account, from rotating IPs | Credential stuffing against the API login (API2) |
+| A normal user's token calling `/admin/...` routes | Function-level authorization (API5) |
+| Thousands of calls per minute from one key; big page sizes | Scraping or resource exhaustion (API4, API6) |
+| Requests to an old `/v1/` that the docs no longer list | Forgotten API version (API9) |
+| A parameter containing `http://169.254.169.254/` or an internal host name | SSRF trying to reach cloud metadata or internal services (API7) |
+| A token used from a new country and a new user agent minutes after a phishing click | Stolen token replay: revoke sessions, not only the password |
+
+Two habits follow. First, an API key in a URL query string ends up in proxy, web server and browser logs, so treat it as leaked. Second, "the request was authenticated" is not "the request was allowed": most API incidents are valid tokens doing things they should not.
 
 ---
 
@@ -296,6 +331,18 @@ I run the state ledger from my last run: every ticket is NEW, CHANGED, UNCHANGED
 It is a number to manage, not a success. Nobody looked at them, so I review a seeded sample each week. If the sample finds wrong closures, the automation rule is tuned or switched to "suggest" instead of "close".
 </details>
 
+<details><summary><b>Q14. A developer pushed a cloud access key to a public repository an hour ago and deleted the commit. What do you do?</b></summary>
+Revoke or rotate the key now (deleting the commit does not remove it from history or from clones and scrapers). Then read the cloud audit logs for every use of that key since the push, from which IPs, doing what. Remove it from history, find out why the pre-commit and CI secret scans did not stop it, and open an incident if anything other than the developer used it.
+</details>
+
+<details><summary><b>Q15. What does good secrets management look like, in one minute?</b></summary>
+Secrets in a central vault, not in code or tickets; each workload reads only its own; prefer managed identities or short-lived credentials; automated rotation; every read logged to the SIEM; secret scanning in pre-commit and CI; a tested revoke-and-rotate runbook.
+</details>
+
+<details><summary><b>Q16. Which API log pattern suggests broken object level authorization being exploited?</b></summary>
+One token requesting many sequential or guessed object IDs and getting success responses for objects that belong to other users. Authentication worked; authorization did not. Confirm with the application owner, then block the token and fix the check on the server side.
+</details>
+
 ---
 
 ## 7. Checklist
@@ -306,6 +353,7 @@ It is a number to manage, not a success. Nobody looked at them, so I review a se
 - [ ] I wrote one handover note (5 lines) for the demo queue.
 - [ ] I ran `soc_operating_model_demo.py` and can explain NEW / CHANGED / UNCHANGED / MISSING and the catch-up.
 - [ ] I can explain why the High mean MTTD is 73 days and the median is 30 minutes.
+- [ ] I can say what to do in the first hour after a secret leaks, and name four API abuse patterns in gateway logs.
 
 ## 8. References
 
@@ -313,3 +361,7 @@ It is a number to manage, not a success. Nobody looked at them, so I review a se
 - Microsoft Learn, SC-200 study guide: https://learn.microsoft.com/credentials/certifications/security-operations-analyst/
 - MITRE ATT&CK: https://attack.mitre.org
 - TryHackMe SOC Level 1 path and HTB Academy SOC Analyst path (check the platform pages for current content).
+- OWASP Secrets Management Cheat Sheet: https://cheatsheetseries.owasp.org/cheatsheets/Secrets_Management_Cheat_Sheet.html
+- OWASP API Security Top 10 (2023): https://api-security.owasp.org/editions/2023/en/0x11-t10
+- Microsoft Learn, Azure Key Vault logging (operation names): https://learn.microsoft.com/azure/key-vault/general/logging
+- AWS, logging Secrets Manager events with CloudTrail: https://docs.aws.amazon.com/secretsmanager/latest/userguide/monitoring-cloudtrail.html

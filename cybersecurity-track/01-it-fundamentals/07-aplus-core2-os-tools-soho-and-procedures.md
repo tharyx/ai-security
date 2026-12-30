@@ -1,9 +1,9 @@
 # Lesson 7: A+ Core 2: OS, Tools, SOHO Security and Procedures
 
-> **Module:** 01 IT Fundamentals · **Week:** 2 · **Time:** ~6 hours
-> **You will:** cover the A+ Core 2 topics that Lessons 2 and 3 skip: Windows editions, the Windows tools and commands, macOS and Linux desktop basics, Windows security settings (Defender, UAC, BitLocker, NTFS vs share permissions), SOHO router and Wi-Fi hardening, the CompTIA malware-removal steps in order, and the operational procedures (tickets, change management, backups, safety, privacy and licensing, scripting, remote access, AI). You will also check a malware ticket written by an AI agent, and work out a user's real access to a file share.
+> **Module:** 01 IT Fundamentals · **Week:** 2 · **Time:** ~7.5 hours
+> **You will:** cover the A+ Core 2 topics that Lessons 2 and 3 skip: Windows editions, the Windows tools and commands, macOS and Linux desktop basics, Windows security settings (Defender, UAC, BitLocker, NTFS vs share permissions), SOHO router and Wi-Fi hardening, the CompTIA malware-removal steps in order, and the operational procedures (tickets, change management, backups, safety, privacy and licensing, scripting, remote access, AI). You will also check a malware ticket written by an AI agent, work out a user's real access to a file share, decide whether an installer and a browser extension can be trusted, and walk through setting up cloud productivity tools and browser security settings.
 > **Maps to:** CompTIA A+ Core 2 **220-1202 (V15)**: 1.0 Operating Systems, 2.0 Security, 3.0 Software Troubleshooting, 4.0 Operational Procedures.
-> **Lab:** [`lab/malware_removal.py`](lab/malware_removal.py) and [`lab/share_ntfs_perms.py`](lab/share_ntfs_perms.py) (parts b and c of [`lab/aplus_demo.py`](lab/aplus_demo.py)).
+> **Lab:** [`lab/malware_removal.py`](lab/malware_removal.py) and [`lab/share_ntfs_perms.py`](lab/share_ntfs_perms.py) (parts b and c of [`lab/aplus_demo.py`](lab/aplus_demo.py)), and [`lab/app_trust.py`](lab/app_trust.py) (part d: installers and browser extensions).
 
 ---
 
@@ -13,6 +13,7 @@
 - **Know where the tools live and what attackers do with them.** `whoami`, `net user`, `netstat`, `ipconfig` are help-desk tools and also the first commands an intruder runs. The same tool is "normal" or "suspicious" depending on who ran it, from where, and when.
 - **The malware-removal procedure has ten steps in V15, and the order matters.** Isolate before you scan, update the scanner before you scan, and make the new restore point only after the system is clean.
 - **Effective permissions:** the user gets what all their groups allow, a deny wins at the same level, an explicit entry beats an inherited one, and over the network the stricter of share and NTFS applies. Locally, only NTFS counts.
+- **Before anything is installed, check where it came from, its hash and its signer.** A fake installer from a search ad and a "PDF helper" extension that can read every site are two of the commonest ways information stealers get in. Browser policy (block all, allow a list) does more than any user training.
 - **Operational procedures are where AI-run teams fail quietly.** Change management, backups that are tested, tickets that record what was really done, and a person who checks what the AI did.
 
 ---
@@ -45,11 +46,14 @@ Checked on comptia.org and in the official exam objectives PDF (document version
 |---|---|
 | 1.1 to 1.7 Windows | [Lesson 2](02-windows-for-security-analysts.md) (processes, registry, events, PowerShell) and [2.2](#22-file-systems-and-installs-11-12) to [2.6](#26-windows-settings-and-networking-16-17) below |
 | 1.8 macOS, 1.9 Linux | [2.7](#27-macos-and-linux-desktop-18-19) below and [Lesson 3](03-linux-for-security-analysts.md) |
+| 1.10 Installing applications | [2.14](#214-installing-applications-110) below, lab part (d1) |
+| 1.11 Cloud productivity tools | [2.15](#215-cloud-productivity-tools-a-set-up-walk-through-111) below |
+| 2.11 Browser security settings | [2.16](#216-browser-security-settings-a-walk-through-211) below, lab part (d2) |
 | 2.2 Windows security settings | [2.8](#28-windows-security-settings-22) below, lab part (c) |
 | 2.3 Wireless security | [Module 02, lesson 7](../02-networking/07-wireless-basics.md#22-security-modes) |
 | 2.6 Malware removal | [2.10](#210-the-malware-removal-procedure-26) below, lab part (b) |
 | 2.10 SOHO network security | [2.11](#211-soho-router-and-wi-fi-hardening-210) below |
-| 2.1, 2.4, 2.5, 2.7 to 2.9, 2.11 | [2.9](#29-the-other-security-objectives-in-one-table) below (one table, with links) |
+| 2.1, 2.4, 2.5, 2.7 to 2.9 | [2.9](#29-the-other-security-objectives-in-one-table) below (one table, with links) |
 | 3.1 to 3.4 Software troubleshooting | [2.12](#212-software-troubleshooting-31-to-34) below |
 | 4.1 to 4.10 Operational procedures | [2.13](#213-operational-procedures-41-to-410) below |
 
@@ -153,7 +157,7 @@ In ATT&CK these map to discovery techniques such as T1033 (System Owner/User Dis
 
 **Linux desktop** (most is in [Lesson 3](03-linux-for-security-analysts.md)): file commands (`ls`, `pwd`, `mv`, `cp`, `rm`, `chmod`, `chown`, `grep`, `find`), file systems (`fsck`, `mount`), admin (`su`, `sudo`), packages (`apt` on Debian and Ubuntu, `dnf` on Fedora and RHEL), network (`ip`, `ping`, `curl`, `dig`, `traceroute`), information (`man`, `cat`, `top`, `ps`, `du`, `df`), `nano`. Files to know: `/etc/passwd`, `/etc/shadow` (password hashes, root only), `/etc/hosts` (malware adds lines here to redirect names), `/etc/fstab` (what mounts at boot), `/etc/resolv.conf` (DNS servers). Components: kernel, boot loader, systemd. Do daily work as a normal user and use `sudo`; do not log in as root.
 
-**Applications and cloud tools (1.10, 1.11):** check 32-bit vs 64-bit, RAM, VRAM, CPU, storage, hardware tokens and OS compatibility. Install from physical media, a mounted ISO, a downloaded package or an image. Think about the impact on the device, the network, operations and the business. Cloud productivity tools (email, storage with sync settings, collaboration, identity synchronization, licence assignment): *SOC reading:* identity sync means a compromised on-premises account is also a compromised cloud account, and a third-party app that a user grants mailbox access is a data path you must review.
+**Applications and cloud tools (1.10, 1.11):** check 32-bit vs 64-bit, RAM, VRAM, CPU, storage, hardware tokens and OS compatibility. Install from physical media, a mounted ISO, a downloaded package or an image. Think about the impact on the device, the network, operations and the business. Cloud productivity tools (email, storage with sync settings, collaboration, identity synchronization, licence assignment): *SOC reading:* identity sync means a compromised on-premises account is also a compromised cloud account, and a third-party app that a user grants mailbox access is a data path you must review. The worked versions are in [2.14 installing applications](#214-installing-applications-110) and [2.15 cloud productivity tools](#215-cloud-productivity-tools-a-set-up-walk-through-111).
 
 ### 2.8 Windows security settings (2.2)
 
@@ -200,7 +204,7 @@ Use the **Effective Access** tab (folder Properties > Security > Advanced) to ch
 | 2.7 Workstation hardening | Data-at-rest encryption; password length, complexity, uniqueness, expiry; BIOS/UEFI passwords; screen locks and timeouts, log off, protect PII and laptops, password managers; restrict permissions and login times, disable guest, lockout after failed attempts, account expiry; change the default admin account; disable AutoRun and unused services | [Module 03, lesson 5](../03-security-foundations/05-security-architecture-and-operations.md) |
 | 2.8 Mobile security | Device encryption, screen locks (face, PIN, fingerprint, pattern, swipe), configuration profiles, OS and app updates, antivirus and content filtering, locator apps, remote wipe, remote backup, failed-attempt limits, MDM, BYOD vs corporate | [Lesson 6, 2.2](06-aplus-core1-hardware-mobile-and-printers.md#22-mobile-devices-11-to-13) |
 | 2.9 Data destruction | Drilling, shredding, degaussing (magnetic media only), incineration; erasing and wiping, low-level vs standard format (a standard format does not remove the data); third-party vendors and **certificates of destruction**; regulatory and environmental rules | [Module 17, lesson 3](../17-security-program-and-policy/03-assets-classification-and-dlp.md), NIST SP 800-88 Rev. 2 |
-| 2.11 Browser security | Download from trusted sources and check the hash; patch the browser; trusted extensions only; password managers; valid certificates; pop-up blocker, clear data and cache, private browsing, sign-in sync; ad blockers, proxy, secure DNS; turn features on or off | Extensions are a big data-theft path: manage them by policy |
+| 2.11 Browser security | Download from trusted sources and check the hash; patch the browser; trusted extensions only; password managers; valid certificates; pop-up blocker, clear data and cache, private browsing, sign-in sync; ad blockers, proxy, secure DNS; turn features on or off | Extensions are a big data-theft path: manage them by policy. Full walk-through in [2.16](#216-browser-security-settings-a-walk-through-211) |
 
 ### 2.10 The malware-removal procedure (2.6)
 
@@ -301,6 +305,91 @@ See also [module 11, lesson 5: backup security](../11-database-security/05-backu
 
 **AI basics (4.10):** integrating AI into applications; a policy for appropriate use and plagiarism; limits: **bias, hallucinations and accuracy**; private vs public AI: data security, where the data comes from, and data privacy. This is your situation at work. When an AI skill writes the ticket, the KQL or the Terraform, the A+ answer is the right one: it can be wrong in a confident voice, so someone has to check it. See [module 15](../15-ai-for-security-operations/README.md) and [AI governance](../../07-ai-governance/README.md).
 
+### 2.14 Installing applications (1.10)
+
+Every new application is new code with the user's rights, a new update channel and often a new path for data to leave. The A+ objective has three parts: does it fit the device, how is it delivered, and what does it change?
+
+**1. System requirements.** Check them against the device *before* the install, not after the ticket.
+
+| Requirement | What to check | Trap |
+|---|---|---|
+| 32-bit vs 64-bit | The app's build vs the OS | A 32-bit app runs on 64-bit Windows (through the WOW64 layer). A 64-bit app **never** runs on a 32-bit OS. Windows 11 is 64-bit only |
+| Graphics | Dedicated (its own card and memory) vs integrated (shares system RAM) | CAD, video and local AI tools often need a dedicated GPU |
+| VRAM | The graphics memory the app needs | Integrated graphics have little or no dedicated VRAM |
+| RAM, CPU | Minimum and recommended | "Minimum" is what it starts with, not what it works well with |
+| External hardware token | A licence dongle or a security key the app needs | No token, no app. Tokens get lost; record who has them |
+| Storage | Free space for the install, updates and data | Updates need space too |
+| Application to OS compatibility | Supported OS versions and editions | An app that supports only an end-of-life OS is a reason to say no |
+
+**2. Distribution methods.**
+
+| Method | Examples | Security reading |
+|---|---|---|
+| Physical media | DVD, USB stick from the vendor | USB is also how malware arrives: scan it, and prefer a download you can verify |
+| Mountable ISO file | Double-click mounts it as a drive in Windows | Attackers have used ISO and other container files to deliver malware, partly to dodge the "downloaded from the internet" mark (ATT&CK T1553.005, Mark-of-the-Web Bypass). Many companies block or inspect them in email |
+| Downloadable package | `.exe`, `.msi`, `.msix` (Windows); `.pkg`, `.dmg` (macOS); `.deb`, `.rpm` (Linux); package managers such as `winget`, `apt`, `dnf`; app stores | Download only from the vendor or the store. Search ads that copy a vendor's page are a common way to plant fake installers |
+| Image deployment | The app is in the golden image or pushed by Intune, Configuration Manager or another tool | One bad package reaches every device at once: test it in a pilot ring first |
+
+**3. Impact.**
+
+| On the | Ask | Example |
+|---|---|---|
+| Device | Disk, memory, startup entries, drivers, services, new listening ports | An app that installs a kernel driver or a service running as SYSTEM widens the attack surface |
+| Network | Download size times number of devices; new outbound destinations; firewall rules | 2.4 GB to 400 PCs is close to a terabyte: stage it, cache it, roll it out in rings |
+| Operation | Who patches it, who supports it, training | An app nobody owns is never updated |
+| Business | Licence cost and terms, data the app sends to its vendor, compliance | A free tool that uploads documents to its own cloud is a data-protection problem |
+
+**Installer security in five checks** (the lab's `check_install` does the same):
+
+1. **Source:** the vendor's site, the software store or the company's software center. Not an email attachment, a chat link, a search ad or a random file share.
+2. **Hash:** compare the file's hash with the one the vendor publishes: `Get-FileHash .\setup.exe -Algorithm SHA256`. A mismatch means the file is not the vendor's.
+3. **Signature:** `Get-AuthenticodeSignature .\setup.exe` shows `Status` (should be `Valid`) and the signer. Check the signer is the publisher you expect, not "Fast Downloads Example".
+4. **Rights:** install through the software center or an admin. Never "temporarily" make the user a local admin.
+5. **Allow-listing:** with application control (App Control for Business, earlier called Windows Defender Application Control, or AppLocker), only approved apps run at all, so a fake installer fails even if a user downloads it.
+
+*SOC reading:* fake installers are a common first step for information stealers. In the EDR timeline it looks like a browser download, a new `.exe` or `.msi` run from `Downloads`, then a child process that reaches out to a new domain. ATT&CK calls the user-run step T1204.002 (User Execution: Malicious File).
+
+### 2.15 Cloud productivity tools: a set-up walk-through (1.11)
+
+The objective lists email, storage with sync and folder settings, collaboration tools (word processing, spreadsheets, presentations, videoconferencing, instant messaging), identity synchronization and licence assignment. Microsoft 365 is the example below; Google Workspace and others work the same way.
+
+**A new joiner, step by step:**
+
+| Step | What IT does | Security setting to get right | What the SOC sees later |
+|---|---|---|---|
+| 1. Identity | The account is created in on-premises AD and **synchronized** to Microsoft Entra ID (Microsoft Entra Connect Sync or Cloud Sync), or created in the cloud only | How sign-in works: password hash synchronization, pass-through authentication or federation (Microsoft Learn compares the three) | Sign-in logs. With password hash sync, a disabled on-premises account stays usable in the cloud until the next sync |
+| 2. Licence | Assign a licence to the user, or better, to a **group** (group-based licensing) so joiners and leavers get or lose it with group membership | Licences also switch on security features (for example Conditional Access needs Entra ID P1) | A user with no licence for a security feature is not covered by it |
+| 3. Email | The mailbox appears with the licence. The client finds it through Autodiscover; use modern authentication (OAuth) and MFA | Block legacy authentication; no automatic forwarding to external addresses | Inbox rules that forward or delete mail are a classic BEC sign |
+| 4. Storage and sync | The sync client (OneDrive here) signs in; **Files On-Demand** keeps files in the cloud until opened; **Known Folder Move** redirects Desktop, Documents and Pictures to OneDrive | Allow sync only for the company's own tenant, keep version history on, limit external sharing | Mass download or mass delete events; sync spreads ransomware-encrypted files, which version history can roll back |
+| 5. Collaboration | Teams or similar for chat, meetings and shared documents | Guest access, anonymous meeting join, "anyone with the link" sharing | External users added to teams, links shared outside the company |
+| 6. Apps that ask for access | A third-party app asks the user to consent to read their mail or files | Restrict user consent; require admin approval | OAuth consent grants: an app with `Mail.Read` for one user is a quiet data path |
+
+**Leaver:** disable the account (in the source directory, and make sure the change syncs), revoke sessions, remove the licence through the group, and transfer the files the business needs. A leaver who still syncs files to a personal PC is an insider risk.
+
+*SOC reading:* identity sync means a compromised on-premises account is also a compromised cloud account, and the sync server holds powerful credentials: treat it like a domain controller.
+
+### 2.16 Browser security settings: a walk-through (2.11)
+
+The browser is where users meet phishing, fake downloads, malicious ads and extensions, and where their passwords and session cookies live. Information stealers take browser-saved passwords (ATT&CK T1555.003) and session cookies (T1539); a stolen session cookie lets the attacker skip the password **and** the MFA.
+
+| Objective item | Setting and what to do | Enterprise control (Microsoft Edge policy names as examples) |
+|---|---|---|
+| Download/installation: trusted vs untrusted sources, hashing | Install the browser itself from the vendor or the store, and verify the hash of anything you download ([2.14](#214-installing-applications-110)) | SmartScreen on (`SmartScreenEnabled`) warns about known-bad downloads and sites |
+| Browser patching | Automatic updates on; restart the browser to apply them | Update policies and a maximum version age in your compliance checks |
+| Extensions and plug-ins | Install only from the official store and only what you need; check the permissions it asks for (part (d2) of the lab scores them) | Block all with `ExtensionInstallBlocklist` set to `*`, allow approved ones with `ExtensionInstallAllowlist`, push required ones with `ExtensionInstallForcelist`, or use `ExtensionSettings` |
+| Password managers | Use one, with a strong master password and MFA. If the company has a dedicated manager, switch off saving in the browser | `PasswordManagerEnabled` |
+| Secure connections, valid certificates | HTTPS shows the connection is encrypted and the name matches the certificate, **not** that the site is honest (phishing sites have valid certificates too). Never click through a certificate warning on a site you log in to | A certificate warning on a company site can mean TLS interception (on-path). Report it |
+| Pop-up blocker | On; allow pop-ups only for named business sites | `DefaultPopupsSetting`, `PopupsAllowedForUrls` |
+| Clearing browsing data, clearing cache | Clears history, cookies and cached files. Fixes many "the page looks wrong" tickets, and signs the user out everywhere | `ClearBrowsingDataOnExit` for shared PCs and kiosks |
+| Private-browsing mode | Stores no history or cookies on the device after the window closes. It does **not** hide traffic from the company proxy, the ISP or the website | The SOC still sees private-mode traffic in proxy logs |
+| Sign-in and browser data synchronization | Sync copies passwords, history and extensions to every device signed in to the same profile | Signing in to a **personal** profile on a work PC copies company passwords to a personal account: control it with `BrowserSignin` and sync settings |
+| Ad blockers | Reduce malvertising (malicious ads, fake download buttons) | Deploy an approved one by policy rather than letting users pick |
+| Proxy | Normally set by the company (PAC file or policy) | `ProxySettings`. A proxy changed on one PC to an unknown server is a sign of malware (ATT&CK T1090 is Proxy) |
+| Secure DNS | DNS over HTTPS (DoH) encrypts lookups | If the browser uses its own DoH provider, it **bypasses** the company's DNS filtering and DNS logs: set `DnsOverHttpsMode` to the company's resolver or off |
+| Browser feature management | Turn plug-ins, extensions and features on or off | Remove what nobody needs; every feature is attack surface |
+
+**Extension permissions, in plain words** (from the browser vendors' developer documentation): `host_permissions` of `<all_urls>` means the extension can read and change data on every website. `cookies` with every site means it can copy signed-in sessions. `webRequest` sees the requests the browser makes. `nativeMessaging` lets it talk to a program installed on the PC. `debugger` gives it the browser's debugging interface, which can read and change any page. `proxy` can send all traffic through a server it chooses. A password manager legitimately needs wide access; a "PDF helper" does not. ATT&CK tracks malicious extensions as T1176.001 (Software Extensions: Browser Extensions).
+
 ---
 
 ## 3. From DBA to security
@@ -389,6 +478,71 @@ When a ticket, an AI triage note or a generated script says a PC is "cleaned", c
 4. **Policy:** for a company PC, was reimaging required, and was evidence collected first?
 5. **Permissions claims:** if the AI says "user had no access to the share", compute effective access yourself, for both network and local paths.
 
+### 4.4 The lab: can we install it? (installers and browser extensions)
+
+From the repo root:
+
+```bash
+.venv/Scripts/python cybersecurity-track/01-it-fundamentals/lab/app_trust.py
+```
+
+Real output:
+
+```text
+=== (d1) Installers: requirements, source, hash, signature, impact ===
+NoteTaker 5.2 (software center): OK
+NoteTaker 5.2 (search ad): BLOCK
+   [BLOCK] untrusted source 'search_ad': get it from the vendor or the software store
+   [BLOCK] SHA-256 does not match the published hash: the file was changed or is not the vendor's
+   [BLOCK] signed by 'Fast Downloads Example', expected 'Example Software Ltd'
+CAD Viewer 3 (vendor site): FAILS REQUIREMENTS
+   [FAILS REQUIREMENTS] needs a dedicated graphics card, device has integrated graphics
+   [FAILS REQUIREMENTS] needs 4 GB VRAM, device has 0 GB
+   [REVIEW] no published hash to compare with: rely on the signature and the source
+   [REVIEW] installer needs admin rights: install through the software store or an admin, never by giving the user local admin
+NoteTaker 5.2 (software center) on an old 32-bit Windows 10 PC: FAILS REQUIREMENTS
+   [FAILS REQUIREMENTS] 64-bit application on a 32-bit OS: it will not run
+   [FAILS REQUIREMENTS] OS 'windows10' is not in the supported list ['windows11']
+CAD Viewer 3 to 400 engineering PCs: REVIEW
+   [REVIEW] no published hash to compare with: rely on the signature and the source
+   [REVIEW] installer needs admin rights: install through the software store or an admin, never by giving the user local admin
+   [REVIEW] 938 GB across 400 devices: stage it (distribution point, peer caching, off-hours rings)
+
+=== (d2) Browser extensions: permission risk and policy ===
+Dark Mode Lite             store      score   0  LOW      policy: allowed
+PDF Helper Pro             sideloaded score 200  CRITICAL policy: blocked
+   +15 permission 'cookies'
+   +15 permission 'webRequest'
+   +10 permission 'tabs'
+   +30 permission 'nativeMessaging'
+   +15 permission 'clipboardRead'
+   +30 host access to every site (read and change data on all websites)
+   +20 content script runs on every page
+   +15 cookies + every site = can copy signed-in sessions (session hijack)
+   +10 webRequest + every site = sees every request, including form posts
+   +15 updates from its own server (https://updates.pdfhelper.example/crx), not the store
+   +25 source 'sideloaded' (not reviewed by a store or by IT)
+Company Password Manager   enterprise score  65  HIGH     policy: force-installed
+   +10 permission 'scripting'
+   +15 permission 'clipboardRead'
+   +10 permission 'tabs'
+   +30 host access to every site (read and change data on all websites)
+```
+
+### How to read this (part d)
+
+- **The search-ad copy fails three ways at once.** Same product name, but the hash does not match the vendor's published hash and the signer is someone else. Any one of these is enough to stop. A user sees only "NoteTaker setup".
+- **"FAILS REQUIREMENTS" is not a security verdict.** The CAD viewer is fine; the PC is wrong for it. On the right PC it drops to REVIEW, and the review is about **impact**: admin rights, and almost a terabyte of downloads across 400 PCs.
+- **The extension score is a reading of power, not of intent.** The company password manager scores HIGH because it really needs to see every site. It is allowed because IT chose it and force-installs it, not because its score is low. "PDF Helper Pro" has the same kind of power with no reason for it, comes from outside the store and updates from its own server: block it, and search the fleet for it.
+- **Policy beats the user.** With the block list set to `*`, only the allow list and the force list get in.
+
+### Break it yourself (part d)
+
+1. In `_demo_installers()`, give the search-ad installer the genuine bytes (`good`). Which BLOCK findings remain, and why is that still enough to stop it?
+2. Change `Device()` to `Device(arch=32)` for the software center copy. Why does a 32-bit app work on 64-bit Windows but not the other way round?
+3. Remove `"cookies"` from "PDF Helper Pro". How much does the score fall, and why is the combination worth more than the single permission?
+4. Call `policy_decision("bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb")` with no lists. What does that say about a company that has no extension policy?
+
 ### Break it yourself
 
 1. In `aplus_demo.py`, move "Disconnected the laptop from Wi-Fi" to the second line of `AI_TICKET`. Which problems disappear, and which remain?
@@ -413,6 +567,9 @@ When a ticket, an AI triage note or a generated script says a PC is "cleaned", c
 3. **A remote worker's home router has UPnP on and an old firmware version; the company laptop shows inbound connection attempts.** *Do:* the laptop firewall blocks them (check it), ask the user to update firmware and turn off UPnP, and make sure the VPN and EDR policies assume a hostile home network.
 4. **An AI agent proposed an "emergency" change to open a firewall port, citing an outage.** *Check:* is it really an emergency change (is there an incident ticket?), who reviewed it (not the same AI), and what is the rollback? An emergency label is often used to skip review.
 5. **A user's PC shows "Your antivirus has expired, call this number".** *Reading:* a scareware pop-up from the browser (3.4), not Defender. If the user called the number, check for a newly installed RMM or screen-sharing tool and treat it as a compromise.
+6. **A user searched for a note-taking app, clicked the first (sponsored) result and ran the installer.** The EDR shows `NoteTaker-Setup.exe` from `Downloads`, then a child process connecting to a domain registered last week. *Investigate:* the file's hash and signer against the vendor's, the download URL in the proxy log, and what the child process touched (browser password stores and cookie files). *Do:* isolate, reset the user's passwords **and revoke their sessions** (stolen cookies survive a password change), block the domain, and push the real app through the software center.
+7. **An AI agent suggests "allow the PDF Helper Pro extension, users need it".** *Check:* its permissions (every site, cookies, native messaging), its source (sideloaded, own update server) and whether an approved tool already does the job. *Decide:* keep the block-all policy and add only reviewed extensions to the allow list. An agent's suggestion is a change request, not an approval.
+8. **A leaver's files are still syncing to a home PC two weeks after they left.** *Cause:* the account was disabled on premises, but the session on the home PC was never revoked, and sync to unmanaged devices was allowed. *Do:* revoke sessions, remote-wipe the work data if the device is enrolled, restrict sync to managed devices and the company's own tenant, and add "revoke sessions" to the offboarding checklist.
 
 ---
 
@@ -426,6 +583,13 @@ When a ticket, an AI triage note or a generated script says a PC is "cleaned", c
 - Calling "hide SSID" a security control.
 - Calling a backup good without a test restore.
 - Letting the same AI that wrote a change also approve it.
+- Installing from the first search result, or trusting a file because its name and icon look right, instead of checking the hash and the signer.
+- Making a user a local admin "just to install one app".
+- Reading the padlock as "this site is safe". It means "this connection is encrypted".
+- Thinking private browsing hides activity from the company. It only leaves no history on the device.
+- Letting the browser use its own DNS over HTTPS provider, so DNS filtering and DNS logs go blind.
+- Resetting a password after an infostealer infection without revoking sessions.
+- Assigning licences user by user, so leavers keep them and new joiners miss security features.
 
 ---
 
@@ -479,6 +643,38 @@ Home. It also cannot host incoming Remote Desktop and has device encryption inst
 Application integration, an appropriate-use policy, limits (bias, hallucinations, accuracy) and private vs public AI (data security, data source, privacy). In a SOC: do not paste sensitive data into a public tool, and check AI output (queries, tickets, changes) before you act on it.
 </details>
 
+<details><summary><b>Q13. A user needs a 64-bit design tool on an old 32-bit PC with integrated graphics. What do you tell them?</b></summary>
+It will not install: a 64-bit app cannot run on a 32-bit OS, and the tool needs a dedicated graphics card and VRAM. Options are new hardware that meets the requirements, a virtual desktop with a GPU, or a lighter tool. Check RAM, storage, OS compatibility and any hardware token at the same time.
+</details>
+
+<details><summary><b>Q14. How do you check that an installer is genuine?</b></summary>
+Get it from the vendor, the store or the company software center. Compare its SHA-256 hash with the vendor's published hash (`Get-FileHash`). Check the code signature is valid and the signer is the expected publisher (`Get-AuthenticodeSignature`). Install it without giving the user admin rights, and let application control enforce the allow list.
+</details>
+
+<details><summary><b>Q15. Name the impact considerations for a new application.</b></summary>
+Device (disk, memory, drivers, services, startup entries, attack surface), network (download size times devices, new destinations, firewall rules), operation (who patches and supports it, training) and business (licence cost and terms, data the app sends out, compliance).
+</details>
+
+<details><summary><b>Q16. What is identity synchronization, and what is its security risk?</b></summary>
+A tool (for Microsoft, Entra Connect Sync or Cloud Sync) copies users and groups from on-premises AD to the cloud directory, so people have one identity. A compromised on-premises account is then a compromised cloud account, the sync server holds powerful credentials and must be protected like a domain controller, and with password hash sync a disabled account can still sign in to the cloud until the next sync.
+</details>
+
+<details><summary><b>Q17. Why use group-based licensing?</b></summary>
+Licences follow group membership: joiners get them, leavers lose them, and nobody is missed. Licences also turn on security features, so a user without the right licence may not be covered by Conditional Access or other protection.
+</details>
+
+<details><summary><b>Q18. Which browser extension permissions worry you most, and why?</b></summary>
+Access to all sites (`<all_urls>`), especially with `cookies` (copy signed-in sessions) or `webRequest` (see every request); `nativeMessaging` (talks to a program on the PC); `debugger` (full control of pages); `proxy` (reroutes all traffic); `management` (can turn off other extensions). Also where it came from: sideloaded or updating from its own server.
+</details>
+
+<details><summary><b>Q19. Does private browsing hide activity from the company? Does the padlock mean the site is safe?</b></summary>
+No to both. Private browsing only stops history and cookies being kept on the device; the proxy, the firewall, the ISP and the site still see the traffic. The padlock means the connection is encrypted and the certificate matches the name; phishing sites have valid certificates too.
+</details>
+
+<details><summary><b>Q20. Why might a company turn off the browser's own secure DNS?</b></summary>
+DNS over HTTPS to a public provider bypasses the company's DNS filtering and DNS logging, which the SOC relies on to spot malicious domains. Companies either point DoH at their own resolver or switch it off by policy.
+</details>
+
 ---
 
 ## 9. Checklist
@@ -490,6 +686,9 @@ Application integration, an appropriate-use policy, limits (bias, hallucinations
 - [ ] I can compute effective access by hand (groups, deny, explicit vs inherited, share vs NTFS, network vs local).
 - [ ] I hardened (or listed the changes for) my own home router.
 - [ ] I ran `aplus_demo.py` and did the four "break it yourself" tasks.
+- [ ] I ran `app_trust.py`, did the part (d) tasks, and checked the hash and signature of one installer on my own PC with `Get-FileHash` and `Get-AuthenticodeSignature`.
+- [ ] I can walk through a new joiner's cloud set-up (identity sync, licence, mail, sync client, collaboration, app consent) and the leaver steps.
+- [ ] I reviewed my own browser: extensions and their permissions, saved passwords, sync profile, secure DNS and pop-up settings.
 - [ ] I answered the questions without looking.
 
 ---
@@ -505,6 +704,15 @@ Application integration, an appropriate-use policy, limits (bias, hallucinations
 - Microsoft Support, *Windows 10 support has ended on October 14, 2025*: https://support.microsoft.com/en-us/windows/windows-10-support-ends-on-october-14-2025-2ca8b313-1946-43d3-b55c-2b95b107f281
 - MITRE ATT&CK, Discovery tactic (TA0007): https://attack.mitre.org/tactics/TA0007/
 - CISA, *Home Network Security*: https://www.cisa.gov/news-events/news/home-network-security
+- CompTIA A+ Core 2 V15 page (domains and weights): https://www.comptia.org/en-us/certifications/a/core-2-v15/
+- Microsoft Learn, *App Control for Business*: https://learn.microsoft.com/en-us/windows/security/application-security/application-control/app-control-for-business/appcontrol
+- Microsoft Learn, *Get-AuthenticodeSignature*: https://learn.microsoft.com/en-us/powershell/module/microsoft.powershell.security/get-authenticodesignature
+- Microsoft Learn, *Authentication for Microsoft Entra hybrid identity solutions* (password hash sync, pass-through, federation): https://learn.microsoft.com/en-us/entra/identity/hybrid/connect/choose-ad-authn
+- Microsoft Learn, *Assign or unassign licenses to a group in the Microsoft 365 admin center* (group-based licensing): https://learn.microsoft.com/en-us/microsoft-365/admin/manage/manage-group-licenses
+- Microsoft Learn, *Redirect and move Windows known folders to OneDrive*: https://learn.microsoft.com/en-us/sharepoint/redirect-known-folders
+- Microsoft Learn, *Microsoft Edge browser policy documentation* (extension, password manager, DNS over HTTPS, pop-up, proxy and sign-in policies): https://learn.microsoft.com/en-us/deployedge/microsoft-edge-policies
+- Microsoft Learn, *Declare API permissions in the manifest* (Edge extensions, Manifest V3 `permissions` and `host_permissions`): https://learn.microsoft.com/en-us/microsoft-edge/extensions/developer-guide/declare-permissions
+- MITRE ATT&CK: T1176.001 Browser Extensions https://attack.mitre.org/techniques/T1176/001/ · T1539 Steal Web Session Cookie https://attack.mitre.org/techniques/T1539/ · T1555.003 Credentials from Web Browsers https://attack.mitre.org/techniques/T1555/003/ · T1553.005 Mark-of-the-Web Bypass https://attack.mitre.org/techniques/T1553/005/ · T1204.002 Malicious File https://attack.mitre.org/techniques/T1204/002/ · T1090 Proxy https://attack.mitre.org/techniques/T1090/ (names checked against Enterprise ATT&CK 20.2 data)
 
 ---
 

@@ -1,6 +1,6 @@
 # Module 01: IT Fundamentals (CompTIA A+ level)
 
-> **Weeks:** 1-2 · **Time:** ~33 hours (lessons + labs) · **Level:** beginner, fast for an experienced DBA
+> **Weeks:** 1-2 · **Time:** ~36 hours (lessons + labs) · **Level:** beginner, fast for an experienced DBA
 > **You will:** learn how computers, Windows, Linux, virtual machines and the cloud work, from a security analyst's point of view, run a lab that finds attacks in Windows and Linux logs, and cover the rest of A+ Core 1 and Core 2 with RAID, malware-removal and permission labs.
 
 ## Learning path
@@ -12,10 +12,11 @@
 | 3 | [Linux for security analysts](03-linux-for-security-analysts.md) | 2 | A+ Core 2 Linux; Security+ hardening |
 | 4 | [Virtualization, containers and cloud](04-virtualization-containers-cloud-basics.md) | 2 | A+ Core 1 virtualization/cloud; Security+ cloud |
 | 5 | [Troubleshooting methodology](05-troubleshooting-methodology.md) | 2 | A+ troubleshooting steps (good practice; not a tested V15 objective) |
-| 6 | [A+ Core 1: hardware, mobile devices and printers](06-aplus-core1-hardware-mobile-and-printers.md) | 2 | A+ Core 1 220-1201 domains 1, 3, 4, 5 (RAID, MDM, printers, symptoms) |
-| 7 | [A+ Core 2: OS, tools, SOHO security and procedures](07-aplus-core2-os-tools-soho-and-procedures.md) | 2 | A+ Core 2 220-1202 domains 1 to 4 (tools, malware removal, permissions, change and backup) |
+| 6 | [A+ Core 1: hardware, mobile devices and printers](06-aplus-core1-hardware-mobile-and-printers.md) | 2 | A+ Core 1 220-1201 domains 1, 3, 4, 5 (RAID, MDM, printers, symptoms) and networking 2.2, 2.3, 2.5, 2.7, 2.8 (connection and network types, RFID/NFC, server roles, modems/ONTs, tools) |
+| 7 | [A+ Core 2: OS, tools, SOHO security and procedures](07-aplus-core2-os-tools-soho-and-procedures.md) | 2 | A+ Core 2 220-1202 domains 1 to 4 (tools, malware removal, permissions, change and backup, installing apps, cloud productivity tools, browser security) |
 | Lab | [`lab/`](lab/) log analyzer | 1-2 | Windows 4624/4625/4720/7045, Linux auth.log |
 | Lab | [`lab/aplus_demo.py`](lab/aplus_demo.py): [`raid_calc.py`](lab/raid_calc.py), [`malware_removal.py`](lab/malware_removal.py), [`share_ntfs_perms.py`](lab/share_ntfs_perms.py) | 2 | RAID capacity and failures, malware-removal order checker for tickets (including AI-written ones), NTFS + share effective access. Tests: `test_aplus_labs.py` (46) |
+| Lab | [`lab/app_trust.py`](lab/app_trust.py) | 2 | Installer trust and requirements checker (source, SHA-256, signer, 32/64-bit, GPU/VRAM, impact) and browser-extension permission scorer with block/allow/force policy. Tests: `test_app_trust.py` (23) |
 
 *Exam codes and objectives change. Check the official CompTIA page before booking (A+ is Core 1 220-1201 and Core 2 220-1202, both V15, launched 25 March 2025; Lessons 6 and 7 list the domains and weights checked on comptia.org).*
 

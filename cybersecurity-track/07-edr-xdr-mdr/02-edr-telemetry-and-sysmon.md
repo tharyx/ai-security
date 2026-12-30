@@ -2,7 +2,7 @@
 
 > **Module:** 07 · EDR / XDR / MDR · **Week:** 9 · **Time:** ~4 hours
 > **You will:** name the five main kinds of endpoint telemetry, read the key Sysmon event IDs, and decode a suspicious PowerShell command line.
-> **Certification map:** Security+ domain 4 (logging and monitoring); SC-200 (advanced hunting with `Device*` tables); CySA+ (log analysis).
+> **Certification map:** Security+ domain 4 (logging and monitoring); SC-200 (advanced hunting with `Device*` tables); CySA+ CS0-004 1.3 (log analysis; EVTX, XML, JSON and YAML file formats in section 2.6).
 
 ---
 
@@ -104,6 +104,66 @@ Telemetry is huge. Sysmon event 7 (image load) can be millions per day. Teams:
 - Keep **hot** data for days or weeks, and **cold** data for months (cost).
 - Never filter out something just because it is "always there". Attackers hide in noise.
 
+### 2.6 File formats an analyst must read: EVTX, XML, JSON and YAML
+
+CySA+ CS0-004 1.3 lists file formats among the analyst's tools. In practice the same four keep coming back, and an AI assistant that summarises them for you can drop the one field that matters, so learn to read them yourself.
+
+**EVTX (Windows event log files).** Since Windows Vista, Windows keeps its event logs as `.evtx` files, for example `%SystemRoot%\System32\Winevt\Logs\Security.evtx`. The file is binary; you never read it in a text editor. Every tool **renders** each record as XML with two main parts: `System` (who wrote it and when) and `EventData` (the fields of this event type). A FAKE, trimmed Security 4688 record:
+
+```xml
+<Event xmlns="http://schemas.microsoft.com/win/2004/08/events/event">
+  <System>
+    <Provider Name="Microsoft-Windows-Security-Auditing" />
+    <EventID>4688</EventID>
+    <TimeCreated SystemTime="2026-12-01T08:12:41.5230000Z" />
+    <EventRecordID>884213</EventRecordID>
+    <Channel>Security</Channel>
+    <Computer>WS-FIN-03.contoso.example</Computer>
+  </System>
+  <EventData>
+    <Data Name="SubjectUserName">alice</Data>
+    <Data Name="NewProcessName">C:\Windows\System32\WindowsPowerShell\v1.0\powershell.exe</Data>
+    <Data Name="CommandLine">powershell.exe -NoP -W Hidden -Enc SQBFAFgA...</Data>
+    <Data Name="ParentProcessName">C:\Program Files\Microsoft Office\root\Office16\WINWORD.EXE</Data>
+  </EventData>
+</Event>
+```
+
+Read it in this order: `EventID` and `Channel` (what kind of event), `TimeCreated` (always UTC in the XML; the Event Viewer list shows local time), `Computer`, then the `EventData` fields. `EventRecordID` is a sequence number per log: **a gap in the numbers** in an exported file is a reason to ask whether records were removed. The SIEM agent turns these fields into columns (in Sentinel, the `SecurityEvent` table), so the field names you see here are the column names you will query.
+
+Working with an `.evtx` someone sends you (on an analysis VM):
+
+```powershell
+# read an exported file, newest first, only process creation
+Get-WinEvent -Path .\Security.evtx -FilterXPath '*[System[EventID=4688]]' -MaxEvents 20
+# the raw XML of the first match (all EventData fields, nothing hidden by the summary view)
+(Get-WinEvent -Path .\Security.evtx -FilterXPath '*[System[EventID=4688]]' -MaxEvents 1).ToXml()
+```
+
+```text
+wevtutil qe .\Security.evtx /lf:true /f:xml /c:5      (query a log FILE, XML output, 5 events)
+wevtutil epl Security C:\case\Security.evtx           (export a live log for a case; hash the copy)
+```
+
+Attacker view: clearing a log is itself logged (Security **1102**, "audit log cleared"; ATT&CK v19 T1685.005, formerly T1070.001), which is why logs must leave the host in near real time. Never clear or "tidy" a log on a host under investigation.
+
+**XML elsewhere.** Sysmon's configuration is XML (section 2.2), Nmap writes `-oX` XML (module 08 lesson 02), and many appliances export XML. Read it as a tree: elements, attributes (`Name="CommandLine"`), and the namespace in the first line, which you need when you query it with XPath.
+
+**JSON.** Cloud logs are JSON: Entra ID sign-ins, Azure activity, Key Vault `AuditEvent`, AWS CloudTrail, Defender XDR alerts from the API. Watch for three things: **nesting** (the IP you need may be at `properties.callerIpAddress` or inside an array), **arrays** (one sign-in record can carry several conditional-access results; KQL `mv-expand` or `jq '.[]'` walks them), and **types** (a number stored as a string sorts wrongly). On the command line, `jq '.records[] | {time, operationName, callerIpAddress}' file.json` pulls the three fields you usually want.
+
+**YAML.** Detection and infrastructure content is now YAML: **Sigma** rules (this track's [`encoded_powershell.yml`](../06-siem-sentinel-splunk/lab/rules/encoded_powershell.yml)), Kubernetes manifests, GitHub Actions and Azure DevOps pipelines, docker-compose and Ansible files. When an AI writes or approves one of these for you, you are the reviewer. Rules that catch people:
+
+| Rule | Why it matters |
+|---|---|
+| **Indentation is structure** | A key indented one level less belongs to a different parent. A `filter:` block at the wrong level silently stops filtering |
+| **No tabs for indentation** | The YAML 1.2.2 specification forbids tab characters in indentation; parsers reject the file or, worse, a converter guesses |
+| **`- item` is a list, `key: value` is a map** | `command_line\|contains:` followed by a list means "any of these" in Sigma; one string instead of a list changes the rule |
+| **Types are guessed** | Under the YAML 1.2 core schema only `true` / `false` (in three spellings) are booleans, but many tools still use YAML 1.1 parsers, where `yes`, `no`, `on`, `off` are booleans too: a country code `NO` or a value `off` can become `false`. Quote strings you mean as strings |
+| **`\|` and `>`** | Block scalars: `\|` keeps line breaks (scripts in a pipeline step), `>` folds them into one line |
+| **Never load untrusted YAML with an unsafe loader** | Some libraries can build arbitrary objects from tags (in Python, use `yaml.safe_load`, not `yaml.load` with an unsafe loader) |
+
+Attacker view: a one-line change to a pipeline YAML (a new step that sends secrets to an outside host, `pull_request_target` with a checkout of untrusted code) or a manifest change (`privileged: true`, `hostPath: /`) is a real intrusion path. Diff the YAML, do not read the PR summary.
+
 ---
 
 ## 3. From DBA to security
@@ -197,6 +257,12 @@ Do not install it on a corporate machine unless your team asks you to.
 
 <details><summary><b>Q11. How do you know Sysmon is still running on all servers?</b></summary>Monitor heartbeat: a count of events per host per hour, and alert on the service-stopped event or on hosts that went silent.</details>
 
+<details><summary><b>Q12. Someone sends you a Security.evtx file from a server. How do you read it safely?</b></summary>Hash it and keep the original. On an analysis machine, open a copy with Event Viewer ("Open Saved Log"), `Get-WinEvent -Path` with an XPath filter, or `wevtutil qe <file> /lf:true /f:xml`. Look at the XML, not only the summary, and check EventRecordID for gaps.</details>
+
+<details><summary><b>Q13. What are the two main parts of a rendered Windows event, and what is in each?</b></summary>`System`: provider, EventID, level, TimeCreated (UTC), EventRecordID, channel, computer, security user. `EventData`: the named fields of that event type, such as NewProcessName and CommandLine for 4688.</details>
+
+<details><summary><b>Q14. Name two YAML mistakes that change what a detection rule or pipeline does.</b></summary>Wrong indentation (a block moves under a different parent, for example a filter that no longer applies) and unquoted values that a YAML 1.1 parser turns into booleans (`no`, `off`). Also a single string where a list was meant.</details>
+
 ---
 
 ## 9. Checklist
@@ -205,6 +271,8 @@ Do not install it on a corporate machine unless your team asks you to.
 - [ ] I know Sysmon IDs 1, 3, 7, 10, 11, 13, 22 by heart.
 - [ ] I can decode a base64 PowerShell command.
 - [ ] I know why PID is not enough.
+- [ ] I read one exported `.evtx` with `Get-WinEvent -Path` and looked at the raw XML.
+- [ ] I can spot an indentation or type mistake in a Sigma or pipeline YAML file.
 
 ## 10. References
 
@@ -212,5 +280,9 @@ Do not install it on a corporate machine unless your team asks you to.
 - Microsoft Learn, advanced hunting schema: https://learn.microsoft.com/defender-xdr/advanced-hunting-schema-tables
 - MITRE ATT&CK T1003.001 (LSASS Memory): https://attack.mitre.org/techniques/T1003/001/
 - MITRE ATT&CK T1059.001 (PowerShell): https://attack.mitre.org/techniques/T1059/001/
+- Microsoft Learn, Event schema elements: https://learn.microsoft.com/windows/win32/wes/eventschema-elements
+- Microsoft Learn, `Get-WinEvent`: https://learn.microsoft.com/powershell/module/microsoft.powershell.diagnostics/get-winevent
+- Microsoft Learn, `wevtutil`: https://learn.microsoft.com/windows-server/administration/windows-commands/wevtutil
+- YAML 1.2.2 specification (2021-10-01): https://yaml.org/spec/1.2.2/
 
 Previous: [01](01-endpoint-security-evolution.md) · Next: [03. Response actions and product concepts](03-response-actions-and-products.md)

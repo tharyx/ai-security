@@ -9,17 +9,17 @@
 
 | # | Lesson | Week | Certification objective |
 |---|---|---|---|
-| 01 | [What a SOC does](01-what-a-soc-does.md) | 3 | Security+ SY0-701/801 domain 4; SC-200 |
+| 01 | [What a SOC does](01-what-a-soc-does.md) | 3 | Security+ SY0-701/801 domain 4; CySA+ CS0-004 1.1 (secrets, APIs); SC-200 |
 | 02 | [Alert lifecycle and triage](02-alert-triage.md) | 3-4 | Security+ domain 4; SC-200 (investigate incidents); SOC Level 1 |
-| 03 | [ATT&CK, Kill Chain, Pyramid of Pain, IOC vs IOA](03-frameworks-attack-killchain-pyramid.md) | 5 | Security+ domains 2 and 4; SC-200 |
-| 04 | [Threat intelligence basics](04-threat-intelligence-basics.md) | 5 | Security+ domain 4; SC-200 (Sentinel threat intelligence) |
+| 03 | [ATT&CK, Kill Chain, Pyramid of Pain, IOC vs IOA, Diamond Model](03-frameworks-attack-killchain-pyramid.md) | 5 | Security+ domains 2 and 4 (SY0-801 5.5); CySA+ CS0-004 3.1; SC-200 |
+| 04 | [Threat intelligence basics, file analysis and sandboxing](04-threat-intelligence-basics.md) | 5 | Security+ domain 4; CySA+ CS0-004 1.3 (`strings`, sandbox); SC-200 (Sentinel threat intelligence) |
 | 05 | [Incident response (NIST 800-61 Rev. 3) and playbooks](05-incident-response-nist-800-61.md) | 5-6 | Security+ domain 4; NIST CSF 2.0 |
 
 Always check the official exam pages for the current objectives before you book (Security+ SY0-801 launched in November 2026 and SY0-701 stays available for some time; SC-200 is current).
 
 ## The lab: alert triage simulator and SOC operating model
 
-Folder: [`lab/`](lab/). Offline, synthetic, standard library only. 72 tests in total.
+Folder: [`lab/`](lab/). Offline, synthetic, standard library only. 97 tests in total.
 
 | File | Purpose |
 |---|---|
@@ -37,10 +37,16 @@ Folder: [`lab/`](lab/). Offline, synthetic, standard library only. 72 tests in t
 | `soc_ops_data/ticket_exports/` | Four fake daily ticket exports (no file for 2026-12-09, on purpose) |
 | `soc_operating_model_demo.py` | Prints all five parts on fake data |
 | `test_soc_operating_model.py` | 40 tests, one per rule above |
+| `diamond.py` + `diamond_events.json` | (lesson 03) Diamond Model: alert fields onto the four corners, gaps with pivot hints, pivots, activity groups (shared hosting and technique IDs do not link), activity thread with missing phases |
+| `test_diamond_model.py` | 15 tests |
+| `strings_lite.py` | (lesson 04) A small `strings`: ASCII and UTF-16LE strings with offsets, SHA-256, entropy, leads (URL, Run key, injection APIs) defanged; a FAKE packed sample is never called clean |
+| `test_strings_lite.py` | 10 tests |
 
 ```bash
 python cybersecurity-track/05-soc-fundamentals/lab/demo.py
 python cybersecurity-track/05-soc-fundamentals/lab/soc_operating_model_demo.py
+python cybersecurity-track/05-soc-fundamentals/lab/diamond.py
+python cybersecurity-track/05-soc-fundamentals/lab/strings_lite.py
 python -m pytest cybersecurity-track/05-soc-fundamentals
 ```
 
@@ -58,6 +64,7 @@ python -m pytest cybersecurity-track/05-soc-fundamentals
 | Containment states | Requested → accepted → verified (log proof); unknown results are checked, never repeated |
 | IOC / IOA | Indicator of compromise / of attack |
 | TTP | Tactics, techniques and procedures |
+| Diamond Model | Adversary, capability, infrastructure, victim per event; pivot between corners; threads (one victim) and groups (similar activity) |
 | ATT&CK | MITRE's catalog of attacker behavior |
 | CTI, STIX, TAXII, TLP | Threat intelligence, its format, its transport, its sharing label |
 | Playbook / runbook | Step-by-step response guide |

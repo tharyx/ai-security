@@ -1,0 +1,15 @@
+{
+  "device": "branch-rtr-01.example",
+  "_note": "Fake WAN edge router. 1 Gbps port, 100 Mbps provider contract.",
+  "link_mbps": 1000,
+  "contract_mbps": 100,
+  "wan_edge_shaper_mbps": null,
+  "trust": "endpoint",
+  "classes": [
+    {"name": "voice", "dscp": 34, "queue": "cbwfq", "bandwidth_pct": 10, "action": "police_drop"},
+    {"name": "video", "dscp": 34, "queue": "priority", "bandwidth_pct": 40, "action": "shape"},
+    {"name": "business", "dscp": 18, "queue": "cbwfq", "bandwidth_pct": 40},
+    {"name": "bulk", "dscp": 10, "queue": "cbwfq", "bandwidth_pct": 20},
+    {"name": "default", "dscp": 0, "queue": "default", "bandwidth_pct": 0}
+  ]
+}

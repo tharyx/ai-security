@@ -69,4 +69,4 @@ Load each persona's techniques as a layer in the **MITRE ATT&CK Navigator**, ove
 - Personas make likelihood realistic: skill, resources and access filter the threat list.
 - ATT&CK gives a shared vocabulary between threat modeling, red teams and the SOC.
 - ATT&CK does not cover everything; business-logic threats stay in the model without a technique ID.
-- ATT&CK is versioned: v19 (April 2026) renamed TA0005 *Defense Evasion* to **Stealth** and added **Defense Impairment** (TA0112), so older personas and Navigator layers say "Defense Evasion". Write the ATT&CK version next to the model.
+- ATT&CK is versioned: v19 (April 2026) renamed TA0005 *Defense Evasion* to **Stealth** and added **Defense Impairment** (TA0112), so older personas and Navigator layers say "Defense Evasion". The fixture's 15 techniques were last re-checked against Enterprise ATT&CK v20.2 (23 December 2026); none was revoked or renamed. Write the ATT&CK version next to the model.

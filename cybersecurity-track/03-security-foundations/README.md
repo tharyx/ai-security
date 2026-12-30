@@ -68,6 +68,10 @@ In Cloud Security and SOC work, you will see these ideas every day: sign-in aler
 | `lab/demo_defense_in_depth.py` | Prints the control tests, scorecard and attack-chain scenarios (real output in lesson 07) |
 | `lab/test_security_foundations_lab.py` | 14 tests |
 | `lab/test_defense_in_depth_lab.py` | 29 tests |
+| `lab/fail_modes.py` | Audits a fake list of security devices for fail-open/fail-closed, inline/tap and fail-safe door choices (lesson 05, section 2.10); run it directly |
+| `lab/test_fail_modes_lab.py` | 8 tests |
+| `lab/cert_scope.py` | RFC 9525 certificate name matching (SAN only, one-label wildcards), leaked-key blast radius, and four certificate-scope findings (lesson 03, sections 2.9 and 2.10); run it directly |
+| `lab/test_cert_scope_lab.py` | 6 tests |
 
 ## Mini-project: "Is this email safe?" runbook (about 3 hours)
 

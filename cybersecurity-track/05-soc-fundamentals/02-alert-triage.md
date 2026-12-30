@@ -296,15 +296,16 @@ Tricky benign cases (the tests prove each one):
 2. Give A-1015 (`dave`, approved travel) the IP `203.0.113.99` (a Tor exit in the intel table). *Predict.* It becomes a true positive.
 3. Add your own rule in `triage.RULES` and your own alert. Write a test for it.
 
-Run the tests (72 tests: 32 for the triage simulator, 40 for the operating-model lab in section 3.3):
+Run the tests (97 tests: 32 for the triage simulator, 40 for the operating-model lab in section 3.3, and 25 for the Diamond Model and `strings` labs of lessons 03 and 04):
 
 ```bash
 python -m pytest cybersecurity-track/05-soc-fundamentals
 ```
 
 ```text
-........................................................................ [100%]
-72 passed in 0.20s
+........................................................................ [ 74%]
+.........................                                                [100%]
+97 passed in 1.07s
 ```
 
 ### 3.3 Run the verdict rules (sections 2.2 and 2.7 to 2.10)

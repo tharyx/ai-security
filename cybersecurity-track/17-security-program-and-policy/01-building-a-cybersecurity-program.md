@@ -166,6 +166,32 @@ It is organised by the CSF 2.0 Functions, Categories and Subcategories, so it pl
 
 **How to use it in the program:** add "AI" rows to your current and target profiles (for example "GV.OC: AI uses and obligations listed", "DE.CM: agent tool calls logged centrally"), score them like any other subcategory, and report them in the same metrics pack (2.7). The control-level companion for organizations on NIST SP 800-53 is the AI overlay series (NIST IR 8605 drafts), covered in [08-ai-compliance lesson 03](../../08-ai-compliance/03-control-mapping-and-evidence.md#28-nist-sp-800-53-control-overlays-for-ai-cosais-now-cosis).
 
+### 2.10 Compliance areas beyond security: AML/CTF and anti-bribery
+
+Security+ SY0-801 objective 5.4 lists anti-money laundering (AML), counter-terrorist financing (CTF) and anti-bribery among the compliance areas a security professional should recognise. The compliance team owns these programmes; the security team supplies many of the controls and most of the evidence. In a bank, NBFC, payments company or fintech you will meet them in your first month.
+
+**The ideas in plain words.** **Money laundering** is making criminal money look legitimate (place it, move it around to hide the trail, bring it back as "clean" income). **Terrorist financing** is moving money, often small and clean, to fund terrorism. **Sanctions screening** checks customers and payments against government lists. **Bribery** is offering or accepting something of value to influence a decision; anti-bribery laws increasingly make the **company** liable when a person acting for it pays a bribe, unless it can show it had adequate procedures to prevent it.
+
+| Programme element | What the law or regulator wants | What security supplies | What the SOC watches |
+|---|---|---|---|
+| **KYC / customer due diligence** | Verify who the customer and the beneficial owner are; keep the records | Protection of KYC data (Restricted class: ID documents, Aadhaar-linked data, PAN), encryption, access control, retention and secure disposal | Bulk access to or export of KYC files; video-KYC fraud with deepfakes |
+| **Transaction monitoring** | Detect and report suspicious activity | Integrity of the monitoring system: change control on rules and thresholds, segregation of duties, audit trails, availability | A rule threshold raised without a change ticket; one analyst closing hundreds of alerts; monitoring jobs that silently stopped |
+| **Sanctions screening** | Do not deal with listed parties | A list feed that updates on time and cannot be tampered with; screening that fails closed when the list is unavailable | List update failures; payments released while screening was down |
+| **Suspicious-activity reporting** | Report to the financial intelligence unit; do not tip off the customer | Need-to-know access to case files, logging of every view, a secure reporting channel | Access to case files by staff outside compliance, or by a relationship manager of the customer |
+| **Record keeping** | Keep transaction and identity records for a set period | Retention rules, immutable storage, legal-hold handling | Deletion attempts on records inside their retention period |
+| **Anti-bribery controls** | Prevent bribery by staff and third parties | Gifts and hospitality register, due diligence on intermediaries ([third-party risk](../04-risk-management-and-iso27001/04-third-party-risk-bia-bcdr.md#21-third-party-vendor-risk)), expense and payment-approval controls, a confidential whistleblowing channel | Payments to new intermediaries just under approval limits, edits to vendor bank details, access to whistleblower reports |
+
+**India.** The **Prevention of Money-laundering Act, 2002 (PMLA)**, in force since 1 July 2005, sets the rules; **FIU-IND** (the Financial Intelligence Unit, under the Ministry of Finance) receives and analyses the reports. Per FIU-IND's public FAQ (checked 30 December 2026; confirm against the current Act, the PML (Maintenance of Records) Rules, 2005, and your regulator's KYC directions before you rely on any number):
+
+- **Reporting entities** include banks, financial institutions (for example NBFCs, payment system operators, housing finance companies), intermediaries (for example stock-brokers) and persons carrying on designated businesses or professions.
+- Reports include **cash transaction reports** (cash above ₹10 lakh, including integrally connected transactions in a month), **suspicious transaction reports** (cash or not, attempted transactions too, filed no later than seven working days after the entity decides the transaction is suspicious), **cross-border wire transfer reports** (above ₹5 lakh), and reports on counterfeit currency and on receipts by non-profit organisations. Reports are filed through FIU-IND's FINGate portal.
+- Records of transactions are kept for **five years** from the transaction, and identity records for five years after the business relationship ends.
+- Each entity names a **Principal Officer** (who furnishes the reports) and a **Designated Director** (responsible for compliance) to FIU-IND.
+
+For anti-bribery, the **Prevention of Corruption Act, 1988**, as amended in 2018, made a **commercial organisation** liable when a person associated with it bribes a public servant, with a defence if it had **adequate procedures** in line with guidelines the central government is to prescribe (legal commentaries in 2025–2026 report that no such guidelines had been issued; verify the current position). Companies working internationally also meet the UK Bribery Act 2010 (its "failure to prevent" offence also has an adequate-procedures defence) and the US Foreign Corrupt Practices Act; ISO 37001 is the management-system standard many use as the "adequate procedures" evidence. The international AML/CTF standard-setter is the Financial Action Task Force (FATF).
+
+**For a SOC analyst:** these programmes are a source of insider and fraud use cases. An attacker who takes over customer accounts can use them as money-mule accounts; an insider who is paid to whitelist an account or raise a threshold is both a bribery case and an AML failure, and the evidence is in your logs (who changed the rule, when, from where, with which ticket). Treat changes to monitoring rules, screening lists and payee bank details as high-value audit events, and keep compliance case data in its own access group. Privacy duties for the same data are in [module 18, lesson 05](../18-incident-forensics-and-regulatory-compliance/05-privacy-laws-compared.md#23-rights-compared).
+
 ---
 
 ## 3. Hands-on
@@ -236,6 +262,12 @@ Note what is **not** in the first ninety days: buying tools. Tools come after th
 
 <details><summary><b>Q9. How would you bring AI into a CSF 2.0-based program?</b></summary>Use NIST's Cyber AI Profile (IR 8596, still a draft: preliminary draft December 2025). It keeps the CSF 2.0 structure and looks at AI three ways: securing AI components (Secure), using AI in defence (Defend) and countering AI-enabled attacks (Thwart). I add AI rows to the current and target profiles per function, for example AI inventory under Govern and Identify, agent least privilege under Protect, tool-call logging under Detect, and model rollback under Recover, and I report them in the normal metrics pack.</details>
 
+<details><summary><b>Q10. AML and anti-bribery are compliance programmes. What does the security team contribute?</b></summary>Protection of KYC data, integrity and availability of the transaction-monitoring and sanctions-screening systems (change control on rules and thresholds, segregation of duties, audit trails, fail-closed screening), need-to-know access and logging for suspicious-activity case files, retention and legal hold for records, and controls that support anti-bribery: vendor due diligence, payment-approval and bank-detail change controls, and a confidential whistleblowing channel. The SOC also detects the insider and fraud cases these programmes care about.</details>
+
+<details><summary><b>Q11. In India, which law and which agency deal with money-laundering reports?</b></summary>The Prevention of Money-laundering Act, 2002, with its rules; reporting entities such as banks, NBFCs, payment system operators and intermediaries file reports (for example cash transaction and suspicious transaction reports) with FIU-IND, under the Ministry of Finance. They keep records for five years and name a Principal Officer and a Designated Director. I would check the current thresholds and deadlines on FIU-IND's site and in the regulator's KYC directions rather than quote them from memory.</details>
+
+<details><summary><b>Q12. Scenario: a transaction-monitoring rule's threshold was raised from ₹10 lakh to ₹50 lakh on a Sunday night, with no change ticket. What do you do?</b></summary>Treat it as a possible insider or compromised-account action. Find who changed it, from which device and session, and whether it was approved anywhere. Roll it back with the compliance owner, review which transactions passed unscreened while it was in force so compliance can reassess them, preserve the evidence, and raise it as an incident; if a person was paid to do it, it is also a bribery matter. Then add an alert on rule changes without a ticket.</details>
+
 ---
 
 ## 7. Checklist
@@ -245,6 +277,7 @@ Note what is **not** in the first ninety days: buying tools. Tools come after th
 - [ ] I can list the six CSF 2.0 Govern categories and a program artefact for each.
 - [ ] I can name the three Cyber AI Profile focus areas and add one AI row per CSF function to a target profile.
 - [ ] I drafted a one-page charter and a five-metric status report.
+- [ ] I can say what the security team supplies to an AML/CTF and an anti-bribery programme, and name the Indian law and agency for money-laundering reports.
 
 ---
 
@@ -258,4 +291,8 @@ Note what is **not** in the first ninety days: buying tools. Tools come after th
 - CERT-In Directions under section 70B(6), 28 April 2022: https://www.cert-in.org.in/
 - RBI master directions and circulars (cyber security framework; IT governance): https://www.rbi.org.in/
 - SEBI Cybersecurity and Cyber Resilience Framework (CSCRF): https://www.sebi.gov.in/
+- FIU-IND (Financial Intelligence Unit, India), FAQs on PMLA reporting obligations (checked 30 December 2026): https://fiuindia.gov.in/files/FAQs/FAQs.html
+- India Code (official text of the Prevention of Money-laundering Act, 2002 and the Prevention of Corruption Act, 1988): https://www.indiacode.nic.in/
+- UK Bribery Act 2010: https://www.legislation.gov.uk/ukpga/2010/23/contents
+- CompTIA Security+ SY0-801 exam objectives (objective 5.4): https://www.comptia.org/en-us/certifications/security/v8/
 - **Further reading from your library:** *Developing Cybersecurity Programs and Policies in an AI-Driven World*, 4th ed. (Omar Santos, Pearson, 2025), chapters 1 and 5 (governance, strategic alignment, who authorises policy, distributed governance). Note: the book's US references to EO 14110 are out of date; that order was revoked on 20 January 2025.

@@ -54,7 +54,7 @@ For an Indian bank, a useful brief maps what you see to what regulators expect: 
 | Mapping with no evidence | `T1027` "because attackers usually obfuscate" | Every mapping cites an input record that mentions it |
 | Keyword mapping | Any "PowerShell" word becomes T1059.001 | Map **behaviour**, not words; a human reviews |
 
-ATT&CK is versioned (v18 when this lesson was first written; v20 by December 2026; verify at attack.mitre.org). Pin the version in your brief and in the layer file. v19 (April 2026) shows why: it renamed TA0005 *Defense Evasion* to **Stealth**, added **Defense Impairment** (TA0112) and revoked the T1562 *Impair Defenses* family, so an AI model trained on older data will happily write "defense-evasion" and T1562.001. The lab's sample catalog uses the new tactic names.
+ATT&CK is versioned (v18 when this lesson was first written; the lab fixtures were last re-checked against Enterprise v20.2, released 23 December 2026; verify the current release at attack.mitre.org). Pin the version in your brief and in the layer file. v19 (April 2026) shows why: it renamed TA0005 *Defense Evasion* to **Stealth**, added **Defense Impairment** (TA0112) and revoked the T1562 *Impair Defenses* family, so an AI model trained on older data will happily write "defense-evasion" and T1562.001. The lab's sample catalog uses the new tactic names.
 
 The lab uses a hand-picked **sample** catalog (`fixtures/attack_techniques_sample.json`) so tests run offline. In real work load the official STIX bundle from the `mitre-attack/attack-stix-data` repository, filter out revoked and deprecated objects, and build the lookup from that.
 
@@ -259,7 +259,7 @@ The "broken copy" shows two mistakes AI tools and humans both make: copying the 
 It loads the lab's small STIX sample ([`lab/fixtures/mitre_attack_stix_sample.json`](lab/fixtures/mitre_attack_stix_sample.json): 14 attack-patterns, one revoked with a `revoked-by` relationship, one deprecated, one mitigation that must be ignored) and checks an AI-drafted mapping ([`attack_mapping_report.md`](lab/fixtures/evidence_reports/attack_mapping_report.md)). Real output:
 
 ```text
-ATT&CK data: mitre_attack_stix_sample.json, version 18.0, 14 technique ids, sha256 e232c60e834e
+ATT&CK data: mitre_attack_stix_sample.json, version 18.0, 14 technique ids, sha256 532763c6828f
 report: attack_mapping_report.md: FAIL (3 error(s), 1 warning(s))
   OK      line 3   T1566.002  Spearphishing Link
   OK      line 4   T1078      Valid Accounts
@@ -283,7 +283,24 @@ Exit code 1, so it can block a pipeline. `--cache attack_cache.json` writes the 
 >   --stix enterprise-attack.json --cache attack_cache.json my_report.md
 > ```
 >
-> Verify the URL first: open https://github.com/mitre-attack/attack-stix-data and check the branch name and file path (at the time of writing the default branch is `master` and the latest enterprise file is `enterprise-attack/enterprise-attack.json`; versioned files such as `enterprise-attack-<version>.json` sit next to it). The file is large (tens of MB). Pin the version you used in the brief, keep the SHA-256 the script prints, and do not commit the file to this repo. Expect the real data to contain many more revoked and deprecated objects than the sample, and check whether a technique you rely on changed in the latest release.
+> Verify the URL first: open https://github.com/mitre-attack/attack-stix-data and check the branch name and file path (checked 30 December 2026: the default branch is `master`, the latest enterprise file is `enterprise-attack/enterprise-attack.json`, versioned files such as `enterprise-attack-20.2.json` sit next to it, and `index.json` at the top lists every release with its date). The file is large (about 56 MB for v20.2).
+>
+> Real output with the same AI-drafted report against `enterprise-attack-20.2.json` (run 30 December 2026):
+>
+> ```text
+> ATT&CK data: enterprise-attack-20.2.json, version 20.2, 867 technique ids, sha256 f9a32856aa67
+> report: attack_mapping_report.md: FAIL (3 error(s), 1 warning(s))
+>   OK      line 3   T1566.002  Spearphishing Link
+>   OK      line 4   T1078      Valid Accounts
+>   OK      line 5   T1114.003  Email Forwarding Rule
+>   ERROR   line 6   T1566.099  unknown id: not in the ATT&CK data (invented?)
+>   ERROR   line 7   T1086      REVOKED (official name: 'PowerShell'); use T1059.001 'PowerShell'
+>   ERROR   line 8   T1064      DEPRECATED (official name: 'Scripting'); map the behaviour again
+>   WARNING line 9   T1021.001  written as 'Remote Desktop Services', official name: 'Remote Desktop Protocol'
+> ```
+>
+> Same verdicts as the sample, which is the point of the sample. "867 technique ids" counts every attack-pattern in the file, revoked and deprecated ones included: in v20.2 that is 706 live ids (227 techniques and 479 sub-techniques), 149 revoked and 12 deprecated.
+> Pin the version you used in the brief, keep the SHA-256 the script prints, and do not commit the file to this repo. Expect the real data to contain many more revoked and deprecated objects than the sample, and check whether a technique you rely on changed in the latest release.
 
 Break it yourself:
 

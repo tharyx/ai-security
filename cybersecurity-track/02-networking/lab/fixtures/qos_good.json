@@ -1,0 +1,15 @@
+{
+  "device": "branch-rtr-02.example",
+  "_note": "Fake WAN edge router after the fix: shaped to the contract, phones trusted, voice in the priority queue.",
+  "link_mbps": 1000,
+  "contract_mbps": 100,
+  "wan_edge_shaper_mbps": 100,
+  "trust": "phone",
+  "classes": [
+    {"name": "voice", "dscp": 46, "queue": "priority", "bandwidth_pct": 20, "action": "police_drop"},
+    {"name": "video", "dscp": 34, "queue": "cbwfq", "bandwidth_pct": 25},
+    {"name": "business", "dscp": 18, "queue": "cbwfq", "bandwidth_pct": 25},
+    {"name": "bulk", "dscp": 10, "queue": "cbwfq", "bandwidth_pct": 10},
+    {"name": "default", "dscp": 0, "queue": "default", "bandwidth_pct": 20}
+  ]
+}

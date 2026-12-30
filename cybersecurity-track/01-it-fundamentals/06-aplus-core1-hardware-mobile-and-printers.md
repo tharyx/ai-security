@@ -1,8 +1,8 @@
 # Lesson 6: A+ Core 1: Hardware, Mobile Devices and Printers
 
-> **Module:** 01 IT Fundamentals · **Week:** 2 · **Time:** ~5 hours
-> **You will:** cover the A+ Core 1 hardware, mobile, printer and troubleshooting topics that Lessons 1 to 5 skip: RAM and storage types, RAID with the capacity maths, power, printers and multifunction devices, mobile device management, the extra virtualization and cloud words, and a symptom-by-symptom troubleshooting table. Each topic ends with the security reading: why the SOC cares.
-> **Maps to:** CompTIA A+ Core 1 **220-1201 (V15)**: 1.0 Mobile Devices, 3.0 Hardware, 4.0 Virtualization and Cloud Computing, 5.0 Hardware and Network Troubleshooting. Domain 2.0 Networking is in [module 02](../02-networking/README.md).
+> **Module:** 01 IT Fundamentals · **Week:** 2 · **Time:** ~6.5 hours
+> **You will:** cover the A+ Core 1 hardware, mobile, printer and troubleshooting topics that Lessons 1 to 5 skip: RAM and storage types, RAID with the capacity maths, power, printers and multifunction devices, mobile device management, the extra virtualization and cloud words, and a symptom-by-symptom troubleshooting table. You will also cover the A+ networking objectives that module 02 does not: internet connection and network types, RFID and NFC, the services networked hosts provide, modems and ONTs, and the cabling hand tools. Each topic ends with the security reading: why the SOC cares.
+> **Maps to:** CompTIA A+ Core 1 **220-1201 (V15)**: 1.0 Mobile Devices, 3.0 Hardware, 4.0 Virtualization and Cloud Computing, 5.0 Hardware and Network Troubleshooting, and objectives 2.2, 2.3, 2.5, 2.7 and 2.8 of 2.0 Networking (the rest of domain 2.0 is in [module 02](../02-networking/README.md)).
 > **Lab:** [`lab/raid_calc.py`](lab/raid_calc.py) (part a of [`lab/aplus_demo.py`](lab/aplus_demo.py)).
 
 ---
@@ -14,6 +14,7 @@
 - **A printer is a networked computer.** It has a disk, stored scans, an admin web page and saved credentials. In a SOC it is a place to find data and a way in.
 - **Mobile devices are managed with MDM.** Corporate and BYOD devices are enrolled, given policies, and wiped from a distance when they are lost.
 - **Every hardware fault can also look like an attack, and every attack can look like a fault.** A wrong clock breaks sign-ins and log timelines. A "slow, hot laptop" can be a crypto-miner. Ask both questions.
+- **The edge of the network shows up in your logs.** A satellite or mobile IP can geolocate far from the user, carrier-grade NAT puts thousands of people behind one IP, a cloned 125 kHz badge opens a door as someone else, and the DHCP log is what turns an IP in an alert into a device.
 
 ---
 
@@ -46,7 +47,7 @@ Checked on comptia.org and in the official exam objectives PDF (document version
 | Domain | Where it is covered in this repo |
 |---|---|
 | 1.0 Mobile Devices | [2.2](#22-mobile-devices-11-to-13) below |
-| 2.0 Networking | [Module 02](../02-networking/README.md) (ports in [lesson 03](../02-networking/03-ports-and-protocols.md), Wi-Fi in [lesson 07](../02-networking/07-wireless-basics.md)) |
+| 2.0 Networking | [Module 02](../02-networking/README.md) (ports in [lesson 03](../02-networking/03-ports-and-protocols.md), Wi-Fi in [lesson 07](../02-networking/07-wireless-basics.md)); below: [2.11](#211-internet-connection-types-and-network-types-27) connection and network types (2.7), [2.12](#212-rfid-and-nfc-22) RFID and NFC (2.2), [2.13](#213-services-provided-by-networked-hosts-23) networked hosts (2.3), [2.14](#214-modems-onts-and-the-rest-of-the-edge-25) modems and ONTs (2.5), [2.15](#215-networking-tools-28) networking tools (2.8) |
 | 3.0 Hardware | [Lesson 1](01-hardware-and-os-basics.md) (parts, boot, TPM) and [2.3](#23-motherboards-cpus-and-add-on-cards-35) to [2.8](#28-printers-and-multifunction-devices-37-38) below |
 | 4.0 Virtualization and Cloud | [Lesson 4](04-virtualization-containers-cloud-basics.md) and [2.9](#29-virtualization-and-cloud-words-not-in-lesson-4-41-42) below |
 | 5.0 Troubleshooting | [2.10](#210-hardware-troubleshooting-by-symptom-51-to-56) below; network symptoms in module 02 |
@@ -219,6 +220,114 @@ Rules that the exam and real life both test:
 
 Network symptoms (5.5: intermittent wireless, slow speeds, limited connectivity, jitter, poor VoIP, port flapping, high latency, interference, authentication failures) are in module 02, see the [Network+ troubleshooting table](../02-networking/10-physical-layer-operations-and-resilience.md#214-network-troubleshooting-table). Note "authentication failures": a burst of 802.1X or Wi-Fi authentication failures can be a password-spraying or evil-twin attempt, not just a typo.
 
+### 2.11 Internet connection types and network types (2.7)
+
+Most of Core 1 domain 2.0 is in [module 02](../02-networking/README.md). Sections 2.11 to 2.15 cover the A+ networking objectives that module 02 does not: how a site reaches the internet, the names for network sizes, RFID and NFC, the services hosts provide, modems and ONTs, and the hand tools.
+
+**Connection types.** The question to ask about each is: what medium carries the last mile, who owns the box at the edge, and what does the link do to latency? Speeds below are typical home and small-office figures. They change with the plan, the year and the country, so the exam tests the differences between types, not exact numbers.
+
+| Type | Last mile and edge device | What it is like | SOC / cloud reading |
+|---|---|---|---|
+| **Fibre** (FTTH/FTTP to the building; FTTC/FTTN to a street cabinet, then copper) | Glass fibre to an **ONT** on the wall ([2.14](#214-modems-onts-and-the-rest-of-the-edge-25)) | Fastest home option; often the same speed up and down (symmetric); low latency | Symmetric upload means a home user can push data out as fast as they pull it in. Size egress alerts for that |
+| **Cable** (DOCSIS standards) | Coaxial cable from the cable-TV network to a **cable modem** (F-type connector) | Fast download, slower upload (asymmetric). The segment is **shared** with neighbours, so speed drops at busy times | n/a for logs. In an outage, "everyone on this street is slow" is cable, not an attack |
+| **DSL** (ADSL, VDSL) | The telephone copper pair to a **DSL modem** (RJ11); filters split voice from data | Speed falls with distance from the exchange or cabinet; asymmetric | Older, slower links still run many branch offices and ATMs |
+| **Satellite, GEO** | A dish aimed at a satellite about 35,786 km above the equator | Covers places nothing else reaches. Latency is high by physics: the signal goes up and down twice for one request and reply, about 480 ms before any processing, so 600 ms or more is normal. Rain fade | Long, slow sessions; VoIP and VPNs struggle |
+| **Satellite, LEO** (low Earth orbit constellations) | A flat terminal that tracks many satellites a few hundred to about 2,000 km up | Latency in the tens of milliseconds, close to wired broadband | Traffic leaves through a ground station that can be far from the user, so the **public IP can geolocate to another city or country**: a source of "impossible travel" false positives |
+| **Cellular** (4G LTE, 5G; hotspot and tethering; **fixed wireless access**, a 5G router with a SIM at home) | Radio to the operator's mast; a phone, a USB or M.2 modem, or a home 5G router | 5G ranges from about 4G speed (low band) to very fast but short-range (mmWave). Data caps | Mobile operators put many customers behind one public IP (**carrier-grade NAT**). Blocking that IP blocks thousands of people, and one IP is not one attacker |
+| **WISP** (wireless ISP) | A radio link from the provider's tower to an antenna on the roof; needs line of sight | Rural and campus areas; weather and obstructions matter | A WISP or LTE **backup link** is often added in a hurry. If it bypasses the firewall or the secure web gateway, it is a hole |
+
+**Network types**, smallest to largest:
+
+| Type | Scope | Example | Security reading |
+|---|---|---|---|
+| **PAN** (personal area network) | A few metres around one person | Bluetooth headset, smartwatch, phone tethering | Bluetooth attacks, see [02.07](../02-networking/07-wireless-basics.md#25-bluetooth-basics-and-attacks) |
+| **LAN** (local area network) | One building or floor, wired | Office switches, VLANs | Most lateral movement happens here |
+| **WLAN** (wireless LAN) | A LAN over Wi-Fi | Corporate and guest SSIDs | Rogue APs and evil twins, see [02.07](../02-networking/07-wireless-basics.md) |
+| **MAN** (metropolitan area network) | A city or a campus | Fibre ring linking a university's buildings or a city's offices | Shared provider links: encrypt between sites |
+| **WAN** (wide area network) | Countries and continents | Branch offices over MPLS, SD-WAN or VPN; the internet is the largest WAN | Every site link is a path for an attacker who owns one branch |
+| **SAN** (storage area network) | A data centre | Servers reaching block storage over Fibre Channel or iSCSI | Holds the databases and the backups. Keep it off the user network and out of reach of normal admins |
+
+*SOC reading:* when you read a sign-in log, the IP's owner (its ISP or ASN) tells you the connection type more often than the user does. A sign-in from a mobile carrier, a LEO satellite provider or a hosting company each means something different. Hosting and residential-proxy ranges are where attackers sign in from; a carrier or satellite IP is often just a user on the move.
+
+### 2.12 RFID and NFC (2.2)
+
+**RFID** (radio-frequency identification) is a tag and a reader. A **passive** tag has no battery: the reader's radio field powers it for long enough to send its data. An **active** tag has a battery and a longer range.
+
+| Band | Typical range | Where you meet it |
+|---|---|---|
+| Low frequency, about 125 kHz | A few centimetres | Older **proximity badges** for doors, animal tags |
+| High frequency, 13.56 MHz | Centimetres | Contactless **smart cards**, library books, transport cards; **NFC** lives here |
+| Ultra-high frequency, roughly 860 to 960 MHz | Several metres | Stock and pallet tracking, road tolls, race timing |
+
+**NFC** (near-field communication) is a short-range (a few centimetres), two-way kind of 13.56 MHz communication. A phone can act as a **card** (contactless payment, mobile digital keys and badges), as a **reader** (it reads a tag or a passport chip), or talk to another device (quick pairing of a speaker or a printer).
+
+**How attackers abuse them:**
+
+- **Badge cloning.** Many older 125 kHz proximity badges send a fixed number with no cryptography. Anyone who gets a reader close enough, for a second in a lift or with a larger hidden reader at a short distance, can copy the number to a blank card and walk in as that person. Some older 13.56 MHz cards use weak or broken cryptography and can be copied too.
+- **Relay attacks.** Two devices pass the signal between a victim's card, phone or car key and the real reader, so the reader thinks the card is right there. Distance limits do not protect against a relay.
+- **Skimming and tracking.** Reading a card or tag without the owner knowing.
+
+**Controls:** cryptographic credentials (cards that prove they hold a key instead of sending a number), mobile credentials, badge plus PIN or biometric for sensitive rooms, **anti-passback** (a badge cannot enter twice without leaving), RFID-shielding sleeves, and reporting lost badges at once. NIST SP 800-98 covers securing RFID systems.
+
+*SOC reading:* door logs belong in the SIEM. Correlate them: a badge used at the office door while the same user signs in by VPN from another country, a badge used by someone on leave, or one badge at two buildings ten minutes apart. Each means a cloned badge or a shared account.
+
+### 2.13 Services provided by networked hosts (2.3)
+
+Each server role below is a log source and a target. Ports are in [02.03](../02-networking/03-ports-and-protocols.md#21-table-ports-to-know-by-heart).
+
+| Server role | What it does | What its logs give the SOC | How attackers use it |
+|---|---|---|---|
+| **DNS** | Turns names into IP addresses ([02.04](../02-networking/04-dns-dhcp-http-tls.md#22-dns-domain-name-system)) | Which host looked up which domain, and when | Tunnelling data out in queries, new malicious domains |
+| **DHCP** | Hands out IP addresses, gateway and DNS server ([02.04](../02-networking/04-dns-dhcp-http-tls.md#21-dhcp-dynamic-host-configuration-protocol)) | IP-to-MAC-to-hostname at a point in time: **the log you need to turn an IP in an alert into a device** | A rogue DHCP server hands out its own gateway or DNS (on-path) |
+| **File share** (SMB, NFS) | Shared folders | Who opened, changed or deleted what (if auditing is on) | Ransomware encrypts shares; data theft in bulk ([01.07 NTFS vs share](07-aplus-core2-os-tools-soho-and-procedures.md#ntfs-vs-share-permissions)) |
+| **Print server** | Queues and drivers for shared printers | Who printed what | Print Spooler bugs ([2.8](#28-printers-and-multifunction-devices-37-38)) |
+| **Mail server** | Sends and receives email (SMTP), mailboxes (IMAP, POP3, or vendor protocols) | Message trace: sender, recipient, subject, verdict | Phishing in, data and BEC out, forwarding rules |
+| **Syslog** | Collects logs from devices that cannot run an agent (firewalls, switches, Linux) | Everything the network devices say | If logs are sent in clear text over UDP, they can be lost or forged in transit; use TCP with TLS where you can |
+| **Web server** | Serves sites and APIs | Access logs: IP, URL, status, user agent | The most attacked service on the internet |
+| **AAA** (RADIUS, TACACS+) | **A**uthentication (who are you), **a**uthorization (what may you do), **a**ccounting (what did you do) for VPN, Wi-Fi and device logins | Every network login and admin command | Password spraying against VPN and Wi-Fi; a stolen admin account on network devices |
+| **Database server** | Stores application data | Audit trails | The target of most data theft |
+| **NTP** | Keeps every clock in step | n/a | Wrong time breaks Kerberos and log timelines ([2.10](#210-hardware-troubleshooting-by-symptom-51-to-56)) |
+
+**Internet appliances:**
+
+| Appliance | What it does | Security reading |
+|---|---|---|
+| **Spam gateway** (email security gateway) | Filters mail before it reaches mailboxes: reputation, SPF/DKIM/DMARC checks, attachment sandboxing, URL rewriting | Its verdict log is the first place to look in a phishing case: what got through, and who clicked |
+| **UTM** (unified threat management) | One box doing firewall, IPS, anti-malware, web filtering and VPN | Simple for a small office, but one device failing (or one bug in it) takes all those controls down at once |
+| **Load balancer** | Spreads requests across servers and checks their health; often ends TLS | Web servers behind it see the load balancer's IP, not the client's. The real client IP is in a header such as `X-Forwarded-For`; make sure it is logged |
+| **Proxy server** | Makes requests on the user's behalf (forward proxy) or in front of servers (reverse proxy) ([02.06](../02-networking/06-firewalls-nat-vpn-proxies-ids-ips.md#24-proxies)) | The forward proxy log ties a user to every URL they visited |
+
+**Legacy and embedded systems, SCADA and IoT.** A SCADA system supervises industrial processes (pumps, valves, power); IoT devices are cameras, sensors, smart TVs, door controllers. They often run old software that cannot be patched, use default passwords, and speak protocols with no authentication. The answer is to **isolate** them on their own segment and watch the traffic. See [03.05 ICS, OT and IoT basics](../03-security-foundations/05-security-architecture-and-operations.md#27-ics-ot-and-iot-basics).
+
+### 2.14 Modems, ONTs and the rest of the edge (2.5)
+
+Switches, routers, access points, firewalls, patch panels and PoE are in module 02 ([switching](../02-networking/05-routing-switching-vlans.md#21-switching-layer-2), [firewalls](../02-networking/06-firewalls-nat-vpn-proxies-ids-ips.md#21-firewalls), [physical installations](../02-networking/10-physical-layer-operations-and-resilience.md#213-physical-installations)). The devices that join a site to its ISP:
+
+| Device | What it does | Connector | Notes |
+|---|---|---|---|
+| **Cable modem** | Converts the signal on the coax line to Ethernet | F-type (coax) in, RJ45 out | The ISP registers the modem (by its MAC address) before it works |
+| **DSL modem** | Converts the signal on the phone line to Ethernet | RJ11 in, RJ45 out | Needs filters on the other phone sockets |
+| **ONT** (optical network terminal) | The end point of the ISP's fibre at the customer: converts light to Ethernet | Fibre (often SC/APC) in, RJ45 out | Many fibre networks are *passive optical networks*: one fibre from the ISP is split between many homes, and the ONT only reads its own traffic |
+| **Combined ISP gateway** | Modem or ONT + router + Wi-Fi + small switch in one box | | **Bridge mode** turns off its router part so your own firewall does the routing |
+| **NIC** (network interface card) | Connects a host to the network, wired or wireless | RJ45, fibre (SFP) or radio | Each has a **MAC address**: 48 bits, the first 24 bits (the OUI) name the maker |
+
+*SOC reading:* the ISP box is often managed remotely by the ISP, sometimes with firmware you cannot update yourself. It marks the **demarcation point**: past it, the network is not yours. Phones and laptops now use **random MAC addresses** on Wi-Fi, so a DHCP log can show one device under several MACs. Do not treat a "new device" by MAC alone as a rogue device.
+
+### 2.15 Networking tools (2.8)
+
+| Tool | What it does | When you use it | Security angle |
+|---|---|---|---|
+| **Cable stripper** | Removes the outer jacket without cutting the pairs | First step of making a cable | n/a |
+| **Crimper** | Presses an RJ45 (or RJ11) connector onto the cable so its pins bite into the wires | Making patch cables | A badly crimped cable causes errors that look like a flaky network |
+| **Punchdown tool** | Pushes wires into the contacts of a patch panel, a keystone jack or a 110 block, and trims them | Terminating the permanent cabling in the wall | n/a |
+| **Cable tester** | Checks every wire end to end: opens, shorts, crossed or split pairs (the wiremap). A **certifier** also measures whether the cable meets its category | After every new cable, or when a port "sometimes works" | Rules out the cable before you blame an attack |
+| **Toner probe** | A tone generator on one end, a probe that "hears" it on the other | Finding which cable in a bundle, or which patch panel port, goes to a desk | Tracing an unknown device to its wall port |
+| **Loopback plug** | Sends a port's own output straight back into it | Testing a NIC or a switch port without a second device | n/a |
+| **Wi-Fi analyzer** | Shows SSIDs, channels, signal strength and overlap | Picking channels, finding dead spots and interference | **Finds rogue access points and evil twins** (an SSID like yours from an AP you do not own) |
+| **Network tap** | A device placed in the cable that copies all traffic to a monitoring port | Feeding an IDS, NDR or packet capture | Unlike a switch's mirror (SPAN) port, a tap does not drop packets when the switch is busy. An **unknown** tap in a cable is an attacker's |
+
+**Worked example: "the new desk port does not work".** Strip the jacket, untwist only as much as needed, line up the wires in **T568B** order (white-orange, orange, white-green, blue, white-blue, green, white-brown, brown), crimp, then test the cable. Use the toner probe to confirm which patch panel port goes to the desk, punch down the wall end if it is new, and test again. If the cable passes and the PC still has no link, test the PC's NIC with a loopback plug, then check the switch port's status: an **err-disabled** port (port security or BPDU guard, see [02.10 spanning tree in detail](../02-networking/10-physical-layer-operations-and-resilience.md#26-spanning-tree-in-detail)) is a security control doing its job, not a broken cable.
+
 ---
 
 ## 3. From DBA to security
@@ -287,6 +396,18 @@ Get-Printer | Select Name, DriverName, PortName, Shared                         
 
 Write down: RAM type and channels in use, disk type and bus, battery design capacity vs full-charge capacity. Then work three RAID questions on paper and check them with `raid_calc`.
 
+### 4.3 By hand: your own connection, NIC and Wi-Fi (read-only)
+
+```powershell
+Get-NetAdapter | Select Name, InterfaceDescription, MacAddress, LinkSpeed, Status   # NICs, MACs, link speed
+ipconfig /all                                    # DHCP server, lease times, DNS servers, gateway
+netsh wlan show interfaces                       # the Wi-Fi you are on: SSID, BSSID, channel, signal, radio type
+netsh wlan show networks mode=bssid              # a basic Wi-Fi analyzer: every SSID and BSSID you can hear
+tracert -d -h 4 example.com                      # the first hops: your router, then the ISP (which connection type?)
+```
+
+Write down: your connection type and the device at the edge (ONT, cable modem, DSL modem or 5G router); your DHCP server and lease time; and any SSID that appears with more than one BSSID. Several BSSIDs can be a normal mesh or multi-AP network. An SSID with your company's name on an AP you do not own is an evil twin. Then look at your phone's Wi-Fi settings: is it using a random (private) MAC address for this network?
+
 ### Break it yourself
 
 1. Call `rc.plan(10, [1000] * 5)`. Why is it refused? What would a real controller do with the fifth drive (hint: hot spare)?
@@ -310,6 +431,9 @@ Write down: RAM type and channels in use, disk type and bus, battery design capa
 3. **RAID 5 on a file server is degraded and a second drive shows S.M.A.R.T. errors.** *Do:* stop and check the backup first (is the last backup complete and restorable?), copy the most important data off, then replace drives one at a time. Recommend RAID 6 or RAID 10 and a real backup.
 4. **Sign-ins fail on one laptop and its events are "in the future".** *Cause:* a dead CMOS battery reset the clock, so Kerberos and certificate checks fail. *Security note:* when you build a timeline, correct for that device's clock offset, or you will put events in the wrong order.
 5. **"The laptop is hot and slow, probably the fan."** Your AI triage note says hardware. *Check:* the top CPU process and its path, scheduled tasks, outbound connections to mining pools. If it is a miner, it is an incident, not a fan ticket.
+6. **"Impossible travel": a sign-in from home, then one from another country 20 minutes later.** Your AI triage skill raises it as high. *Check:* who owns the second IP. If it is the user's mobile carrier or a LEO satellite provider whose gateway is abroad, and the device and session match, it is probably the user on a hotspot. If it is a hosting company or a residential proxy with a new device, it is an incident.
+7. **The door system shows a badge entering the server room at 02:10; the badge owner is on leave and their laptop is at home.** *Investigate:* the badge type (an old 125 kHz proximity card can be cloned), camera footage, and what happened on the network in that room after 02:10 (a new device in DHCP, a switch port coming up, an unknown network tap). *Do:* disable the badge, review who else has the same card type, and plan the move to cryptographic credentials.
+8. **A new web app logs every request as coming from 10.0.5.10.** *Cause:* the load balancer. *Fix:* log the `X-Forwarded-For` header (and trust it only when it comes from the load balancer), or your investigations will never see a client IP.
 
 ---
 
@@ -322,6 +446,10 @@ Write down: RAM type and channels in use, disk type and bus, battery design capa
 - Treating every hardware symptom as only hardware (miners, ransomware and boot-sector wipers all look like hardware faults at first).
 - Charging a swollen battery "to see if it still works".
 - Wiping a lost BYOD phone completely without the right policy and the owner's agreement.
+- Treating one public IP as one person (carrier-grade NAT) or one MAC address as one device (random MACs).
+- Thinking a proximity badge is safe because its range is short: cloning needs only a moment close by, and relays defeat distance.
+- Mixing up the tools: a toner probe *finds* a cable, a cable tester *checks* it, a loopback plug checks a *port*.
+- Forgetting that a load balancer or proxy hides the client IP unless you log the forwarded header.
 
 ---
 
@@ -367,6 +495,38 @@ ECC modules add extra bits so the memory controller can find and fix errors on t
 Wear levelling and spare blocks mean the OS cannot reach every cell, so old data can remain. Use the drive's built-in secure erase or cryptographic erase (destroy the encryption key), or physical destruction, and keep a record or certificate.
 </details>
 
+<details><summary><b>Q11. Compare fibre, cable, DSL, satellite, cellular and WISP connections.</b></summary>
+Fibre: glass to an ONT, fastest, often symmetric, low latency. Cable: coax to a cable modem, fast download, slower upload, shared with neighbours. DSL: phone copper to a DSL modem, slows with distance. Satellite: GEO has high latency (hundreds of milliseconds) because of the distance; LEO is much lower. Cellular: 4G/5G radio, hotspots and fixed wireless, data caps, often behind carrier-grade NAT. WISP: a radio link from a tower to a roof antenna, needs line of sight.
+</details>
+
+<details><summary><b>Q12. Why can a legitimate sign-in look like "impossible travel"?</b></summary>
+The public IP may not be where the user is. LEO satellite traffic leaves through a ground station that can be in another country, mobile carriers route through central gateways, and VPNs and cloud proxies add their own exit points. Check the IP's owner, the device and the session before you call it an attack.
+</details>
+
+<details><summary><b>Q13. How is an old proximity badge cloned, and what stops it?</b></summary>
+Many 125 kHz badges send a fixed ID with no cryptography, so a reader brought close for a moment can copy it to a blank card. Stop it with cryptographic smart cards or mobile credentials, badge plus PIN for sensitive areas, anti-passback, and by correlating door logs with sign-in logs.
+</details>
+
+<details><summary><b>Q14. RFID vs NFC?</b></summary>
+RFID is the general tag-and-reader technology on several bands (low, high and ultra-high frequency), with ranges from centimetres to metres. NFC is a short-range (centimetres), two-way type of 13.56 MHz communication used by phones for payments, digital keys, reading tags and pairing.
+</details>
+
+<details><summary><b>Q15. Which networked services give a SOC analyst the most useful logs, and why?</b></summary>
+DHCP (IP to MAC to hostname at a given time), DNS (what each host looked up), the proxy (user to URL), the mail or spam gateway (who received and clicked what), AAA (every VPN, Wi-Fi and device login) and syslog from network devices. Without DHCP and DNS logs you often cannot tell which device an alert is about.
+</details>
+
+<details><summary><b>Q16. What is the difference between a cable modem, a DSL modem and an ONT?</b></summary>
+All three join the site to the ISP and hand you Ethernet. A cable modem uses the coax cable-TV network (F-type connector), a DSL modem uses the telephone line (RJ11), and an ONT ends the ISP's fibre. Many ISPs combine them with a router and Wi-Fi in one gateway, which can be put in bridge mode.
+</details>
+
+<details><summary><b>Q17. Toner probe, cable tester, loopback plug, network tap: what does each one tell you?</b></summary>
+A toner probe tells you which cable is which. A cable tester tells you whether every wire is connected correctly end to end. A loopback plug tells you whether a port can send and receive. A network tap copies traffic for monitoring without dropping packets; an unknown tap is a sign of an intruder.
+</details>
+
+<details><summary><b>Q18. What is a UTM, and what is its weakness?</b></summary>
+Unified threat management: one appliance doing firewall, IPS, anti-malware, web filtering and VPN. It is simple and cheap for a small site, but it is a single point of failure and a single target: if it fails or has a bug, every control it provides goes with it.
+</details>
+
 ---
 
 ## 9. Checklist
@@ -377,6 +537,11 @@ Wear levelling and spare blocks mean the OS cannot reach every cell, so old data
 - [ ] I listed my own PC's RAM type, disk type and battery health.
 - [ ] I can explain the laser printing process and the maintenance for each printer type.
 - [ ] I can say for five hardware symptoms what else (an attack) could cause them.
+- [ ] I can compare the six internet connection types and the six network types in one line each.
+- [ ] I can explain how a proximity badge is cloned and which logs would show it.
+- [ ] I can name the networked server roles and internet appliances and what each one logs.
+- [ ] I ran the commands in 4.3 and wrote down my edge device, DHCP server and Wi-Fi BSSIDs.
+- [ ] I can say which hand tool to use for each cabling job.
 - [ ] I answered the questions without looking.
 
 ---
@@ -388,6 +553,11 @@ Wear levelling and spare blocks mean the OS cannot reach every cell, so old data
 - CVE-2021-34527, Windows Print Spooler remote code execution ("PrintNightmare"), NVD entry: https://nvd.nist.gov/vuln/detail/CVE-2021-34527
 - NIST SP 800-88 Rev. 2, *Guidelines for Media Sanitization*: https://csrc.nist.gov/pubs/sp/800/88/r2/final
 - NIST SP 800-124 Rev. 2, *Guidelines for Managing the Security of Mobile Devices in the Enterprise*: https://csrc.nist.gov/pubs/sp/800/124/r2/final
+- CompTIA A+ Core 1 V15 page (domains and weights): https://www.comptia.org/en-us/certifications/a/core-1-v15/
+- NIST SP 800-98, *Guidelines for Securing Radio Frequency Identification (RFID) Systems* (April 2007): https://csrc.nist.gov/pubs/sp/800/98/final
+- RFC 5425, *Transport Layer Security (TLS) Transport Mapping for Syslog*: https://www.rfc-editor.org/rfc/rfc5425
+- RFC 7239, *Forwarded HTTP Extension* (the standard `Forwarded` header; many proxies still send the older `X-Forwarded-For`): https://www.rfc-editor.org/rfc/rfc7239
+- CISA, *Home Network Security* (ISP gateways, routers): https://www.cisa.gov/news-events/news/home-network-security
 
 ---
 

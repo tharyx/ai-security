@@ -369,3 +369,13 @@ ip:172.32.0.1
 ip:203.0.114.0
 # US Copyright Office (AI and copyright report), cited in 07-ai-governance lesson 03
 domain:copyright.gov
+# Public references cited in round 3 lessons (Diamond Model paper, GNU binutils, YAML spec, OWASP SAMM, tool vendors)
+domain:dtic.mil
+domain:activeresponse.org
+domain:sourceware.org
+domain:yaml.org
+domain:owaspsamm.org
+domain:angryip.org
+domain:maltego.com
+domain:metasploit.com
+domain:rapid7.com

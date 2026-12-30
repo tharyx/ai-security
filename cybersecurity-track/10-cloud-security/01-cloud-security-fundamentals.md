@@ -1,8 +1,8 @@
 # 01. Cloud Security Fundamentals
 
 > **Module:** 10 · Cloud Security · **Week:** 6 · **Time:** about 5 hours
-> **You will:** explain shared responsibility for IaaS, PaaS and SaaS, name the security pillars of the big cloud frameworks, describe a landing zone, and read a CIS benchmark control.
-> **Maps to:** Security+ SY0-701/801 (cloud models, shared responsibility) · AWS Security Specialty (foundations) · SC-900 · CCSP domain 1
+> **You will:** explain shared responsibility for IaaS, PaaS and SaaS, name the security pillars of the big cloud frameworks, describe a landing zone, read a CIS benchmark control, and give the NIST SP 800-145 definition of cloud (five characteristics, three service models, four deployment models).
+> **Maps to:** Security+ SY0-701/801 (cloud models, shared responsibility) · ISC2 CC 4.3 (cloud) · AWS Security Specialty (foundations) · SC-900 · CCSP domain 1
 
 ## 1. Why it matters in a cloud-security / SOC job
 
@@ -59,6 +59,37 @@ The Center for Internet Security publishes free, community-written hardening gui
 
 > **From DBA to security**
 > You already know shared responsibility: on-prem Oracle, you owned everything; with RDS you do not patch the OS but you still own grants, roles and audit. The CIS Oracle benchmark you may have used is the same idea as the CIS AWS benchmark: a numbered checklist with an audit command. Your habit of "check the config against a standard" is exactly CSPM.
+
+Benchmarks are also published in machine-readable form (SCAP: XCCDF and OVAL) so scanners can test them automatically; see [security foundations lesson 05, SCAP](../03-security-foundations/05-security-architecture-and-operations.md#211-scap-how-scanners-check-hardening-automatically).
+
+### 2.5 The NIST definition of cloud computing (SP 800-145)
+
+The ISC2 CC outline (objective 4.3) and many exams use the definition in **NIST SP 800-145**, *The NIST Definition of Cloud Computing* (Peter Mell and Tim Grance, September 2011, still final on csrc.nist.gov). It is short and old, but it is the vocabulary everyone else builds on: **five essential characteristics, three service models, four deployment models.** In our own words:
+
+| Essential characteristic | Meaning | Security consequence for you |
+|---|---|---|
+| **On-demand self-service** | You create servers or storage yourself, through a console or API, with no one at the provider involved | Anyone with the right permission can create an exposed resource in seconds: guardrails and least privilege, not tickets, are the control |
+| **Broad network access** | Services are reached over the network with standard methods, from phones, laptops and servers | The management console and APIs are reachable from the internet: MFA, conditional access and API key hygiene matter |
+| **Resource pooling** | The provider serves many customers from shared hardware (multi-tenant), and you usually do not know the exact physical location, though you can choose a country or region | Tenant isolation is the provider's job; data residency is your choice of region (and of every copy) |
+| **Rapid elasticity** | Capacity grows and shrinks quickly, sometimes automatically | Short-lived resources need central logging and automatic hardening; an attacker can also scale up your bill |
+| **Measured service** | Use is metered, monitored and reported, usually pay-per-use | Billing data is a detection source: a cost spike can be crypto-mining or data exfiltration |
+
+| Service model | You get | You still control (and secure) |
+|---|---|---|
+| **SaaS** (software) | The provider's application, used through a browser or API | Limited user-level application settings, plus your users, data and sharing |
+| **PaaS** (platform) | A place to deploy your own applications with the provider's languages, tools and services | Your applications and some settings of the hosting environment |
+| **IaaS** (infrastructure) | Processing, storage and networks on which you run any software | Operating systems, storage, deployed applications, and some networking (for example host firewalls) |
+
+The detailed split by layer is in [section 2.1](#21-shared-responsibility).
+
+| Deployment model | Who it is for | Security note |
+|---|---|---|
+| **Private cloud** | One organisation only (run by it, a third party or both, on or off its premises) | More control, but you carry more of the stack |
+| **Community cloud** | A group of organisations with shared concerns (for example a sector or a government community) | Shared rules and shared risk; agree who governs it |
+| **Public cloud** | Open use by the general public, on the provider's premises | Most of your evidence is the provider's audit logs and assurance reports |
+| **Hybrid cloud** | Two or more of the above, bound together so data and applications can move between them | The joins (identity sync, VPNs, private links) are the weak points |
+
+Terms you will hear that are **not** in SP 800-145: multi-cloud (several public providers at once; see [module 04, resilience](../04-risk-management-and-iso27001/04-third-party-risk-bia-bcdr.md#27-resilience-by-design-diversity-clustering-load-balancing-autoscaling-capacity)), serverless and containers as a service (newer forms of PaaS), and "sovereign cloud" (a marketing term for strong location and control promises; check what is actually contracted).
 
 ## 3. Hands-on
 
@@ -143,6 +174,18 @@ Build security into templates, pipelines and landing zones from the start (IaC s
 No. The provider's certifications cover its part. Your configuration and processes must also meet the standard. You can reuse the provider's audit reports as evidence for their layer.
 </details>
 
+<details><summary><b>Q11. Name the five essential characteristics of cloud computing in NIST SP 800-145.</b></summary>
+On-demand self-service, broad network access, resource pooling, rapid elasticity and measured service. Plus three service models (SaaS, PaaS, IaaS) and four deployment models (private, community, public, hybrid).
+</details>
+
+<details><summary><b>Q12. Pick two of the NIST characteristics and explain what each means for a SOC.</b></summary>
+On-demand self-service: anyone with permission can create a public bucket in seconds, so we rely on preventive guardrails and alerts on resource creation, not on change tickets. Measured service: billing and usage data is a detection source; a sudden compute cost spike can be crypto-mining on a stolen key.
+</details>
+
+<details><summary><b>Q13. Community cloud vs hybrid cloud?</b></summary>
+A community cloud is shared by a specific group of organisations with common concerns, such as a sector or government community. A hybrid cloud is two or more distinct deployments (for example private plus public) joined so that data and applications can move between them. Hybrid's risk sits in the joins: identity sync, VPNs and private links.
+</details>
+
 ## 8. Checklist
 
 - [ ] I can draw the shared-responsibility table for IaaS, PaaS and SaaS.
@@ -150,6 +193,7 @@ No. The provider's certifications cover its part. Your configuration and process
 - [ ] I can describe a landing zone and give two guardrail examples.
 - [ ] I read 5 controls of a CIS benchmark and know how to audit them.
 - [ ] I ran the lab demo and understand each finding line.
+- [ ] I can list the NIST SP 800-145 characteristics, service models and deployment models from memory, with one security consequence for each characteristic.
 
 ## 9. References
 
@@ -157,4 +201,6 @@ No. The provider's certifications cover its part. Your configuration and process
 - AWS Well-Architected Framework, Security pillar: https://docs.aws.amazon.com/wellarchitected/
 - Microsoft Azure Well-Architected Framework and Cloud Adoption Framework landing zones: https://learn.microsoft.com/azure/
 - CIS Benchmarks: https://www.cisecurity.org/cis-benchmarks
+- NIST SP 800-145, *The NIST Definition of Cloud Computing* (September 2011): https://csrc.nist.gov/pubs/sp/800/145/final
+- ISC2 CC exam outline (effective 1 September 2026; objective 4.3): https://www.isc2.org/certifications/cc/cc-certification-exam-outline
 - Cloud project ideas that inspired the labs (library: "Cloud security engineer: 10 hands-on projects"), paraphrased.
