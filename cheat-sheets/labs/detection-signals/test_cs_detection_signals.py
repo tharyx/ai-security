@@ -321,6 +321,16 @@ def test_agent_command_allow_list_blocks_chaining():
     assert not D.agent_command_allowed("powershell.exe -c Get-Content secrets.env", allowed)
 
 
+def test_no_rule_cites_an_attack_id_revoked_in_v19():
+    # ATT&CK v19 (April 2026) revoked T1562 (all sub-techniques), T1070.001/.002, T1656 and T1672
+    revoked = re.compile(r"^(T1562(\.\d{3})?|T1070\.00[12]|T1656|T1672)$")
+    bad = [(r.key, t) for r in D.RULES for t in r.attck if revoked.match(t)]
+    assert bad == []
+    by_key = {r.key: r.attck for r in D.RULES}
+    assert "T1686.001" in by_key["cloud_misconfiguration"]
+    assert "T1684.001" in by_key["vishing_mfa_reset"] and "T1684.001" in by_key["deepfake_impersonation"]
+
+
 def test_poisoning_and_theft_rules_on_clean_data_stay_quiet():
     clean = [e for e in DS["mlops"] if e["id"] not in TRUTH["data_poisoning"]["event_ids"]
              and e["id"] not in TRUTH["model_theft"]["event_ids"]]

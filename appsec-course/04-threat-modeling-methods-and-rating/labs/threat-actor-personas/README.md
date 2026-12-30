@@ -45,7 +45,7 @@ Write evidence-based personas, map them to ATT&CK techniques, and use them to de
 - Techniques (ATT&CK, verify IDs):
   - T1110.004 Brute Force: Credential Stuffing (Credential Access)
   - T1566 Phishing (Initial Access)
-  - T1078 Valid Accounts (Initial Access, Persistence, Privilege Escalation, Defense Evasion)
+  - T1078 Valid Accounts (Initial Access, Persistence, Privilege Escalation, Stealth)
   - T1565 Data Manipulation (Impact)
   - T1190 Exploit Public-Facing Application (Initial Access)
 
@@ -69,3 +69,4 @@ Load each persona's techniques as a layer in the **MITRE ATT&CK Navigator**, ove
 - Personas make likelihood realistic: skill, resources and access filter the threat list.
 - ATT&CK gives a shared vocabulary between threat modeling, red teams and the SOC.
 - ATT&CK does not cover everything; business-logic threats stay in the model without a technique ID.
+- ATT&CK is versioned: v19 (April 2026) renamed TA0005 *Defense Evasion* to **Stealth** and added **Defense Impairment** (TA0112), so older personas and Navigator layers say "Defense Evasion". Write the ATT&CK version next to the model.

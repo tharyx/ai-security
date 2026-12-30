@@ -7,7 +7,7 @@
 |---|---|
 | **Prerequisites** | Your Oracle DBA experience. [Module 03](../03-security-foundations/) basics |
 | **Lab** | [`lab/`](lab/): an offline audit-log analyzer for synthetic Oracle-unified-audit-style records |
-| **Maps to** | Security+ (data protection, access control, resilience) · CIS Oracle Database Benchmark · ISC2 CISSP/CCSP data security topics (later) · MITRE ATT&CK T1078, T1190, T1486, T1562 · OWASP Top 10 (injection) · SC-200 (alerts to SIEM) |
+| **Maps to** | Security+ (data protection, access control, resilience) · CIS Oracle Database Benchmark · ISC2 CISSP/CCSP data security topics (later) · MITRE ATT&CK T1078, T1190, T1486, T1685 (was T1562 before ATT&CK v19, April 2026) · OWASP Top 10 (injection) · SC-200 (alerts to SIEM) |
 
 ![Oracle defense layers](../../images/cyb-11-oracle-defense-layers.svg)
 

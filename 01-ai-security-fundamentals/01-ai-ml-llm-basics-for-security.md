@@ -125,6 +125,24 @@ Security meaning:
 | Tool calling | Model proposes real actions | Schema + server-side authz + approval | [04 MCP](../04-mcp-security/), [05 agents](../05-agent-security/) |
 | Hosted inference | Data leaves your boundary | Data classification, contracts, redaction | [07 governance](../07-ai-governance/) |
 
+### 2.8 Data types: structured, semi-structured and unstructured, and why each leaks differently
+
+AI systems eat all three kinds of data, and the controls you already know work well on the first, partly on the second and poorly on the third. CompTIA SecAI+ objective 1.2 names the three types ([study map](../certification-maps/SECAI-PLUS-MAP.md)).
+
+| Type | What it looks like | Where it shows up in an AI system | How it leaks | Controls that work |
+|---|---|---|---|---|
+| **Structured** | Rows and columns with a fixed schema: a `CUSTOMERS` table, a CSV export | Features for a fraud model, a SQL tool an agent can call, a fine-tuning set built from a table | A whole column at once (one `SELECT *` through an over-privileged agent tool); joins that re-identify people | Column-level classification, masking and redaction (Oracle Data Redaction, dynamic data masking), least-privilege views for the agent's database user, row-level security |
+| **Semi-structured** | Keys and values with a loose schema: JSON, XML, YAML, log lines, emails (headers plus body) | Tool inputs and outputs, API responses, SIEM logs fed to a triage copilot, chat transcripts | The free-text field inside the structure: a `"comment"` key in JSON, the message body of a log line, an email body. Schema checks pass; the secret sits in the text | Schema validation plus a content scan of every free-text field; field allow-lists ("send only these keys to the model"); log redaction before logs reach a model |
+| **Unstructured** | No schema: documents, PDFs, slides, chat, images, scanned forms, audio, video | RAG corpora, uploaded files, meeting transcripts, screenshots pasted into a chat | Anywhere in the content, in any language or format: a PAN in a scanned PDF, a password in a screenshot, an instruction hidden in white text (indirect prompt injection) | Classification at ingestion (sensitivity labels), OCR before DLP so images are scanned too, PII recognisers with context words, per-document ACLs carried into the vector store, and treating the content as untrusted input |
+
+**DBA analogy.** Structured data is your schema: you know every column, so a masking policy on `PAN` covers every row. Semi-structured data is a `CLOB` holding JSON: the column has a type, but nobody knows what users typed into the `notes` key. Unstructured data is a `BLOB` of scanned PDFs: no SQL predicate can find the card number inside it.
+
+**Three points to remember:**
+
+- **AI turns structured data into unstructured data.** A model reads a table and writes a sentence ("Asha's card ending 4242 was declined twice"). Column-level masking no longer applies to the answer, so you also need output checks.
+- **Most real data is mixed.** A ticket has structured fields (id, priority), semi-structured metadata and an unstructured description. Classify by the most sensitive part.
+- **Detection difficulty grows down the table, and so does the false-negative rate.** Plan to measure what your DLP misses on unstructured data, not only what it catches (see the checksum and context tricks in the [training-data-hygiene lab](../cheat-sheets/labs/training-data-hygiene/README.md)).
+
 ---
 
 ## 3. Defend it
@@ -368,6 +386,11 @@ An attack that makes you pay: long prompts, many requests, long outputs, or agen
 <details><summary><b>Q14. Explain to an executive why AI security is "a system problem, not a model problem".</b></summary>
 
 "The model is one part of a larger machine. The machine also includes our data, our search, the tools the AI can use, user identities and logs. Most real incidents happen in those connections: the AI is given data it should not see, or the power to act without checks. So we secure the machine around the model: who can see what, what the AI is allowed to do, and how we notice when something goes wrong."
+</details>
+
+<details><summary><b>Q15. Structured, semi-structured and unstructured data: which is hardest to protect in an AI system, and why?</b></summary>
+
+Unstructured data (documents, images, audio, chat), because there is no schema to attach a control to. A masking policy on a column covers every row of a table; a card number in a scanned PDF needs OCR, a recogniser and context to find, and the detector will miss some. Semi-structured data (JSON, logs, email) sits in between: the schema validates, but free-text fields carry the secrets. And AI makes it worse by turning tables into sentences, so I check outputs as well as inputs.
 </details>
 
 ---

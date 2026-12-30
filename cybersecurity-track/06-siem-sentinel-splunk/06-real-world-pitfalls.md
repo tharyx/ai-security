@@ -584,4 +584,4 @@ Because an attacker can use Run Command too. Scope it to the alert type, the exa
 
 ---
 
-← [05 · KQL and SPL cheat sheet](05-kql-spl-cheat-sheet.md) · [Module 06 README](README.md)
+← [05 · KQL and SPL cheat sheet](05-kql-spl-cheat-sheet.md) · [Module 06 README](README.md) · [07 · Splunk knowledge objects, lookups, alerts and dashboards](07-splunk-knowledge-objects-lookups-and-dashboards.md) →

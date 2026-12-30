@@ -1,0 +1,21 @@
+{
+  "device": "branch-sw-01.example",
+  "_note": "Fake device. Typical 'it works, nobody touched it since install' settings.",
+  "snmp": {
+    "versions": ["v2c", "v3"],
+    "communities": [
+      {"name": "public", "access": "ro", "acl": null},
+      {"name": "private", "access": "rw", "acl": null}
+    ],
+    "v3_users": [
+      {"user": "nms-legacy", "level": "authNoPriv", "auth": "MD5", "priv": null}
+    ],
+    "trap_targets": []
+  },
+  "syslog": {
+    "servers": [{"host": "192.0.2.60", "transport": "udp", "port": 514}],
+    "level": 4
+  },
+  "ntp": {"servers": [], "auth": false},
+  "flow": {"exporter": "netflow-v5", "collector": "192.0.2.70", "sampling": 4096, "active_timeout_s": 1800}
+}

@@ -1,6 +1,6 @@
 # Cybersecurity Track: Progress
 
-Tick an item only when you have done it **and** can explain it without notes.
+Tick an item only when you have done it **and** can explain it without notes. For exam-objective tracking, use the Done boxes in [SYLLABUS-MAP.md](SYLLABUS-MAP.md).
 Platform activity (TryHackMe rooms, HTB modules, Sherlocks, blog posts) is tracked in [13-profile-and-portfolio/trackers/](13-profile-and-portfolio/trackers/).
 
 ## Modules

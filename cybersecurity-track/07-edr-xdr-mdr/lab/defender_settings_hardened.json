@@ -1,0 +1,91 @@
+{
+  "export_format": "aisec-lab defender-settings v1 (our teaching format, NOT a Microsoft export)",
+  "tenant_label": "lab-tenant-contoso-example",
+  "exported_on": "2026-12-30",
+  "org_email_domains": ["contoso.example"],
+  "email_notifications": {
+    "incidents": [
+      {"name": "High and Medium to on-call", "enabled": true, "severities": ["High", "Medium"],
+       "device_groups": ["All"], "one_per_incident": true,
+       "recipients": ["soc-oncall@contoso.example"]}
+    ],
+    "actions": [
+      {"name": "Failed and completed response actions", "enabled": true,
+       "action_source": ["manual", "automated"], "statuses": ["Completed", "Failed"],
+       "device_groups": ["All"], "recipients": ["soc-oncall@contoso.example"]}
+    ],
+    "threat_analytics": [
+      {"name": "Ransomware reports", "enabled": true, "criteria": "tag:Ransomware",
+       "recipients": ["threat-intel@contoso.example"]}
+    ]
+  },
+  "advanced_features": {
+    "tamper_protection": true,
+    "edr_block_mode": true,
+    "live_response": true,
+    "live_response_servers": true,
+    "live_response_unsigned_scripts": false,
+    "custom_network_indicators": true,
+    "restrict_correlation_to_device_groups": false,
+    "allow_or_block_file": true
+  },
+  "network_protection_mode": "block",
+  "asr": {
+    "rules": {
+      "vulnerable_signed_drivers": {"mode": 1},
+      "lsass_credential_theft": {"mode": 1},
+      "wmi_event_persistence": {"mode": 1},
+      "office_child_processes": {"mode": 1},
+      "office_code_injection": {"mode": 1},
+      "email_executable_content": {"mode": 1},
+      "obfuscated_scripts": {"mode": 2, "audit_since": "2026-12-15"},
+      "psexec_wmi_process_creation": {"mode": 6},
+      "advanced_ransomware_protection": {"mode": 1}
+    },
+    "global_exclusions": ["C:\\Program Files\\LabVendor\\agent\\labagent.exe"]
+  },
+  "indicator_count_total": 3,
+  "indicators": [
+    {"id": "IOC-1", "type": "domain", "value": "bad-updates.example", "action": "block_execution",
+     "expires": "2027-03-31", "scope": ["All"], "description": "Phishing kit host, case INC-7001",
+     "created_by": "analyst-a@contoso.example"},
+    {"id": "IOC-2", "type": "ip", "value": "203.0.113.66", "action": "block_execution",
+     "expires": "2027-01-31", "scope": ["All"], "description": "C2 seen in INC-7001",
+     "created_by": "analyst-a@contoso.example"},
+    {"id": "IOC-3", "type": "file_sha256",
+     "value": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+     "action": "allow", "expires": "2027-02-28", "scope": ["Finance laptops"],
+     "description": "Signed in-house add-in, ticket CHG-1042", "created_by": "analyst-b@contoso.example"}
+  ],
+  "alert_tuning": [
+    {"name": "Backup agent reads SAM hive", "enabled": true,
+     "service_sources": ["Microsoft Defender for Endpoint:EDR"],
+     "conditions": [
+       {"field": "Process:FolderPath", "op": "equals", "value": "C:\\Program Files\\LabVendor\\backup\\bkagent.exe"},
+       {"field": "Device:Name", "op": "equals", "value": "lab-bkp-*"}
+     ],
+     "action": "resolve", "comment": "Expected backup behaviour, ticket CHG-1077",
+     "review_by": "2027-03-31"}
+  ],
+  "device_groups": [
+    {"name": "Domain controllers", "rank": 1, "remediation_level": "Semi - Approval required for all folders",
+     "user_groups": ["sg-soc-tier2"]},
+    {"name": "Finance laptops", "rank": 2, "remediation_level": "Full remediation",
+     "user_groups": ["sg-soc-tier1", "sg-soc-tier2"]},
+    {"name": "Ungrouped devices (default)", "rank": 3, "remediation_level": "Full remediation",
+     "user_groups": ["sg-soc-tier1"]}
+  ],
+  "custom_data_collection": [
+    {"name": "Admin workstation PowerShell scripts", "table": "DeviceCustomScriptEvents",
+     "conditions": [{"field": "InitiatingProcessFileName", "op": "equals", "value": "powershell.exe"}],
+     "scope": {"type": "dynamic_tag", "tags": ["paw-admin"]}}
+  ],
+  "incidents": [
+    {"id": "7001", "severity": "High", "status": "Resolved", "assigned_to": "analyst-a@contoso.example",
+     "classification": "True positive", "determination": "Phishing",
+     "resolution_note": "User clicked, token revoked, mailbox rule removed. Evidence in case notes.",
+     "created": "2026-12-20"},
+    {"id": "7002", "severity": "High", "status": "In progress", "assigned_to": "analyst-b@contoso.example",
+     "classification": "Not set", "determination": "", "resolution_note": "", "created": "2026-12-29"}
+  ]
+}

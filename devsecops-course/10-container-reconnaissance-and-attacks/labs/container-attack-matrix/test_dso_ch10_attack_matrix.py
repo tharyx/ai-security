@@ -50,3 +50,10 @@ def test_kill_chain_text_lists_gaps():
 
 def test_finding_ids_map_to_known_tactics():
     assert set(mx.FINDING_TO_TACTIC.values()) <= set(mx.TACTICS)
+
+
+def test_attack_v19_split_of_defense_evasion():
+    assert "Defense Evasion" not in mx.TACTICS
+    assert mx.OLD_TACTIC_NAMES["Defense Evasion"] == ["Stealth", "Defense Impairment"]
+    assert set(mx.OLD_TACTIC_NAMES["Defense Evasion"]) <= set(mx.TACTICS)
+    assert mx.TACTICS.index("Stealth") + 1 == mx.TACTICS.index("Defense Impairment")

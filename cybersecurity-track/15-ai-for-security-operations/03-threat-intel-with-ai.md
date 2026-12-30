@@ -50,11 +50,11 @@ For an Indian bank, a useful brief maps what you see to what regulators expect: 
 | Invented ID that looks right | `T1566.099 Spearphishing via QR Code` | ID must exist in the official ATT&CK data for your pinned version |
 | Real ID, wrong name | `T1078` called "Drive-by Compromise" (that is T1189) | Name must match the catalog |
 | Wrong sub-technique | LSASS dump labelled `T1003.002` (that is SAM) | Name match catches it; also check evidence text |
-| Revoked or deprecated technique | IDs merged or retired between ATT&CK versions | Load `revoked` and `x_mitre_deprecated` flags from the STIX data and reject them |
+| Revoked or deprecated technique | IDs merged or retired between ATT&CK versions, e.g. `T1562.001 Disable or Modify Tools`, revoked in v19 in favour of `T1685` | Load `revoked` and `x_mitre_deprecated` flags from the STIX data and reject them |
 | Mapping with no evidence | `T1027` "because attackers usually obfuscate" | Every mapping cites an input record that mentions it |
 | Keyword mapping | Any "PowerShell" word becomes T1059.001 | Map **behaviour**, not words; a human reviews |
 
-ATT&CK is versioned (v18 at the time of writing; verify at attack.mitre.org). Pin the version in your brief and in the layer file.
+ATT&CK is versioned (v18 when this lesson was first written; v20 by December 2026; verify at attack.mitre.org). Pin the version in your brief and in the layer file. v19 (April 2026) shows why: it renamed TA0005 *Defense Evasion* to **Stealth**, added **Defense Impairment** (TA0112) and revoked the T1562 *Impair Defenses* family, so an AI model trained on older data will happily write "defense-evasion" and T1562.001. The lab's sample catalog uses the new tactic names.
 
 The lab uses a hand-picked **sample** catalog (`fixtures/attack_techniques_sample.json`) so tests run offline. In real work load the official STIX bundle from the `mitre-attack/attack-stix-data` repository, filter out revoked and deprecated objects, and build the lookup from that.
 
@@ -193,7 +193,7 @@ Real output for `bfsi` (part a):
 EXECUTIVE THREAT BRIEF (TRAINING, FAKE DATA): Banking, financial services and insurance (India)
 Period 2026-09-04 to 2026-11-09 | incidents reviewed: 5 | techniques confirmed: 9 | AI claims rejected: 3
 Top techniques and what to do:
- 1. T1078 Valid Accounts (defense-evasion, persistence, privilege-escalation, initial-access) - 2 incident(s) [BFSI-26-001, BFSI-26-005]
+ 1. T1078 Valid Accounts (stealth, persistence, privilege-escalation, initial-access) - 2 incident(s) [BFSI-26-001, BFSI-26-005]
     Do: Phishing-resistant MFA, conditional access, impossible-travel and new-device alerts
  2. T1566.002 Spearphishing Link (initial-access) - 2 incident(s) [BFSI-26-001, BFSI-26-005]
     Do: Time-of-click URL checks, lookalike-domain monitoring

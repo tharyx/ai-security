@@ -158,7 +158,8 @@ def navigator_layer(sector: str, sector_label: str, accepted: list[dict]) -> dic
     max_score = max((len(m["evidence"]) for m in accepted), default=1)
     return {
         "name": f"Lab threat brief - {sector}",
-        "versions": {"attack": "18", "navigator": "5.1.0", "layer": "4.5"},
+        # attack "20": the sample catalog uses v19+ names (stealth, defense-impairment, T1685)
+        "versions": {"attack": "20", "navigator": "5.1.0", "layer": "4.5"},
         "domain": "enterprise-attack",
         "description": f"TRAINING, FAKE DATA. Techniques seen in {sector_label}; score = incident count.",
         "sorting": 3,

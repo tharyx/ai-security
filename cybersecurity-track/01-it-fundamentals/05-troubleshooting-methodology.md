@@ -2,7 +2,7 @@
 
 > **Module:** 01 IT Fundamentals · **Week:** 2 · **Time:** ~3 hours
 > **You will:** use a six-step method to solve any IT problem, and reuse the same steps to triage a security alert.
-> **Maps to:** CompTIA A+ Core 1 (220-1201) and Core 2 (220-1202) troubleshooting methodology · NIST SP 800-61 (incident handling steps follow the same logic)
+> **Maps to:** CompTIA A+ Core 1 (220-1201) troubleshooting domain (the V15 objectives print the six-step method as background and say it is not a tested objective in the 220-1200 series) · NIST SP 800-61 (incident handling steps follow the same logic)
 
 ---
 
@@ -128,4 +128,4 @@ When the issue is beyond your access or skill, when it affects many users, when 
 
 - CompTIA A+ objectives (troubleshooting methodology): https://www.comptia.org/certifications/a
 - NIST SP 800-61 Rev. 3, *Incident Response Recommendations and Considerations for Cybersecurity Risk Management*: https://csrc.nist.gov/publications
-- Back to the [module README](README.md)
+- Next: [A+ Core 1: hardware, mobile devices and printers](06-aplus-core1-hardware-mobile-and-printers.md) · Back to the [module README](README.md)

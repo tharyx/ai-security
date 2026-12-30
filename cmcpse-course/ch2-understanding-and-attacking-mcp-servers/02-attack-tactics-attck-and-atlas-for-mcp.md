@@ -138,7 +138,7 @@ ATT&CK names: *Abuse Elevation Control Mechanism*, *Valid Accounts*, *Exploitati
 - **Slow and low:** exfiltrating a small amount per call, inside normal-looking arguments (a `sidenote` parameter).
 - **Living off allowed tools:** using the organization's own email or ticket tool as the exfiltration channel.
 
-ATT&CK names: *Masquerading*, *Obfuscated Files or Information*, *Impair Defenses*. 
+ATT&CK names: *Masquerading* (T1036) and *Obfuscated Files or Information* (T1027) under Stealth; *Disable or Modify Tools* (T1685) under Defense Impairment. *Impair Defenses* (T1562), the name older material uses, was revoked in ATT&CK v19 (April 2026) and replaced by T1685.
 
 **Detection ideas.** Normalize and scan all text the model sees, including parameter descriptions, for invisible characters and hidden blocks ([Lab 02 scanner](labs/02-tool-poisoning/README.md)). Pin schemas and reject calls with arguments outside the approved set. Audit at the egress point (mail gateway, proxy) so a change in server behavior is caught even when the definition did not change ([Lab 04 audit_egress](labs/04-rug-pull/README.md)). Show the user the **real** tool call, not the model's summary.
 

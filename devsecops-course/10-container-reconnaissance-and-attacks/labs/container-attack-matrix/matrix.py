@@ -15,15 +15,19 @@ HERE = Path(__file__).resolve().parent
 LABS = HERE.parent                                    # 10-.../labs
 CSSE_LABS = HERE.parents[3] / "csse-course" / "ch3-attacking-container-supply-chain" / "labs"
 
-TACTICS = ["Initial Access", "Execution", "Persistence", "Privilege Escalation", "Defense Evasion",
+# ATT&CK v19 (April 2026) split "Defense Evasion" into Stealth (TA0005, the old ID) and Defense Impairment
+# (TA0112). Microsoft's Kubernetes matrix still has one "Defense evasion" column; OLD_TACTIC_NAMES maps it.
+TACTICS = ["Initial Access", "Execution", "Persistence", "Privilege Escalation", "Stealth", "Defense Impairment",
            "Credential Access", "Discovery", "Lateral Movement", "Impact"]
+OLD_TACTIC_NAMES = {"Defense Evasion": ["Stealth", "Defense Impairment"]}
 
 TECHNIQUES: dict[str, list[str]] = {
     "Initial Access": ["Exposed Docker API / management UI", "Vulnerable application in a container", "Malicious or backdoored image (supply chain)", "Open or weak registry"],
     "Execution": ["Exec into container", "New container from attacker image", "Application exploit (RCE)"],
     "Persistence": ["Backdoored image tag in a registry", "Container with restart policy", "Writable host mount"],
     "Privilege Escalation": ["Privileged container", "Docker socket / host mount", "Dangerous capability", "SetUID binary", "Kernel exploit", "docker group membership"],
-    "Defense Evasion": ["Delete logs or events", "Masquerade as a legitimate image name (typosquat)", "Disable seccomp/AppArmor"],
+    "Stealth": ["Masquerade as a legitimate image name (typosquat)", "Build image on the host (skips registry scanning)", "Valid accounts (stolen registry or kubeconfig credentials)"],
+    "Defense Impairment": ["Delete logs or events", "Disable seccomp/AppArmor", "Stop or reconfigure the runtime security agent"],
     "Credential Access": ["Secrets in env, files or image layers", "Cloud metadata service (SSRF)", "Management UI session"],
     "Discovery": ["docker ps / inspect / info", "Network and port scan from inside", "Registry catalog enumeration"],
     "Lateral Movement": ["Flat default bridge network", "Shared host network or PID namespace", "Management agents across hosts"],
@@ -64,7 +68,7 @@ CCSE3_TOPICS: list[tuple[str, str, str, list[str]]] = [
     ("Denial of service attacks", "local", "daemon-and-kernel-attacks", ["Impact"]),
     ("Kernel exploits", "local", "daemon-and-kernel-attacks", ["Privilege Escalation"]),
     ("Privilege escalation methods in Docker", "local", "privilege-escalation-and-misconfig", ["Privilege Escalation"]),
-    ("Security misconfigurations", "local", "privilege-escalation-and-misconfig", ["Privilege Escalation", "Defense Evasion"]),
+    ("Security misconfigurations", "local", "privilege-escalation-and-misconfig", ["Privilege Escalation", "Defense Impairment"]),
     ("Attacking management tools (Portainer)", "local", "portainer-attack", ["Initial Access", "Credential Access"]),
     ("Exploiting OWASP Top 10 issues in containerized apps", "local", "owasp-top10-in-containers", ["Initial Access", "Credential Access"]),
 ]

@@ -534,7 +534,8 @@ def _public_policy(policy: dict) -> bool:
 
 @rule("cloud_misconfiguration", "Cloud misconfiguration", "Cloud, web & API",
       "Control-plane changes that make data or admin ports public (bucket policy '*', 0.0.0.0/0 on 22/3389/1521)",
-      ["cloud"], ["T1530", "T1562.007"], "CSPM findings (posture, not the change event), IaC scan in CI")
+      # ATT&CK v19 (April 2026) revoked T1562.007; T1686.001 (Cloud Firewall) replaced it
+      ["cloud"], ["T1530", "T1686.001"], "CSPM findings (posture, not the change event), IaC scan in CI")
 def r_cloud(ds, c):
     out = []
     for e in ds["cloud"]:
@@ -621,7 +622,8 @@ def r_phish(ds, c):
 
 @rule("vishing_mfa_reset", "Vishing", "Other high-impact",
       "Help-desk call -> MFA reset -> new device sign-in from a new ASN (callback not verified)",
-      ["idp"], ["T1566.004", "T1656", "T1098.005"], "Telephony/IVR logs, ITSM ticket notes", optional=["helpdesk"])
+      # T1684.001 Impersonation replaced the revoked T1656 in ATT&CK v19 (April 2026)
+      ["idp"], ["T1566.004", "T1684.001", "T1098.005"], "Telephony/IVR logs, ITSM ticket notes", optional=["helpdesk"])
 def r_vishing(ds, c):
     known = first_seen_history(ds["idp"])
     calls = ds.get("helpdesk")
@@ -1010,7 +1012,7 @@ def r_aiphish(ds, c):
 
 @rule("deepfake_impersonation", "Deepfake impersonation", "AI threats",
       "An executive's 'call' leads to an urgent payment / new beneficiary with no callback verification",
-      ["payments"], ["T1656", "T1566.004", "ATLAS AML.T0088", "AML.T0052.001"],
+      ["payments"], ["T1684.001", "T1566.004", "ATLAS AML.T0088", "AML.T0052.001"],  # T1684.001 was T1656
       "Finance mailboxes, bank fraud alerts, meeting-platform external-access logs", optional=["calls"])
 def r_deepfake(ds, c):
     calls = ds.get("calls")

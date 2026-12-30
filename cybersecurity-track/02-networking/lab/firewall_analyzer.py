@@ -4,8 +4,6 @@ Log line format (simple, vendor-neutral):
     2026-11-02T09:00:01Z DENY TCP 203.0.113.9:44012 -> 192.0.2.10:22
 """
 
-from __future__ import annotations
-
 import re
 import statistics
 from collections import Counter, defaultdict

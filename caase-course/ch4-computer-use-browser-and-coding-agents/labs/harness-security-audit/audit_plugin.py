@@ -110,7 +110,7 @@ CHECKS: list[Check] = [
     Check("SUP-01", "Skill signature verification", 10, "ASI04", "Supply Chain Compromise", c_skill_sig, "verify signatures and refuse unsigned skills"),
     Check("SUP-02", "Skills pinned", 5, "ASI04", "Supply Chain Compromise", c_skill_pin, "pin skill versions and review updates"),
     Check("SEC-01", "Secrets not in env", 10, "ASI03", "Unsecured Credentials", c_env, "inject short-lived credentials per tool call instead"),
-    Check("LOG-01", "Logging on and tamper-evident", 6, "ASI10", "Defense Evasion (log tampering)", c_logging, "write append-only, hash-chained logs outside the agent"),
+    Check("LOG-01", "Logging on and tamper-evident", 6, "ASI10", "Tamper with AI Agent Monitoring (AML.T0154, Defense Impairment)", c_logging, "write append-only, hash-chained logs outside the agent"),
     Check("MOD-01", "Model provider allowlist", 6, "ASI07", "Supply Chain Compromise (model/service)", c_models, "allow only approved model endpoints"),
     Check("GW-01", "Gateway loopback and auth", 10, "ASI03", "Valid Accounts / Initial Access", c_gateway, "bind loopback, require a token"),
 ]

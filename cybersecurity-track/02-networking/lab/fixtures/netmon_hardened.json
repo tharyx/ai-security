@@ -1,0 +1,21 @@
+{
+  "device": "branch-sw-02.example",
+  "_note": "Fake device. Same switch model after the hardening change.",
+  "snmp": {
+    "versions": ["v3"],
+    "communities": [],
+    "v3_users": [
+      {"user": "nms", "level": "authPriv", "auth": "SHA-256", "priv": "AES-128"}
+    ],
+    "trap_targets": ["192.0.2.50"]
+  },
+  "syslog": {
+    "servers": [
+      {"host": "192.0.2.60", "transport": "tls", "port": 6514},
+      {"host": "192.0.2.61", "transport": "tls", "port": 6514}
+    ],
+    "level": 6
+  },
+  "ntp": {"servers": ["192.0.2.123", "192.0.2.124"], "auth": true},
+  "flow": {"exporter": "ipfix", "collector": "192.0.2.70", "sampling": 1, "active_timeout_s": 60}
+}

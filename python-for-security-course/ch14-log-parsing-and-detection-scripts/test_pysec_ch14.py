@@ -278,6 +278,14 @@ def test_ex05_tuning_trades_precision_for_recall():
     assert s["recall"] == 1.0 and s["fn"] == []
 
 
+def test_ex05_cloud_tamper_rule_uses_attack_v19_id():
+    # ATT&CK v19 (April 2026) revoked T1562.008; the replacement is T1685.002 (Defense Impairment)
+    m = load("ex05_detection_engine")
+    tamper = next(r for r in m.RULES if r["id"] == "CLOUD-TAMPER-001")
+    assert tamper["attack"] == "T1685.002"
+    assert not any(r["attack"].startswith("T1562") for r in m.RULES)
+
+
 def test_ex05_unknown_rule_type_is_refused():
     m = load("ex05_detection_engine")
     with pytest.raises(ValueError):

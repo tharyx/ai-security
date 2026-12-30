@@ -259,7 +259,7 @@ Predict first, then run:
 
 ## 9. Checklist
 
-- [ ] I ran the tests (24 passed) and the demo.
+- [ ] I ran the tests (24 in `test_edr_analyzer.py`; the module run shows 54 with the lesson 07 auditor) and the demo.
 - [ ] I can explain each of the four rules and one false positive for each.
 - [ ] I can read a process tree and name the red-flag parent-child pairs.
 - [ ] I changed one thing in the sample data and predicted the result.

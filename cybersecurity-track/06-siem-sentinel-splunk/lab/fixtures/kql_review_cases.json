@@ -1,0 +1,126 @@
+{
+  "_about": "FAKE AI triage reports for kql_review.py (lesson 08). Each case is what an AI triage skill handed back: the incident window, the conclusion it wrote, and the KQL it says it ran. Users are @contoso.example, hosts are *.corp.example, IPs are documentation ranges, GUIDs are zeros.",
+  "cases": [
+    {
+      "id": "C01-signin-checked",
+      "incident": {"start": "2026-12-28T09:00:00Z", "end": "2026-12-28T11:00:00Z"},
+      "ran_at": "2026-12-28T14:00:00Z",
+      "claim": {"kind": "absent", "subject": "user_signin",
+                "text": "No sign-ins by alice@contoso.example from 203.0.113.50 during the incident."},
+      "queries": [
+        "let Window = 1d;\nunion SigninLogs, AADNonInteractiveUserSignInLogs\n| where TimeGenerated > ago(Window)\n| where UserPrincipalName =~ \"alice@contoso.example\"\n| where IPAddress == \"203.0.113.50\"\n| summarize SignIns = count() by Type, ResultType"
+      ]
+    },
+    {
+      "id": "C02-interactive-only",
+      "incident": {"start": "2026-12-28T09:00:00Z", "end": "2026-12-28T11:00:00Z"},
+      "ran_at": "2026-12-28T14:00:00Z",
+      "claim": {"kind": "absent", "subject": "user_signin",
+                "text": "No sign-ins by alice@contoso.example from 203.0.113.50 during the incident."},
+      "queries": [
+        "SigninLogs\n| where TimeGenerated > ago(1d)\n| where UserPrincipalName == \"Alice@Contoso.example\"\n| where IPAddress == \"203.0.113.50\"\n| project TimeGenerated, UserPrincipalName, IPAddress, ResultType"
+      ]
+    },
+    {
+      "id": "C03-window-too-short",
+      "incident": {"start": "2026-12-25T10:00:00Z", "end": "2026-12-25T10:30:00Z"},
+      "ran_at": "2026-12-28T14:00:00Z",
+      "claim": {"kind": "absent", "subject": "process_execution",
+                "text": "The phishing attachment never ran on ws-0042."},
+      "queries": [
+        "DeviceProcessEvents\n| where Timestamp > ago(24h)\n| where DeviceName =~ \"ws-0042.corp.example\"\n| where InitiatingProcessFileName =~ \"invoice_0412.exe\" or FileName =~ \"invoice_0412.exe\"\n| project Timestamp, DeviceName, FileName, ProcessCommandLine"
+      ]
+    },
+    {
+      "id": "C04-invented-names",
+      "incident": {"start": "2026-12-25T10:00:00Z", "end": "2026-12-25T10:30:00Z"},
+      "ran_at": "2026-12-28T14:00:00Z",
+      "claim": {"kind": "present", "subject": "process_execution",
+                "text": "Encoded PowerShell ran on ws-0042, and bob@contoso.example had no other sign-ins."},
+      "queries": [
+        "DeviceProcessEvents\n| where Timestamp between (datetime(2026-12-25T09:00:00Z) .. datetime(2026-12-25T12:00:00Z))\n| where DeviceName =~ \"ws-0042.corp.example\"\n| where CommandLineArgs has \"-enc\"\n| project Timestamp, DeviceName, AccountName, CommandLineArgs",
+        "SignInLogs\n| where TimeGenerated > ago(7d)\n| where UserPrincipalName =~ \"bob@contoso.example\"\n| summarize count() by AppDisplayName"
+      ]
+    },
+    {
+      "id": "C05-take-then-count",
+      "incident": {"start": "2026-12-27T01:30:00Z", "end": "2026-12-27T02:30:00Z"},
+      "ran_at": "2026-12-28T14:00:00Z",
+      "claim": {"kind": "count", "subject": "windows_logon",
+                "text": "Only 3 accounts had failed logons (4625) on srv-db01 during the spray."},
+      "queries": [
+        "SecurityEvent\n| where TimeGenerated between (datetime(2026-12-27T01:00:00Z) .. datetime(2026-12-27T03:00:00Z))\n| where Computer =~ \"srv-db01.corp.example\"\n| where EventID == 4625\n| take 10\n| summarize Failures = count() by TargetUserName"
+      ]
+    },
+    {
+      "id": "C06-retired-ti-table",
+      "incident": {"start": "2026-12-28T08:00:00Z", "end": "2026-12-28T12:00:00Z"},
+      "ran_at": "2026-12-28T14:00:00Z",
+      "claim": {"kind": "absent", "subject": "ti_match",
+                "text": "No traffic to any threat-intel IP during the incident."},
+      "queries": [
+        "ThreatIntelligenceIndicator\n| where TimeGenerated > ago(14d)\n| where isnotempty(NetworkIP)\n| join kind=inner (CommonSecurityLog | where TimeGenerated > ago(1d)) on $left.NetworkIP == $right.DestinationIP\n| project TimeGenerated, NetworkIP, SourceIP, DeviceAction"
+      ]
+    },
+    {
+      "id": "C07-no-time-filter",
+      "incident": {"start": "2026-12-28T08:00:00Z", "end": "2026-12-28T12:00:00Z"},
+      "ran_at": "2026-12-28T14:00:00Z",
+      "claim": {"kind": "absent", "subject": "network_connection",
+                "text": "No device other than ws-0042 contacted 198.51.100.7."},
+      "queries": [
+        "DeviceNetworkEvents\n| where RemoteIP == \"198.51.100.7\"\n| summarize Devices = dcount(DeviceName), Names = make_set(DeviceName, 50)"
+      ]
+    },
+    {
+      "id": "C08-outside-retention",
+      "incident": {"start": "2026-08-30T14:00:00Z", "end": "2026-12-28T12:00:00Z"},
+      "ran_at": "2026-12-28T14:00:00Z",
+      "claim": {"kind": "absent", "subject": "directory_change",
+                "text": "Nobody was added to the Global Administrator role in the 120 days before the incident."},
+      "queries": [
+        "AuditLogs\n| where TimeGenerated > ago(120d)\n| where OperationName == \"Add member to role\"\n| where tostring(TargetResources) has \"Global Administrator\"\n| project TimeGenerated, InitiatedBy, TargetResources"
+      ]
+    },
+    {
+      "id": "C09-table-not-ingested",
+      "incident": {"start": "2026-12-27T20:00:00Z", "end": "2026-12-28T06:00:00Z"},
+      "ran_at": "2026-12-28T14:00:00Z",
+      "claim": {"kind": "absent", "subject": "linux_auth",
+                "text": "No SSH brute force against lnx-web01."},
+      "queries": [
+        "Syslog\n| where TimeGenerated > ago(2d)\n| where Computer =~ \"lnx-web01.corp.example\"\n| where SyslogMessage has \"Failed password\"\n| summarize Failures = count() by HostIP"
+      ]
+    },
+    {
+      "id": "C10-ran-too-early",
+      "incident": {"start": "2026-12-28T13:40:00Z", "end": "2026-12-28T13:56:00Z"},
+      "ran_at": "2026-12-28T14:00:00Z",
+      "claim": {"kind": "absent", "subject": "azure_control_plane",
+                "text": "No one deleted the resource lock on rg-payments."},
+      "queries": [
+        "AzureActivity\n| where TimeGenerated > ago(1h)\n| where OperationNameValue =~ \"MICROSOFT.AUTHORIZATION/LOCKS/DELETE\"\n| project TimeGenerated, Caller, CallerIpAddress, ActivityStatusValue, _ResourceId"
+      ]
+    },
+    {
+      "id": "C11-wrong-identity-table",
+      "incident": {"start": "2026-12-28T06:00:00Z", "end": "2026-12-28T12:00:00Z"},
+      "ran_at": "2026-12-28T14:00:00Z",
+      "claim": {"kind": "absent", "subject": "service_principal_signin",
+                "text": "The leaked client secret of app 00000000-0000-0000-0000-000000000123 was not used."},
+      "queries": [
+        "SigninLogs\n| where TimeGenerated > ago(1d)\n| where AppId == \"00000000-0000-0000-0000-000000000123\"\n| summarize count() by ResultType"
+      ]
+    },
+    {
+      "id": "C12-asim-checked",
+      "incident": {"start": "2026-12-28T09:00:00Z", "end": "2026-12-28T11:00:00Z"},
+      "ran_at": "2026-12-28T14:00:00Z",
+      "claim": {"kind": "present", "subject": "user_signin",
+                "text": "alice@contoso.example signed in successfully from 203.0.113.50 at 09:12 UTC."},
+      "queries": [
+        "_Im_Authentication(starttime=datetime(2026-12-28T08:00:00Z), endtime=datetime(2026-12-28T12:00:00Z))\n| where TargetUsername =~ \"alice@contoso.example\" and SrcIpAddr == \"203.0.113.50\"\n| project TimeGenerated, EventProduct, EventResult, TargetUsername, SrcIpAddr"
+      ]
+    }
+  ]
+}

@@ -185,8 +185,8 @@ The lab joins events by **host** and scores per host. Try to extend it: in a scr
 ```
 
 ```text
-........................                                                 [100%]
-24 passed in 0.06s
+......................................................                   [100%]
+54 passed in 0.19s
 ```
 
 ### 4.2 Optional

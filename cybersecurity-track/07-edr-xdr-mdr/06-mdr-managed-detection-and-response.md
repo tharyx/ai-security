@@ -229,4 +229,4 @@ Optional: read the public service descriptions of two MDR vendors and compare wh
 - ISO/IEC 27001:2022 Annex A, supplier relationships controls (see module 04).
 - MITRE ATT&CK evaluations and ATT&CK Navigator (to map a provider's detection coverage): https://attack.mitre.org/
 
-Previous: [05](05-xdr-cross-domain-correlation.md) · Back to [module README](README.md)
+Previous: [05](05-xdr-cross-domain-correlation.md) · Next: [07 Defender XDR settings, notifications and cases](07-defender-xdr-settings-notifications-and-cases.md) · Back to [module README](README.md)

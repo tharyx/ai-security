@@ -5,7 +5,7 @@
 > **Certification map:** OWASP Top 10 for Agentic Applications (ASI02 tool misuse, ASI03 identity and privilege abuse, ASI10 rogue agents); OWASP LLM06:2025 excessive agency; NIST AI RMF (Manage); SC-200 (automation and response); CySA+ (security operations).
 > **Lab:** [`lab/guard/guard.py`](lab/guard/guard.py) with [`soc_guard_shell.py`](lab/guard/soc_guard_shell.py) (quote-aware splitter) and [`soc_guard_store.py`](lab/guard/soc_guard_store.py) (state, breaker, audit, manifest), harness [`soc_guard_lab.py`](lab/guard/soc_guard_lab.py), 40 hook events in [`lab/guard/fixtures/hook_events.json`](lab/guard/fixtures/hook_events.json), demo [`lab/guard/guard_demo.py`](lab/guard/guard_demo.py), tests [`lab/test_soc_agent_guard.py`](lab/test_soc_agent_guard.py).
 
-**Navigation:** [← 06 ML anomaly detection](06-ml-anomaly-detection-for-the-soc.md) · [Module 15 README](README.md) · [Module 16 →](../16-ai-assisted-security-testing/)
+**Navigation:** [← 06 ML anomaly detection](06-ml-anomaly-detection-for-the-soc.md) · [Module 15 README](README.md) · [08 The human in an AI-run security team →](08-the-human-in-an-ai-run-security-team.md)
 
 > **Lab safety.** This lab **simulates** a Claude Code PreToolUse hook. It installs nothing, and it never creates or edits a `.claude/` folder, `settings.json`, hook configuration or `CLAUDE.md`. The tests feed it JSON on stdin. [`lab/guard/example-hook-settings.json`](lab/guard/example-hook-settings.json) is an example only: if you want to try the guard with a real harness, copy it into a throw-away sandbox project yourself. Every path, host, session and token in the lab is fake.
 
@@ -404,4 +404,4 @@ Hook field names, exit-code behaviour and configuration keys change between vers
 
 ---
 
-**Navigation:** [← 06 ML anomaly detection](06-ml-anomaly-detection-for-the-soc.md) · [Module 15 README](README.md) · [Module 16 →](../16-ai-assisted-security-testing/)
+**Navigation:** [← 06 ML anomaly detection](06-ml-anomaly-detection-for-the-soc.md) · [Module 15 README](README.md) · [08 The human in an AI-run security team →](08-the-human-in-an-ai-run-security-team.md)

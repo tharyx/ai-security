@@ -176,17 +176,17 @@ Weights: **Manage a security operations environment 40-45%**, **Respond to secur
 
 | SC-200 skill group (Jan 2027 list) | Skills (short) | Where this repo teaches it |
 |---|---|---|
-| **Configure automation for Defender XDR and Sentinel** | Email notifications (incidents, actions, TI) | GAP |
-| | Alert tuning, suppression, correlation in Defender XDR | [07 · 03 §2.6](../07-edr-xdr-mdr/03-response-actions-and-products.md#26-microsoft-defender-xdr-depth-sc-200) (partial), [06 · Real-world pitfalls](06-real-world-pitfalls.md) |
-| | MDE advanced features, rules settings, custom data collection | Advanced features only, via live response in [07 · 03 §2.6](../07-edr-xdr-mdr/03-response-actions-and-products.md#26-microsoft-defender-xdr-depth-sc-200). Rules settings and custom data collection: GAP |
-| | ASR rules, AIR, attack disruption, device groups and automation levels | [07 · 03 §2.6](../07-edr-xdr-mdr/03-response-actions-and-products.md#26-microsoft-defender-xdr-depth-sc-200) |
+| **Configure automation for Defender XDR and Sentinel** | Email notifications (incidents, actions, TI) | [07 · 07 §2.2](../07-edr-xdr-mdr/07-defender-xdr-settings-notifications-and-cases.md#22-email-notifications-incidents-actions-and-threat-analytics) |
+| | Alert tuning, suppression, correlation in Defender XDR | [07 · 07 §2.5](../07-edr-xdr-mdr/07-defender-xdr-settings-notifications-and-cases.md#25-alert-tuning-formerly-alert-suppression), [07 · 03 §2.6](../07-edr-xdr-mdr/03-response-actions-and-products.md#26-microsoft-defender-xdr-depth-sc-200), [06 · Real-world pitfalls](06-real-world-pitfalls.md) |
+| | MDE advanced features, rules settings, custom data collection | [07 · 07 §2.3](../07-edr-xdr-mdr/07-defender-xdr-settings-notifications-and-cases.md#23-endpoint-advanced-features-that-change-risk) (advanced features), [§2.4](../07-edr-xdr-mdr/07-defender-xdr-settings-notifications-and-cases.md#24-rules-settings-indicators-your-own-threat-intelligence) (indicators), [§2.8](../07-edr-xdr-mdr/07-defender-xdr-settings-notifications-and-cases.md#28-custom-data-collection-rules) (custom data collection); live response in [07 · 03 §2.6](../07-edr-xdr-mdr/03-response-actions-and-products.md#26-microsoft-defender-xdr-depth-sc-200). Lab: `defender_settings_audit.py` |
+| | ASR rules, AIR, attack disruption, device groups and automation levels | [07 · 03 §2.6](../07-edr-xdr-mdr/03-response-actions-and-products.md#26-microsoft-defender-xdr-depth-sc-200); ASR mode values and precedence, device groups and RBAC: [07 · 07 §2.6-2.7](../07-edr-xdr-mdr/07-defender-xdr-settings-notifications-and-cases.md#26-asr-rule-modes-as-values-and-who-wins-a-conflict) |
 | | Sentinel automation rules and playbooks | §2.6 of this lesson |
 | **Configure the Sentinel SIEM and platform** | Sentinel roles | §2.10 of this lesson (brief). Data lake roles: [§2.11.1](#2111-data-lake-analytics-tier-vs-data-lake-tier) |
 | | Retention across Analytics, Data lake and XDR tiers | [§2.11.1](#2111-data-lake-analytics-tier-vs-data-lake-tier) |
 | | Workbooks | §2.6 of this lesson |
 | | SOC optimization recommendations | [§2.11.3](#2113-soc-optimization-recommendations) |
 | **Ingest data into the Sentinel SIEM and platform** | Choose connectors, Windows Security Events via AMA with DCRs, WEF | [§2.11.6](#2116-windows-events-wef-vs-ama-and-dcrs) |
-| | Syslog via AMA and CEF via AMA | §2.1 of this lesson, [01 · SIEM concepts](01-siem-concepts.md) (formats). Connector setup steps: GAP |
+| | Syslog via AMA and CEF via AMA | [§2.11.9](#2119-syslog-and-cef-via-ama) (forwarder, DCR, tables, `logger` tests, failures), [01 · SIEM concepts](01-siem-concepts.md) (formats) |
 | | Azure activity logs via Azure Policy and diagnostic settings | [§2.11.7](#2117-azure-policy-for-diagnostic-settings-at-scale) |
 | | Threat indicators | [05 · 04 Threat intelligence basics](../05-soc-fundamentals/04-threat-intelligence-basics.md), §2.5 of this lesson |
 | | Custom log tables | [§2.11.8](#2118-custom-log-tables) |
@@ -199,7 +199,7 @@ Weights: **Manage a security operations environment 40-45%**, **Respond to secur
 | | Sentinel incidents | §2.6 and section 4 of this lesson, [05 · 02 Alert triage](../05-soc-fundamentals/02-alert-triage.md) |
 | | Agentic AI and Security Copilot | [15 · 05 SOC copilot and hunting](../15-ai-for-security-operations/05-soc-copilot-and-threat-hunting.md), [15 · 07 Guarded SOC agent](../15-ai-for-security-operations/07-building-a-guarded-soc-agent.md) |
 | | Multi-stage, multi-domain, lateral movement | [07 · 05 XDR correlation](../07-edr-xdr-mdr/05-xdr-cross-domain-correlation.md) |
-| | Case management | GAP for the Defender feature. Case notes habits: [12 · 02](../12-soft-skills/02-incident-reports-and-case-notes.md) |
+| | Case management | [07 · 07 §2.9](../07-edr-xdr-mdr/07-defender-xdr-settings-notifications-and-cases.md#29-incident-handling-and-case-management) (incident and generic cases, assign, tag, classify). Case notes habits: [12 · 02](../12-soft-skills/02-incident-reports-and-case-notes.md) |
 | **Respond in Defender for Endpoint** | Device timeline, evidence and entities | [07 · 04 Investigating an EDR alert](../07-edr-xdr-mdr/04-investigating-an-edr-alert.md) |
 | | Live response, investigation packages, attack disruption incidents | [07 · 03 §2.6](../07-edr-xdr-mdr/03-response-actions-and-products.md#26-microsoft-defender-xdr-depth-sc-200) |
 | **Investigate Microsoft 365 activity** | Purview Audit, eDiscovery content search, Graph activity logs | [07 · 05 §2.6](../07-edr-xdr-mdr/05-xdr-cross-domain-correlation.md#26-responding-across-defender-xdr-workloads-sc-200) |
@@ -403,6 +403,98 @@ Column rules: start with a letter; then letters, digits and underscores only; 2-
 
 **Common mistake:** adding a column to the table and forgetting the DCR's `streamDeclarations`. Azure Monitor does not update DCRs for you, so the new field never arrives. Also, table names appear in billing, so never put a customer or project name in one.
 
+#### 2.11.9 Syslog and CEF via AMA
+
+Checked on Microsoft Learn on 2026-12-30 (connector, overview and troubleshooting pages updated 2026-12-05). SC-200 skill: "Plan and configure Syslog via AMA and Common Event Format (CEF) via AMA connectors".
+
+**What it is.** Linux hosts and network or security appliances (firewalls, proxies, IDS) send **syslog**. Many appliances put their events in **CEF** (Common Event Format) inside the syslog message: a header `CEF:Version|Device Vendor|Device Product|Device Version|Device Event Class ID|Name|Severity|` followed by `key=value` extensions. Two Sentinel connectors collect them with the **Azure Monitor Agent (AMA)**:
+
+| Connector | DCR stream | Table | Useful columns |
+|---|---|---|---|
+| **Syslog via AMA** | `Microsoft-Syslog` | `Syslog` | `Computer`, `HostName`, `HostIP`, `Facility`, `SeverityLevel`, `ProcessName`, `SyslogMessage`, `EventTime`, `CollectorHostName` |
+| **Common Event Format (CEF) via AMA** | `Microsoft-CommonSecurityLog` | `CommonSecurityLog` | `DeviceVendor`, `DeviceProduct`, `Activity` (CEF Name), `LogSeverity`, `DeviceAction` (`act`), `SourceIP` (`src`), `DestinationIP` (`dst`), `DestinationPort` (`dpt`), `SourceUserName` (`suser`); keys with no standard column go to `AdditionalExtensions` |
+
+The old CEF and Syslog guides used the legacy Log Analytics agent (MMA/OMS). Microsoft's AMA migration page says that agent was retired on 31 August 2024, so build new collection on AMA.
+
+**How the data flows.** Appliance → UDP or TCP **514** → **log forwarder** (a dedicated Linux machine running `rsyslog` or `syslog-ng`) → the local AMA → your workspace. AMA **1.28.11 and later** receives from the daemon on **TCP 28330** on the forwarder itself; older versions use a Unix domain socket. The forwarder can be an Azure VM, a VM scale set behind a round-robin load balancer, or a machine on-premises or in another cloud with the **Azure Arc Connected Machine agent**. One forwarder can feed both connectors. A Linux server that only sends its own syslog does not need a forwarder: install AMA on it directly.
+
+**The order of steps:**
+
+1. **Content hub:** install the **Syslog** or **Common Event Format** solution. The AMA connector comes with it. Check the appliance's page on Learn to see which of the two it needs.
+2. **Build the forwarder:** a supported Linux OS, Python 2.7 or 3, `rsyslog` or `syslog-ng`, the Arc agent if it is not in Azure, and enough disk (see the AMA performance benchmark). Roles you need: **Virtual Machine Contributor** or **Azure Connected Machine Resource Administrator** (to deploy the agent), a role with `Microsoft.Resources/deployments/*` (ARM templates), and **Monitoring Contributor** (to create or edit the DCR).
+3. **Create the DCR from the connector page:** Data connectors → *Syslog via AMA* or *Common Event Format (CEF) via AMA* → Open connector page → **+Create data collection rule** → Basic (name, subscription, resource group) → **Resources** (select the forwarder) → **Collect** (a **minimum** log level per facility: choosing LOG_ERR also collects CRIT, ALERT and EMERG) → Review + create. This installs AMA on the selected machines and links the DCR. The portal can only set a minimum level; the API (a DCR JSON with `facilityNames` and `logLevels`) can choose exact levels.
+4. **Run the installation script on the forwarder.** Copy it from the connector page (it downloads `Forwarder_AMA_installer.py` from the Azure-Sentinel GitHub repository). It configures the daemon to listen for other machines, opens **514 on UDP and TCP**, and restarts the daemon. Then check `sudo systemctl status azuremonitoragent.service` and `sudo systemctl status rsyslog.service` (or `syslog-ng.service`).
+5. **Point the appliances** at the forwarder's IP on 514 (each vendor's page on Learn). If logs cross an untrusted network (for example to a forwarder in the cloud), configure TLS in the daemon.
+6. **Test** (below), then wait: logs can take **up to 20 minutes** to appear.
+
+**Test with `logger` before you blame the firewall.** On the forwarder (FAKE values; the CEF line follows the shape of Microsoft's own test command):
+
+```bash
+# 1. Is the daemon on 514 and the agent on 28330?
+sudo ss -lnp | grep -E "28330|514"
+# 2. Watch the traffic (second terminal); stop with Ctrl+C
+sudo tcpdump -i any port 514 or 28330 -A -vv
+# 3. Plain syslog test -> Syslog table (only if local0 at Warning or lower is in the DCR)
+logger -p local0.warn -n 127.0.0.1 -P 514 --rfc3164 -t lab-syslog-test "syslog via AMA test message"
+# 4. CEF test -> CommonSecurityLog (only if local4 is in the CEF DCR)
+logger -p local4.warn -n 127.0.0.1 -P 514 --rfc3164 -t CEF '0|LabVendor|LabFW|1.0|100|Test deny|5|src=192.0.2.10 dst=198.51.100.20 dpt=443 act=deny'
+```
+
+```kusto
+// After up to 20 minutes
+Syslog
+| where TimeGenerated > ago(1h) and ProcessName == "lab-syslog-test"
+| project TimeGenerated, Computer, HostName, Facility, SeverityLevel, SyslogMessage
+```
+
+```kusto
+CommonSecurityLog
+| where TimeGenerated > ago(1h) and DeviceVendor == "LabVendor"
+| project TimeGenerated, Computer, DeviceProduct, Activity, LogSeverity, SourceIP, DestinationIP, DestinationPort, DeviceAction, AdditionalExtensions
+```
+
+If the step 4 line appears in `Syslog` and not in `CommonSecurityLog`, the CEF DCR does not include `local4`, or the message is not valid CEF.
+
+**Duplicates: the classic trap.** If the Syslog DCR and the CEF DCR use the **same facility**, CEF events land in **both** tables: double cost and double alerts. Fix it in one of two ways (both from Microsoft's page):
+
+- Send CEF on facilities that only the CEF DCR collects, and remove those facilities from the sources' plain syslog.
+- If you cannot change the appliance's facility, add a **transformation on the Syslog stream** that drops CEF. Microsoft notes that from AMA 1.41 `ProcessName` may not contain "CEF" for vendors that break the RFC 3164 / 5424 header, so check both fields:
+
+```json
+"transformKql": "source | where ProcessName !contains \"CEF\" and SyslogMessage !contains \"CEF:0\""
+```
+
+**Time columns.** `TimeGenerated` is the UTC time the **forwarder** processed the message. `EventTime` comes from the syslog header, which has **no time zone**, so it is converted with the forwarder's own offset. A firewall on IST (UTC+5:30) sending to a forwarder on UTC gives events that look 5.5 hours wrong. Set appliances to UTC with NTP, and say which column you used in any timeline.
+
+**Common failures, checked in this order:**
+
+| Symptom | Likely cause | Check |
+|---|---|---|
+| Nothing in `tcpdump` on 514 | Appliance points elsewhere; NSG, firewall or load balancer blocks 514 | `tcpdump`, NSG rules, appliance syslog target |
+| Traffic on 514, nothing reaches AMA | Install script not run, or daemon config missing | `grep -E 'imudp\|imtcp' /etc/rsyslog.conf`; `cat /etc/rsyslog.d/10-azuremonitoragent-omfwd.conf` |
+| AMA running, no rows | DCR not associated with this machine, facility or level not in the DCR, wrong stream | DCR Resources tab; `sudo grep -i -r "SECURITY_CEF_BLOB" /etc/opt/microsoft/azuremonitoragent/config-cache/configchunks` |
+| CEF lands only in `Syslog` | Not valid CEF: missing `CEF:0\|`, unescaped `\|` or `=`, or no CEF DCR | Read the raw message; escaping rules on the troubleshooting page |
+| Same event in both tables | Shared facility | Duplicate fix above |
+| Fields stuck in `AdditionalExtensions` | Vendor keys that do not map to a standard CEF key | Parse them (`parse_kv`, `extract`) or use the vendor's parser |
+| Ingestion stops after weeks | Forwarder disk full: the daemon also stores every message locally | Do not store unneeded logs locally; monitor disk |
+| Agent unhealthy or old | Extension failed or an old version | VM → Extensions + applications → *AzureMonitorLinuxAgent* shows *Provisioning succeeded*; keep to the two or three latest versions |
+
+For deeper checks Microsoft publishes `Sentinel_AMA_troubleshoot.py` (flags `--cef`, `--asa`, `--ftd`; output in `/tmp/troubleshooter_output_file.log`) and an AMA trace flag that fills disk fast (turn it off afterwards). Download scripts only from the official Azure-Sentinel repository, read them, and run them on a forwarder you own.
+
+**When an AI triage skill says "no firewall denies from that IP".** First prove the table is alive for that firewall and window. "No rows" from a silent forwarder looks exactly like a quiet network (more on checking AI-written queries in [06 · 08](08-sentinel-tables-and-checking-ai-written-kql.md)):
+
+```kusto
+// Is each firewall still sending? (one row per device; FAKE vendor)
+CommonSecurityLog
+| where TimeGenerated > ago(1d)
+| summarize LastSeen = max(TimeGenerated), Rows = count() by DeviceVendor, DeviceProduct, Computer
+| order by LastSeen asc
+```
+
+> **DBA view.** The forwarder is your **listener**: one well-known port, and when it stops nothing connects, but the databases behind it look "quiet", not "down". The DCR is an **audit policy**: facilities and levels you did not select were never captured, and no query can find them later.
+
+**Common mistake:** creating the DCR in the portal, seeing "connected", and skipping the installation script. AMA is installed, but the daemon never listens on the network, so only the forwarder's own logs arrive. A second mistake is collecting `LOG_DEBUG` for every facility "to be safe", which multiplies cost and fills the forwarder's disk.
+
 ---
 
 ## 3. Hands-on
@@ -552,6 +644,7 @@ Filter successful sign-ins, `sort by UserPrincipalName asc, TimeGenerated asc`, 
 - [ ] I can explain Defender XDR vs Sentinel and map topics to SC-200.
 - [ ] I can say which tables belong in the analytics tier and which in the data lake tier, and write a KQL job and a summary rule with the right delay and no time filter.
 - [ ] I can explain WEF vs AMA (`WindowsEvent` vs `SecurityEvent`), write an XPath DCR filter and a masking transformation, and list the guards for an AI agent using the Sentinel MCP server.
+- [ ] I can set up Syslog and CEF via AMA in the right order (solution, forwarder, DCR, install script, appliance, test), test with `logger`, avoid Syslog/CEF duplicates, and walk the failure table from 514 to the workspace.
 
 ## 8. References
 
@@ -573,3 +666,5 @@ Filter successful sign-ins, `sort by UserPrincipalName asc, TimeGenerated asc`, 
 - DCR transformations and supported KQL: https://learn.microsoft.com/azure/azure-monitor/data-collection/data-collection-transformations and https://learn.microsoft.com/azure/azure-monitor/data-collection/data-collection-transformations-kql
 - Diagnostic settings at scale with Azure Policy: https://learn.microsoft.com/azure/azure-monitor/data-collection/diagnostic-settings-policy
 - Custom tables: https://learn.microsoft.com/azure/azure-monitor/logs/create-custom-table
+- Syslog and CEF via AMA: overview https://learn.microsoft.com/azure/sentinel/cef-syslog-ama-overview, setup https://learn.microsoft.com/azure/sentinel/connect-cef-syslog-ama, troubleshooting https://learn.microsoft.com/azure/sentinel/cef-syslog-ama-troubleshooting, CEF field mapping https://learn.microsoft.com/azure/sentinel/cef-name-mapping
+- AMA migration for Sentinel (legacy agent retirement): https://learn.microsoft.com/azure/sentinel/ama-migrate

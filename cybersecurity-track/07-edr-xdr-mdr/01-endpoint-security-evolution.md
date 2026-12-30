@@ -86,11 +86,11 @@ The lab for this module reads Sysmon-like events and detects behavior that AV wo
 .venv/Scripts/python -m pytest cybersecurity-track/07-edr-xdr-mdr
 ```
 
-Real output from the full module (24 tests):
+Real output from the full module (54 tests: 24 for the EDR analyzer, 30 for the lesson 07 settings auditor):
 
 ```text
-........................                                                 [100%]
-24 passed in 0.06s
+......................................................                   [100%]
+54 passed in 0.19s
 ```
 
 Then read `lab/sample_events.py`. Notice that **no file is "malicious"**: every event is a normal Windows program doing a strange thing. That is the point of this lesson.

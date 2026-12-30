@@ -120,6 +120,8 @@ index=main sourcetype=lab_events log_source=windows action=logon_failure
 
 Important alert settings: search time range vs schedule (avoid gaps), throttle by a field (for example by `src_ip`), severity, and the ATT&CK annotation in ES.
 
+> **Next step:** lookups (files, definitions, automatic lookups), field extractions, aliases, calculated fields, event types, tags, macros, workflow actions, data models, pivot, the CIM, alert trigger and throttle details, and Dashboard Studio are in [lesson 07](07-splunk-knowledge-objects-lookups-and-dashboards.md). It also has the search-time order that explains most empty fields, and an offline lab.
+
 ### 2.5 Free and trial options
 
 Always check the current terms on the Splunk website, they change.

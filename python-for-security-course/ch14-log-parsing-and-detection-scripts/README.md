@@ -435,7 +435,8 @@ Data rules can be reviewed by non-programmers, diffed in version control, valida
 - Python docs: `collections` (Counter, defaultdict, deque), `datetime` (aware and naive objects), `zoneinfo`, `gzip`, `csv`, `json`: https://docs.python.org/3/library/datetime.html#aware-and-naive-objects · https://docs.python.org/3/library/collections.html
 - Python HOWTO, functional programming (generators and itertools): https://docs.python.org/3/howto/functional.html
 - Sigma specification and pySigma (verify for your version): https://sigmahq.io/ · https://github.com/SigmaHQ/sigma-specification
-- MITRE ATT&CK T1110 Brute Force (.001 guessing, .003 spraying), T1562.008 Disable Cloud Logs: https://attack.mitre.org/techniques/T1110/ (verify IDs; techniques change between versions)
+- MITRE ATT&CK T1110 Brute Force (.001 guessing, .003 spraying): https://attack.mitre.org/techniques/T1110/ (verify IDs; techniques change between versions)
+- MITRE ATT&CK T1685.002 Disable or Modify Cloud Log, tactic Defense Impairment: https://attack.mitre.org/techniques/T1685/002/. **Renamed/revoked in ATT&CK v19 (April 2026):** this was T1562.008 under *Defense Evasion*; v19 split that tactic into Stealth (TA0005) and Defense Impairment (TA0112) and revoked T1562.008, so older rules and Sigma tags (`attack.t1562.008`, `attack.defense_evasion`) still use the old names. Release notes: https://attack.mitre.org/resources/updates/updates-april-2026/
 - Microsoft KQL reference (`summarize`, `bin`, `dcount`): https://learn.microsoft.com/azure/data-explorer/kusto/query/
 - Splunk Search Reference (`bin`, `stats`, `dc`): https://docs.splunk.com/Documentation/Splunk/latest/SearchReference
 - Oracle Database Security Guide, unified auditing (verify for your version): https://docs.oracle.com/en/database/

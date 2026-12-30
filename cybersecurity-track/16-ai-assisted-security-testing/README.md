@@ -15,7 +15,7 @@ It links rather than repeats: [08 vulnerability management](../08-vulnerability-
 
 | # | Lesson | Week | Certification objective |
 |---|---|---|---|
-| 01 | [How attackers use AI: spear phishing, vishing and smishing at scale](01-how-attackers-use-ai-phishing-vishing-smishing.md) | 18 | Security+ social engineering; CySA+ email analysis; ATT&CK T1566 / T1598 / T1656 |
+| 01 | [How attackers use AI: spear phishing, vishing and smishing at scale](01-how-attackers-use-ai-phishing-vishing-smishing.md) | 18 | Security+ social engineering; CySA+ email analysis; ATT&CK T1566 / T1598 / T1684.001 (was T1656) |
 | 02 | [AI-assisted recon and attack-surface mapping (+ lab)](02-ai-assisted-recon-and-attack-surface.md) | 18 | PenTest+ scoping and information gathering; CEH footprinting |
 | 03 | [AI-assisted vulnerability assessment: CVE triage, logic flaws and attack chains (+ lab)](03-ai-assisted-vulnerability-assessment-and-chaining.md) | 20–21 | PenTest+ vulnerability analysis; OWASP API Top 10 (2023); CVSS v4.0, EPSS, KEV |
 | 04 | [Validating AI findings, and testing LLM applications (+ lab)](04-validating-ai-findings-and-testing-llm-apps.md) | 19 | PenTest+ validation and reporting; OWASP LLM Top 10 (2026); MITRE ATLAS |

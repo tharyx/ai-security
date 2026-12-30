@@ -76,6 +76,48 @@ NIST SP 800-30 Rev. 1 is a guide to *conducting risk assessments*. It describes 
 > - **Baselines in AWR** show "normal", which helps estimate likelihood from facts instead of guesses.
 > - When you said "we can live with this index missing until the next window", you accepted a risk. Now you will write it down and get it signed.
 
+### 2.6 Professional ethics: the ISC2 Code of Ethics, due care and due diligence
+
+The ISC2 CC exam outline effective 1 September 2026 puts these under objective 1.5 (professional and ethical conduct). Every ISC2 member agrees to the Code of Ethics; following it is a condition of keeping the certification.
+
+**The four canons, in our own words** (the order is the one ISC2 publishes):
+
+| # | Canon (paraphrased) | What it means at work |
+|---|---|---|
+| I | Protect society, the common good, the public's trust and the infrastructure | Do not hide a breach that harms customers; do not build tools meant to hurt the public |
+| II | Act honourably, honestly, fairly, responsibly and within the law | Report findings truthfully; no testing without written permission |
+| III | Give diligent and competent service to your principals (employer, clients) | Do the work properly, keep their secrets, say when something is beyond your skill |
+| IV | Advance and protect the profession | Share knowledge, mentor, do not bring the profession into disrepute |
+
+The preamble says society's welfare, duty to principals and duty to each other require the highest standards of behaviour. Two exam points:
+
+- **Order when canons conflict.** Prep material commonly teaches the order I to IV as the order of priority (society before employer). The current ISC2 ethics page lists the canons in this order but does not state a ranking (checked on isc2.org/ethics, December 2026), so answer "society and the law before the employer" and treat the strict ranking as a study convention.
+- **Who may complain.** Anyone may file an ethics complaint under canons I and II; only principals under canon III; only other professionals who follow an ethics code under canon IV. The complaint must name the canon.
+
+**Due care vs due diligence.** Both are about acting as a reasonable, prudent professional would.
+
+| | Due diligence | Due care |
+|---|---|---|
+| Short form | **Know**: investigate, assess, verify | **Do**: act on what you know |
+| Examples | Vendor security questionnaire before signing; risk assessment; checking that backups really restore; reading the AI tool's data-processing terms | Applying the patch; enforcing MFA; fixing the finding from the assessment; training staff |
+| If missing | You did not know about a risk you should have known about | You knew and did not act: negligence |
+
+A simple way to remember it: due diligence is the homework, due care is acting on it. Courts and regulators ask both questions after an incident: "did you know?" and "did you do something about it?". Accepting a risk formally (section 2.3) with a named owner is due care; ignoring it is not. Vendor due diligence is covered in [lesson 04](04-third-party-risk-bia-bcdr.md#21-third-party-vendor-risk).
+
+### 2.7 Measuring: KPIs, KRIs and KCIs
+
+The ISC2 CC 2026 outline objective 2.4 asks you to measure security effectiveness with key metrics and **key risk indicators (KRIs)**, shown in dashboards, scorecards and reports. Three kinds of indicator are often confused:
+
+| Indicator | Question it answers | Example | Who reads it |
+|---|---|---|---|
+| **KPI** (key performance indicator) | Is the process working as planned? | % of critical patches applied within the 14-day SLA; mean time to triage an alert | Team leads, the CISO |
+| **KRI** (key risk indicator) | Is our exposure rising towards the appetite limit? (an early warning) | Number of internet-facing systems with a known exploited vulnerability past SLA; privileged accounts without MFA; days since the last successful restore test | Risk owners, the risk committee, the board |
+| **KCI** (key control indicator) | Is a specific control effective? | % of endpoints with EDR reporting in the last 24 h; % of backup jobs restore-tested this quarter | Control owners, auditors |
+
+Good indicators have a **threshold tied to risk appetite** (green, amber, red), a named owner, a data source you can re-run, and an action when they turn red. The same number can play different roles: "% patched in SLA" is a KPI for the patch team and a KCI for the patching control; "count of KEV vulnerabilities older than 14 days on internet-facing hosts" is a KRI because it moves with exposure. A worked KRI table is in [module 17 lesson 01](../17-security-program-and-policy/01-building-a-cybersecurity-program.md).
+
+If an AI tool builds your dashboard, check each number back to its query and source: a KRI that silently drops a data source (for example one cloud account not connected) shows green while the risk grows.
+
 ---
 
 ## 3. Hands-on
@@ -222,6 +264,18 @@ Explain the impact in business terms, check it against appetite, propose cheaper
 By risk: exploitability (for example whether it is in the CISA KEV list or has a high EPSS score), asset criticality, exposure to the internet, and compensating controls. Not by CVSS alone.
 </details>
 
+<details><summary><b>Q13. Name the four canons of the ISC2 Code of Ethics. Your manager asks you to delay reporting a breach that exposed customer data. Which canon applies?</b></summary>
+In short: (I) protect society, public trust and the infrastructure; (II) behave honourably, honestly, fairly and legally; (III) serve your principals diligently and competently; (IV) advance and protect the profession. Canons I and II apply: duty to the public and to the law comes before the employer's wish. Escalate through legal and compliance, and follow the mandatory reporting timelines (for example CERT-In or DPDP rules in India).
+</details>
+
+<details><summary><b>Q14. Due care vs due diligence, with one example each?</b></summary>
+Due diligence is finding out: assessing a vendor before signing, or testing that backups restore. Due care is acting: applying the patch, enforcing MFA, fixing what the assessment found. Missing due diligence means you did not know what you should have known; missing due care means you knew and did not act.
+</details>
+
+<details><summary><b>Q15. KPI vs KRI vs KCI?</b></summary>
+A KPI measures how well a process performs against its target (patches applied within SLA). A KRI is an early warning that exposure is rising towards the risk appetite (internet-facing exploited vulnerabilities past SLA). A KCI shows whether a control works (EDR coverage). Each needs a threshold, an owner, a source and an action.
+</details>
+
 ---
 
 ## 8. Checklist
@@ -230,10 +284,13 @@ By risk: exploitability (for example whether it is in the CISA KEV list or has a
 - [ ] I can compute an ALE and a residual score.
 - [ ] I ran the lab and can explain every flag it raised.
 - [ ] I can describe the NIST SP 800-30 flow in four steps.
+- [ ] I can state the four ISC2 canons in my own words and give a due care and a due diligence example.
+- [ ] I can say whether a metric is a KPI, a KRI or a KCI, and give it a threshold.
 
 ## 9. References
 
 - NIST SP 800-30 Rev. 1, *Guide for Conducting Risk Assessments*; NIST SP 800-39.
+- ISC2 Code of Ethics: https://www.isc2.org/ethics · ISC2 CC exam outline (effective 1 September 2026; objectives 1.5 and 2.4): https://www.isc2.org/certifications/cc/cc-certification-exam-outline
 - ISO/IEC 27005 (information security risk management) and ISO 31000.
 - CompTIA Security+ objectives, domain 5.
 - CISA Known Exploited Vulnerabilities (KEV) catalog and FIRST EPSS for prioritization.

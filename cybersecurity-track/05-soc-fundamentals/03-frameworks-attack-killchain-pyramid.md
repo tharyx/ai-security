@@ -34,7 +34,9 @@
 | **Procedure** | The exact real-world use by a group or tool | A named group sprays Office 365 accounts with 3 passwords |
 | **Mitigation / detection / data source** | Defender advice | Enable MFA; look at sign-in logs |
 
-The Enterprise matrix has 14 tactics, from Reconnaissance to Impact. There are separate matrices for Mobile and ICS (industrial control systems). The content changes with each release, so always check the current version on the ATT&CK site.
+The Enterprise matrix has 15 tactics, from Reconnaissance to Impact. There are separate matrices for Mobile and ICS (industrial control systems). The content changes with each release, so always check the current version on the ATT&CK site.
+
+> **Renamed in ATT&CK v19 (April 2026).** TA0005 *Defense Evasion* is now **Stealth** (hide, look normal: obfuscation, masquerading, process injection, indicator removal), and a new tactic **Defense Impairment** (TA0112) holds the techniques that break or switch off defences (disable or modify tools, clear Windows event logs, disable cloud logs, firewall changes). Several IDs moved with it: for example T1562 *Impair Defenses* was revoked in favour of T1685 *Disable or Modify Tools*, and T1070.001 *Clear Windows Event Logs* became T1685.005. Job postings, older SIEM rules, Sigma tags and many tools still say "Defense Evasion", so learn both names and write the ATT&CK version you mapped against.
 
 ![Kill Chain and ATT&CK side by side](../../images/cyb-05-killchain-attack-mapping.svg)
 
@@ -56,14 +58,14 @@ password_spray           Credential Access / T1110.003
 success_after_failures   Credential Access / T1110; Initial Access / T1078
 brute_force              Credential Access / T1110.001
 port_scan                Discovery / T1046
-encoded_powershell       Execution / T1059.001; Defense Evasion / T1027
+encoded_powershell       Execution / T1059.001; Stealth / T1027
 av_detection             Execution / T1204.002
 new_admin_member         Persistence / T1098
 phishing_report          Initial Access / T1566.002
 data_exfil_volume        Exfiltration / T1567.002
 ```
 
-Note that one alert can map to several tactics (PowerShell is Execution *and* the encoding is Defense Evasion). T1078 *Valid Accounts* belongs to several tactics in ATT&CK (initial access, persistence, privilege escalation, defense evasion). The tactic you choose depends on the story of *this* alert.
+Note that one alert can map to several tactics (PowerShell is Execution *and* the encoding is Stealth, the tactic called Defense Evasion before v19). T1078 *Valid Accounts* belongs to several tactics in ATT&CK (initial access, persistence, privilege escalation, stealth). The tactic you choose depends on the story of *this* alert.
 
 ### 2.3 Using ATT&CK in the SOC
 
@@ -145,7 +147,7 @@ The `ATT&CK` column shows each alert's technique IDs (see the table in lesson 02
 2. Look at `A-1006`: Word, encoded PowerShell, malware domain. Which Kill Chain step is this (delivery, exploitation, installation, or C2)? Write your answer, then check the next list.
 3. Find a technique page on https://attack.mitre.org (try T1059.001) and read the **Detection** and **Mitigations** sections. List the data sources.
 
-Answers: step 2 is *exploitation* and the start of *C2* (the domain fetches a second stage). ATT&CK tactics: Execution (T1059.001), Defense Evasion (T1027).
+Answers: step 2 is *exploitation* and the start of *C2* (the domain fetches a second stage). ATT&CK tactics: Execution (T1059.001), Stealth (T1027; "Defense Evasion" before ATT&CK v19).
 
 ### 3.2 Optional free tools
 

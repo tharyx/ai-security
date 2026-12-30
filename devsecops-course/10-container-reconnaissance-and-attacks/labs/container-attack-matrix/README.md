@@ -6,7 +6,7 @@
 
 ## What it models
 
-The matrix of **nine tactics** (Initial Access to Impact) with example techniques, a `coverage()` function that groups findings from the other labs by tactic, and **`CCSE3_TOPICS`**: every one of the 25 CCSE 3 topic lines mapped to a lab folder and tactics. A test proves that every topic and all 7 hands-on exercises point at a lab folder that exists, which is how this chapter honours the course note that *every topic has an exercise*.
+The matrix of **ten tactics** (Initial Access to Impact) with example techniques, a `coverage()` function that groups findings from the other labs by tactic, and **`CCSE3_TOPICS`**: every one of the 25 CCSE 3 topic lines mapped to a lab folder and tactics. A test proves that every topic and all 7 hands-on exercises point at a lab folder that exists, which is how this chapter honours the course note that *every topic has an exercise*.
 
 ## Steps
 
@@ -28,7 +28,8 @@ Container Attack Matrix (teaching summary):
   Execution             3 techniques, e.g. Exec into container
   Persistence           3 techniques, e.g. Backdoored image tag in a registry
   Privilege Escalation  6 techniques, e.g. Privileged container
-  Defense Evasion       3 techniques, e.g. Delete logs or events
+  Stealth               3 techniques, e.g. Masquerade as a legitimate image name (typosquat)
+  Defense Impairment    3 techniques, e.g. Delete logs or events
   Credential Access     3 techniques, e.g. Secrets in env, files or image layers
   Discovery             3 techniques, e.g. docker ps / inspect / info
   Lateral Movement      3 techniques, e.g. Flat default bridge network
@@ -51,8 +52,10 @@ Findings from an assessment: ['UNAUTH-API', 'ESC-SOCK', 'SECRETS-IN-LAYER', 'NO-
   Credential Access     ['SECRETS-IN-LAYER']
   Lateral Movement      ['FLAT-NET']
   Impact                ['NO-LIMITS']
-tactics exposed: Initial Access, Execution, Privilege Escalation, Credential Access, Lateral Movement, Impact; no finding for: Persistence, Defense Evasion, Discovery
+tactics exposed: Initial Access, Execution, Privilege Escalation, Credential Access, Lateral Movement, Impact; no finding for: Persistence, Stealth, Defense Impairment, Discovery
 ```
+
+Stealth and Defense Impairment are the two tactics that replaced ATT&CK's single "Defense Evasion" in ATT&CK v19 (April 2026). Microsoft's Kubernetes matrix and many older tools still use the old name; `matrix.OLD_TACTIC_NAMES` maps it.
 
 ## Think about it
 

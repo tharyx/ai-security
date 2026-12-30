@@ -8,7 +8,7 @@
     <rect x="160" y="90" width="124" height="36" fill="#334155"/><text x="222" y="113">Execution</text>
     <rect x="290" y="90" width="124" height="36" fill="#334155"/><text x="352" y="113">Persistence</text>
     <rect x="420" y="90" width="124" height="36" fill="#334155"/><text x="482" y="113">Priv. escalation</text>
-    <rect x="550" y="90" width="124" height="36" fill="#334155"/><text x="612" y="113">Defense evasion</text>
+    <rect x="550" y="90" width="124" height="36" fill="#334155"/><text x="612" y="106">Stealth +</text><text x="612" y="121" font-size="11">Def. impairment</text>
     <rect x="680" y="90" width="124" height="36" fill="#334155"/><text x="742" y="113">Credential access</text>
     <rect x="810" y="90" width="124" height="36" fill="#334155"/><text x="872" y="113">Discovery</text>
     <rect x="940" y="90" width="124" height="36" fill="#334155"/><text x="1002" y="113">Collection / Exfil</text>
@@ -30,6 +30,7 @@
   <text x="50" y="338" font-size="14" fill="#0f172a">1. Read left to right as the attacker's story; one real incident usually touches 4 to 6 columns.</text>
   <text x="50" y="364" font-size="14" fill="#0f172a">2. For each technique you rely on defending, name the log source that would show it (audit logs, flow logs, storage logs).</text>
   <text x="50" y="390" font-size="14" fill="#0f172a">3. Mark the cells you cannot see. Those are your detection gaps.</text>
-  <text x="50" y="416" font-size="14" fill="#0f172a">4. The supply-chain columns to emphasize: Initial access (trusted relationship, poisoned dependency), Persistence, Defense evasion.</text>
+  <text x="50" y="416" font-size="14" fill="#0f172a">4. The supply-chain columns to emphasize: Initial access (trusted relationship, poisoned dependency), Persistence, Stealth, Defense impairment.</text>
+  <text x="50" y="440" font-size="12" fill="#64748b">ATT&amp;CK v19 (April 2026) split the old Defense evasion tactic into Stealth (TA0005) and Defense Impairment (TA0112); the Microsoft matrices keep the old name.</text>
   <text x="50" y="460" font-size="12" fill="#64748b">Simplified and abbreviated; the official matrices have more techniques and sub-techniques and change over time.</text>
 </svg>

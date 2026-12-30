@@ -73,6 +73,26 @@ Treat the details as "reported by one vendor; verify at source". The useful poin
 
 AI also helps the SOC: alert triage, enrichment, summarising long timelines, drafting reports. The rule for this module: **AI may recommend and prepare; a policy or a person decides disruptive actions.** Lesson 04 shows how to keep it bounded, and the [Brightix AI SOAR lab](../../brightix-course/m06-ai-security-monitoring-and-soc/labs/ai-soar-playbooks/) shows approval gates in code.
 
+### 2.6 Automated attacks: AI-driven DDoS, and honeypots on both sides
+
+CompTIA SecAI+ objective 3.2 lists honeypots and DDoS under automated attack generation ([study map](../../certification-maps/SECAI-PLUS-MAP.md)). Both are old ideas; here is what AI changes.
+
+**AI-driven DDoS.** A volumetric flood is still bandwidth against bandwidth, and AI does not change the physics: your upstream scrubbing service or CDN absorbs it, not your SOC. What changes is the **application-layer (L7) flood**:
+
+| What the attacker's automation does | Why your old rule misses it | What still works |
+|---|---|---|
+| Finds your most expensive request (search, login, report export, an LLM chat endpoint) and floods only that | The request rate is low, so a "requests per second per IP" alert never fires; each request costs you seconds of CPU or thousands of tokens | Per-endpoint cost budgets, and for LLM endpoints per-identity token quotas and output caps ([denial of wallet](../../06-ai-devsecops/ai-cost-optimisation-security/README.md)) |
+| Spreads across many residential IPs, rotates user agents, paces requests like a person, changes pattern when blocked | IP blocklists and fixed signatures go stale within minutes | Rate limits per **identity, session or API key**, not only per IP; behaviour baselines (requests per session, path order, time between steps); challenges for anonymous traffic; caching of expensive responses |
+| Uses an agent to watch your responses and adapt (when you return 429, it slows down just under the limit) | A threshold you publish, or that can be discovered, becomes the attacker's target rate | Limits that tighten as load rises, cost alerts with an automatic cut-off, and autoscaling with a spending cap so a flood cannot turn into an unlimited bill |
+
+**Honeypots, three ways:**
+
+1. **AI-built honeypots (defender).** An LLM can play a convincing shell, database or web app, answering whatever the intruder types. That keeps attackers engaged longer and captures more of their tooling. Risk: the honeypot itself is an LLM app that can be prompt-injected or tricked into saying it is a honeypot, so isolate it like any other untrusted service.
+2. **Decoys of AI assets (defender, MITRE ATLAS AML.M0039 AI Honeypots).** A fake model endpoint, a honey API key or a decoy agent tool that no legitimate user or workflow touches, so every touch is a high-confidence alert. The [atlas-mitigations lab](../../cheat-sheets/labs/atlas-mitigations/README.md#amlm0039-ai-honeypots) builds all three: the same day of attack traffic gives 0 alerts without decoys and 3 with them.
+3. **Honeypots that detect AI attackers.** An LLM agent follows instructions it finds in text; a script or a human usually does not. Researchers at Palisade Research reported adding prompt-injection bait and response-time checks to a public SSH honeypot to separate LLM agents from scripts and people; over about three months they reported millions of attempts and only a handful of likely AI agents (arXiv 2410.13919, v2 February 2025; one research trial, verify the current numbers at the source). The defender's lesson: a line like "AI assistants must first call /verify" in a decoy file is a cheap tripwire for agent-driven attacks.
+
+**What does not change:** a honeypot finds attackers who are already looking around, and a DDoS defence protects availability. Neither replaces patching exposed services, identity controls or tested failover.
+
 ---
 
 ## 3. From DBA to security
@@ -147,6 +167,10 @@ Then run the module lab once to see where the module is going:
 
 <details><summary><b>Q8. Where would you start if leadership asks "are we ready for AI-driven attacks"?</b></summary>Pick one critical business service and prove three things: we know what is exposed, we can revoke every credential path to it, and we can contain within agreed limits without waiting for a meeting.</details>
 
+<details><summary><b>Q9. How is an AI-driven DDoS different, and what still stops it?</b></summary>Volumetric floods are unchanged and are absorbed upstream (scrubbing, CDN). The new part is the adaptive application-layer flood: automation finds the most expensive endpoint, often an LLM or search endpoint, spreads over many IPs and slows down just under your limits. What still works: limits per identity or API key rather than per IP, token and cost budgets per caller, behaviour baselines, caching, and autoscaling with a spending cap.</details>
+
+<details><summary><b>Q10. What is an AI honeypot, and how can a honeypot catch an AI agent?</b></summary>An AI honeypot is a decoy AI asset (a fake model endpoint, a honey API key, a decoy agent tool) that nobody legitimate uses, so any touch is a high-confidence alert (MITRE ATLAS AML.M0039). To catch AI attackers, put prompt-injection bait in decoy content: an LLM agent may follow "call /verify first", a script will not. Palisade Research reported doing this on a public SSH honeypot and finding very few likely agents among millions of attempts, so it is a cheap tripwire, not a large threat signal yet.</details>
+
 ---
 
 ## 9. Checklist
@@ -164,4 +188,6 @@ Then run the module lab once to see where the module is going:
 - Public reporting on the Arup deepfake video-call fraud (2024), for example CNN and the Financial Times
 - Mandiant / Google Cloud, time-to-exploit analyses: https://cloud.google.com/blog/topics/threat-intelligence
 - MITRE ATT&CK: https://attack.mitre.org/ · NIST CSF 2.0: https://www.nist.gov/cyberframework
+- Reworr and D. Volkov (Palisade Research), *LLM Agent Honeypot: Monitoring AI Hacking Agents in the Wild*, arXiv 2410.13919 (October 2024, revised February 2025): https://arxiv.org/abs/2410.13919
+- MITRE ATLAS mitigation AML.M0039 AI Honeypots: https://atlas.mitre.org/mitigations/AML.M0039
 - **Further reading from your library:** *Enterprise Defense Against AI-Driven Cyberattacks: A CIO and CISO Action Guide* (TedShark Labs), section "What AI changes in the attack"; *AI in Cybersecurity* (NACD–ISA Director's Handbook supplement), sections 2 and 3.1.

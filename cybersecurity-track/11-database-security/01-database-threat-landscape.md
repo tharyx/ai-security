@@ -44,7 +44,7 @@ You know bind variables from performance tuning (they avoid hard parsing and cur
 
 ### Common database kill chain (attacker view)
 
-Initial access (SQL injection or stolen password) → discovery (list tables, users) → privilege escalation (find a role or weak grant) → collection (bulk select, export) → exfiltration (download, `UTL_HTTP`, cloud sync) → defense evasion (turn off audit, delete logs) → impact (encrypt, delete backups). The lab in Lesson 03 has a rule for four of these steps.
+Initial access (SQL injection or stolen password) → discovery (list tables, users) → privilege escalation (find a role or weak grant) → collection (bulk select, export) → exfiltration (download, `UTL_HTTP`, cloud sync) → defense impairment (turn off audit, delete logs; ATT&CK called this part of Defense Evasion until v19, April 2026) → impact (encrypt, delete backups). The lab in Lesson 03 has a rule for four of these steps.
 
 ### The audit checklist (paraphrased from the library document)
 
@@ -121,7 +121,7 @@ They use admin access to delete or encrypt backup files and catalogs, or target 
 </details>
 
 <details><summary><b>Q7. Describe a database attack chain in order.</b></summary>
-Initial access, discovery, privilege escalation, collection, exfiltration, evasion (audit off), impact (encrypt/delete). At each step there is a log source and a control.
+Initial access, discovery, privilege escalation, collection, exfiltration, defense impairment (audit off; "defense evasion" before ATT&CK v19), impact (encrypt/delete). At each step there is a log source and a control.
 </details>
 
 <details><summary><b>Q8. What is the difference between privilege abuse and a compromised account?</b></summary>

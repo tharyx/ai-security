@@ -85,6 +85,13 @@ def test_partial_hardening_gives_a_middle_score(insecure):
     assert 0 < r["score"] < 50
 
 
+def test_log_check_uses_current_atlas_name():
+    # ATLAS 2026.12: log tampering is AML.T0154 under Defense Impairment (AML.TA0016), not "Defense Evasion"
+    log = next(c for c in p.CHECKS if c.id == "LOG-01")
+    assert "AML.T0154" in log.atlas and "Tamper with AI Agent Monitoring" in log.atlas
+    assert not any("Defense Evasion" in c.atlas for c in p.CHECKS)
+
+
 def test_findings_group_by_asi(insecure):
     groups = p.by_asi(p.audit(insecure))
     assert "ASI04" in groups and groups["ASI04"] == ["SUP-01", "SUP-02"]

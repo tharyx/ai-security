@@ -198,7 +198,7 @@ Treat rules like software:
 ### 3.1 Repo lab: read, then write a rule
 
 1. Open `lab/rules/password_spray.yml` and `lab/rules/new_admin_member.yml`. Find: selection, filter, condition, aggregation, falsepositives, tags.
-2. Write a **new rule**: "Security log cleared" (Windows event 1102 means someone cleared the audit log, ATT&CK T1070.001, Defense Evasion).
+2. Write a **new rule**: "Security log cleared" (Windows event 1102 means someone cleared the audit log, ATT&CK T1685.005 *Clear Windows Event Logs*, tactic Defense Impairment). Older rules and blogs tag this T1070.001 under Defense Evasion: ATT&CK v19 (April 2026) revoked that ID, moved it to T1685.005 and split Defense Evasion into Stealth (TA0005) and Defense Impairment (TA0112).
    - Add the event to `make_sample_data.py` (one 1102 event from `DC-01`, plus nothing for the benign case) and add `1102` to `WIN_ACTIONS` as `log_cleared` in `minisiem.py` (parsing: user from `SubjectUserName`).
    - Create `rules/log_cleared.yml` (`selection: action: log_cleared`, level `high`).
    - Add two tests in `test_minisiem.py`: a true positive, and a benign negative (an ordinary logon).

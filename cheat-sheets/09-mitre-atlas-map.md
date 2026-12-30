@@ -285,8 +285,8 @@ ATLAS groups mitigations as *Policy*, *Technical - AI* or *Technical - Cyber*. "
 
 | ID | Mitigation | What it means | Type | Where the repo shows it |
 |---|---|---|---|---|
-| AML.M0000 | Limit Public Release of Information | Publish less about your AI stack, versions and vendors | Policy | lesson only: [threat modelling](../01-ai-security-fundamentals/03-ai-threat-modeling.md) (GAP) |
-| AML.M0001 | Limit Model Artifact Release | Do not publish production weights, data or near copies | Policy | lesson only: [model threats](../02-llm-security/model-threats/README.md) (GAP) |
+| AML.M0000 | Limit Public Release of Information | Publish less about your AI stack, versions and vendors | Policy | [atlas-mitigations: pre-publication gate](labs/atlas-mitigations/README.md#amlm0000-limit-public-release-of-information) · [threat modelling](../01-ai-security-fundamentals/03-ai-threat-modeling.md) |
+| AML.M0001 | Limit Model Artifact Release | Do not publish production weights, data or near copies | Policy | [atlas-mitigations: release gate that catches quantized copies](labs/atlas-mitigations/README.md#amlm0001-limit-model-artifact-release) · [model threats](../02-llm-security/model-threats/README.md) |
 | AML.M0002 | Predictive AI Output Obfuscation | Return labels, not raw scores or probabilities | Technical - AI | [membership inference: hardened API](../brightix-course/m03-llm-vulnerabilities-owasp/labs/model-inversion-membership-inference/) · [evasion lab](labs/evasion-and-adversarial-training/) |
 | AML.M0003 | Predictive AI Model Hardening | Train the model to resist adversarial inputs | Technical - AI | [evasion-and-adversarial-training](labs/evasion-and-adversarial-training/) · [adversarial-ml-defenses](../02-llm-security/adversarial-ml-defenses/lab/) |
 | AML.M0004 | Limit AI Service Query Volume and Rate | Per-identity rate limits, bursts and quotas | Technical - Cyber | [security-testing (token bucket)](../02-llm-security/security-testing/lab/) · [runtime-security](../06-ai-devsecops/runtime-security/lab/) |
@@ -294,7 +294,7 @@ ATLAS groups mitigations as *Policy*, *Technical - AI* or *Technical - Cyber*. "
 | AML.M0006 | Predictive AI Ensembles | Several diverse models vote | Technical - AI | [adversarial-ml-defenses](../02-llm-security/adversarial-ml-defenses/lab/) (and why similar members do not help) |
 | AML.M0007 | Sanitize Training Data | Screen and quarantine bad rows before training | Technical - AI | [training-data-hygiene](labs/training-data-hygiene/) |
 | AML.M0008 | Validate AI Model | Test the model, including adversarially, before and after each change | Technical - AI | [backdoor attacks](../caisp-course/ch2-understanding-and-attacking-llms/labs/09-backdoor-attacks/) · [safety evals](../02-llm-security/safety-evals-and-interpretability/lab/) |
-| AML.M0009 | Predictive AI Multi-Sensor Fusion | Do not trust one camera or microphone | Technical - Cyber | **GAP** (physical systems; see [deepfakes and KYC](../cybersecurity-track/14-defending-against-ai-driven-attacks/06-deepfakes-liveness-and-kyc-fraud.md)) |
+| AML.M0009 | Predictive AI Multi-Sensor Fusion | Do not trust one camera or microphone | Technical - Cyber | [atlas-mitigations: camera, lidar and radar fusion](labs/atlas-mitigations/README.md#amlm0009-predictive-ai-multi-sensor-fusion) · [deepfakes and KYC](../cybersecurity-track/14-defending-against-ai-driven-attacks/06-deepfakes-liveness-and-kyc-fraud.md) (the same idea for identity checks) |
 | AML.M0010 | Predictive AI Input Restoration | Pre-process inputs (denoise, squeeze, randomise) before the model | Technical - AI | [adversarial-ml-defenses (randomized smoothing)](../02-llm-security/adversarial-ml-defenses/README.md#33-randomized-smoothing-in-five-lines) |
 | AML.M0011 | Restrict Library Loading | Never load untrusted pickles; safe formats only | Technical - Cyber | [docker and model files](../06-ai-devsecops/docker/lab/) |
 | AML.M0012 | Encrypt Sensitive Information | Encrypt weights and sensitive data | Technical - Cyber | [ai-infrastructure-and-mlops-security](../06-ai-devsecops/ai-infrastructure-and-mlops-security/lab/) |
@@ -302,12 +302,12 @@ ATLAS groups mitigations as *Policy*, *Technical - AI* or *Technical - Cyber*. "
 | AML.M0014 | Verify AI Artifacts | Hashes and signatures checked on every file before load | Technical - Cyber | [cicd release gate](../06-ai-devsecops/cicd/lab/) · [model provenance vetting](../caase-course/ch6-operationalizing-agentic-ai-security/labs/model-provenance-vetting/) |
 | AML.M0015 | Predictive AI Adversarial Input Detection | Flag inputs that look crafted | Technical - AI | [adversarial-ml-defenses (statistical detection)](../02-llm-security/adversarial-ml-defenses/lab/) |
 | AML.M0016 | Vulnerability Scanning | Scan code and model files for unsafe calls | Technical - Cyber | [picklescan](../caisp-course/ch4-ai-attacks-and-defenses-devops/labs/picklescan/) · [model code injection scan](../caisp-course/ch6-supply-chain-attacks-in-ai/labs/model-code-injection-scan/) |
-| AML.M0017 | AI Model Distribution Methods | Serve from the cloud instead of shipping the model to devices | Policy | lesson only: [model threats](../02-llm-security/model-threats/README.md) (GAP) |
+| AML.M0017 | AI Model Distribution Methods | Serve from the cloud instead of shipping the model to devices | Policy | [atlas-mitigations: app bundle audit, on-device vs cloud attack cost](labs/atlas-mitigations/README.md#amlm0017-ai-model-distribution-methods) |
 | AML.M0018 | User Training | Teach developers about poisoned artifacts, users about deepfakes and phishing | Policy | [deepfakes and KYC](../cybersecurity-track/14-defending-against-ai-driven-attacks/06-deepfakes-liveness-and-kyc-fraud.md) |
 | AML.M0019 | Control Access to AI Models and Data in Production | Authenticate every API call and watch usage | Policy | [runtime-security](../06-ai-devsecops/runtime-security/lab/) |
 | AML.M0020 | Generative AI Guardrails | Checks on prompts, context, outputs and actions, outside the model | Technical - AI | [guardrails stack](../guardrails/labs/guardrails-stack/) |
 | AML.M0021 | Generative AI Guidelines | System instructions and policies given to the model | Technical - AI | [system vs user prompts](../caisp-course/ch3-llm-top-10-vulnerabilities/labs/system-vs-user-prompts/) |
-| AML.M0022 | Generative AI Model Alignment | Training the model toward safe behaviour | Technical - AI | lesson only: [jailbreak](../02-llm-security/jailbreak/README.md) · [safety evals](../02-llm-security/safety-evals-and-interpretability/lab/) |
+| AML.M0022 | Generative AI Model Alignment | Training the model toward safe behaviour | Technical - AI | [atlas-mitigations: preference training, over-refusal and its limits](labs/atlas-mitigations/README.md#amlm0022-generative-ai-model-alignment) · [jailbreak](../02-llm-security/jailbreak/README.md) · [safety evals](../02-llm-security/safety-evals-and-interpretability/lab/) |
 | AML.M0023 | Maintain an AI Bill of Materials | Inventory of models, data, packages, prompts and tools | Policy | [AI-BOM harness](../caase-course/ch6-operationalizing-agentic-ai-security/labs/aibom-harness/) · [SBOM and ML-BOM](../caisp-course/ch6-supply-chain-attacks-in-ai/labs/sbom-and-mlbom/) |
 | AML.M0024 | AI Telemetry Logging and Monitoring | Log prompts, tool calls and changes with enough context to trace | Technical - Cyber | [AI SOAR playbooks](../brightix-course/m06-ai-security-monitoring-and-soc/labs/ai-soar-playbooks/) · [tool invocation logging](../cmcpse-course/ch4-defending-and-hardening-mcp-servers/labs/tool-invocation-logging/) |
 | AML.M0025 | Maintain AI Dataset Provenance | Record where each dataset came from and every change | Technical - AI | [training-data-hygiene](labs/training-data-hygiene/) |
@@ -324,13 +324,13 @@ ATLAS groups mitigations as *Policy*, *Technical - AI* or *Technical - Cyber*. "
 | AML.M0036 | Limit AI Workload Resource Consumption | Caps on tokens, time, memory, tool calls and loops | Technical - AI | [ai-cost-optimisation-security](../06-ai-devsecops/ai-cost-optimisation-security/lab/) · [context exhaustion](../caisp-course/ch3-llm-top-10-vulnerabilities/labs/model-dos-context-exhaustion/) |
 | AML.M0037 | AI Agent Authority Expansion Controls | The agent cannot grant itself new permissions while it runs | Technical - AI | [delegated token scoping](../caase-course/ch5-multi-agent-systems-and-agent-identity/labs/delegated-token-scoping/) |
 | AML.M0038 | AI Agent Scope Drift Detection | Check that planned actions still match the approved goal | Technical - AI | [objective drift detection](../caase-course/ch2-agent-reasoning-goals-and-prompt-boundaries/labs/06-objective-drift-detection/) |
-| AML.M0039 | AI Honeypots | Decoy services, agents and credentials nobody should touch | Technical - AI, Technical - Cyber | partly: canary tokens in [AI SOAR](../brightix-course/m06-ai-security-monitoring-and-soc/labs/ai-soar-playbooks/) and the [capstone](../brightix-course/m08-capstone-enterprise-ai-and-mcp/labs/enterprise-ai-mcp-capstone/) (no decoy service yet: GAP) |
-| AML.M0040 | Adaptive AI Response Degradation | Make answers less useful when extraction is suspected | Technical - AI | **GAP** (closest: query budget and label-only API in the [membership inference lab](../brightix-course/m03-llm-vulnerabilities-owasp/labs/model-inversion-membership-inference/)) |
+| AML.M0039 | AI Honeypots | Decoy services, agents and credentials nobody should touch | Technical - AI, Technical - Cyber | [atlas-mitigations: decoy model, honey keys, decoy agent tool](labs/atlas-mitigations/README.md#amlm0039-ai-honeypots) · canary tokens in [AI SOAR](../brightix-course/m06-ai-security-monitoring-and-soc/labs/ai-soar-playbooks/) and the [capstone](../brightix-course/m08-capstone-enterprise-ai-and-mcp/labs/enterprise-ai-mcp-capstone/) |
+| AML.M0040 | Adaptive AI Response Degradation | Make answers less useful when extraction is suspected | Technical - AI | [atlas-mitigations: adaptive routing of a suspected extractor](labs/atlas-mitigations/README.md#amlm0040-adaptive-ai-response-degradation) · query budget and label-only API in the [membership inference lab](../brightix-course/m03-llm-vulnerabilities-owasp/labs/model-inversion-membership-inference/) |
 | AML.M0041 | Privacy-Preserving AI Training and Inference | Differential privacy and similar mechanisms | Technical - AI | [privacy-preserving AI](../08-ai-compliance/07-privacy-preserving-ai-and-explainability.md) (lab: [08-ai-compliance/lab](../08-ai-compliance/lab/)) |
 | AML.M0042 | Threat Intelligence Program | Collect and share AI threat information, act on it | Policy | [malicious LLM tools briefing](../caisp-course/ch2-understanding-and-attacking-llms/03-malicious-llm-tools-threat-intel.md) · [brand and look-alike watch](../cybersecurity-track/14-defending-against-ai-driven-attacks/07-brand-and-lookalike-domain-watch.md) |
-| AML.M0043 | AI Agent External Resource Lifecycle Management | Track and clean up what an agent created outside itself (accounts, keys, files) | Policy, Technical - AI, Technical - Cyber | **GAP** (closest: [low-code agent builders](../05-agent-security/low-code-agent-builders/README.md)) |
+| AML.M0043 | AI Agent External Resource Lifecycle Management | Track and clean up what an agent created outside itself (accounts, keys, files) | Policy, Technical - AI, Technical - Cyber | [atlas-mitigations: broker, expiry, cleanup and reconciliation](labs/atlas-mitigations/README.md#amlm0043-ai-agent-external-resource-lifecycle-management) · [low-code agent builders](../05-agent-security/low-code-agent-builders/README.md) |
 
-**Gaps to build next:** M0009, M0040 and M0043 have no lab; M0000, M0001, M0017 and M0022 are taught as concepts only; M0039 has canaries but no decoy service.
+**Gaps closed (December 2026):** M0000, M0001, M0009, M0017, M0022, M0039, M0040 and M0043 now each have a module in the [atlas-mitigations lab](labs/atlas-mitigations/README.md) (37 tests), so every one of the 44 mitigations has a place in the repo where you can watch it work. The thinnest remain the physical-world ones: M0009 is a simulation, not real sensors.
 
 ---
 
@@ -422,6 +422,13 @@ The [atlas-map lab](labs/atlas-map/README.md) loads a pinned extract of the 2026
 3. In this sheet, change one technique's name in a section 2 table (for example drop ": Indirect"). The name test fails: the sheet must use the current full name.
 4. Move AML.T0054 into the Stealth table. The tactic test fails, because ATLAS 2026.12 files it under Defense Impairment.
 
+**The second lab: mitigations you can watch working.** The [atlas-mitigations lab](labs/atlas-mitigations/README.md) has one small module for each of the eight mitigations that had no lab before (M0000, M0001, M0009, M0017, M0022, M0039, M0040, M0043). Each shows the weak version first, then the control, with numbers: for example the same attack traffic gives 0 alerts without decoys and 3 with them (M0039), and a suspected extractor routed to a constrained model gets a copy that agrees only 78.8% of the time while normal clients keep exact answers (M0040).
+
+```text
+.venv/Scripts/python cheat-sheets/labs/atlas-mitigations/demo.py
+.venv/Scripts/python -m pytest cheat-sheets/labs/atlas-mitigations -q -p no:cacheprovider
+```
+
 ## 6. Real-world scenarios
 
 1. **A vendor's pen-test report tags a system-prompt leak as AML.T0056.** Translate it (AML.T0085.003), check the release they used, and ask for the evidence (the canary in the output), not the tag.
@@ -463,6 +470,7 @@ That sub-technique was removed in ATLAS 2026.10. Training a copy on the model's 
 - [ ] For a finding, I can give the technique ID, two mitigation IDs and the repo lab that shows the control.
 - [ ] I walked through at least three case studies and mapped each step to a control in a system I know.
 - [ ] I ran the atlas-map lab and did two of its break-it exercises.
+- [ ] I ran the atlas-mitigations lab and can explain, with its numbers, what decoys (M0039) and adaptive degradation (M0040) catch and what they cost.
 
 ## References
 

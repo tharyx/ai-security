@@ -23,6 +23,7 @@ The topics follow the defensive parts of the IIT Jammu (I3C) PG Certificate in C
 | 05 | [SOC copilot, triage bot and AI-assisted threat hunting (+ lab)](05-soc-copilot-and-threat-hunting.md) | 19 | SC-200 triage and hunting; NIST SP 800-61 Rev. 3; PEAK |
 | 06 | [ML anomaly detection for the SOC: baselines, Isolation Forest, UEBA and the traps (+ lab)](06-ml-anomaly-detection-for-the-soc.md) | 19 | CySA+ behavioural analysis; SC-200 UEBA and anomalies; Splunk MLTK topics; NIST AI 100-2 |
 | 07 | [Building a guarded SOC agent (+ lab)](07-building-a-guarded-soc-agent.md) | 19 | OWASP LLM Top 10 (prompt injection, excessive agency); SC-200 automation; audit evidence |
+| 08 | [The human in an AI-run security team: what you still own, and how it fails (+ lab)](08-the-human-in-an-ai-run-security-team.md) | 19 | OWASP Agentic Top 10 (ASI01, ASI02, ASI03, ASI09); separation of duties; SC-200 automation; audit evidence |
 
 **Evidence discipline (part f) runs through lessons 01, 03 and 05:** the blind replay accuracy test in [01 §2.5](01-genai-for-the-soc.md#25-measuring-an-ai-assistant-in-the-soc), ATT&CK id validation from MITRE's STIX data in [03 §2.2](03-threat-intel-with-ai.md#22-how-ai-gets-attck-wrong-and-the-check-for-each), and evidence grades, the evidence ledger, `report_lint` and the independent challenger in [05 §2.6 and §2.7](05-soc-copilot-and-threat-hunting.md#26-evidence-grading-and-the-evidence-ledger).
 
@@ -39,11 +40,12 @@ Check the official CompTIA, Microsoft and Splunk pages before booking any exam.
 [`lab/`](lab/) is offline, deterministic, standard library + `aisec_lab` only. The "LLM" is either `MockLLM` from [`aisec_lab/llm.py`](../../aisec_lab/llm.py) (deliberately gullible) or a deterministic stub that makes typical model mistakes. Every incident, alert, host, user, domain, IP and hash is fake: `.example` domains, documentation IP ranges (192.0.2.0/24, 198.51.100.0/24, 203.0.113.0/24), private 10.x addresses, defanged IOCs. The phishing email is a labelled TRAINING SAMPLE. The "malware" samples are harmless text files with marker strings. Part (e) generates its login and egress telemetry from fixed seeds: `*@corp.example` users, planted attacks as labelled rows. Part (f) uses `@example.com` users, zero GUIDs and a small hand-made STIX sample shaped like MITRE's file (not MITRE's file). Lesson 07 has its own lab files; see that lesson. Only test systems you own or have written permission to test.
 
 ```bash
-.venv/Scripts/python -m pytest cybersecurity-track/15-ai-for-security-operations -p no:cacheprovider     # parts a-g: 193 tests (58 + 27 + 28 + 80)
+.venv/Scripts/python -m pytest cybersecurity-track/15-ai-for-security-operations -p no:cacheprovider     # parts a-h: 224 tests (58 + 27 + 28 + 80 + 31)
 .venv/Scripts/python cybersecurity-track/15-ai-for-security-operations/lab/demo.py                        # sector bfsi
 .venv/Scripts/python cybersecurity-track/15-ai-for-security-operations/lab/demo.py healthcare             # or it-services
 .venv/Scripts/python cybersecurity-track/15-ai-for-security-operations/lab/anomaly_demo.py                # part (e), ~10 s
 .venv/Scripts/python cybersecurity-track/15-ai-for-security-operations/lab/guard/guard_demo.py          # part (g), guarded SOC agent
+.venv/Scripts/python cybersecurity-track/15-ai-for-security-operations/lab/approval_gate.py              # part (h), approval gate for agent actions
 .venv/Scripts/python cybersecurity-track/15-ai-for-security-operations/lab/report_lint.py                 # part (f): exit code 1 (bad_report fails)
 .venv/Scripts/python cybersecurity-track/15-ai-for-security-operations/lab/challenger.py
 .venv/Scripts/python cybersecurity-track/15-ai-for-security-operations/lab/blind_replay.py
@@ -74,6 +76,8 @@ Check the official CompTIA, Microsoft and Splunk pages before booking any exam.
 | `guard/soc_guard_lab.py` · `guard/guard_demo.py` · `guard/fixtures/hook_events.json` | (g) Temp-folder harness, demo (decision table and the four lessons learned), 40 fake hook events |
 | `guard/example-hook-settings.json` | Example hook entry only: copy it into a throw-away sandbox project yourself; the lab never installs it |
 | `test_soc_agent_guard.py` | 80 tests, one per claim in lesson 07 (part (g)) |
+| `approval_gate.py` · `fixtures/approval_policy.json` · `fixtures/approval_requests.json` | (h) Lesson 08: policy gate for 13 fake agent-proposed actions (triage close, Terraform, Intune, CSPM exception, DDQ, email, PR merge, role grant); tiers auto / human / two-person / block raised by blast radius; agent approvals, self-approval, approvals faster than reading time and stale or mismatched evidence do not count; injected instructions in source documents hold the action; "approve if requested" baseline |
+| `test_approval_gate.py` | 31 tests, one per claim in lesson 08 (part (h)) |
 
 Real output (summary lines from `demo.py`):
 

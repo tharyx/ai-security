@@ -1,6 +1,6 @@
 # Module 06 · SIEM, Microsoft Sentinel and Splunk
 
-> **Weeks:** 5-10 · **Time:** ~61 hours
+> **Weeks:** 5-10 · **Time:** ~75 hours
 > **You will:** understand how a SIEM works end to end, write and test detections (Sigma-like YAML), use KQL in Microsoft Sentinel and SPL in Splunk, and translate between them.
 
 ![The SIEM pipeline](../../images/cyb-06-siem-pipeline.svg)
@@ -15,6 +15,8 @@
 | 04 | [Splunk and SPL](04-splunk.md) | 8-10 | Splunk Core Certified User / Power User (verify current names) |
 | 05 | [KQL and SPL cheat sheet: 20 SOC queries](05-kql-spl-cheat-sheet.md) | 9-10 | SC-200; interviews |
 | 06 | [Real-world Sentinel and Defender pitfalls](06-real-world-pitfalls.md) | 10 | SC-200 (incidents, advanced hunting); real SOC shift work |
+| 07 | [Splunk knowledge objects, lookups, alerts and dashboards](07-splunk-knowledge-objects-lookups-and-dashboards.md) | 10 | Splunk Core Certified User (topics 6-8) and Power User (topics 1-10); CIM vs ASIM |
+| 08 | [Sentinel tables, and checking the KQL your AI wrote](08-sentinel-tables-and-checking-ai-written-kql.md) | 10 | SC-200 (KQL, advanced hunting, Sentinel data management); reviewing AI triage output |
 
 Check the official pages for current exam objectives before you book anything.
 
@@ -31,13 +33,20 @@ Folder: [`lab/`](lab/). Offline, synthetic data only, standard library + PyYAML.
 | `demo.py` | Ingest, normalize, detect, print alerts |
 | `test_minisiem.py` | 46 tests: parsers, each rule with true positives and benign negatives, full pipeline, checker |
 | `sentinel_pitfalls.py` | Lesson 06: simulated SecurityIncident/SecurityAlert/EmailEvents/SigninLogs/AuditLogs rows; naive counts vs `arg_max` dedupe, 3-hop related-incident pivot, QR-to-mobile hunt, CA-block flag, reset chain, SASE egress check |
-| `test_sentinel_pitfalls.py` | 24 tests for the pitfalls lab (70 tests in the module) |
+| `test_sentinel_pitfalls.py` | 24 tests for the pitfalls lab |
+| `splunk_ko.py` | Lesson 07: Splunk search-time order (extract, alias, calculated field, lookup, event type, tag) on fake sshd/VPN/CSV logs; naive vs fixed config, ordering linter, macro expansion, GET/POST/Search workflow actions, CIM Authentication checker |
+| `test_splunk_knowledge_objects.py` | 33 tests for the knowledge-objects lab |
+| `kql_review.py` · `fixtures/kql_review_catalog.json` · `fixtures/kql_review_cases.json` | Lesson 08: reviews 12 fake AI triage reports (claim + KQL + incident window) against a fake workspace catalog: unknown tables and columns, missing or short time windows, retention and ingestion delay, interactive-only sign-in checks, exact-case UPN filters, `take` before a count, "none" from a table that is not ingested; "accept as-is" baseline vs checked |
+| `test_kql_review.py` | 32 tests for the KQL review lab |
 | `export_for_tools.py` | Writes `queries/events.csv` (Splunk) and `queries/events_datatable.kql` (KQL) |
 | `queries/` | 12 KQL and SPL exercises, solutions, and `check_answers.py` |
+
+Module total: 135 tests (`python -m pytest cybersecurity-track/06-siem-sentinel-splunk -p no:cacheprovider`).
 
 ```bash
 python cybersecurity-track/06-siem-sentinel-splunk/lab/demo.py
 python cybersecurity-track/06-siem-sentinel-splunk/lab/sentinel_pitfalls.py
+python cybersecurity-track/06-siem-sentinel-splunk/lab/splunk_ko.py
 python -m pytest cybersecurity-track/06-siem-sentinel-splunk
 python cybersecurity-track/06-siem-sentinel-splunk/lab/queries/check_answers.py --show
 ```

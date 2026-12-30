@@ -158,11 +158,11 @@ Two pieces of signal maths are worth knowing by heart:
   Cloud, web & API  SQL injection              WAF                 yes        1   1  0   0  100%  high     T1190
   Cloud, web & API  API token abuse            API gw              yes        1   1  0   0  100%  critical T1550.001, T1528
   Cloud, web & API  Data exfiltration          DLP                 yes        2   1  1   0  100%  high     T1567.002, T1052.001
-  Cloud, web & API  Cloud misconfiguration     Cloud audit         yes        3   3  0   0  100%  high     T1530, T1562.007
+  Cloud, web & API  Cloud misconfiguration     Cloud audit         yes        3   3  0   0  100%  high     T1530, T1686.001
   Cloud, web & API  Edge exploitation          Edge appl.          yes        1   1  0   0  100%  critical T1190, T1136, T1098
   Cloud, web & API  DDoS                       WAF                 yes        1   1  0   0  100%  high     T1498, T1499.002
   Other high-impact Spearphishing              Email + IdP         yes        1   1  0   0  100%  high     T1566.002, T1557, T1078.004
-  Other high-impact Vishing                    Help desk + IdP     yes        1   1  0   0  100%  critical T1566.004, T1656, T1098.005
+  Other high-impact Vishing                    Help desk + IdP     yes        1   1  0   0  100%  critical T1566.004, T1684.001, T1098.005
   Other high-impact Supply-chain attack        CI                  yes        1   1  0   0  100%  critical T1195.002, T1195.001
   Other high-impact Indirect prompt injection  Agent logs          yes        1   1  0   0  100%  critical ATLAS AML.T0051.001
   Other high-impact Insider threat             DB audit + DLP      yes        1   1  0   0  100%  critical T1213, T1005, T1052.001
@@ -175,7 +175,7 @@ Two pieces of signal maths are worth knowing by heart:
   Taxonomy extras   Infostealer token replay   EDR + IdP           yes        1   1  0   0  100%  critical T1555.003, T1539, T1550.004
   Taxonomy extras   Wiper                      EDR                 yes        1   1  0   0  100%  critical T1485, T1561.002, T1490
   AI threats        AI-generated phishing      Email               yes        1   1  0   0  100%  high     T1566.002, T1583.001, ATLAS AML.T0052
-  AI threats        Deepfake impersonation     Calls + Payments    yes        1   1  0   0  100%  critical T1656, T1566.004, ATLAS AML.T0088, AML.T0052.001
+  AI threats        Deepfake impersonation     Calls + Payments    yes        1   1  0   0  100%  critical T1684.001, T1566.004, ATLAS AML.T0088, AML.T0052.001
   AI threats        Malicious AI agent         EDR                 yes        1   1  0   0  100%  critical T1059, T1567, ATLAS AML.T0053, AML.T0086
   AI threats        Data poisoning             MLOps               yes        1   1  0   0  100%  critical ATLAS AML.T0020
   AI threats        Model theft                Inference + MLOps   yes        2   2  0   0  100%  critical ATLAS AML.T0025, AML.T0005.001
@@ -394,7 +394,7 @@ Then do what this lab does, in the SIEM:
 | `make_fixtures.py` | Deterministic generator for the 18 JSONL files and `ground_truth.json` (seed 20261103; the Dec 2026 generators run after the original ones with their own seeds, so the original 23 scenarios did not change) |
 | `detectors.py` | `CONFIG`, 37 rules (`RULES`), helpers (`shannon_entropy`, `coefficient_of_variation`, `base_domain`, `levenshtein`, `lookalike_of`, `agent_command_allowed`), `run_all`, `classify`, `scorecard`, `suppressed` |
 | `demo.py` | Scorecard, evidence, noise, coverage, "drop one source", "IdP + EDR only" |
-| `test_cs_detection_signals.py` | 98 tests: fixtures are fake and deterministic, 37/37 detected, exactly 1 known false positive, 2 known cross-scenario hits, entropy, CV and edit-distance maths, beacon, DNS, scan and SYN-flood rules on hand-made data, one "what makes it fire" test per new rule, removing a source removes exactly its dependent detections, optional sources only change severity |
+| `test_cs_detection_signals.py` | 99 tests: fixtures are fake and deterministic, no rule cites an ATT&CK ID revoked in v19, 37/37 detected, exactly 1 known false positive, 2 known cross-scenario hits, entropy, CV and edit-distance maths, beacon, DNS, scan and SYN-flood rules on hand-made data, one "what makes it fire" test per new rule, removing a source removes exactly its dependent detections, optional sources only change severity |
 
 ## What you learned
 

@@ -207,6 +207,30 @@ Section 2.3 covers extraction by one attacker. At scale it looks different. Anth
 
 The lab shows why per-key limits miss this: every hydra account stays under 50 requests a day. Clustering accounts by **shared payment fingerprint and sign-up network** turns 30 small accounts into one large one with 74% reasoning-elicitation prompts. A verified enterprise customer over the same cluster budget, with ordinary prompts, goes to its account manager instead of being blocked. Shared networks also happen for honest users (carrier NAT, corporate proxies), so a cluster is a lead for review. Unverified callers get a reasoning **summary** at most, never the raw trace.
 
+#### Transfer learning attacks: the backdoor comes with the base model
+
+This is the name CompTIA SecAI+ uses in objective 2.6 ([study map](../../certification-maps/SECAI-PLUS-MAP.md)); papers also say "backdoors that survive fine-tuning" or "weight poisoning of pre-trained models". There is no separate lab part: the [trojanized-models lab](../../caisp-course/ch6-supply-chain-attacks-in-ai/labs/trojanized-models/) and the [backdoor attacks lab](../../caisp-course/ch2-understanding-and-attacking-llms/labs/09-backdoor-attacks/) show the mechanics.
+
+**Transfer learning** means you do not train from zero: you take a pre-trained model and fine-tune it on your task, often only the last layers or a small LoRA adapter (section 2.2). That is cheap and normal. The attack uses exactly that economy:
+
+1. The attacker publishes a base model (or an adapter) with a backdoor: it behaves normally, except when a trigger appears (MITRE ATLAS AML.T0115 Publish Poisoned AI Artifacts, delivered through AML.T0010.003 Supply Chain Compromise: Model Repository).
+2. You fine-tune it on your clean data. Your data never shows the trigger, so nothing in training pushes against the backdoor, and a light fine-tune changes too few weights to erase it.
+3. Your model passes your accuracy tests and ships. The attacker sends the trigger.
+
+**Evidence that it is real (read the papers, do not quote numbers from memory):** Gu et al., *BadNets* (2017), showed a backdoor in a street-sign detector that could persist after the network was re-trained for another task; Kurita et al., *Weight Poisoning Attacks on Pre-trained Models* (ACL 2020), planted backdoors in pre-trained language models that survived fine-tuning on downstream tasks; Hubinger et al., *Sleeper Agents* (Anthropic, January 2024), found that deliberately backdoored LLM behaviour persisted through standard safety training. A second, quieter transfer risk: an attacker who knows which public base model you used (from your job posts or blog, the AML.M0000 problem) can craft adversarial inputs on that public copy, and they often transfer to your fine-tuned model.
+
+**DBA analogy:** you build your schema by importing a vendor's "starter" dump. You add your own tables and data on top, and all your tests pass. A trigger on one of the vendor's tables, which you never read, is still there.
+
+**Controls:**
+
+| Control | Why it helps | ATLAS |
+|---|---|---|
+| Use base models and adapters from accountable publishers; pin the commit hash and the owner's account id (part I); verify signatures | Shrinks the chance of a poisoned starting point | AML.M0014, AML.M0013 |
+| Scan model files and templates before use (part J and section 2.6) | Catches code in the file, not behaviour in the weights | AML.M0016 |
+| Test the **fine-tuned** model for backdoors, not only the base: trigger search, behaviour on rare tokens, comparison with a reference model from another publisher | Your accuracy set will never contain the trigger, so test for it explicitly | AML.M0008 |
+| Record base model, adapter, dataset and their hashes in the AI-BOM | When a base model is reported as poisoned, you know which products to retrain | AML.M0023 |
+| Do not publish which base model and version you use | Makes transfer of adversarial inputs and tailored triggers harder | AML.M0000 |
+
 ---
 
 ## 3. Defend it
@@ -625,6 +649,11 @@ The name can change hands. If the organisation is deleted and re-registered (mod
 Per-key limits are not enough, because campaigns spread across many accounts that each stay under the limit. I aggregate by shared infrastructure (payment fingerprints, sign-up networks, devices, timing) and look at the cluster: total volume, prompt templates with very low diversity, and a high share of prompts that ask for step-by-step reasoning. Unverified callers get a reasoning summary, not the raw trace. Verified customers over budget go to their account manager. Confirmed clusters are blocked with evidence preserved, and indicators are shared with other providers where agreements allow.
 </details>
 
+<details><summary><b>Q20. What is a transfer learning attack, and why does fine-tuning on clean data not remove it?</b></summary>
+
+The attacker plants a backdoor in a pre-trained base model or adapter and publishes it. Victims fine-tune it on their own task. Their clean data never contains the trigger, so nothing in training works against the backdoor, and a light fine-tune (last layers or a LoRA adapter) changes too little to erase it; research such as BadNets, weight-poisoning of pre-trained language models and Anthropic's Sleeper Agents showed backdoors surviving this. Controls: accountable, pinned and signed base models, file scanning, backdoor testing of the fine-tuned model (not only the base), and an AI-BOM so you can find every product built on a base model that is later reported as poisoned.
+</details>
+
 ---
 
 ## 8. Checklist (definition of done)
@@ -661,3 +690,6 @@ Per-key limits are not enough, because campaigns spread across many accounts tha
 - Fogel et al., *Inference-Time Backdoors via Chat Templates* (2026): https://arxiv.org/abs/2602.04653
 - Splunk, *Trust at Inference Time: Investigating GGUF Model Templates at Scale* (February 2026): https://www.splunk.com/en_us/blog/security/gguf-llm-security-inference-time-poisoning-templates.html
 - Anthropic, *Detecting and preventing distillation attacks* (February 2026): https://www.anthropic.com/news/detecting-and-preventing-distillation-attacks
+- Gu, Dolan-Gavitt and Garg, *BadNets: Identifying Vulnerabilities in the Machine Learning Model Supply Chain* (2017): https://arxiv.org/abs/1708.06733
+- Kurita, Michel and Neubig, *Weight Poisoning Attacks on Pre-trained Models* (ACL 2020): https://arxiv.org/abs/2004.06660
+- Hubinger et al., *Sleeper Agents: Training Deceptive LLMs that Persist Through Safety Training* (January 2024): https://arxiv.org/abs/2401.05566

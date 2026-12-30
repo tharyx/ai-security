@@ -17,7 +17,7 @@
         {"id": "HC-26-001", "date": "2026-08-12", "source": "fake internal case", "summary": "Invoice-themed attachment opened by billing staff; macro launched an encoded PowerShell download.", "techniques": ["T1566.001", "T1204.002", "T1059.001"]},
         {"id": "HC-26-002", "date": "2026-09-30", "source": "fake sector bulletin", "summary": "Ransomware affiliate deleted shadow copies and encrypted the PACS imaging file share.", "techniques": ["T1490", "T1486"]},
         {"id": "HC-26-003", "date": "2026-10-15", "source": "fake internal case", "summary": "Lab-report archive copied to an unsanctioned cloud storage account by a compromised account.", "techniques": ["T1078", "T1567.002"]},
-        {"id": "HC-26-004", "date": "2026-11-20", "source": "fake sector bulletin", "summary": "EDR agents disabled on three nursing-station PCs before encryption attempt.", "techniques": ["T1562.001", "T1486"]}
+        {"id": "HC-26-004", "date": "2026-11-20", "source": "fake sector bulletin", "summary": "EDR agents disabled on three nursing-station PCs before encryption attempt.", "techniques": ["T1685", "T1486"]}
       ]
     },
     "it-services": {

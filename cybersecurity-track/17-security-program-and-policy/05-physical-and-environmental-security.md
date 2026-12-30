@@ -87,7 +87,7 @@ Design for redundancy (N+1 or 2N), dual power supplies on servers fed from separ
 
 ### 2.4 Secure disposal and media sanitisation
 
-NIST SP 800-88 defines three levels. Rev. 1 (2014) is still widely cited; NIST published Rev. 2 in 2025, which focuses on running a sanitisation program and points to other standards (such as IEEE 2883) for media-specific techniques; verify the current version.
+NIST SP 800-88 defines three levels. Rev. 2 (September 2025) supersedes Rev. 1 (2014), which is still widely cited. Rev. 2 focuses on running a sanitisation program and points to other standards (such as IEEE 2883) for media-specific techniques. See [lesson 03 §2.7](03-assets-classification-and-dlp.md) for the end-of-life process.
 
 | Level | What it does | Typical techniques | Good for |
 |---|---|---|---|
@@ -199,7 +199,7 @@ A fictional bank's DBA team decommissions an old SAN. The disks are "wiped" by a
 
 ## 8. References
 
-- NIST SP 800-88, Guidelines for Media Sanitization (Rev. 1, 2014; Rev. 2, 2025; verify current): https://csrc.nist.gov/
+- NIST SP 800-88, Guidelines for Media Sanitization (Rev. 2, September 2025, supersedes Rev. 1, 2014): https://csrc.nist.gov/
 - IEEE 2883-2022, Standard for Sanitizing Storage
 - ISO/IEC 27001:2022 Annex A 7.1 to 7.14 (physical controls) and A.8.10 (information deletion)
 - ASHRAE TC 9.9 thermal guidelines for data processing environments

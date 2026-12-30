@@ -45,7 +45,8 @@ RULES = [
      "where": {"source": "oracle", "action": "grant", "object": "DBA"},
      "group_by": ["user"], "window_minutes": 60, "threshold": 1},
     {"id": "CLOUD-TAMPER-001", "title": "Cloud audit logging stopped or deleted",
-     "type": "threshold", "severity": "critical", "attack": "T1562.008",
+     # ATT&CK v19 (April 2026) revoked T1562.008; T1685.002 Disable or Modify Cloud Log replaced it
+     "type": "threshold", "severity": "critical", "attack": "T1685.002",
      "where": {"source": "cloudtrail", "action": ["StopLogging", "DeleteTrail", "UpdateTrail"]},
      "group_by": ["user"], "window_minutes": 60, "threshold": 1},
     {"id": "EDR-RARE-001", "title": "Rare process started (seen once in the whole fleet)",

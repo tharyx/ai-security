@@ -128,6 +128,39 @@ Roll out in stages: **monitor** (learn the noise), **warn** (user sees a reason 
 
 For GenAI specifically, the guardrails catalogue has the rules: [GR-DATA-001](../../guardrails/08-rules-catalog.md#gr-data-data) (classification label required before data enters a prompt, RAG index or training set) and GR-DATA-006 (DLP on egress to unapproved AI services). The DBA angle on bulk exports (database activity monitoring) is in [module 11, lesson 03](../11-database-security/03-activity-monitoring-and-siem.md).
 
+### 2.7 Asset end of life and media sanitisation
+
+The inventory does not end when an asset stops being useful. The ISC2 CC outline effective 1 September 2026 asks for asset life-cycle management including end-of-life software and devices (objective 5.4) and sanitisation as part of data handling (objective 5.1). The detailed techniques (clear, purge, destroy by media type) are in [lesson 05](05-physical-and-environmental-security.md#24-secure-disposal-and-media-sanitisation); this section is the inventory and process side.
+
+**End of life vs end of support.** **EOL** (end of life) means the vendor stops selling or developing a product. **EOS** (end of support, also end of service life) means no more security patches. After EOS the asset is a standing vulnerability: record the date in the inventory, plan replacement before it, and if a system must stay (a plant controller, an old database), record an exception with an owner, an expiry and compensating controls (isolation, monitoring, no internet).
+
+**Decommissioning checklist** (one ticket per asset, owned by the asset owner, carried out by the custodian):
+
+1. Confirm no **legal hold** or retention rule requires the data to be kept. If it does, archive it to approved storage first.
+2. Migrate or archive what is still needed; get the owner's sign-off.
+3. Remove access: accounts, service principals, API keys, certificates, DNS records, firewall rules, monitoring and backup jobs. Orphaned credentials and firewall rules outlive the server.
+4. **Sanitise the media** at the level its classification requires, or hand it to an approved disposal vendor under chain of custody.
+5. Record a **certificate of sanitisation** for each piece of media.
+6. Update the inventory, CMDB and IPAM: status "disposed", date, method, certificate reference.
+
+**What NIST SP 800-88 Rev. 2 changes.** Rev. 2 (*Guidelines for Media Sanitization*, final September 2025, superseding Rev. 1 from December 2014) is written as guidance for running a **sanitisation program**: a policy that maps data categories to a minimum method, a decision framework, verification and documentation. It keeps the three methods (**clear**, **purge**, **destroy**) and points to IEEE 2883 for media-specific techniques instead of listing them itself. Points worth knowing:
+
+- Prefer **purge** over clear when the media allows it. Multi-pass overwrite patterns from old practice give very little protection on flash media with spare cells and wear levelling.
+- **Degaussing** works only on magnetic media, often fails on modern high-coercivity drives, and is not treated as a destroy technique.
+- **Cryptographic erase (CE)** destroys or makes unreachable the key that encrypted the data. It is fast and counts as purge, but only if the encryption was strong and covered all the data from the start.
+- For **logical or virtual storage such as cloud storage**, CE may be the only purge option you have, because you never touch the physical disk. Understand that before you store sensitive data there. Destroy is not an option for that kind of storage.
+- **Verify, then validate.** Check that the tool or machine completed without errors (verification), then decide whether the result is good enough for that data (validation). Using the wrong method, such as degaussing an SSD, can "succeed" and sanitise nothing.
+- **Document each item.** The certificate records at least the manufacturer, model, serial number, media type and source, method and technique, tool and version, verification method, and who did and checked the work, when and where. Appendix C has a sample form. Paper or a tracking system both count.
+
+**Third-party disposal vendors (ITAD).** Contract for chain of custody from pickup, the method per media class, on-site shredding where policy requires it, a **certificate of destruction or sanitisation per serial number** (not one letter for a pallet), and the right to audit. Reconcile the certificates against the inventory: a disk on the inventory with no certificate is a finding (the lab's F13 case).
+
+**Cloud crypto-erase in practice.** You cannot ask a provider to shred "your" disk, so plan for CE:
+
+- Encrypt sensitive stores with **customer-managed keys** from the start, one key per data set where practical, so deleting one key does not destroy unrelated data.
+- At end of life, delete the data **and every copy**: volumes, snapshots, backups, replicas in other regions, exports, logs, caches and AI copies (vector indexes, fine-tuning sets, prompt logs).
+- Then delete the key. Providers protect keys with a waiting period or soft delete (for example a 7 to 30 day deletion window for AWS KMS keys, and soft delete with 7 to 90 days retention in Azure Key Vault, at the time of writing; check your provider's documentation). Record the scheduled and the final deletion date; key escrow or backup copies must go too.
+- Keep the provider's assurance reports (ISO/IEC 27001, SOC 2) as evidence that their physical media disposal meets the standard, and your own key-deletion records as evidence for yours.
+
 ---
 
 ## 3. Hands-on: check a data-flow inventory against the standard
@@ -205,6 +238,12 @@ A support analyst at a fictional fintech exports 20,000 support tickets to a CSV
 
 <details><summary><b>Q7. When can data be declassified?</b></summary>When the owner approves, for a recorded reason such as publication or the end of an embargo. Labels and DLP rules are updated at the same time. Anyone may request an upgrade immediately.</details>
 
+<details><summary><b>Q8. EOL vs EOS, and what do you do with a system past EOS that cannot be replaced yet?</b></summary>EOL is when the vendor stops selling or developing it; EOS is when security patches stop. Past EOS, record a time-limited exception with an owner and compensating controls: isolate it, restrict who and what can reach it, monitor it closely, and fund the replacement.</details>
+
+<details><summary><b>Q9. How do you sanitise data in a cloud service where you never see the disk?</b></summary>Cryptographic erase: the data was encrypted with a customer-managed key, so after deleting the data and every copy (snapshots, backups, replicas, logs, AI indexes) you delete the key and keep the deletion record. NIST SP 800-88 Rev. 2 notes CE may be the only purge option for cloud storage, so plan the keys before storing sensitive data.</details>
+
+<details><summary><b>Q10. What should a certificate of sanitisation contain, and how do you use it?</b></summary>One per item: manufacturer, model, serial number, media type and source, method (clear, purge, destroy) and technique, tool and version, verification method, and who did and verified it, when and where. Reconcile certificates against the inventory: any disposed asset without one is a finding.</details>
+
 ---
 
 ## 7. Checklist
@@ -213,12 +252,15 @@ A support analyst at a fictional fintech exports 20,000 support tickets to a CSV
 - [ ] I can explain why the enterprise AI service is not approved for Restricted data in the lab.
 - [ ] I added one flow to the fixture and predicted its rule before running.
 - [ ] I can name four DLP locations and one weakness of each.
+- [ ] I can walk through a decommissioning ticket, from legal hold to the certificate of sanitisation, including cloud crypto-erase.
 
 ---
 
 ## 8. References
 
 - NIST SP 800-60 and FIPS 199 (security categorisation): https://csrc.nist.gov/
+- NIST SP 800-88 Rev. 2, *Guidelines for Media Sanitization* (September 2025): https://csrc.nist.gov/pubs/sp/800/88/r2/final
+- ISC2 CC exam outline (effective 1 September 2026; objectives 5.1 and 5.4): https://www.isc2.org/certifications/cc/cc-certification-exam-outline
 - ISO/IEC 27001:2022 Annex A 5.9 to 5.14, 8.10, 8.12
 - US Controlled Unclassified Information program: https://www.archives.gov/cui
 - UK Government Security Classifications: https://www.gov.uk/government/publications/government-security-classifications

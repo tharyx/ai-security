@@ -1,6 +1,6 @@
 # Module 07. EDR, XDR and MDR
 
-> **Weeks:** 9 to 11 · **Time:** ~25 hours · **Level:** SC-200 / Security+ operations
+> **Weeks:** 9 to 11 · **Time:** ~29 hours · **Level:** SC-200 / Security+ operations
 > **You will:** understand how modern endpoint security works, read EDR telemetry, investigate a suspicious process tree, and know how XDR and MDR services fit into a SOC.
 
 ## Why this module
@@ -17,16 +17,19 @@ Most attacks run on an endpoint. In your Cloud Security + SOC role you will read
 | 04 | [Investigating an EDR alert (+ lab)](04-investigating-an-edr-alert.md) | 10-11 | SC-200 investigate; ATT&CK |
 | 05 | [XDR: cross-domain correlation](05-xdr-cross-domain-correlation.md) | 11 | SC-200 Defender XDR |
 | 06 | [MDR: managed detection and response](06-mdr-managed-detection-and-response.md) | 11 | Security+ D5 (third-party risk, SLAs) |
+| 07 | [Defender XDR settings: notifications, endpoint rules, alert tuning and cases (+ lab)](07-defender-xdr-settings-notifications-and-cases.md) | 11 | SC-200 configure automation (notifications, tuning, MDE advanced features and rules, custom data collection, device groups); case management |
 
 Certification codes: Security+ SY0-701 is still available and SY0-801 launched on 17 November 2026; the core concepts are the same. Check the official CompTIA and Microsoft pages before booking.
 
 ## Lab
 
-[`lab/`](lab/) holds an offline process-tree analyzer for synthetic Sysmon-like events.
+[`lab/`](lab/) holds an offline process-tree analyzer for synthetic Sysmon-like events, and (lesson 07) an auditor for a JSON export of Defender XDR / MDE settings.
 
 ```bash
-.venv/Scripts/python -m pytest cybersecurity-track/07-edr-xdr-mdr     # 24 tests
+.venv/Scripts/python -m pytest cybersecurity-track/07-edr-xdr-mdr -p no:cacheprovider    # 54 tests
 .venv/Scripts/python cybersecurity-track/07-edr-xdr-mdr/lab/demo.py   # trees, alerts, simulated isolate
+.venv/Scripts/python cybersecurity-track/07-edr-xdr-mdr/lab/defender_settings_audit.py        # audit both fixtures
+.venv/Scripts/python cybersecurity-track/07-edr-xdr-mdr/lab/defender_settings_audit.py diff   # review a proposed change
 ```
 
 | File | Purpose |
@@ -35,6 +38,9 @@ Certification codes: Security+ SY0-701 is still available and SY0-801 launched o
 | `edr_analyzer.py` | `build_trees`, four rules, `recommend`, `SimulatedEDR` |
 | `demo.py` | Prints the result |
 | `test_edr_analyzer.py` | Detections, benign no-alert cases, evasion cases, response and approval |
+| `defender_settings_audit.py` | (lesson 07) 37 checks on notifications, advanced features, indicators, alert tuning, ASR modes, device groups, custom data collection and incident hygiene; `new_findings(before, after)` reviews a proposed change |
+| `defender_settings_vulnerable.json` / `defender_settings_hardened.json` | FAKE settings exports in our own teaching format (not a Microsoft export) |
+| `test_defender_settings_audit.py` | 30 tests: hardened is clean, every check family fires on vulnerable, boundaries, change review |
 
 ![Lab attack chain](../../images/cyb-07-04-process-tree-attack-chain.svg)
 

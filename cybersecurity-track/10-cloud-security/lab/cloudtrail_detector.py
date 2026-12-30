@@ -128,11 +128,13 @@ def detect(
             seen_countries.setdefault(actor, set()).add(country)
 
         # 3. Logging disabled
+        # ATT&CK v19 (April 2026): T1685.002 Disable or Modify Cloud Log, tactic Defense
+        # Impairment (TA0112). It replaced the revoked T1562.008 Disable or Modify Cloud Logs.
         if name in ("StopLogging", "DeleteTrail") and not ev.get("errorCode"):
             trail = (ev.get("requestParameters") or {}).get("name", "unknown trail")
             findings.append(Finding(
                 "LOGGING_DISABLED", "critical", when, actor,
-                f"{name} on trail '{trail}' from {ip}", "T1562.008"))
+                f"{name} on trail '{trail}' from {ip}", "T1685.002"))
 
         # 4. Bucket policy that makes a bucket public
         if name == "PutBucketPolicy" and not ev.get("errorCode"):

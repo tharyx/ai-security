@@ -56,7 +56,8 @@ RULES: dict[str, dict] = {
                            "If unknown, find which host owns the IP and block it"]},
     "encoded_powershell": {"severity": "high", "benign_intel_can_excuse": False,
                            "attack": [("Execution", "T1059.001", "PowerShell"),
-                                      ("Defense Evasion", "T1027", "Obfuscated Files or Information")],
+                                      # TA0005 was "Defense Evasion" until ATT&CK v19 (April 2026)
+                                      ("Stealth", "T1027", "Obfuscated Files or Information")],
                            "next": ["Decode the command (offline) and read it",
                                     "Look at the parent process and what the host connected to",
                                     "Isolate the host if the command downloads or runs code"]},

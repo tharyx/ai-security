@@ -2,13 +2,14 @@
 
 > **Module:** 10 · Cloud Security · **Week:** 9 · **Time:** about 7 hours
 > **You will:** name the key AWS and Azure log sources, explain what each shows, send them to Sentinel or Splunk, and run five detections on CloudTrail-style logs.
-> **Maps to:** Security+ (logging and monitoring) · SC-200 (Sentinel, KQL) · AWS Security Specialty (detection) · Splunk Core Certified User (SPL basics) · MITRE ATT&CK T1562.008 (Disable Cloud Logs), T1078.004, T1530, T1110
+> **Maps to:** Security+ (logging and monitoring) · SC-200 (Sentinel, KQL) · AWS Security Specialty (detection) · Splunk Core Certified User (SPL basics) · MITRE ATT&CK T1685.002 (Disable or Modify Cloud Log; was T1562.008 before v19), T1078.004, T1530, T1110
 
 ## 1. Why it matters in a cloud-security / SOC job
 
 Cloud has no cables to sniff. **Logs are your only eyes.** Most cloud investigations start with: "Who called which API, from where, with which key?"
 
-- Attackers know this. Turning off or deleting the trail (`StopLogging`, `DeleteTrail`) is a standard defense-evasion step, so it must raise a high alert.
+- Attackers know this. Turning off or deleting the trail (`StopLogging`, `DeleteTrail`) is a standard defense-impairment step, so it must raise a high alert.
+- **Renamed/revoked in ATT&CK v19 (April 2026).** ATT&CK split the old *Defense Evasion* tactic into **Stealth** (TA0005, hiding) and **Defense Impairment** (TA0112, switching defences off). Turning off cloud logging is now **T1685.002 Disable or Modify Cloud Log** (Defense Impairment); the old ID **T1562.008** was revoked. Older Sentinel and Sigma rules, ATT&CK Navigator layers and job posts still use the old names and IDs, so learn both. (GuardDuty's own finding prefix `Stealth:` is AWS's naming, not ATT&CK's.)
 - Some real GuardDuty finding names you will meet: `Stealth:IAMUser/CloudTrailLoggingDisabled`, `Policy:IAMUser/RootCredentialUsage`, `UnauthorizedAccess:IAMUser/InstanceCredentialExfiltration.OutsideAWS`, `CryptoCurrency:EC2/BitcoinTool.B!DNS`.
 - The "Cloud security engineer" project list in the library has a project exactly like this lab: simulate root login, odd geolocation and port scanning, then triage with CloudTrail and GuardDuty.
 
@@ -80,7 +81,7 @@ index=aws sourcetype=aws:cloudtrail eventName IN (StopLogging, DeleteTrail)
 |---|---|---|
 | Root login | Root should almost never be used | T1078.004 |
 | New access key used from a new country | Key theft | T1078.004 |
-| StopLogging / DeleteTrail | Blinding the defender | T1562.008 |
+| StopLogging / DeleteTrail | Blinding the defender | T1685.002 (was T1562.008) |
 | PutBucketPolicy with `Principal: *` | Public data exposure | T1530 |
 | Burst of failed ConsoleLogin | Password guessing or spraying | T1110 |
 
@@ -119,7 +120,7 @@ Benign admin activity (key rotation, private bucket policy, two typos at login) 
 
 **Stretch:** add a rule for `ConsoleLogin` where `MFAUsed` is `No` for a non-root user. Add a benign test.
 
-Tests (24 across the module): `.venv/Scripts/python -m pytest cybersecurity-track/10-cloud-security -q`
+Tests (25 across the module): `.venv/Scripts/python -m pytest cybersecurity-track/10-cloud-security -q`
 
 *Optional free tools:* AWS Free Tier with CloudTrail + GuardDuty 30-day trial; Microsoft Sentinel free trial on a Log Analytics workspace (watch cost, delete after); Splunk Free or the Splunk trial to practice SPL.
 
@@ -202,4 +203,5 @@ S3 access logs, VPC Flow Logs, GuardDuty findings, Config history, service logs,
 - AWS CloudTrail, GuardDuty, Security Hub docs: https://docs.aws.amazon.com/
 - Microsoft Learn: Activity Log, Entra logs, Microsoft Sentinel, KQL: https://learn.microsoft.com/
 - Splunk docs: Splunk Add-on for AWS: https://docs.splunk.com/
-- MITRE ATT&CK T1562.008: https://attack.mitre.org/techniques/T1562/008/
+- MITRE ATT&CK T1685.002 Disable or Modify Cloud Log: https://attack.mitre.org/techniques/T1685/002/
+- MITRE ATT&CK v19 release notes (April 2026; Defense Evasion split, T1562.008 revoked): https://attack.mitre.org/resources/updates/updates-april-2026/

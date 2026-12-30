@@ -63,6 +63,12 @@ def test_stoplogging_and_deletetrail_both_flagged():
     assert {"StopLogging", "DeleteTrail"} == {w for f in found for w in ("StopLogging", "DeleteTrail") if w in f.detail}
 
 
+def test_logging_disabled_uses_attack_v19_id():
+    # T1562.008 was revoked in ATT&CK v19 (April 2026); its replacement is T1685.002
+    found = [x for x in ct.detect(data.attack_events()) if x.rule == "LOGGING_DISABLED"]
+    assert found and all(f.mitre == "T1685.002" for f in found)
+
+
 def test_failed_stoplogging_is_not_flagged():
     ev = data._ev("12:00:00", "StopLogging", "carol", request={"name": "t"}, error="AccessDenied")
     assert ct.detect([ev]) == []

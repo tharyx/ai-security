@@ -367,3 +367,5 @@ ip:93.184.216.34
 ip:172.32.0.1
 # 203.0.114.0: first address after TEST-NET-3 (203.0.113.0/24), in a seeded subnetting drill answer
 ip:203.0.114.0
+# US Copyright Office (AI and copyright report), cited in 07-ai-governance lesson 03
+domain:copyright.gov

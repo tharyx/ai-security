@@ -2,7 +2,7 @@
 
 > **Module:** 11 · Database Security · **Week:** 13 · **Time:** about 7 hours
 > **You will:** explain DAM, move Oracle audit records to a SIEM, write five detections, and run an offline analyzer on synthetic Oracle-unified-audit-style records.
-> **Maps to:** Security+ (logging and monitoring) · SC-200 (Sentinel, KQL) · Splunk Core Certified User (SPL) · MITRE ATT&CK T1078, T1087, T1530, T1562.001/T1562 (impair defenses), T1110 · CIS Oracle Benchmark (auditing section)
+> **Maps to:** Security+ (logging and monitoring) · SC-200 (Sentinel, KQL) · Splunk Core Certified User (SPL) · MITRE ATT&CK T1078, T1087, T1530, T1685 (Disable or Modify Tools, tactic Defense Impairment; was T1562.001/T1562 Impair Defenses before v19), T1110 · CIS Oracle Benchmark (auditing section)
 
 ## 1. Why it matters in a SOC / cloud-security job
 
@@ -47,6 +47,8 @@ Quality tips:
 | 3 | New host or program | `LOGON` where host or program is not in this user's baseline | An app account used from SQL Developer is a strong signal |
 | 4 | Audit policy tampering | `NOAUDIT`, `DROP AUDIT POLICY`, `ALTER AUDIT POLICY`, audit-trail cleanup | Cleanup by scheduled maintenance is only medium |
 | 5 | Failed-login burst on SYS/SYSTEM | 5+ failures (`ORA-01017` or `ORA-28000`) in 10 minutes, then success | Success after a burst is critical |
+
+> **Renamed/revoked in ATT&CK v19 (April 2026).** Detection 4 (turning database audit off) used to map to T1562 *Impair Defenses* / T1562.001 under the *Defense Evasion* tactic. In v19 ATT&CK split that tactic into **Stealth** (TA0005) and **Defense Impairment** (TA0112) and revoked T1562; the replacement is **T1685 Disable or Modify Tools** (Defense Impairment). Older rules and reports still say T1562, so map both when you compare coverage.
 
 Example SIEM queries (adapt to your parsed field names):
 
@@ -199,5 +201,6 @@ Native audit sees everything the database does, even local and encrypted session
 - Oracle Database Security Guide: Configuring Audit Policies (your version): https://docs.oracle.com/en/database/
 - Microsoft Sentinel and KQL docs: https://learn.microsoft.com/azure/sentinel/
 - Splunk Search Reference: https://docs.splunk.com/
-- MITRE ATT&CK T1562: https://attack.mitre.org/techniques/T1562/
+- MITRE ATT&CK T1685 Disable or Modify Tools (replaced the revoked T1562 in v19): https://attack.mitre.org/techniques/T1685/
+- MITRE ATT&CK v19 release notes (April 2026): https://attack.mitre.org/resources/updates/updates-april-2026/
 - Library: Database security audit checklist (auditing section), paraphrased.

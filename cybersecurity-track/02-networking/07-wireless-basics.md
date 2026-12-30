@@ -2,7 +2,7 @@
 
 > **Module:** 02 Networking · **Week:** 4 · **Time:** ~2 hours
 > **You will:** explain how Wi-Fi works, which security modes to use, and the attacks that matter for a SOC.
-> **Maps to:** CompTIA Network+ N10-009 domain 2 (wireless) and domain 4 (wireless security) · Security+ SY0-701/801 (wireless security settings)
+> **Maps to:** CompTIA Network+ N10-009 domain 2 (wireless) and domain 4 (wireless security) · Security+ SY0-701/801 (wireless security settings) · ISC2 CC (outline effective 1 Sep 2026) 4.1 wireless: Wi-Fi and Bluetooth
 
 ---
 
@@ -57,6 +57,41 @@ Wireless intrusion detection (WIDS/WIPS) in the controller can alert on rogue AP
 ### 2.4 Good practice
 
 Separate SSIDs and VLANs for staff, guests and IoT. Guests get internet only. Strong passphrases or Enterprise. Hide nothing by "hiding the SSID" (it is not a security control). Keep AP firmware updated. Reduce signal reach where possible.
+
+### 2.5 Bluetooth basics and attacks
+
+Bluetooth is short-range radio in the same 2.4 GHz band as Wi-Fi. The ISC2 CC 2026 outline (objective 4.1, wireless) names it next to Wi-Fi. It matters to a SOC because it is a **path around your network controls**: a file sent from a laptop to a phone over Bluetooth never crosses the proxy or the firewall.
+
+| Term | Meaning |
+|---|---|
+| **Classic (BR/EDR)** | Headsets, car kits, file transfer, keyboards |
+| **Bluetooth Low Energy (BLE)** | Since Bluetooth 4.0. Wearables, beacons, smart locks, medical devices, sensors, phone-as-a-key. Small bursts of data, years on a coin battery |
+| **Discoverable** | The device answers scans and shows its name. Needed only while pairing |
+| **Pairing** | Two devices create a shared key. **Bonding** stores the key to reconnect later |
+| **Range** | Often quoted as about 10 m for phones and headsets, but higher-power radios and directional antennas reach much further: do not rely on distance as a control |
+
+**Pairing methods** (Secure Simple Pairing since Bluetooth 2.1; LE Secure Connections, based on elliptic-curve Diffie-Hellman, since 4.2):
+
+| Method | How | Protection against an on-path attacker |
+|---|---|---|
+| Just Works | No user check (devices with no screen or keypad) | None |
+| Numeric Comparison | Both screens show a 6-digit number; the user confirms they match | Yes |
+| Passkey Entry | The user types a code shown on one device into the other | Yes |
+| Out of Band | Keys exchanged over another channel such as NFC | Yes, if that channel is safe |
+
+**Attacks to know:**
+
+| Attack | What happens | Defence |
+|---|---|---|
+| **Bluejacking** | Unsolicited messages or contact cards pushed to discoverable devices. A nuisance, sometimes used for phishing | Non-discoverable mode; ignore unknown pairing requests |
+| **Bluesnarfing** | Reading data (contacts, messages, files) from a device without permission, through weak or buggy implementations | Patch; non-discoverable; turn Bluetooth off when not needed |
+| **Bluebugging** | Taking control of a device's functions (calls, messages, commands) through a flaw | Patch; remove old pairings |
+| **Implementation bugs** | For example BlueBorne (disclosed 2017) let an attacker in range compromise unpatched devices without pairing; KNOB (2019) forced weak encryption keys during connection set-up | Patch firmware and OS; replace devices that no longer get updates |
+| **On-path during pairing** | Just Works pairing can be intercepted | Prefer Numeric Comparison or Passkey; pair in a private place |
+| **Relay attacks** | The signal of a phone-as-key or keyless fob is relayed so a car or door "thinks" the key is near | Proximity checks with distance bounding; motion-sleep fobs; PIN to start |
+| **Tracking** | BLE advertisements and lost-item trackers reveal where a person or device goes | Address randomisation; unknown-tracker alerts on phones |
+
+**Controls in a company:** turn Bluetooth off or restrict it by policy on managed endpoints (for Windows, the Bluetooth area of the Policy CSP can be pushed through Intune or another MDM: `AllowDiscoverableMode` = 0, a `ServicesAllowedList` that leaves out the OBEX file-transfer services so files cannot be sent, and `SetMinimumEncryptionKeySize` against KNOB-style weak keys); patch firmware; keep BLE devices (locks, sensors, medical devices) in the asset inventory with an owner and an update path; and, where the data is sensitive, let DLP or endpoint controls block Bluetooth file transfer. NIST SP 800-121 Rev. 2 (*Guide to Bluetooth Security*, updated January 2022) has checklists.
 
 ## 3. From DBA to security
 
@@ -135,16 +170,31 @@ Locate the wired port (switch MAC table), disable the port, remove the device, r
 2.4 GHz has longer range and passes walls better. 5 GHz and 6 GHz are faster with less interference but shorter range.
 </details>
 
+<details><summary><b>Q11. Bluejacking vs bluesnarfing vs bluebugging?</b></summary>
+Bluejacking pushes unsolicited messages to a discoverable device (annoying, sometimes phishing). Bluesnarfing steals data from the device. Bluebugging takes control of its functions. The last two exploit weak or unpatched implementations. Defences: patch, stay non-discoverable, refuse unknown pairing requests, turn Bluetooth off when not needed.
+</details>
+
+<details><summary><b>Q12. Why is "Just Works" Bluetooth pairing weaker than Numeric Comparison?</b></summary>
+Just Works has no user check, so an attacker in range during pairing can sit in the middle. Numeric Comparison (and Passkey Entry) make the user confirm a code that the attacker cannot match. Devices without a screen or keypad often only support Just Works, so pair them in a private place and treat them as less trusted.
+</details>
+
+<details><summary><b>Q13. Why should a SOC care about Bluetooth on company laptops?</b></summary>
+It is a data path that bypasses the proxy, firewall and network DLP, and unpatched Bluetooth stacks have allowed attacks without pairing. Restrict it by endpoint policy, log or block file transfer where data is sensitive, and keep the firmware patched.
+</details>
+
 ## 9. Checklist
 
 - [ ] I can list the Wi-Fi security modes from worst to best.
 - [ ] I can explain 802.1X, EAP and RADIUS.
 - [ ] I checked my home router settings.
+- [ ] I can explain Classic vs BLE, the four pairing methods, and three Bluetooth attacks with defences.
 - [ ] I answered the questions without looking.
 
 ## 10. References
 
 - NSA/CISA guidance on securing wireless devices in public settings, and the public *Wi-Fi networking and security* notes in the course library
 - Wi-Fi Alliance WPA3 specification overview: https://www.wi-fi.org
+- NIST SP 800-121 Rev. 2 (Update 1, January 2022), *Guide to Bluetooth Security*: https://csrc.nist.gov/pubs/sp/800/121/r2/upd1/final
+- Microsoft Learn, Bluetooth Policy CSP: https://learn.microsoft.com/windows/client-management/mdm/policy-csp-bluetooth
 - CompTIA Network+ objectives: https://www.comptia.org/certifications/network
 - Next: [Cloud networking](08-cloud-networking.md)

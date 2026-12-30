@@ -1,6 +1,6 @@
 # Module 02: Networking (CompTIA Network+ level)
 
-> **Weeks:** 2-4 · **Time:** ~35 hours (9 lessons + lab) · **Level:** beginner to intermediate
+> **Weeks:** 2-4 · **Time:** ~40 hours (10 lessons + lab) · **Level:** beginner to intermediate
 > **You will:** understand how networks work, read firewall and DNS logs like a SOC analyst, do subnetting by hand and with code, and know the controls (firewalls, VLANs, VPN, cloud security groups) that stop an attacker from moving.
 
 ## Learning path
@@ -16,7 +16,8 @@
 | 7 | [Wireless basics](07-wireless-basics.md) | 4 | Network+ domains 2 and 4 |
 | 8 | [Cloud networking](08-cloud-networking.md) | 4 | Network+ domain 1; SC-500; AWS Security Specialty |
 | 9 | [Packet analysis (Wireshark/tshark)](09-packet-analysis-wireshark-tshark.md) | 4 | Network+ domain 5; SOC skills |
-| Lab | [`lab/`](lab/) subnet trainer, firewall and DNS analyzers | 3-4 | Hands-on for lessons 2, 4, 6 |
+| 10 | [Physical layer, operations and resilience](10-physical-layer-operations-and-resilience.md) | 4 | Network+ 1.5, 1.6, 2.1, 2.2, 2.4, 3.1-3.3, 4.1 (deception), 5.2-5.5 |
+| Lab | [`lab/`](lab/) subnet trainer, firewall and DNS analyzers, STP simulator, monitoring config auditor | 3-4 | Hands-on for lessons 2, 4, 6, 10 |
 
 *The Network+ exam is N10-009 at the time of writing. Check the official CompTIA page for the current code and objectives before booking.*
 
@@ -46,8 +47,9 @@
 ## Lab: run it
 
 ```bash
-.venv/Scripts/python -m pytest cybersecurity-track/02-networking      # 31 tests, offline
+.venv/Scripts/python -m pytest cybersecurity-track/02-networking      # 58 tests, offline
 .venv/Scripts/python cybersecurity-track/02-networking/lab/demo.py    # subnet quiz + firewall + DNS findings
+.venv/Scripts/python cybersecurity-track/02-networking/lab/demo_ops.py  # STP election, rogue switch, monitoring audit, DR/MTU numbers
 ```
 
 Files in `lab/` (data is synthetic, documentation IP ranges and `*.example` domains only):
@@ -59,6 +61,10 @@ Files in `lab/` (data is synthetic, documentation IP ranges and `*.example` doma
 | `dns_analyzer.py` | Tunneling, DGA-like names, NXDOMAIN rate |
 | `sample_data.py` | Seeded fake logs |
 | `demo.py`, `test_networking.py` | Demo and tests |
+| `stp_sim.py` | Spanning tree election: root bridge, root/designated/blocked ports, rogue switch vs BPDU guard and root guard (lesson 10) |
+| `netmon_audit.py`, `fixtures/netmon_*.json` | SNMP, syslog, NTP and flow-export config auditor; syslog PRI decoding (lesson 10) |
+| `resilience.py` | Availability from MTBF/MTTR, downtime per "nines", RPO check, MTU/MSS (lesson 10) |
+| `demo_ops.py`, `test_network_ops.py` | Lesson 10 demo and tests |
 
 ## Mini-project (4 hours)
 

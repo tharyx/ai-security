@@ -1,0 +1,93 @@
+{
+  "export_format": "aisec-lab defender-settings v1 (our teaching format, NOT a Microsoft export)",
+  "tenant_label": "lab-tenant-contoso-example",
+  "exported_on": "2026-12-30",
+  "org_email_domains": ["contoso.example"],
+  "email_notifications": {
+    "incidents": [
+      {"name": "Low noise only", "enabled": true, "severities": ["Low"],
+       "device_groups": ["Old servers"], "one_per_incident": false,
+       "recipients": ["soc-oncall@contoso.example", "night-shift-personal@example.net"]}
+    ],
+    "actions": [
+      {"name": "Completed actions", "enabled": true, "action_source": ["automated"],
+       "statuses": ["Completed"], "device_groups": ["All"],
+       "recipients": ["soc-oncall@contoso.example"]}
+    ],
+    "threat_analytics": [
+      {"name": "All reports", "enabled": true, "criteria": "all",
+       "recipients": ["mdr-analyst@mdr-provider.example"]}
+    ]
+  },
+  "advanced_features": {
+    "tamper_protection": false,
+    "edr_block_mode": false,
+    "live_response": true,
+    "live_response_servers": true,
+    "live_response_unsigned_scripts": true,
+    "custom_network_indicators": false,
+    "restrict_correlation_to_device_groups": true,
+    "allow_or_block_file": true
+  },
+  "network_protection_mode": "audit",
+  "asr": {
+    "rules": {
+      "vulnerable_signed_drivers": {"mode": 2, "audit_since": "2026-06-01"},
+      "lsass_credential_theft": {"mode": 6},
+      "wmi_event_persistence": {"mode": 0},
+      "office_child_processes": {"mode": 2, "audit_since": "2026-09-01"},
+      "office_code_injection": {"mode": 1},
+      "email_executable_content": {"mode": 3},
+      "obfuscated_scripts": {"mode": 5},
+      "block_everything_rule": {"mode": 1}
+    },
+    "global_exclusions": ["C:\\Tools\\*", "D:\\Scripts\\"]
+  },
+  "indicator_count_total": 14200,
+  "indicators": [
+    {"id": "IOC-11", "type": "domain", "value": "bad-updates.example", "action": "block_execution",
+     "expires": "2027-03-31", "scope": ["All"], "description": "Phishing kit host",
+     "created_by": "analyst-a@contoso.example"},
+    {"id": "IOC-12", "type": "domain", "value": "BAD-UPDATES.example", "action": "allow",
+     "expires": null, "scope": ["All"], "description": "user asked",
+     "created_by": "ai-triage-bot@contoso.example"},
+    {"id": "IOC-13", "type": "certificate", "value": "LabVendor Code Signing CA", "action": "allow",
+     "expires": "2027-06-30", "scope": ["All"], "description": "vendor tools",
+     "created_by": "analyst-b@contoso.example"},
+    {"id": "IOC-14", "type": "ip", "value": "198.51.100.23", "action": "block_and_remediate",
+     "expires": "2026-11-30", "scope": ["All"], "description": "old C2",
+     "created_by": "analyst-a@contoso.example"},
+    {"id": "IOC-15", "type": "ip", "value": "127.0.0.1", "action": "block_execution",
+     "expires": "2027-01-31", "scope": ["All"], "description": "test",
+     "created_by": "analyst-c@contoso.example"}
+  ],
+  "alert_tuning": [
+    {"name": "Stop the noise", "enabled": true, "service_sources": ["all"],
+     "conditions": [{"field": "Alert:Title", "op": "equals", "value": "*"}],
+     "action": "resolve", "comment": "", "review_by": null},
+    {"name": "Legacy admin script", "enabled": true,
+     "service_sources": ["Microsoft Defender for Endpoint:EDR"],
+     "conditions": [{"field": "Process:CommandLine", "op": "contains", "value": "legacy-admin.ps1"}],
+     "action": "hide", "comment": "Approved in CHG-0099", "review_by": "2026-10-01"}
+  ],
+  "device_groups": [
+    {"name": "Domain controllers", "rank": 1, "remediation_level": "No automated response",
+     "user_groups": []},
+    {"name": "Finance laptops", "rank": 1, "remediation_level": "Full - remediate threats automatically",
+     "user_groups": ["sg-soc-tier1"]}
+  ],
+  "custom_data_collection": [
+    {"name": "Everything everywhere", "table": "DeviceCustomNetworkEvents",
+     "conditions": [{"field": "RemotePort", "op": "not_equals", "value": 0}],
+     "scope": {"type": "all", "tags": []}},
+    {"name": "Finance file audit", "table": "DeviceFileEvents",
+     "conditions": [{"field": "FolderPath", "op": "startswith", "value": "D:\\Finance\\"}],
+     "scope": {"type": "manual_tag", "tags": ["finance-static"]}}
+  ],
+  "incidents": [
+    {"id": "8001", "severity": "High", "status": "Resolved", "assigned_to": "analyst-a@contoso.example",
+     "classification": "Not set", "determination": "", "resolution_note": "", "created": "2026-12-20"},
+    {"id": "8002", "severity": "High", "status": "Active", "assigned_to": "",
+     "classification": "Not set", "determination": "", "resolution_note": "", "created": "2026-12-28"}
+  ]
+}

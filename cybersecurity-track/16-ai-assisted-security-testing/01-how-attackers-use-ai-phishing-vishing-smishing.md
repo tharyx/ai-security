@@ -2,7 +2,7 @@
 
 > **Module:** 16 · AI-Assisted Security Testing · **Week:** 18 · **Time:** ~4 hours
 > **You will:** explain how AI changes social engineering (email, SMS, voice), say clearly why "detect AI-written text" is not a reliable control, and triage lures by behaviour and context: sender authentication, look-alike domains, payment changes, callback checks and user reports.
-> **Certification map:** Security+ (social engineering, email security); CySA+ (email analysis, threat intel); SC-200 (Defender for Office 365 concepts); MITRE ATT&CK T1566 Phishing, T1598 Phishing for Information, T1656 Impersonation.
+> **Certification map:** Security+ (social engineering, email security); CySA+ (email analysis, threat intel); SC-200 (Defender for Office 365 concepts); MITRE ATT&CK T1566 Phishing, T1598 Phishing for Information, T1684.001 Impersonation (was T1656 before ATT&CK v19, April 2026).
 
 Only test systems you own or have written permission to test. Phishing simulations need written approval from the organisation, HR and legal. Every sample in this module is a **TRAINING SAMPLE**: fake brands, reserved `.example` domains, defanged links, 555-01xx numbers.
 
@@ -191,7 +191,7 @@ If a client asks you to *test* their people, the rules are stricter than for a w
 
 ## 9. References
 
-- MITRE ATT&CK T1566 Phishing, T1598 Phishing for Information, T1656 Impersonation: https://attack.mitre.org/
+- MITRE ATT&CK T1566 Phishing, T1598 Phishing for Information, T1684.001 Social Engineering: Impersonation: https://attack.mitre.org/techniques/T1684/001/ (renamed/revoked in ATT&CK v19, April 2026: the old ID T1656 Impersonation was revoked and replaced by T1684.001, under the Stealth tactic; older reports and rules still cite T1656)
 - CISA, phishing guidance and "Avoiding social engineering and phishing attacks": https://www.cisa.gov/ (verify current pages)
 - FBI IC3 public service announcements on AI voice and text impersonation (2024–2025): https://www.ic3.gov/ (verify at source)
 - OpenAI, note on discontinuing its AI text classifier (July 2023), and Liang et al., "GPT detectors are biased against non-native English writers" (Patterns, 2023), verify at source

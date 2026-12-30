@@ -60,7 +60,7 @@ A **threat matrix** lists attacker **tactics** (the goal at each step, as column
 
 ![Cloud threat matrix](../../images/csse-ch5-cloud-threat-matrix.svg)
 
-**MITRE ATT&CK Cloud matrix.** ATT&CK for Enterprise has a platform filter for cloud (IaaS, SaaS, identity providers, containers and others). Tactic columns in the Enterprise matrix, in order (verify the live list): Reconnaissance, Resource Development, Initial Access, Execution, Persistence, Privilege Escalation, Defense Evasion, Credential Access, Discovery, Lateral Movement, Collection, Command and Control, Exfiltration, Impact. Cloud-flavoured techniques include valid cloud accounts, trusted relationship, unsecured credentials (for example the instance metadata API), cloud infrastructure discovery, data from cloud storage, modify cloud compute infrastructure, and resource hijacking. Browse it at attack.mitre.org and filter by platform.
+**MITRE ATT&CK Cloud matrix.** ATT&CK for Enterprise has a platform filter for cloud (IaaS, SaaS, identity providers, containers and others). Tactic columns in the Enterprise matrix, in order (15 in ATT&CK v20; verify the live list): Reconnaissance, Resource Development, Initial Access, Execution, Persistence, Privilege Escalation, Stealth, Defense Impairment, Credential Access, Discovery, Lateral Movement, Collection, Command and Control, Exfiltration, Impact. Stealth (TA0005) and Defense Impairment (TA0112) replaced the single Defense Evasion tactic in ATT&CK v19 (April 2026); older reports, tools and the vendor matrices below still say "Defense Evasion". Cloud-flavoured techniques include valid cloud accounts, trusted relationship, unsecured credentials (for example the instance metadata API), cloud infrastructure discovery, data from cloud storage, modify cloud compute infrastructure, and resource hijacking. Browse it at attack.mitre.org and filter by platform.
 
 **Microsoft Threat Matrix for Azure.** Microsoft's security team published an ATT&CK-style matrix for Azure resources (and sister matrices for Kubernetes and for storage services). It has fewer columns than Enterprise ATT&CK: roughly Initial Access, Execution, Persistence, Privilege Escalation, Defense Evasion, Credential Access, Discovery, Lateral Movement, Collection and Impact. Example cells: exposed sensitive interfaces, application exploit, valid accounts, SSRF to the instance metadata service, access to storage keys, and resource hijacking. These matrices are community and vendor work that evolves; **check the current published version** and treat the lists above as a study aid.
 
@@ -76,7 +76,8 @@ Take one story and walk the columns:
 | Execution | Poisoned build step runs; or a function's code is replaced |
 | Persistence | New access key, new role trust policy, backdoored layer or image |
 | Privilege escalation | Deploy role is admin; role-passing abuse |
-| Defense evasion | Logging disabled; artifact swapped after the scan |
+| Stealth (was Defense evasion) | Artifact swapped after the scan; malicious package named like the real one |
+| Defense impairment (was Defense evasion) | Cloud audit logging disabled; scanner or policy check turned off in the pipeline |
 | Credential access | Metadata tokens, secrets in environment variables |
 | Impact | Backdoored release shipped to customers; crypto mining on your account |
 

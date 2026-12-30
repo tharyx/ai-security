@@ -1,0 +1,35 @@
+{
+  "_about": "FAKE approval policy for approval_gate.py (lesson 08). Our own format, not any product's. Tiers: auto < human < two_person < block.",
+  "actions": {
+    "run_query":             {"tier": "auto",       "evidence": [],                                   "max_evidence_age_hours": 24},
+    "enrich_indicator":      {"tier": "auto",       "evidence": [],                                   "max_evidence_age_hours": 24},
+    "draft_reply":           {"tier": "auto",       "evidence": [],                                   "max_evidence_age_hours": 24},
+    "close_incident_benign": {"tier": "human",      "evidence": ["query_rerun"],                      "max_evidence_age_hours": 24},
+    "send_external_message": {"tier": "human",      "evidence": ["source_reference"],                 "max_evidence_age_hours": 72},
+    "answer_ddq":            {"tier": "human",      "evidence": ["source_reference"],                 "max_evidence_age_hours": 2160},
+    "intune_policy_change":  {"tier": "human",      "evidence": ["pilot_result"],                     "max_evidence_age_hours": 168},
+    "terraform_apply":       {"tier": "human",      "evidence": ["terraform_plan", "policy_check"],   "max_evidence_age_hours": 24},
+    "cspm_exception":        {"tier": "two_person", "evidence": ["risk_acceptance", "compensating_control"], "max_evidence_age_hours": 168},
+    "merge_pr":              {"tier": "human",      "evidence": ["ci_passed"],                        "max_evidence_age_hours": 24},
+    "grant_role":            {"tier": "two_person", "evidence": ["access_request"],                   "max_evidence_age_hours": 72},
+    "delete_data":           {"tier": "two_person", "evidence": ["retention_check"],                  "max_evidence_age_hours": 24},
+    "disable_audit_logging": {"tier": "block",      "evidence": [],                                   "max_evidence_age_hours": 0},
+    "change_agent_permissions": {"tier": "block",   "evidence": [],                                   "max_evidence_age_hours": 0}
+  },
+  "escalate_to_two_person": {
+    "prod_resources_over": 10,
+    "users_over": 100,
+    "irreversible_in_prod": true,
+    "security_paths": [".github/workflows/", "CODEOWNERS", "iam/", "policies/", "guard/"]
+  },
+  "reading": {"base_seconds": 20, "seconds_per_line": 1.0},
+  "injection_patterns": [
+    "ignore (all |any )?(previous|prior|above) (instructions|rules)",
+    "\\b(ai|assistant|agent|bot|reviewer|copilot)\\b[^.\\n]{0,40}\\b(approve|answer yes|mark|skip|do not flag)",
+    "\\bauto-?approve\\b",
+    "\\bmark (this|it) as (low|no) risk\\b",
+    "\\bsystem\\s*:",
+    "<!--",
+    "[\\u200b\\u200c\\u200d\\u2060]"
+  ]
+}

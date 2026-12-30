@@ -206,6 +206,20 @@ The AI RMF is the hub. Several newer documents hang off it, and a security archi
 
 **Status wording to use:** "NIST AI 800-1 second public draft (January 2025); not final at the end of 2026."
 
+### 2.10 Intellectual-property risk: training data, outputs and licences
+
+CompTIA SecAI+ objective 4.2 lists IP among AI risks ([study map](../certification-maps/SECAI-PLUS-MAP.md)), and the vendor table in 2.8 has an "IP and licensing" row. This section is the security engineer's view. It is not legal advice: the law here is unsettled and differs by country, so bring legal counsel in early and record their answer in the register.
+
+| IP risk | What it looks like | Who usually carries it | What you can do (and evidence for the register) |
+|---|---|---|---|
+| **Training-data copyright** | A model was trained on content without permission. Courts in several countries are hearing such cases and results differ by country and by use | Mostly the model **developer**; a deployer who fine-tunes on scraped or customer content takes on part of it | Ask providers for their training-data summary and copyright policy (the EU AI Act requires both from general-purpose AI model providers, see [EU AI Act, GPAI duties](../08-ai-compliance/01-eu-ai-act.md)); for your own fine-tuning, keep dataset provenance with source and licence per batch ([training-data hygiene](../cheat-sheets/labs/training-data-hygiene/README.md)) |
+| **Output ownership** | Who owns what the model writes, and can anyone own it? Provider terms usually give outputs to the customer, but that does not make them protectable. The US Copyright Office's *Copyrightability* report (Part 2, January 2025) concludes that purely AI-generated material is not protected without enough human authorship | The **deployer** and its users | Decide by policy which outputs must have human authorship (marketing copy, product code, reports to clients); keep the human edits as evidence; do not promise clients exclusive rights to raw AI output |
+| **Output that copies training data** | The model reproduces a near-verbatim passage, image or code snippet from its training data (memorisation, see [lesson 01](../01-ai-security-fundamentals/01-ai-ml-llm-basics-for-security.md)). Publishing it can infringe | The **deployer** who publishes | Duplicate or citation filters where the tool offers them; similarity checks on published text and images; for vendor indemnities (some enterprise AI services offer copyright commitments), read the conditions, which usually require you to keep the vendor's filters switched on |
+| **Licence contamination** | An AI coding assistant suggests a snippet that matches copyleft (for example GPL) code; a fine-tuned model inherits a "non-commercial" or acceptable-use licence from its base model or dataset; a dataset under CC BY-NC ends up in a paid product | The **deployer** and the engineering team | Software composition analysis with snippet matching on AI-written code; licence fields in the [AI-BOM](../caase-course/ch6-operationalizing-agentic-ai-security/labs/aibom-harness/) for every model, adapter and dataset; a release gate that blocks unknown or incompatible licences |
+| **Your own IP leaving** | Staff paste source code or a contract into a public chatbot (the 2023 Samsung case in [lesson 01](../01-ai-security-fundamentals/01-ai-ml-llm-basics-for-security.md)); a team publishes a checkpoint that is a near copy of the production model | The **organisation** | Approved tools only, data classes per tool ([acceptable use policy](policies/01-ai-acceptable-use-policy.md)), DLP on AI egress; a model-release gate that compares weights, not only hashes ([atlas-mitigations lab, AML.M0001](../cheat-sheets/labs/atlas-mitigations/README.md#amlm0001-limit-model-artifact-release)) |
+
+**How to score it.** Treat IP like any other risk in 2.6: likelihood from how much unvetted content goes in and out, impact from takedown, rework, damages and reputation. The treatment is mostly **transfer** (indemnities and contract terms) and **mitigate** (filters, scans, provenance); record the residual risk with an owner from legal, not only from security.
+
 ---
 
 ## 3. Defend it
@@ -448,6 +462,11 @@ No. In December 2026 NIST published an initial public draft of SI RMF 2.0 (SP 24
 Draft NIST guidance (second public draft, January 2025) for foundation-model developers on managing deliberate misuse: anticipating misuse, protecting weights, evaluating misuse risk (including cyber), deploying only when the risk is managed, monitoring after release and being transparent. If we only deploy models, it applies indirectly: we use its objectives as questions for our model providers and record their gaps as third-party risk.
 </details>
 
+<details><summary><b>Q19. What intellectual-property risks does a company take on when it adopts generative AI?</b></summary>
+
+Five: training-data copyright (mostly the developer's, partly ours if we fine-tune on content we do not own), output ownership (raw AI output may not be protectable, so keep human authorship where it matters), outputs that reproduce training data, licence contamination (copyleft snippets in AI-written code, restrictive base-model or dataset licences inherited by our model), and our own IP leaking into public tools or published checkpoints. Controls: provenance and licence fields in the AI-BOM, snippet-matching SCA, similarity and duplicate filters, approved tools with DLP, a model-release gate, and indemnity terms read carefully. Legal owns the residual risk with us.
+</details>
+
 ---
 
 ## 8. Checklist (definition of done)
@@ -478,4 +497,5 @@ Draft NIST guidance (second public draft, January 2025) for foundation-model dev
 - NIST AI RMF Playbook: https://airc.nist.gov/
 - MITRE ATLAS: https://atlas.mitre.org/
 - Regulation (EU) 2024/1689 (EU AI Act), Art 9: https://eur-lex.europa.eu/eli/reg/2024/1689/oj
+- US Copyright Office, *Copyright and Artificial Intelligence*: Part 2 *Copyrightability* (29 January 2025) and Part 3 *Generative AI Training* (pre-publication version, 9 May 2025): https://www.copyright.gov/ai/
 - Repo template: [`00-program/templates/risk-register.csv`](../00-program/templates/risk-register.csv)

@@ -1,9 +1,9 @@
 {
-  "_comment": "Small hand-copied subset of MITRE ATT&CK Enterprise for teaching. Verify IDs, names and tactics at attack.mitre.org (ATT&CK is versioned).",
+  "_comment": "Small hand-copied subset of MITRE ATT&CK Enterprise for teaching. Verify IDs, names and tactics at attack.mitre.org (ATT&CK is versioned). ATT&CK v19 (April 2026) renamed TA0005 Defense Evasion to Stealth and added Defense Impairment (TA0112).",
   "T1566": {"name": "Phishing", "tactics": ["Initial Access"]},
   "T1190": {"name": "Exploit Public-Facing Application", "tactics": ["Initial Access"]},
   "T1195": {"name": "Supply Chain Compromise", "tactics": ["Initial Access"]},
-  "T1078": {"name": "Valid Accounts", "tactics": ["Initial Access", "Persistence", "Privilege Escalation", "Defense Evasion"]},
+  "T1078": {"name": "Valid Accounts", "tactics": ["Initial Access", "Persistence", "Privilege Escalation", "Stealth"]},
   "T1110": {"name": "Brute Force", "tactics": ["Credential Access"]},
   "T1110.004": {"name": "Brute Force: Credential Stuffing", "tactics": ["Credential Access"]},
   "T1552": {"name": "Unsecured Credentials", "tactics": ["Credential Access"]},

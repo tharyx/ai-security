@@ -28,7 +28,8 @@
   <rect x="610" y="235" width="180" height="60" rx="10" fill="#eff6ff" stroke="#2563eb" stroke-width="2"/>
   <text x="700.0" y="261" font-size="14" font-weight="bold" fill="#0f172a" text-anchor="middle">Priv. Esc.</text>
   <rect x="800" y="235" width="180" height="60" rx="10" fill="#eff6ff" stroke="#2563eb" stroke-width="2"/>
-  <text x="890.0" y="261" font-size="14" font-weight="bold" fill="#0f172a" text-anchor="middle">Defense Evasion</text>
+  <text x="890.0" y="259" font-size="14" font-weight="bold" fill="#0f172a" text-anchor="middle">Stealth +</text>
+  <text x="890.0" y="279" font-size="13" font-weight="bold" fill="#0f172a" text-anchor="middle">Defense Impairment</text>
   <rect x="990" y="235" width="180" height="60" rx="10" fill="#eff6ff" stroke="#2563eb" stroke-width="2"/>
   <text x="1080.0" y="261" font-size="14" font-weight="bold" fill="#0f172a" text-anchor="middle">Credential Access</text>
   <rect x="40" y="310" width="180" height="60" rx="10" fill="#eff6ff" stroke="#2563eb" stroke-width="2"/>

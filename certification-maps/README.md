@@ -9,6 +9,8 @@ Each map takes an official objective list (an exam outline or a verification sta
 | [GIAC and SANS AI map](GIAC-SANS-AI-MAP.md) | GAIPS (SEC545), GAIPT (SEC536), GOAA (SEC535), GASAE (SEC598) | Certification and course pages | 35 |
 | [AISVS map](AISVS-MAP.md) | OWASP AI Security Verification Standard, and how to use it next to ASVS | AISVS 1.01 | 44 |
 
+For the non-AI exams (A+, Network+, Security+, CySA+, ISC2 CC, SC-200, Splunk User and Power User) see the [cybersecurity-track syllabus map](../cybersecurity-track/SYLLABUS-MAP.md).
+
 **Which exam first?** For this learner (cloud security and SOC, Microsoft SC-500 as the cloud exam), a sensible order is: **SecAI+** (short exam, broad, practitioner level) → **GAIPS** if your employer funds SANS training → the **ISC2** AI certification once it leaves pilot and you meet its four-year experience rule. See the [certification roadmap](../cybersecurity-track/00-career-plan-and-certifications/01-certification-roadmap.md#75-ai-security-certifications) for costs and timing.
 
 **How the rows stay honest.** `test_certification_maps.py` checks that every link and anchor in these maps resolves, that every objective row has at least one repo link or an explicit **GAP** marker, and that each map lists exactly the official objective IDs (no missing or invented ones). Run it with:

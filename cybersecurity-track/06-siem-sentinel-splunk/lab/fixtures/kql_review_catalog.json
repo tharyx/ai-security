@@ -1,0 +1,162 @@
+{
+  "_about": "FAKE workspace catalog for kql_review.py (lesson 08). Column lists are SUBSETS of the real Microsoft tables, chosen for the lab: in a real workspace run `<Table> | getschema` instead. queryable_days = how far back an interactive query sees the table (analytics retention for Analytics tables, total retention for Auxiliary). Defender XDR tables (Device*, Email*, Identity*, Alert*, CloudAppEvents) are listed as unified advanced hunting shows them, with Timestamp; their Log Analytics reference pages list TimeGenerated. Retention, ingestion flags and delays are invented for the exercise.",
+  "workspace": "law-soc-lab (fake)",
+  "identity_columns": [
+    "UserPrincipalName", "UserId", "AccountUpn", "AccountUPN", "AccountName", "Account",
+    "TargetUserName", "SubjectUserName", "Caller", "RecipientEmailAddress", "SenderFromAddress",
+    "ServicePrincipalName", "InitiatingProcessAccountUpn", "TargetUsername"
+  ],
+  "requirements": {
+    "user_signin": {
+      "groups": [["SigninLogs"], ["AADNonInteractiveUserSignInLogs"]],
+      "why": "a user's sign-ins are split between interactive (SigninLogs) and non-interactive (AADNonInteractiveUserSignInLogs) tables"
+    },
+    "service_principal_signin": {
+      "groups": [["AADServicePrincipalSignInLogs"], ["AADManagedIdentitySignInLogs"]],
+      "why": "apps and managed identities sign in to their own tables, not SigninLogs"
+    },
+    "process_execution": {
+      "groups": [["DeviceProcessEvents", "SecurityEvent"]],
+      "why": "process starts come from the EDR (DeviceProcessEvents) or Windows 4688 (SecurityEvent)"
+    },
+    "network_connection": {
+      "groups": [["DeviceNetworkEvents", "CommonSecurityLog"]],
+      "why": "connections are seen by the EDR (DeviceNetworkEvents) or the firewall (CommonSecurityLog)"
+    },
+    "ti_match": {
+      "groups": [["ThreatIntelIndicators"], ["DeviceNetworkEvents", "CommonSecurityLog"]],
+      "why": "a threat-intel match needs the current TI table and a traffic table"
+    },
+    "directory_change": {
+      "groups": [["AuditLogs"]],
+      "why": "Entra role, group and app changes are in AuditLogs"
+    },
+    "linux_auth": {
+      "groups": [["Syslog"]],
+      "why": "sshd and sudo messages arrive in Syslog"
+    },
+    "azure_control_plane": {
+      "groups": [["AzureActivity"]],
+      "why": "Azure resource create/update/delete operations are in AzureActivity"
+    },
+    "windows_logon": {
+      "groups": [["SecurityEvent", "DeviceLogonEvents"]],
+      "why": "Windows logons are event 4624/4625 in SecurityEvent, or DeviceLogonEvents from the EDR"
+    }
+  },
+  "tables": {
+    "SigninLogs": {
+      "ingested": true, "plan": "Analytics", "time_column": "TimeGenerated", "queryable_days": 90, "typical_delay_minutes": 5,
+      "columns": ["TimeGenerated", "UserPrincipalName", "UserId", "IPAddress", "ResultType", "ResultDescription", "AppDisplayName", "AppId", "ClientAppUsed", "Location", "ConditionalAccessStatus", "RiskLevelDuringSignIn", "CorrelationId", "UserAgent", "Type"]
+    },
+    "AADNonInteractiveUserSignInLogs": {
+      "ingested": true, "plan": "Analytics", "time_column": "TimeGenerated", "queryable_days": 90, "typical_delay_minutes": 5,
+      "columns": ["TimeGenerated", "UserPrincipalName", "UserId", "IPAddress", "ResultType", "ResultDescription", "AppDisplayName", "AppId", "ClientAppUsed", "Location", "ConditionalAccessStatus", "ConditionalAccessPolicies", "CorrelationId", "UserAgent", "Type"]
+    },
+    "AADServicePrincipalSignInLogs": {
+      "ingested": true, "plan": "Analytics", "time_column": "TimeGenerated", "queryable_days": 90, "typical_delay_minutes": 5,
+      "columns": ["TimeGenerated", "ServicePrincipalId", "ServicePrincipalName", "AppId", "IPAddress", "ResultType", "ResourceDisplayName", "ServicePrincipalCredentialKeyId", "Type"]
+    },
+    "AADManagedIdentitySignInLogs": {
+      "ingested": true, "plan": "Analytics", "time_column": "TimeGenerated", "queryable_days": 90, "typical_delay_minutes": 5,
+      "columns": ["TimeGenerated", "ServicePrincipalId", "ServicePrincipalName", "AppId", "IPAddress", "ResultType", "ResourceDisplayName", "Type"]
+    },
+    "AuditLogs": {
+      "ingested": true, "plan": "Analytics", "time_column": "TimeGenerated", "queryable_days": 90, "typical_delay_minutes": 5,
+      "columns": ["TimeGenerated", "OperationName", "Category", "Result", "InitiatedBy", "TargetResources", "CorrelationId", "Type"]
+    },
+    "AzureActivity": {
+      "ingested": true, "plan": "Analytics", "time_column": "TimeGenerated", "queryable_days": 90, "typical_delay_minutes": 20,
+      "columns": ["TimeGenerated", "OperationNameValue", "Caller", "CallerIpAddress", "ActivityStatusValue", "ResourceGroup", "SubscriptionId", "_ResourceId", "Type"]
+    },
+    "SecurityEvent": {
+      "ingested": true, "plan": "Analytics", "time_column": "TimeGenerated", "queryable_days": 90, "typical_delay_minutes": 2,
+      "columns": ["TimeGenerated", "EventID", "Activity", "Computer", "Account", "TargetUserName", "SubjectUserName", "LogonType", "IpAddress", "NewProcessName", "CommandLine", "ParentProcessName", "Type"]
+    },
+    "Syslog": {
+      "ingested": false, "plan": "Analytics", "time_column": "TimeGenerated", "queryable_days": 90, "typical_delay_minutes": 2,
+      "note": "no data collection rule sends this host group's syslog to the workspace",
+      "columns": ["TimeGenerated", "Computer", "HostIP", "Facility", "SeverityLevel", "ProcessName", "SyslogMessage", "Type"]
+    },
+    "CommonSecurityLog": {
+      "ingested": true, "plan": "Analytics", "time_column": "TimeGenerated", "queryable_days": 90, "typical_delay_minutes": 2,
+      "columns": ["TimeGenerated", "DeviceVendor", "DeviceProduct", "Activity", "DeviceAction", "SourceIP", "DestinationIP", "DestinationPort", "RequestURL", "Type"]
+    },
+    "OfficeActivity": {
+      "ingested": true, "plan": "Analytics", "time_column": "TimeGenerated", "queryable_days": 90, "typical_delay_minutes": 30,
+      "columns": ["TimeGenerated", "Operation", "UserId", "ClientIP", "RecordType", "OfficeWorkload", "OfficeObjectId", "Type"]
+    },
+    "CloudAppEvents": {
+      "ingested": true, "plan": "Analytics", "time_column": "Timestamp", "queryable_days": 30, "typical_delay_minutes": 10,
+      "columns": ["Timestamp", "TimeGenerated", "ActionType", "Application", "AccountObjectId", "AccountDisplayName", "IPAddress", "ActivityType", "RawEventData"]
+    },
+    "DeviceProcessEvents": {
+      "ingested": true, "plan": "Analytics", "time_column": "Timestamp", "queryable_days": 30, "typical_delay_minutes": 5,
+      "columns": ["Timestamp", "TimeGenerated", "DeviceId", "DeviceName", "ActionType", "FileName", "FolderPath", "SHA256", "ProcessCommandLine", "AccountName", "AccountUpn", "InitiatingProcessFileName", "InitiatingProcessCommandLine", "InitiatingProcessAccountUpn"]
+    },
+    "DeviceNetworkEvents": {
+      "ingested": true, "plan": "Analytics", "time_column": "Timestamp", "queryable_days": 30, "typical_delay_minutes": 5,
+      "columns": ["Timestamp", "TimeGenerated", "DeviceId", "DeviceName", "ActionType", "RemoteIP", "RemotePort", "RemoteUrl", "LocalIP", "InitiatingProcessFileName"]
+    },
+    "DeviceLogonEvents": {
+      "ingested": true, "plan": "Analytics", "time_column": "Timestamp", "queryable_days": 30, "typical_delay_minutes": 5,
+      "columns": ["Timestamp", "TimeGenerated", "DeviceId", "DeviceName", "ActionType", "LogonType", "AccountName", "AccountDomain", "RemoteIP", "FailureReason"]
+    },
+    "DeviceFileEvents": {
+      "ingested": true, "plan": "Analytics", "time_column": "Timestamp", "queryable_days": 30, "typical_delay_minutes": 5,
+      "columns": ["Timestamp", "TimeGenerated", "DeviceId", "DeviceName", "ActionType", "FileName", "FolderPath", "SHA256", "InitiatingProcessFileName"]
+    },
+    "EmailEvents": {
+      "ingested": true, "plan": "Analytics", "time_column": "Timestamp", "queryable_days": 30, "typical_delay_minutes": 10,
+      "columns": ["Timestamp", "TimeGenerated", "NetworkMessageId", "RecipientEmailAddress", "SenderFromAddress", "Subject", "DeliveryAction", "ThreatTypes"]
+    },
+    "IdentityLogonEvents": {
+      "ingested": true, "plan": "Analytics", "time_column": "Timestamp", "queryable_days": 30, "typical_delay_minutes": 10,
+      "columns": ["Timestamp", "TimeGenerated", "ActionType", "Application", "LogonType", "Protocol", "AccountUpn", "AccountName", "IPAddress", "DeviceName", "FailureReason"]
+    },
+    "AlertInfo": {
+      "ingested": true, "plan": "Analytics", "time_column": "Timestamp", "queryable_days": 30, "typical_delay_minutes": 5,
+      "columns": ["Timestamp", "TimeGenerated", "AlertId", "Title", "Category", "Severity", "ServiceSource", "DetectionSource", "AttackTechniques"]
+    },
+    "AlertEvidence": {
+      "ingested": true, "plan": "Analytics", "time_column": "Timestamp", "queryable_days": 30, "typical_delay_minutes": 5,
+      "columns": ["Timestamp", "TimeGenerated", "AlertId", "EntityType", "EvidenceRole", "AccountUpn", "DeviceName", "RemoteIP", "FileName", "SHA256"]
+    },
+    "SecurityAlert": {
+      "ingested": true, "plan": "Analytics", "time_column": "TimeGenerated", "queryable_days": 90, "typical_delay_minutes": 5,
+      "columns": ["TimeGenerated", "SystemAlertId", "AlertName", "AlertSeverity", "ProductName", "Status", "Entities", "CompromisedEntity", "Type"]
+    },
+    "SecurityIncident": {
+      "ingested": true, "plan": "Analytics", "time_column": "TimeGenerated", "queryable_days": 90, "typical_delay_minutes": 5,
+      "columns": ["TimeGenerated", "IncidentName", "IncidentNumber", "Title", "Severity", "Status", "Owner", "AlertIds", "Classification", "Labels", "Type"]
+    },
+    "IdentityInfo": {
+      "ingested": true, "plan": "Analytics", "time_column": "TimeGenerated", "queryable_days": 30, "typical_delay_minutes": 30,
+      "note": "Log Analytics version (UEBA). The unified Defender-portal version renames some columns, e.g. AccountUPN -> AccountUpn",
+      "columns": ["TimeGenerated", "AccountUPN", "AccountObjectId", "AccountDisplayName", "Department", "JobTitle", "AssignedRoles", "GroupMembership", "IsAccountEnabled", "Type"]
+    },
+    "ThreatIntelIndicators": {
+      "ingested": true, "plan": "Analytics", "time_column": "TimeGenerated", "queryable_days": 90, "typical_delay_minutes": 15,
+      "columns": ["TimeGenerated", "Id", "ObservableKey", "ObservableValue", "Pattern", "Confidence", "IsActive", "IsDeleted", "ValidUntil", "SourceSystem", "Type"]
+    },
+    "ThreatIntelligenceIndicator": {
+      "ingested": false, "plan": "Analytics", "time_column": "TimeGenerated", "queryable_days": 90, "typical_delay_minutes": 15,
+      "replaced_by": "ThreatIntelIndicators",
+      "note": "legacy table: Microsoft stopped ingesting into it after 31 July 2025",
+      "columns": ["TimeGenerated", "IndicatorId", "NetworkIP", "DomainName", "Url", "FileHashValue", "ExpirationDateTime", "Active", "Type"]
+    },
+    "Heartbeat": {
+      "ingested": true, "plan": "Analytics", "time_column": "TimeGenerated", "queryable_days": 90, "typical_delay_minutes": 2,
+      "columns": ["TimeGenerated", "Computer", "Category", "OSType", "Version", "ComputerIP", "Type"]
+    },
+    "Usage": {
+      "ingested": true, "plan": "Analytics", "time_column": "TimeGenerated", "queryable_days": 90, "typical_delay_minutes": 60,
+      "columns": ["TimeGenerated", "DataType", "Quantity", "QuantityUnit", "IsBillable", "Solution", "Type"]
+    },
+    "FirewallVerbose_CL": {
+      "ingested": true, "plan": "Auxiliary", "time_column": "TimeGenerated", "queryable_days": 365, "typical_delay_minutes": 15,
+      "note": "FAKE custom table on a low-cost plan: no alert rules, slower queries, billed per GB scanned",
+      "columns": ["TimeGenerated", "SrcIp", "DstIp", "DstPort", "Action", "Type"]
+    }
+  }
+}

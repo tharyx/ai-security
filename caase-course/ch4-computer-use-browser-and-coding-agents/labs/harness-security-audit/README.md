@@ -19,7 +19,7 @@
 | SUP-01 | Skill signature verification | ASI04 | Supply Chain Compromise |
 | SUP-02 | Skills pinned, no auto-update | ASI04 | Supply Chain Compromise |
 | SEC-01 | Secrets not in env | ASI03 | Unsecured Credentials |
-| LOG-01 | Logging on, tamper-evident | ASI10 | Defense Evasion (log tampering) |
+| LOG-01 | Logging on, tamper-evident | ASI10 | Tamper with AI Agent Monitoring (AML.T0154, tactic Defense Impairment; ATLAS 2026.12) |
 | MOD-01 | Model provider allowlist | ASI07 | Supply Chain Compromise (model/service) |
 | GW-01 | Gateway loopback and auth | ASI03 | Valid Accounts / Initial Access |
 
