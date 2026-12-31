@@ -18,6 +18,7 @@ The core rule of this module: **constrain the agent's authority independently of
 | Week | Lesson | You will build / prove |
 |---|---|---|
 | 17 | This page: agent lifecycle, planner/executor, memory, orchestration, [threat model](#week-17-agent-lifecycle-and-threat-model) | A threat model of a single agent |
+| 17 | [Agent architectures and patterns](agent-architectures-and-patterns/) | Seven tool-calling patterns (single, parallel, chained, tool picker, code runner, MCP server, full loop), ReAct / Plan-and-Execute / Reflexion / Tree of Thoughts and multi-agent topologies with what to log, five memory kinds, success and safety metrics with a shadow-mode rollout gate; lab: taint tracking across chained calls, a parallel-call budget guard, per-user memory with provenance and TTL, a metrics calculator, 29 tests |
 | 17–18 | [Agent identity and delegated authority](agent-identity/) | Short-lived scoped tokens per agent and session, the user and agent chain in every token, a hash-chained audit log |
 | 18–19 | [Permissions, policy, budgets and memory](permissions/) | A policy engine (allow/deny/approval), human approval of exact actions, budgets and loop detection, provenance-tagged memory; **Part B:** a refund agent with a goal lock, transaction rules and system-rendered approval cards; **Part C:** a memory/lesson change gate (verified evidence only) with an end-of-run diff |
 | 19 | [Multi-agent trust](multi-agent-trust/) | Signed agent-to-agent envelopes, replay protection, an invocation policy, a circuit breaker against cascades, pinned agent cards |
@@ -376,7 +377,7 @@ Goal hijack: task contract and plan validation. Tool misuse: least-privilege, ty
 - NIST AI 600-1, *Generative AI Profile* (2024): https://doi.org/10.6028/NIST.AI.600-1
 - MITRE ATLAS (adversarial threat landscape for AI systems): https://atlas.mitre.org/
 - Debenedetti et al., *Defeating Prompt Injections by Design* (CaMeL, 2025): https://arxiv.org/abs/2503.18813
-- Lesson references: [agent-identity](agent-identity/#9-references), [permissions](permissions/#9-references), [multi-agent-trust](multi-agent-trust/#9-references), [sandboxing](sandboxing/#9-references), [monitoring-and-response](monitoring-and-response/#10-references), [low-code-agent-builders](low-code-agent-builders/#9-references)
+- Lesson references: [agent-identity](agent-identity/#9-references), [permissions](permissions/#9-references), [multi-agent-trust](multi-agent-trust/#9-references), [sandboxing](sandboxing/#9-references), [monitoring-and-response](monitoring-and-response/#10-references), [low-code-agent-builders](low-code-agent-builders/#9-references), [agent-architectures-and-patterns](agent-architectures-and-patterns/#9-references)
 - OWASP GenAI Security Project, *Securing Agentic Applications V2: A Builder & Defender's Guide* (Version 2.0, October 2026 on the cover): https://genai.owasp.org/resource/securing-agentic-applications-v2/ (section map to this module: [agent threat matrix cheat sheet](../cheat-sheets/04-agent-threat-matrix.md#9-owasp-securing-agentic-applications-guide-where-each-part-is-taught-here))
 
 
@@ -384,9 +385,10 @@ Goal hijack: task contract and plan validation. Tool misuse: least-privilege, ty
 
 | Roadmap topic (Phase 5 and Domain E) | Where it is covered |
 |---|---|
-| Agent architecture; single and multi-agent | [How agents are built](#how-agents-are-built-and-where-security-plugs-in); [multi-agent-trust](multi-agent-trust/) section 2.2 |
-| Planning, memory and reasoning; task decomposition | [How agents are built](#how-agents-are-built-and-where-security-plugs-in); [Week 17](#week-17-agent-lifecycle-and-threat-model) patterns |
-| Tool calling and function execution | [permissions](permissions/) (policy, schemas); [sandboxing](sandboxing/) |
+| Agent architecture; single and multi-agent | [How agents are built](#how-agents-are-built-and-where-security-plugs-in); [multi-agent-trust](multi-agent-trust/) section 2.2; [agent architectures and patterns](agent-architectures-and-patterns/) 2.2–2.3 |
+| Planning, memory and reasoning; task decomposition | [How agents are built](#how-agents-are-built-and-where-security-plugs-in); [Week 17](#week-17-agent-lifecycle-and-threat-model) patterns; [agent architectures and patterns](agent-architectures-and-patterns/) 2.2 (ReAct, Plan-and-Execute, Reflexion, Tree of Thoughts) and 2.4 (memory types) |
+| Tool calling and function execution | [permissions](permissions/) (policy, schemas); [sandboxing](sandboxing/); [agent architectures and patterns](agent-architectures-and-patterns/) 2.1 (seven tool-calling patterns, taint across chains, parallel-call guard) |
+| Agent success and safety metrics; rollout | [agent architectures and patterns](agent-architectures-and-patterns/) 2.5 (metrics, pass^k, shadow-mode gate) |
 | Multi-agent communication; agent-to-agent trust and communication security | [multi-agent-trust](multi-agent-trust/); [agent-identity](agent-identity/) 2.8 |
 | Agent identity and authN; agent and workload identity | [agent-identity](agent-identity/) (incl. NIST SP 800-207A, 2.9) |
 | Least privilege; excessive agency; tool permissions | [permissions](permissions/); [mini-project](mini-project/) C1, C5 |

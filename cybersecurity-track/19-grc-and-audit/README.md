@@ -1,7 +1,7 @@
 # Module 19. GRC and Audit
 
-> **Time:** ~25 hours · **Level:** SOC / cloud-security analyst moving towards GRC, IT audit, IT risk or security lead roles · **Best after:** modules 03, 04 and 17
-> **You will:** separate GRC oversight from cybersecurity execution in seven shared areas, tell the five audit types apart, test IT general controls (access, change, backups, recovery tests, patching) with populations and samples, run a multi-system user access review with SoD checks and an evidence pack, write findings as condition, criteria, cause, effect and recommendation, follow them to an independent retest, and use 25 GRC terms and the risk, issue, incident and event registers correctly.
+> **Time:** ~31 hours · **Level:** SOC / cloud-security analyst moving towards GRC, IT audit, IT risk or security lead roles · **Best after:** modules 03, 04 and 17
+> **You will:** separate GRC oversight from cybersecurity execution in seven shared areas, tell the five audit types apart, test IT general controls (access, change, backups, recovery tests, patching) with populations and samples, run a multi-system user access review with SoD checks and an evidence pack, write findings as condition, criteria, cause, effect and recommendation, follow them to an independent retest, use 25 GRC terms and the risk, issue, incident and event registers correctly, and explain COSO 2013, SOX 404 vs SOC 2, India's IFC rules and what makes audit evidence sufficient.
 
 ## Why this module
 
@@ -18,6 +18,7 @@ It links rather than repeats: risk words and treatment in [module 04, lesson 01]
 | 03 | [User access reviews and segregation of duties (+ lab a)](03-user-access-reviews-and-segregation-of-duties.md) | 6 h | CISA D5; CISSP D5; ISO 27001 A.5.3, A.5.18, A.8.2 |
 | 04 | [The audit lifecycle: from plan to closed finding (+ lab b, c)](04-the-audit-lifecycle.md) | 5 h | CISA D1; IIA Global Internal Audit Standards; ISO 19011; ISO 27001 clauses 9.2, 10.2 |
 | 05 | [GRC vocabulary: 25 terms, control types, and risk vs issue vs incident vs event (+ lab c)](05-grc-vocabulary-and-registers.md) | 4 h | Security+ control types; CISA/CRISC terms; ISO/IEC 27000; ISO 31000 |
+| 06 | [COSO 2013, SOX 404 vs SOC 2, and sufficient audit evidence (+ lab d)](06-coso-sox-404-and-soc-2.md) | 6 h | CISA D1/D2; COSO 2013; PCAOB AS 2201, AS 1105; AICPA SOC 2 (2017 TSC); Companies Act 2013 IFC |
 
 Exam outlines and names change; check the official ISACA, ISC2 and CompTIA pages before booking.
 
@@ -28,7 +29,7 @@ Exam outlines and names change; check the official ISACA, ISC2 and CompTIA pages
 [`lab/`](lab/) is offline, deterministic, standard library + `aisec_lab` only. The company (Kestrel Payments), its people, accounts, tickets and hosts are all fictional (`.example` domains, documentation IP ranges). The lab's "today" is fixed at 2026-12-20 so results never change.
 
 ```bash
-.venv/Scripts/python -m pytest cybersecurity-track/19-grc-and-audit -p no:cacheprovider     # 35 tests
+.venv/Scripts/python -m pytest cybersecurity-track/19-grc-and-audit -p no:cacheprovider     # 56 tests
 .venv/Scripts/python cybersecurity-track/19-grc-and-audit/lab/demo.py
 ```
 
@@ -37,9 +38,10 @@ Exam outlines and names change; check the official ISACA, ISC2 and CompTIA pages
 | `uar.py` | (a) User access review: HR roster vs a directory (Entra ID-like), an Oracle database and a payments SaaS; leavers, orphans, privilege creep, per-person cross-system SoD, dormant privileged accounts, unreviewed accounts, self-review and rubber-stamping; reviewer certification sheets; evidence pack with population metadata, completeness counts and a SHA-256 manifest |
 | `itgc_tests.py` | (b) ITGC tests: change management (approval before deploy, approver is not implementer, emergency review within N days, sampled ticket quality), backups (success rate, failure follow-up, scope limitation), restore tests, patch SLA with exceptions, a design-deficient control; illustrative sample-size table; seeded, re-performable sampling; findings in five-part form (DRAFT until a root cause is agreed) |
 | `registers.py` | (c) Classifies items into risk, issue, incident or event with owner and register; validates links and follows chains (risk -> event -> incident -> issue -> re-rate); replays a finding life cycle where closure needs an independent passing retest and risk acceptance needs the risk owner and an expiry |
-| `fixtures/` | `uar/` (HR, three account exports, role catalog with SoD rules and exceptions, certifications, extract metadata), `itgc/` (deploys, tickets, backups, restore tests, patches, controls, walkthrough notes), `registers/` (items and links, previous findings log) |
-| `demo.py` | Prints all three parts, builds an evidence pack in a temporary folder and tampers with it |
-| `test_grc_audit_lab.py` | 35 tests, one per claim in the lessons |
+| `evidence_grader.py` | (d) Grades an evidence pack per control as SUFFICIENT, WEAK or INSUFFICIENT: inquiry only, AI summaries without sources, screenshots without timestamp or source, reports without completeness and accuracy checks (IPE), evidence outside the period or covering part of it, observation of one moment, missing or self-reviewing reviewers, samples too small for the control's frequency or without a seed; says what to ask for next |
+| `fixtures/` | `uar/` (HR, three account exports, role catalog with SoD rules and exceptions, certifications, extract metadata), `itgc/` (deploys, tickets, backups, restore tests, patches, controls, walkthrough notes), `registers/` (items and links, previous findings log), `evidence/` (a twelve-control evidence pack) |
+| `demo.py` | Prints all four parts, builds an evidence pack in a temporary folder and tampers with it |
+| `test_grc_audit_lab.py`, `test_evidence_grader.py` | 35 + 21 tests, one per claim in the lessons |
 
 Real output (summary lines from `demo.py`):
 
@@ -54,9 +56,12 @@ JOB-01  DESIGN_DEFICIENT     0      0    0  test of design only; operating test 
 IA-2026-H2-ITGC-07 [high] PAT-01 Security patches are installed within the SLA  -> DRAFT
   chain from R-01: R-01 -> EV-01 -> INC-01 -> ISS-01 -> R-01 (re-rate)
   2026-09-21 IA-2026-H1-02 close by rahul.kumar: REFUSED, cannot close without a passing independent retest and its evidence
+AC-01    INSUFFICIENT  quarterly     2 1/1    none    INQUIRY_ONLY
+CHG-01   SUFFICIENT    as_needed    30 2/2    strong  -
+summary: {'SUFFICIENT': 2, 'WEAK': 5, 'INSUFFICIENT': 5}
 ```
 
-Full output and explanations are in lessons [02](02-audit-types-and-it-general-controls.md#3-hands-on-test-the-itgcs), [03](03-user-access-reviews-and-segregation-of-duties.md#3-hands-on-run-the-access-review), [04](04-the-audit-lifecycle.md#3-hands-on-from-deviation-to-closed-finding) and [05](05-grc-vocabulary-and-registers.md#3-hands-on-classify-register-and-chain).
+Full output and explanations are in lessons [02](02-audit-types-and-it-general-controls.md#3-hands-on-test-the-itgcs), [03](03-user-access-reviews-and-segregation-of-duties.md#3-hands-on-run-the-access-review), [04](04-the-audit-lifecycle.md#3-hands-on-from-deviation-to-closed-finding), [05](05-grc-vocabulary-and-registers.md#3-hands-on-classify-register-and-chain) and [06](06-coso-sox-404-and-soc-2.md#3-hands-on-grade-an-evidence-pack).
 
 ## Key terms
 
@@ -77,6 +82,11 @@ Full output and explanations are in lessons [02](02-audit-types-and-it-general-c
 | **Corrective control vs corrective action** | Fixes the problem found vs removes the root cause so it does not recur (ISO 27001 clause 10.2) |
 | **Risk / issue / incident / event** | Might happen / gap that exists now / harm or policy breach / anything observable |
 | **Retest** | Independent check, with its own evidence, that a remediation works |
+| **COSO 2013** | Internal control framework: 5 components, 17 principles, each present and functioning, operating together |
+| **SOX 404(a) / 404(b)** | Management's assessment of internal control over financial reporting / the external auditor's attestation on it |
+| **Material weakness** | A deficiency with a reasonable possibility that a material misstatement is not prevented or detected on time |
+| **SOC 2 Type 1 / Type 2** | CPA attestation report on a service organisation's controls: design as of a date / design and operation through a period (not a certification) |
+| **Sufficient appropriate evidence** | Enough evidence (sufficient) that is relevant and reliable (appropriate); inquiry alone never qualifies |
 
 ## How this connects to your job
 

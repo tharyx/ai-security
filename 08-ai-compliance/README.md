@@ -35,7 +35,7 @@ The common failure is **checkbox compliance**: a document exists for each contro
 | # | Lesson | Weeks | You will |
 |---|---|---|---|
 | 01 | [The EU AI Act](01-eu-ai-act.md) | 32 | Decide scope, role and category; list obligations and dates; avoid classification traps |
-| 02 | [Privacy: GDPR and India's DPDP Act](02-privacy-gdpr-and-india-dpdp.md) | 31 (GDPR, DPIA, retention, vendors), 32 (DPDP) | Choose lawful bases, run DPIAs, handle Art 22 decisions, erase data across a RAG system |
+| 02 | [Privacy: GDPR and India's DPDP Act](02-privacy-gdpr-and-india-dpdp.md) | 31 (GDPR, DPIA, retention, vendors), 32 (DPDP) | Choose lawful bases, run DPIAs, handle Art 22 decisions, erase data across a RAG system; compare DPDP and GDPR provision by provision (consent managers, SDFs, nomination, transfers, remedies) |
 | 03 | [Control mapping and evidence](03-control-mapping-and-evidence.md) | 31–32 | Map one control set to six frameworks; build the risk → control → evidence matrix and dashboard; define and check audit-grade evidence |
 | 04 | [Audit readiness and AI incidents](04-audit-readiness-and-ai-incidents.md) | 32 | Prepare documentation and logs; run an incident through several reporting clocks |
 | 05 | [ISO standards and law vs standard](05-iso-standards-and-law-vs-standard.md) | 31 | Use ISO/IEC 23894 for the risk process; interpret ISO/IEC 27001 Annex A for AI; place 42001, 27701, 42005, 27090 |
@@ -103,12 +103,13 @@ python 08-ai-compliance/lab/demo.py                                    # all fou
 python 08-ai-compliance/lab/demo.py --case cv-screening-provider       # one AI Act case in detail
 python 08-ai-compliance/lab/evidence_checker.py 08-ai-compliance/lab/fixtures/evidence_vulnerable
 python 08-ai-compliance/lab/privacy_rights.py --no-cache
+python 08-ai-compliance/lab/dpdp_gdpr_compare.py --id support-assistant --on 2027-06-01   # Lesson 02 section 2.7
 python 08-ai-compliance/lab/demo.py --section 5                        # compliance matrix and CERT-In tiering only
 python 08-ai-compliance/lab/certin_audit.py 08-ai-compliance/lab/fixtures/certin_audit.yaml
 python 08-ai-compliance/lab/build_dashboard.py --set vulnerable        # Portfolio Project 5 dashboard (Markdown)
 python 08-ai-compliance/lab/ppml_xai_demo.py                           # Lesson 07: DP budget, federated poisoning, explainers
 python 08-ai-compliance/lab/certin_aibom_check.py 08-ai-compliance/lab/fixtures/aibom_vendor_claims_triage.cdx.json   # Lesson 08
-python -m pytest 08-ai-compliance -v                                   # 163 tests
+python -m pytest 08-ai-compliance -v                                   # 188 tests
 ```
 
 | File | Role |
@@ -117,6 +118,7 @@ python -m pytest 08-ai-compliance -v                                   # 163 tes
 | `ai_act_classifier.py` | Questionnaire engine: required answers, fixed decision order, role-specific obligations with dates, open questions for counsel |
 | `evidence_checker.py` | Controls ↔ evidence: MISSING, STALE, FILE_MISSING, TAMPERED, MANUAL_ONLY; framework coverage |
 | `privacy_rights.py` | Toy RAG assistant: erasure across index, cache, logs (redact), backups and fine-tuning, with a receipt |
+| `dpdp_gdpr_compare.py` | DPDP Act + Rules vs GDPR for one processing-activity record: applicability (Art 3; s.3, s.3(c)(ii), s.17(1)(d)), per-provision MET / GAP / NOT_YET / NOTE with section and article numbers, commencement dates, and the provision-by-provision table (Lesson 02 section 2.7) |
 | `incident_clock.py` | Reporting clocks: EU AI Act Art 73 (practice-only before 2 Dec 2027), GDPR Art 33, CERT-In, DPDP (Rules phased, ~May 2027) |
 | `compliance_matrix.py` | Risk → control → evidence matrix with verdicts (PROVEN, PARTIAL, UNPROVEN, NO_CONTROL, BROKEN_LINK); Markdown and HTML dashboard rendering |
 | `build_dashboard.py` | Script: joins the Module 07 register and policy pack with the Module 08 controls, evidence and risks into one dashboard |
@@ -126,7 +128,7 @@ python -m pytest 08-ai-compliance -v                                   # 163 tes
 | `ppml_xai_demo.py` | Script: runs the three Lesson 07 experiments |
 | `certin_audit.py` | CERT-In style tiering (8 factors, 4 tiers, escalation, higher-tier rule), domain readiness, finding checks, remediation deadlines, re-audit rule |
 | `certin_aibom_check.py` | CERT-In AIBOM checker (BOM guideline v2.0): 19 minimum elements, quality (pinned versions, hashes, dataset versions), MUST vs SHOULD by buyer, VEX statuses, freshness against production (Lesson 08) |
-| `fixtures/` | 10 AI Act cases, a 10-control set mapped to 6 frameworks (incl. CERT-In domains), vulnerable and compliant evidence sets, 10 AI risks with OWASP 2026 / ASI / MCP IDs, CERT-In scoping data, a vendor and a hardened AIBOM plus a VEX file |
+| `fixtures/` | 10 AI Act cases, a 10-control set mapped to 6 frameworks (incl. CERT-In domains), vulnerable and compliant evidence sets, 10 AI risks with OWASP 2026 / ASI / MCP IDs, CERT-In scoping data, a vendor and a hardened AIBOM plus a VEX file, 4 fake processing-activity records for the DPDP/GDPR comparison |
 | `test_*.py` | Impact tests: wrong category, fails closed, stale or edited evidence caught, data no longer retrievable |
 
 ## Module mini-project: "compliance pack" = Portfolio Project 5, part 2
@@ -252,7 +254,7 @@ Verify current editions before use. For each source you rely on, record the edit
 
 **Cloud and platform documentation (shared-responsibility inputs)**
 - AWS Bedrock security: https://docs.aws.amazon.com/bedrock/latest/userguide/security.html
-- Azure AI Foundry: https://learn.microsoft.com/azure/ai-foundry/
+- Microsoft Foundry (formerly Azure AI Foundry): https://learn.microsoft.com/azure/ai-foundry/
 - Vertex AI security: https://cloud.google.com/vertex-ai/docs/general/security
 - Kubernetes security concepts: https://kubernetes.io/docs/concepts/security/
 - MCP documentation: https://modelcontextprotocol.io/ · MCP specification: https://modelcontextprotocol.io/specification
@@ -274,7 +276,7 @@ Verify current editions before use. For each source you rely on, record the edit
 | ISO/IEC 23894 | Lesson 05 section 2.2 (risk process on ISO 31000); Module 07 Lesson 03 |
 | ISO/IEC 27001 + AI controls (and ISO/IEC 27090, hedged) | Lesson 05 sections 2.3–2.4; `iso_27001` column |
 | GDPR | Lesson 02; erasure lab; GDPR clock |
-| India DPDP Act and Rules (phased to ~May 2027) | Lesson 02; DPDP clock with commencement check |
+| India DPDP Act and Rules (phased to ~May 2027) | Lesson 02 (section 2.7 provision-by-provision comparison with GDPR, section 2.8 AI implications); DPDP clock with commencement check; `dpdp_gdpr_compare.py` |
 | AI audit requirements | Lesson 04 (audit readiness), Lesson 06 (CERT-In AI Security Auditing Guidelines), `certin_audit.py` |
 | Compliance mapping and evidence collection | Lesson 03, `evidence_checker.py`, `controls.yaml` (6 frameworks) |
 | Hands-on: compliance matrix AI risks → controls → audit evidence | Lesson 03 section 2.7 and Step 6b, `compliance_matrix.py`, `build_dashboard.py` |

@@ -9,6 +9,7 @@
 - **Exceptions** are time-boxed (Tier 1: 90 days, Tier 2: 60, Tier 3: 30) and need a compensating control from Tier 2 up. Tier 3 needs two approvers, one of them Risk Owner / CISO. Hard + critical rules cannot be waived at Tier 3. When an exception expires, the block comes back on its own.
 - **Rollout: shadow → warn → block.** A soft rule moves to the next stage only when the evidence meets the exit criteria (false-positive rate ≤ 5 %, red-team detection ≥ 80 %, latency p95 within budget, ≥ 20 labelled events). Changing a Tier 3 rule into or out of `block` needs two approvers.
 - **Metrics:** block rate, false-positive rate, red-team bypass rate, latency, cost, open and expired exceptions, fail-open count and MTTR. They are reviewed on the cadence of the tier and handed to the SOC as alerts and cases.
+- **By stage:** each of the eight request stages (prompt in → access check → trusted data → PII masking → injection scan → model → output check → deliver) has an owning role and a log record ([section 8.1](#81-the-eight-stage-request-pipeline-owners-and-logs)).
 
 This page applies the general AI governance model in [07-ai-governance lesson 02](../07-ai-governance/02-roles-policies-and-operating-model.md) (three lines, board, policy lifecycle, exceptions) to guardrails. Read that lesson for the governance basics; this page does not repeat them. The tiers come from [07 · Which guardrail when](07-which-guardrail-when.md#3-risk-tiers-and-the-minimum-guardrail-set). The rules and their owner and approver roles are in [08 · Rules catalog](08-rules-catalog.md).
 
@@ -199,6 +200,39 @@ Guardrail events are security telemetry. The SOC gets them the way it gets EDR o
 
 Playbooks: [AI SOAR playbooks lab](../brightix-course/m06-ai-security-monitoring-and-soc/labs/ai-soar-playbooks/README.md) · [AI incident playbook template](../00-program/templates/ai-incident-playbook.md) · [AI incidents in the model lifecycle](../07-ai-governance/06-model-approval-lifecycle-and-ai-incidents.md) · [cloud incident response](../cybersecurity-track/10-cloud-security/06-cloud-incident-response.md).
 
+### 8.1 The eight-stage request pipeline: owners and logs
+
+The RACI above is by activity. During an incident the SOC needs it by **stage**: "the leak got past stage 7, who owns stage 7, and what did stage 7 log?" A common way to draw one request is eight stages. Each stage has one owning role (from the role cards in section 1), the rules it runs, and the log record it must write.
+
+| # | Stage | What happens | Owner (role) | Rules | What gets logged |
+|---|---|---|---|---|---|
+| 1 | **Prompt in** | Gateway receives the request: authentication, size and token limits, rate limits, normalisation | Platform / DevOps Engineer | GR-IN-006, GR-OPS-002, GR-IN-002 | request ID, hashed user ID, app ID, size, limit decisions |
+| 2 | **Access check** | Who is the user, and which data, tools and models may this app use for them (on-behalf-of identity) | Platform / DevOps Engineer (identity at the gateway); Cloud Security Engineer (model and endpoint allowlist) | GR-AGT-004, GR-CLD-001, GR-CLD-004 | identity and groups resolved, scopes granted, deny reasons |
+| 3 | **Trusted data** | Retrieval with the ACL pre-filter, source allowlist and labels; untrusted content is marked as data | AI/ML Engineer (filter); Data Owner / DPO (the ACLs and labels themselves) | GR-RAG-001, GR-RAG-002, GR-RAG-003 | chunk IDs and labels returned, chunks denied by ACL, sources |
+| 4 | **PII masking** | Personal data and secrets redacted from the prompt and retrieved text before the model or the logs see them | Data Owner / DPO (entity list, policy); AI/ML Engineer builds it | GR-IN-003, GR-DATA-001 | entity types and counts redacted (never the values) |
+| 5 | **Injection scan** | The prompt **and the retrieved or tool content** are screened for direct and indirect injection | AI/ML Engineer; Application Security / Security Champion tests it | GR-IN-001, GR-IN-007, GR-RAG-004 | score, verdict, which input (prompt, chunk, tool output), mode and stage |
+| 6 | **Model** | Approved model and region, pinned version, versioned system prompt, fallback route with the same guardrails | Cloud Security Engineer (allowlist, region); Platform / DevOps Engineer (routing, fallback) | GR-CLD-001, GR-CLD-002, GR-OPS-005, GR-OPS-008 | model and version, route (primary or fallback), prompt version, tokens, latency |
+| 7 | **Output check** | Secret and PII DLP, safety classifier, grounding and citation checks, schema and rendering sanitisation | AI/ML Engineer; Application Security / Security Champion owns leak detection | GR-OUT-001 to GR-OUT-006, GR-RAG-005 | each verdict with rule ID, citations accepted or rejected, what was redacted or blocked |
+| 8 | **Deliver** | Render the reply, or send the tool call through approval; SOC detections run on the stream | AI Product Owner (approval thresholds, user wording); SOC Analyst (monitoring) | GR-AGT-002, GR-OUT-004, GR-OPS-004 | approval request and decision (who, when, exact action), delivered or held, alert IDs |
+
+Three notes on the order:
+
+- **Normalise and decode before you scan** (stage 1 before stage 5), or an encoded payload walks past the scanner. 02 [§1](02-ai-llm-guardrails.md#1-the-request-path) draws the same path with the input checks before retrieval; both are fine as long as retrieved and tool content gets its own injection scan.
+- **PII masking before the injection scan** keeps personal data out of a third-party detector and its logs. If your detector must see raw text, run it in-tenancy and keep its logs redacted.
+- **Stage 6 includes the fallback.** A fallback route must pass through the same stages 2-7 with the same rules ([07 §5.2](07-which-guardrail-when.md#52-fallback-paths-the-backup-route-needs-the-same-guardrails)).
+
+**How to check that every stage really runs** (an AI-drawn architecture diagram or a vendor's "end-to-end protection" slide proves nothing): pick one request ID and ask for its log records. You should get one record per stage, all with the same request ID. A missing stage means a control that is not running, or not logging, which for the SOC is the same thing. Illustrative KQL over a custom table (use your own table and stage names):
+
+```kusto
+AIGuardrailDecisions_CL
+| where TimeGenerated > ago(1h)
+| summarize stages = make_set(Stage) by RequestId, Route
+| where array_length(stages) < 8
+| summarize incomplete_requests = count() by Route
+```
+
+If the fallback route shows up here and the primary does not, the fallback is skipping stages.
+
 ---
 
 ## 9. Scenario: the Monday-morning block storm
@@ -256,6 +290,10 @@ Per tier and app: block rate and its trend, false-positive rate from sampled rev
 
 <details><summary><b>Q5. How do guardrail events reach the SOC, and what does the SOC do with them?</b></summary>
 Every decision is logged with the rule id, version, mode, stage, action, request id and hashed user id to the SIEM, in a tamper-evident store. Detection rules turn patterns into alerts: repeated injection blocks, block spikes, fail-open bursts, denied Restricted retrievals, refused high-value actions, cost spikes. The SOC triages with the decision log and the exception register, contains (emergency mode raise, kill switch, credential revoke, rollback), escalates to the rule owner, the DPO or the CISO, and closes with a regression test and, if needed, a tuning change. Severity is rule severity × tier.
+</details>
+
+<details><summary><b>Q6. Walk me through one AI request and who owns each step.</b></summary>
+Prompt in at the gateway (Platform: authentication, limits, normalisation), access check (Platform for identity, Cloud Security for the model and endpoint allowlist), trusted data (AI/ML Engineer builds the ACL pre-filter, the Data Owner owns the ACLs and labels), PII masking (DPO owns the entity policy), injection scan on the prompt and on retrieved and tool content (AI/ML Engineer, tested by AppSec), model (approved, pinned version, fallback with the same guardrails), output check (DLP, safety, grounding and citations, schema), and deliver (the AI Product Owner sets approval thresholds, the SOC monitors). Every stage writes a log record with the same request ID, so I can prove each one ran. A request with fewer records than stages is a finding.
 </details>
 
 ---

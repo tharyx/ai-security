@@ -245,7 +245,7 @@ Break it yourself: delete `2026-12-10.json` in a copy of the export folder and p
 
 ### 3.3 Optional free tools
 - A free ticket tool (Jira free tier or a plain text file) to practice writing case notes.
-- Wazuh (open-source SIEM/XDR) in Docker, only if your laptop has spare RAM. It is heavy; use a small lab.
+- Wazuh (open-source SIEM/XDR) in Docker, only if your laptop has spare RAM. It is heavy (about 8 GB RAM for the single-node Docker setup); the home-lab guide in [15 · 09](../15-ai-for-security-operations/09-open-source-soc-automation-wazuh-and-n8n.md) shows a small setup and how to automate it with n8n.
 
 ### 3.4 Practice platforms
 - **TryHackMe:** *Cyber Security 101* path, then *SOC Level 1* (leads to the SAL1 certificate).

@@ -68,7 +68,9 @@ The four layers are a good mental model, but a real deployment also needs:
 | **Egress allowlist and MCP server pinning** | Data leaves through tools and new servers, not only through the reply. | GR-AGT-005, GR-AGT-009 |
 | **Fail mode** (open or closed) | A guard that times out and fails open is no guard. Tier 3 paths fail closed. | [01 Fundamentals](01-guardrail-fundamentals.md); [07 Tiers](07-which-guardrail-when.md) |
 | **Build-time layers**: coding assistant, pipeline, cloud | Many AI incidents are misconfigured cloud endpoints or bad commits, not prompts. | [04](04-ai-coding-assistant-guardrails.md), [05](05-pipeline-guardrails.md), [06](06-cloud-and-data-guardrails.md) |
-| **Owners and an exception process** | A control nobody owns gets switched off and stays off. | [09 Roles and RACI](09-roles-raci-and-operating-model.md) |
+| **Owners and an exception process** | A control nobody owns gets switched off and stays off. | [09 Roles and RACI](09-roles-raci-and-operating-model.md), and the owner of each request stage in [09 §8.1](09-roles-raci-and-operating-model.md#81-the-eight-stage-request-pipeline-owners-and-logs) |
+| **The price of each control** | Every control costs latency, money, false blocks and staff time; sixteen boxes on a slide is not a budget | [07 §5.1](07-which-guardrail-when.md#51-every-control-has-a-price-twelve-enterprise-controls), [guardrail-budget lab](labs/guardrail-budget/README.md) |
+| **Fallback routes with the same guardrails** | An outage pushes traffic to a backup model that often has fewer guards | [07 §5.2](07-which-guardrail-when.md#52-fallback-paths-the-backup-route-needs-the-same-guardrails) |
 
 ## Corrections and cautions on the tool names (verify at source)
 

@@ -14,7 +14,7 @@ Everything for this track lives in this one folder. The [AI security roadmap](..
 | 00 | [Career plan & certifications](00-career-plan-and-certifications/) | Week 1, then ongoing | All | Study plan |
 | 01 | [IT fundamentals](01-it-fundamentals/) | 1–2 | CompTIA A+ | Windows/Linux log analysis, RAID calculator, malware-removal order checker, NTFS + share permissions, installer and browser-extension trust checker |
 | 02 | [Networking](02-networking/) | 2–4 | CompTIA Network+ | Subnetting, firewall and DNS log analysis, STP election simulator, SNMP/NetFlow/syslog auditor, availability and RPO maths, route-selection simulator, QoS/duplex/MTU checker, IPv6 and RA guard checks |
-| 03 | [Security foundations](03-security-foundations/) | 4–7 | Security+ · ISC2 CC | Password storage, phishing headers, defense-in-depth control tests, fail-open vs fail-closed simulator |
+| 03 | [Security foundations](03-security-foundations/) | 4–7 | Security+ · ISC2 CC | Password storage, phishing headers, defense-in-depth control tests, fail-open vs fail-closed simulator, AD CS template and CRL audit |
 | 04 | [Risk management & ISO/IEC 27001](04-risk-management-and-iso27001/) | 7–8 | Security+ · ISO 27001 | Risk register, SoA gap checker |
 | 05 | [SOC fundamentals](05-soc-fundamentals/) | 3–6 | CySA+ · SAL1 · CDSA | Alert triage simulator + SOC operating model (state ledger, median metrics, verdict rules, containment, four-block report) |
 | 06 | [SIEM: Sentinel & Splunk](06-siem-sentinel-splunk/) | 5–10 | SC-200 · Splunk | Mini-SIEM + KQL/SPL exercises + Sentinel/Defender real-world pitfalls lab + Splunk knowledge-object simulator + Splunk Search app model + reviewer for AI-written KQL |
@@ -26,11 +26,11 @@ Everything for this track lives in this one folder. The [AI security roadmap](..
 | 12 | [Soft skills](12-soft-skills/) | Ongoing | Interviews | Report and handover templates |
 | 13 | [Profile & portfolio](13-profile-and-portfolio/) | Ongoing | TryHackMe · HTB · blog | Trackers and templates |
 | 14 | [Defending against AI-driven attacks](14-defending-against-ai-driven-attacks/) | 16–17 (after 05–10) | CySA+ · SC-200 · AWS Security · board reporting | Revocation simulator, containment engine, exposure-first prioritiser |
-| 15 | [AI for security operations](15-ai-for-security-operations/) | 18–19 (after 05–07, 14) | SC-200 · CySA+ · Splunk | ATT&CK threat brief, IOC → STIX, AI-drafted Sigma/YARA validator, injection-safe SOC copilot, approval gate for agent-proposed actions |
+| 15 | [AI for security operations](15-ai-for-security-operations/) | 18–19 (after 05–07, 14) | SC-200 · CySA+ · Splunk | ATT&CK threat brief, IOC → STIX, AI-drafted Sigma/YARA validator, injection-safe SOC copilot, approval gate for agent-proposed actions, Wazuh → n8n pipeline with HMAC and injection quarantine |
 | 16 | [AI-assisted security testing](16-ai-assisted-security-testing/) | 20–21 (after 08, 09, 15) | PenTest+ (idea) · CySA+ | In-scope recon pipeline, attack-path chaining, hallucinated-finding validator, phishing triage, report |
 | 17 | [Security program & policy](17-security-program-and-policy/) | 8–12 (in parallel, after 03–04) | Security+ · ISC2 CC · ISO 27001 | Policy linter, handling matrix, joiner-mover-leaver checks, PQC roadmap, tokenisation and masking demo |
 | 18 | [Incident forensics & regulatory compliance](18-incident-forensics-and-regulatory-compliance/) | 14–17 (in parallel, after 05–07) | CySA+ · SC-200 · privacy (CIPP idea) | Breach-notification clocks, chain of custody, PSIRT intake, privacy-law comparison, PAN/Luhn |
-| 19 | [GRC & audit](19-grc-and-audit/) | 12–15 (in parallel, after 04 and 17) | CISA · CRISC · ISO 27001 LA (verify) | User access review with SoD and evidence pack, ITGC tests with seeded sampling, five-part findings, risk/issue/incident/event registers |
+| 19 | [GRC & audit](19-grc-and-audit/) | 12–15 (in parallel, after 04 and 17) | CISA · CRISC · ISO 27001 LA (verify) | User access review with SoD and evidence pack, ITGC tests with seeded sampling, five-part findings, risk/issue/incident/event registers, audit-evidence grader (COSO, SOX 404 vs SOC 2) |
 
 Full week-by-week plan: [00-career-plan-and-certifications/04-24-week-plan.md](00-career-plan-and-certifications/04-24-week-plan.md) · Progress: [PROGRESS.md](PROGRESS.md) · Every exam objective → lesson → lab: [SYLLABUS-MAP.md](SYLLABUS-MAP.md)
 

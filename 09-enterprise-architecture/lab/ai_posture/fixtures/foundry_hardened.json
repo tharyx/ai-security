@@ -1,0 +1,71 @@
+{
+  "project": "fdy-ops-prod/ops-assistant",
+  "as_of": "2026-12-31",
+  "environment": "prod",
+  "resource": {
+    "local_auth_disabled": true,
+    "public_network_access": "disabled",
+    "preview_features_restricted": true,
+    "router_auto_enabled": false
+  },
+  "connections": [
+    {"name": "conn-storage", "category": "azure_storage", "auth": "managed_identity", "exception": ""},
+    {"name": "conn-search", "category": "foundry_iq", "auth": "entra_id", "exception": ""},
+    {"name": "conn-legacy-cmdb", "category": "custom_key", "auth": "custom_key", "exception": "RISK-0042: vendor API has no Entra support; review 2027-03-31"}
+  ],
+  "model_deployments": [
+    {"name": "chat-main", "model": "gpt-family-model", "guardrail": "ops-model-guardrail", "model_subset": [],
+     "controls": [
+       {"risk": "user_prompt_attacks", "point": "user_input", "action": "annotate_and_block"},
+       {"risk": "protected_material", "point": "output", "action": "annotate_and_block"}
+     ]},
+    {"name": "router-main", "model": "model-router", "guardrail": "ops-model-guardrail", "model_subset": ["approved-small-model", "approved-reasoning-model"],
+     "controls": [
+       {"risk": "user_prompt_attacks", "point": "user_input", "action": "annotate_and_block"},
+       {"risk": "hate_and_violence", "point": "output", "action": "annotate_and_block"}
+     ]}
+  ],
+  "agents": [
+    {"name": "ops-assistant", "kind": "prompt", "identity": "agent_identity", "guardrail": "ops-agent-guardrail",
+     "controls": [
+       {"risk": "user_prompt_attacks", "point": "user_input", "action": "annotate_and_block"},
+       {"risk": "indirect_attacks", "point": "tool_response", "action": "annotate_and_block"},
+       {"risk": "personally_identifiable_information", "point": "output", "action": "annotate_and_block"}
+     ],
+     "tools": [
+       {"type": "mcp", "server_url": "https://mcp.example.com/tickets", "via_toolbox": true,
+        "allowed_tools": ["get_ticket", "add_comment"], "require_approval": "always", "writes": true,
+        "runtime_enforces_approval": true},
+       {"type": "azure_ai_search", "server_url": "", "via_toolbox": true, "allowed_tools": [],
+        "require_approval": "never", "writes": false, "runtime_enforces_approval": false}
+     ],
+     "memory": {"enabled": true, "scope": "{{$userId}}", "default_ttl_seconds": 2592000, "procedural": true, "procedural_reviewed": true},
+     "published": "organization", "publish_approved": true,
+     "last_evaluation": "2026-12-20", "last_red_team": "2026-11-15", "env_secrets": []},
+    {"name": "triage-hosted", "kind": "hosted", "identity": "agent_identity", "guardrail": "ops-agent-guardrail",
+     "controls": [
+       {"risk": "user_prompt_attacks", "point": "user_input", "action": "annotate_and_block"},
+       {"risk": "indirect_attacks", "point": "tool_response", "action": "annotate_and_block"},
+       {"risk": "personally_identifiable_information", "point": "output", "action": "annotate_and_block"}
+     ],
+     "tools": [
+       {"type": "mcp", "server_url": "https://mcp.example.com/alerts", "via_toolbox": true,
+        "allowed_tools": ["search_alerts"], "require_approval": "never", "writes": false,
+        "runtime_enforces_approval": false}
+     ],
+     "memory": {"enabled": false},
+     "published": "none", "publish_approved": false,
+     "last_evaluation": "2026-12-28", "last_red_team": "2026-12-01", "env_secrets": []}
+  ],
+  "tool_governance": {
+    "project_tool_controls": {"default_action": "deny",
+      "allowed_tools": ["azure_ai_search", "file_search", "mcp:https://mcp.example.com/tickets", "mcp:https://mcp.example.com/alerts"]},
+    "approved_tools_policy": {"effect": "deny", "approved_tool_types": ["azure_ai_search", "file_search"],
+      "approved_mcp_endpoints": ["https://mcp.example.com/*"]}
+  },
+  "tracing": {"app_insights_connected": true, "content_recording": "redacted", "sensitive_content_restricted": true, "retention_days": 180},
+  "cost_controls": [
+    {"name": "monthly-token-cap", "threshold": "50000000 tokens per month", "action": "block"},
+    {"name": "spend-alert", "threshold": "80 percent of budget", "action": "alert"}
+  ]
+}

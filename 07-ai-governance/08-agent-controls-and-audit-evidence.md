@@ -141,6 +141,10 @@ For each agent and each framework reference (say EU AI Act Art 14), the report c
 
 This is deliberately strict. A control that is designed but not evidenced fails the reference, because an auditor would raise a finding. The report then says which control and which evidence item caused the failure, which tells the owner exactly what to fix.
 
+### 2.8 Next: auditing the decisions themselves
+
+This lesson tests whether agent **controls** exist and run. [Lesson 09](09-auditing-ai-systems.md) goes one level down, to the **decisions**: reconciling the model inventory with the versions that really decided, sealed decision traces, population reconciliation with the source system, random and risk-based samples, reperformance on the same model version, the human override log, and findings closed only by a retest. It ends with a twelve-step worked example that governs a support-reply assistant end to end.
+
 ---
 
 ## 3. Defend it

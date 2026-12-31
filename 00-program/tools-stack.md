@@ -15,7 +15,7 @@ Real tools come next: each module lists them as **optional** steps. Learn a few 
 | AI evaluation | DeepEval, Ragas | [02 · security-testing](../02-llm-security/security-testing/), [03](../03-rag-security/) | Measure groundedness, leakage and regressions |
 | Testing guidance | OWASP AI Testing Guide | [02 · security-testing](../02-llm-security/security-testing/) | A structured test catalogue for AI systems |
 | AppSec | OWASP ZAP, Burp Suite | [02 · data-leakage](../02-llm-security/data-leakage/) (output → XSS), [09 gateway](../09-enterprise-architecture/) | AI apps are still web apps |
-| Cloud AI | AWS Bedrock (+ Guardrails), Azure AI Foundry (+ Prompt Shields), Vertex AI (+ Model Armor), IAM, GuardDuty | [09](../09-enterprise-architecture/) | Managed guardrails and identity controls |
+| Cloud AI | AWS Bedrock (+ Guardrails), Microsoft Foundry (+ Prompt Shields), Vertex AI (+ Model Armor), IAM, GuardDuty | [09](../09-enterprise-architecture/) | Managed guardrails and identity controls |
 | Infrastructure | Docker, Kubernetes, Terraform | [06](../06-ai-devsecops/) | Your existing strength; apply it to model serving |
 | IaC/container scanning | Checkov, Trivy, hadolint, kube-linter, kubescape, OPA/conftest | [06](../06-ai-devsecops/) | Policy as code in CI |
 | Model scanning | ModelScan, safetensors | [06 · docker](../06-ai-devsecops/docker/) | Malicious pickle models are real |

@@ -1,0 +1,89 @@
+{
+  "_note": "FAKE. An evidence pack that a control owner (helped by an AI assistant) handed to internal audit for Kestrel Payments. Every person, system and date is fictional. Each control shows one common evidence problem.",
+  "audit": {"id": "IA-2026-H2-EVID", "period_start": "2026-07-01", "period_end": "2026-12-15", "as_of": "2026-12-20"},
+  "controls": [
+    {"id": "AC-01", "title": "Privileged database access is reviewed every quarter", "frequency": "quarterly",
+     "population": 2, "review_required": true, "nature": "manual"},
+    {"id": "AC-02", "title": "Leavers lose directory access within one working day", "frequency": "as_needed",
+     "population": 14, "review_required": false, "nature": "manual"},
+    {"id": "CHG-01", "title": "Every production change has a ticket approved before deployment", "frequency": "as_needed",
+     "population": 30, "review_required": true, "nature": "automated+manual"},
+    {"id": "BKP-02", "title": "Restore tests prove recovery of critical systems within the RTO", "frequency": "quarterly",
+     "population": 2, "review_required": true, "nature": "manual"},
+    {"id": "LOG-01", "title": "Privileged activity logs are reviewed and signed off daily", "frequency": "daily",
+     "population": 168, "review_required": true, "nature": "manual"},
+    {"id": "CHG-03", "title": "Emergency changes get an independent post-implementation review", "frequency": "as_needed",
+     "population": 3, "review_required": true, "nature": "manual"},
+    {"id": "AC-03", "title": "MFA is enforced for all users by a conditional access policy", "frequency": "automated",
+     "population": 1, "review_required": false, "nature": "automated", "itgc_reliance": true},
+    {"id": "VND-01", "title": "The payment processor's SOC 2 Type 2 report is reviewed every year", "frequency": "annual",
+     "population": 1, "review_required": true, "nature": "manual"},
+    {"id": "PAT-01", "title": "Security patches are installed within the SLA", "frequency": "as_needed",
+     "population": 10, "review_required": false, "nature": "automated+manual"},
+    {"id": "AC-04", "title": "PayHub user access is recertified every quarter", "frequency": "quarterly",
+     "population": 2, "review_required": true, "nature": "manual"},
+    {"id": "CHG-05", "title": "The change advisory board meets weekly and minutes record decisions", "frequency": "weekly",
+     "population": 24, "review_required": false, "nature": "manual"},
+    {"id": "BKP-01", "title": "Nightly backup failures are followed up", "frequency": "daily",
+     "population": 168, "review_required": false, "nature": "automated"}
+  ],
+  "evidence": [
+    {"id": "E-01", "control": "AC-01", "kind": "inquiry", "source": "manual", "date": "2026-12-02",
+     "description": "DBA lead: 'we review who has DBA every quarter, nothing to report'", "performer": "rahul.kumar"},
+
+    {"id": "E-02", "control": "AC-02", "kind": "screenshot", "source": "manual", "date": "2026-12-03",
+     "description": "Cropped screenshot of a 'disabled users' list", "has_timestamp": false, "has_source": false},
+    {"id": "E-03", "control": "AC-02", "kind": "inquiry", "source": "manual", "date": "2026-12-03",
+     "description": "IAM engineer: 'leavers are disabled the same day by the HR feed'"},
+
+    {"id": "E-04", "control": "CHG-01", "kind": "system_report", "source": "system", "date": "2026-12-16",
+     "covers": ["2026-07-01", "2026-12-15"], "has_timestamp": true, "has_source": true, "original": true,
+     "description": "Pipeline deploy log export, query and run time recorded",
+     "ipe": {"completeness": true, "accuracy": true, "how": "row count 30 matched the pipeline's own deploy counter; 3 rows traced back to the pipeline UI"},
+     "population_tested": 30},
+    {"id": "E-05", "control": "CHG-01", "kind": "inspection", "source": "system", "date": "2026-12-17",
+     "covers": ["2026-07-01", "2026-12-15"],
+     "description": "Approved change tickets for a seeded sample of deploys (pulled on 2026-12-17, approved during the period)",
+     "sample": {"size": 5, "seed": "IA-2026-H2-EVID/CHG-01", "drawn_from": 30},
+     "performer": "rahul.kumar", "reviewer": "sanjay.bose"},
+
+    {"id": "E-06", "control": "BKP-02", "kind": "inspection", "source": "system", "date": "2026-05-10",
+     "description": "Restore test record for PAYDB (restored in 3.1 h, RTO 4 h)", "performer": "rahul.kumar", "reviewer": "sanjay.bose",
+     "population_tested": 1},
+
+    {"id": "E-07", "control": "LOG-01", "kind": "inspection", "source": "system", "date": "2026-12-10",
+     "description": "Signed daily privileged-activity review sheets",
+     "sample": {"size": 5, "seed": "IA-2026-H2-EVID/LOG-01", "drawn_from": 168},
+     "performer": "soc.analyst1", "reviewer": "soc.lead"},
+
+    {"id": "E-08", "control": "CHG-03", "kind": "inspection", "source": "system", "date": "2026-12-11",
+     "description": "Post-implementation review records for all emergency changes",
+     "population_tested": 3, "performer": "rahul.kumar", "reviewer": "rahul.kumar"},
+
+    {"id": "E-09", "control": "AC-03", "kind": "config_export", "source": "system", "date": "2026-12-12",
+     "has_timestamp": true, "has_source": true, "original": true,
+     "description": "Conditional access policy export (JSON) with export time and tenant name redacted; policy state 'on', all users, no exclusions except two break-glass accounts",
+     "population_tested": 1},
+
+    {"id": "E-10", "control": "VND-01", "kind": "ai_summary", "source": "manual", "date": "2026-11-20",
+     "description": "AI assistant summary: 'the processor's SOC 2 is clean, no exceptions, no action needed'", "links": []},
+
+    {"id": "E-11", "control": "PAT-01", "kind": "system_report", "source": "system", "date": "2026-12-14",
+     "covers": ["2026-07-01", "2026-12-15"], "has_timestamp": true, "has_source": true, "original": true,
+     "description": "Vulnerability management tool export of patch records",
+     "ipe": {"completeness": false, "accuracy": true, "how": "nobody compared the host list with the CMDB"},
+     "population_tested": 10},
+
+    {"id": "E-12", "control": "AC-04", "kind": "inspection", "source": "system", "date": "2026-10-15",
+     "description": "PayHub certification sheets for Q3 and Q4", "population_tested": 2, "performer": "anita.desai"},
+
+    {"id": "E-13", "control": "CHG-05", "kind": "observation", "source": "auditor", "date": "2026-11-12",
+     "description": "Auditor attended one CAB meeting and watched three changes being approved"},
+
+    {"id": "E-14", "control": "BKP-01", "kind": "system_report", "source": "system", "date": "2026-12-15",
+     "covers": ["2026-11-16", "2026-12-15"], "has_timestamp": true, "has_source": true, "original": true,
+     "description": "Backup console job history (the tool keeps 30 days)",
+     "ipe": {"completeness": true, "accuracy": true, "how": "job count matched the scheduler"},
+     "population_tested": 30}
+  ]
+}

@@ -379,3 +379,12 @@ domain:angryip.org
 domain:maltego.com
 domain:metasploit.com
 domain:rapid7.com
+# Round 4 references: SOC analyst bookmarks sheet, AD CS research, agent and SOC automation docs
+domain:thedfirreport.com
+domain:abuseipdb.com
+domain:shodan.io
+domain:mxtoolbox.com
+domain:cyberdefenders.org
+domain:specterops.io
+domain:docs.langchain.com
+domain:wazuh.com

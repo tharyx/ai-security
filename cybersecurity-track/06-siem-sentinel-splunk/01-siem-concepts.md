@@ -204,7 +204,7 @@ python -m pytest cybersecurity-track/06-siem-sentinel-splunk
 
 ### 3.2 Optional free tools
 - **Splunk Free / trial** (lesson 04), **Microsoft Sentinel free trial** (lesson 03).
-- **Wazuh** or **Elastic** in Docker for an open-source SIEM (heavy: allow 4+ GB RAM).
+- **Wazuh** or **Elastic** in Docker for an open-source SIEM (heavy: Wazuh's Docker single-node guide asks for 4 cores, 8 GB RAM and 50 GB disk; see [15 · 09](../15-ai-for-security-operations/09-open-source-soc-automation-wazuh-and-n8n.md) for a home-lab guide).
 - **Sysmon** (Microsoft Sysinternals) on a Windows VM, with a community config, to produce good endpoint logs.
 
 ### 3.3 Practice platforms

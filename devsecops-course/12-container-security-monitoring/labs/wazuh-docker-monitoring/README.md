@@ -2,6 +2,8 @@
 
 **Course topic:** "Docker security monitoring using Wazuh" [CCSE 5]. Lesson: [02 section 3](../../02-runtime-prevention-policy-and-tools.md#3-wazuh-docker-monitoring).
 
+> **Version note:** this lab uses the Wazuh **4.x** rule and decoder format. Wazuh 5.0 (released 15 December 2026) changed the engine, moved to YAML decoders and does not load 4.x rules; check the release notes before porting. See [cybersecurity-track 15 · 09 §2.5](../../../../cybersecurity-track/15-ai-for-security-operations/09-open-source-soc-automation-wazuh-and-n8n.md).
+
 **Time:** 45 minutes. **Safety:** XML rules and JSON events; no Wazuh server.
 
 **Link, do not repeat:** SIEM, alert triage and EDR basics are in [cybersecurity-track 05 SOC](../../../../cybersecurity-track/05-soc-fundamentals/README.md), [06 SIEM](../../../../cybersecurity-track/06-siem-sentinel-splunk/README.md) and [07 EDR/XDR](../../../../cybersecurity-track/07-edr-xdr-mdr/README.md).

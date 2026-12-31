@@ -1,0 +1,116 @@
+{
+  "_note": "FAKE processing-activity records for dpdp_gdpr_compare.py (Lesson 02 section 2.7). Organisations, systems and fields are invented. EU = any EU/EEA member state.",
+  "records": [
+    {
+      "id": "support-assistant",
+      "description": "Indian SaaS support assistant with RAG over tickets; tickets also used to fine-tune; Indian and EU customers",
+      "established_in": ["IN"],
+      "processing_in": ["IN"],
+      "data_subjects_in": ["IN", "EU"],
+      "offers_goods_or_services_to": ["IN", "EU"],
+      "digital": true,
+      "source": "collected",
+      "purposes": [
+        {"name": "answer support questions", "gdpr_basis": "contract", "dpdp_ground": "consent"},
+        {"name": "fine-tune the reply model on tickets", "gdpr_basis": "legitimate_interests", "dpdp_ground": "legitimate_interests"}
+      ],
+      "fields_collected": ["name", "email", "ticket_text", "phone", "date_of_birth"],
+      "fields_needed": ["name", "email", "ticket_text"],
+      "special_category": false,
+      "children": false,
+      "automated_decisions": {"significant": false, "solely_automated": false},
+      "ai": {"trains_on_personal_data": true, "rag_over_personal_data": true},
+      "transfers": [{"to": "US", "gdpr_mechanism": "scc", "dpdp_restricted_destination": false}],
+      "significant_data_fiduciary": false,
+      "controls": {
+        "lia_documented": false, "objection_route": false, "portability_export": false,
+        "dpia": false, "breach_hours_gdpr": 72, "eu_representative": false,
+        "security_safeguards": true, "log_retention_days": 90,
+        "notice_itemised": true, "withdrawal_as_easy": false, "consent_manager": null,
+        "breach_board_without_delay": true, "notify_each_principal": false, "breach_detailed_report_hours": 72,
+        "erasure_propagates": false, "contact_published": true, "grievance_days": 30, "nomination_supported": false
+      }
+    },
+    {
+      "id": "kids-tutor",
+      "description": "AI homework tutor app for school students in India, with ads",
+      "established_in": ["IN"],
+      "processing_in": ["IN"],
+      "data_subjects_in": ["IN"],
+      "offers_goods_or_services_to": ["IN"],
+      "digital": true,
+      "source": "collected",
+      "purposes": [
+        {"name": "tutoring chat", "gdpr_basis": "consent", "dpdp_ground": "consent"},
+        {"name": "personalised ads", "gdpr_basis": "consent", "dpdp_ground": "consent", "direct_marketing": true}
+      ],
+      "fields_collected": ["name", "class", "chat_text"],
+      "fields_needed": ["name", "class", "chat_text"],
+      "children": true,
+      "tracks_children": true,
+      "targeted_ads_to_children": true,
+      "automated_decisions": {"significant": false, "solely_automated": false},
+      "ai": {"trains_on_personal_data": false, "rag_over_personal_data": false},
+      "transfers": [],
+      "significant_data_fiduciary": false,
+      "controls": {
+        "security_safeguards": true, "log_retention_days": 365,
+        "notice_itemised": true, "withdrawal_as_easy": true, "consent_manager": "registered",
+        "breach_board_without_delay": true, "notify_each_principal": true, "breach_detailed_report_hours": 72,
+        "contact_published": true, "grievance_days": 30, "nomination_supported": true,
+        "parental_consent": false
+      }
+    },
+    {
+      "id": "loan-precheck",
+      "description": "Credit pre-check model of a large lender (notified as a Significant Data Fiduciary) with an EU branch",
+      "established_in": ["IN", "EU"],
+      "processing_in": ["IN"],
+      "data_subjects_in": ["IN", "EU"],
+      "offers_goods_or_services_to": ["IN", "EU"],
+      "digital": true,
+      "source": "collected",
+      "purposes": [
+        {"name": "credit pre-check", "gdpr_basis": "contract", "dpdp_ground": "contract"}
+      ],
+      "fields_collected": ["name", "tax_id_ref", "income", "bureau_score"],
+      "fields_needed": ["name", "tax_id_ref", "income", "bureau_score"],
+      "special_category": false,
+      "children": false,
+      "automated_decisions": {"significant": true, "solely_automated": true},
+      "ai": {"trains_on_personal_data": true, "rag_over_personal_data": false},
+      "transfers": [{"to": "SG", "gdpr_mechanism": null, "specified_data": true}],
+      "significant_data_fiduciary": true,
+      "controls": {
+        "portability_export": true, "art22_safeguards": false, "dpia": true, "breach_hours_gdpr": 72,
+        "security_safeguards": true, "log_retention_days": 400,
+        "breach_board_without_delay": true, "notify_each_principal": true, "breach_detailed_report_hours": 72,
+        "erasure_propagates": true, "contact_published": true, "grievance_days": 120, "nomination_supported": true,
+        "accuracy_checks": false, "dpo": true, "dpo_in_india": false, "independent_data_auditor": true,
+        "annual_dpia_audit": false, "algorithmic_due_diligence": false
+      }
+    },
+    {
+      "id": "bpo-eu-client",
+      "description": "Indian contact centre transcribing calls for an EU retailer, EU customers only",
+      "established_in": ["IN"],
+      "processing_in": ["IN"],
+      "data_subjects_in": ["EU"],
+      "offers_goods_or_services_to": [],
+      "digital": true,
+      "source": "collected",
+      "foreign_contract_for_non_indian_principals": true,
+      "processor_for_eu_controller": true,
+      "purposes": [
+        {"name": "call transcription for the client", "gdpr_basis": "contract", "dpdp_ground": "consent"}
+      ],
+      "fields_collected": ["caller_name", "call_audio"],
+      "fields_needed": ["caller_name", "call_audio"],
+      "automated_decisions": {"significant": false, "solely_automated": false},
+      "ai": {"trains_on_personal_data": false, "rag_over_personal_data": false},
+      "transfers": [],
+      "significant_data_fiduciary": false,
+      "controls": {"security_safeguards": true, "log_retention_days": 365}
+    }
+  ]
+}

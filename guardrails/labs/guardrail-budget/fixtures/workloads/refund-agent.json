@@ -1,0 +1,12 @@
+{
+  "id": "refund-agent",
+  "description": "Customer-facing agent that can issue refunds up to a limit through a payments tool. Tier 3.",
+  "requests_per_month": 120000,
+  "actions_per_month": 4000,
+  "staff_hour_inr": 1200,
+  "features": ["rag", "tools"],
+  "exposure": {"data_leak": 8, "wrong_answer": 6, "unsafe_action": 10, "abuse_cost": 6, "outage": 4, "unaccountable": 7},
+  "must_have": ["audit_logs", "human_approval", "kill_switch"],
+  "budgets": {"latency_ms": 500, "monthly_inr": 600000, "false_block_rate": 0.03},
+  "risk_target": 6.0
+}

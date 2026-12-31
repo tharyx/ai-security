@@ -99,7 +99,7 @@ The Azure infographic shows the Microsoft services behind each layer of responsi
 | Controls: threats | Microsoft Defender for Cloud / XDR | Threat protection for AI: jailbreak, data leakage, credential theft, data poisoning | C06 (detective), C10 | GR-OPS-004 | GA for supported AI services; verify coverage |
 | | | AI posture: AI-SPM recommendations, attack path analysis | C02, C08 | GR-CLD-008 | Verify |
 | | | Incidents: Defender XDR correlated SOC incidents | C10 | GR-OPS-007 | GA |
-| Controls: build and test | Microsoft Foundry (formerly Azure AI Foundry; verify name) | Observability: tracing, fleet monitoring | C10 | GR-OPS-001, GR-OPS-006 | Verify |
+| Controls: build and test | Microsoft Foundry (formerly Azure AI Foundry) | Observability: tracing, fleet monitoring | C10 | GR-OPS-001, GR-OPS-006 | Verify |
 | | | Evaluations: continuous evaluation, multi-turn evaluation | C11 | GR-PIPE-007 | Infographic shows multi-turn GA; verify |
 | | | Red teaming: AI Red Teaming Agent using PyRIT attack strategies | C12 | GR-PIPE-007 | Preview |
 
@@ -217,7 +217,7 @@ The answer for the board: "We own the tools for 13 of the 14 controls. All four 
 
 > - **Vendor names are examples, not endorsements.** Every infographic picks three logos per box. Most boxes have ten credible options, and the right one depends on where your models run.
 > - **Preview vs GA changes every quarter.** Microsoft's agent features (Entra Agent ID, Agent 365, spotlighting, task adherence, the AI Red Teaming Agent) were preview at the time of writing. AWS Bedrock AgentCore and Google's agent tooling are also changing fast. Check the product page and its "preview terms" before you rely on a feature for a Tier 3 app.
-> - **Product names change.** Azure AI Foundry has been renamed Microsoft Foundry (verify). Google's agent and evaluation products have been renamed several times ("Agent Platform" on the infographic). Lakera is now part of Check Point. Protect AI is now part of Palo Alto Networks. Name the **capability** first, the product second.
+> - **Product names change.** Azure AI Foundry has been renamed Microsoft Foundry (see [09 · 03](../09-enterprise-architecture/03-azure-ai-security.md)); the old portal is now called "Foundry (classic)". Google's agent and evaluation products have been renamed several times ("Agent Platform" on the infographic). Lakera is now part of Check Point. Protect AI is now part of Palo Alto Networks. Name the **capability** first, the product second.
 > - **"Responsible AI" on the infographic mixes three things:** runtime harm filters (a guardrail), fairness and groundedness evaluations (an eval), and drift monitoring (observability). This sheet files them under C11, but they run at three different moments (section 3).
 > - **DSPM is not DLP.** DSPM finds where sensitive data is and who or what can reach it (posture). DLP blocks it moving (enforcement). You usually need both.
 > - **An AI gateway is a place, not a control set.** It is where you enforce authentication, quotas, logging and guardrail calls. It is only as good as the checks it calls ([guardrails 02](../guardrails/02-ai-llm-guardrails.md#6-product-landscape)).

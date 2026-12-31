@@ -1,0 +1,57 @@
+{
+  "project": "fdy-ops-prod/ops-assistant",
+  "as_of": "2026-12-31",
+  "environment": "prod",
+  "resource": {
+    "local_auth_disabled": false,
+    "public_network_access": "enabled",
+    "preview_features_restricted": false,
+    "router_auto_enabled": true
+  },
+  "connections": [
+    {"name": "conn-storage", "category": "azure_storage", "auth": "api_key", "exception": ""},
+    {"name": "conn-search", "category": "foundry_iq", "auth": "api_key", "exception": ""}
+  ],
+  "model_deployments": [
+    {"name": "chat-main", "model": "gpt-family-model", "guardrail": "", "model_subset": [], "controls": []},
+    {"name": "router-main", "model": "model-router", "guardrail": "ops-model-guardrail", "model_subset": [],
+     "controls": [{"risk": "user_prompt_attacks", "point": "user_input", "action": "annotate_and_block"}]}
+  ],
+  "agents": [
+    {"name": "ops-assistant", "kind": "prompt", "identity": "shared_project_identity", "guardrail": "",
+     "controls": [{"risk": "user_prompt_attacks", "point": "user_input", "action": "annotate_and_block"}],
+     "tools": [
+       {"type": "mcp", "server_url": "https://mcp.example.com/tickets", "via_toolbox": true,
+        "allowed_tools": [], "require_approval": "never", "writes": true, "runtime_enforces_approval": false}
+     ],
+     "memory": {"enabled": true, "scope": "support-bot", "default_ttl_seconds": 0, "procedural": true, "procedural_reviewed": false},
+     "published": "organization", "publish_approved": false,
+     "last_evaluation": "2026-08-01", "last_red_team": "", "env_secrets": []},
+    {"name": "triage-hosted", "kind": "hosted", "identity": "agent_identity", "guardrail": "ops-agent-guardrail",
+     "controls": [
+       {"risk": "user_prompt_attacks", "point": "user_input", "action": "annotate_and_block"},
+       {"risk": "indirect_attacks", "point": "tool_response", "action": "annotate_and_block"},
+       {"risk": "personally_identifiable_information", "point": "output", "action": "annotate_and_block"}
+     ],
+     "tools": [],
+     "memory": {"enabled": false},
+     "published": "none", "publish_approved": false,
+     "last_evaluation": "2026-12-28", "last_red_team": "2026-12-01", "env_secrets": ["SEARCH_ADMIN_KEY", "TICKETING_TOKEN"]},
+    {"name": "intake-workflow", "kind": "workflow", "identity": "agent_identity", "guardrail": "ops-agent-guardrail",
+     "controls": [
+       {"risk": "user_prompt_attacks", "point": "user_input", "action": "annotate_and_block"},
+       {"risk": "personally_identifiable_information", "point": "output", "action": "annotate_and_block"}
+     ],
+     "tools": [], "memory": {"enabled": false}, "published": "none", "publish_approved": false,
+     "last_evaluation": "", "last_red_team": "", "env_secrets": []}
+  ],
+  "tool_governance": {
+    "project_tool_controls": {"default_action": "allow", "allowed_tools": ["mcp"]},
+    "approved_tools_policy": {"effect": "audit", "approved_tool_types": ["mcp", "web_search"],
+      "approved_mcp_endpoints": ["https://*.example.com/*"]}
+  },
+  "tracing": {"app_insights_connected": true, "content_recording": "full", "sensitive_content_restricted": false, "retention_days": 30},
+  "cost_controls": [
+    {"name": "spend-alert", "threshold": "80 percent of budget", "action": "alert"}
+  ]
+}

@@ -13,6 +13,7 @@
 3. **Tier 1 (low)** internal, no sensitive data, no actions. **Tier 2 (medium)** customer-facing, confidential data, untrusted content, read-only tools or code changes. **Tier 3 (high)** actions with side effects that are hard to undo, money, external communication, regulated use or decisions about people.
 4. **Look up your use case in the matrix** (section 4) for required, recommended and optional guardrails, their mode and their owner.
 5. **Roll out safely:** log (shadow) → warn → block; fail closed for Tier 3 and data paths; every exception has an approver who is not the requester and an expiry date.
+6. **Price what you pick** (section 5.1): every control costs latency, money, false blocks and staff time. Choose the cheapest set that meets the risk target, give the fallback route the same guardrails (5.2), and check citations instead of only showing them (5.3).
 
 The rules behind each prefix are in [08 Rules catalog](08-rules-catalog.md); who approves what is in [09 Roles, RACI and operating model](09-roles-raci-and-operating-model.md).
 
@@ -173,6 +174,97 @@ Notes on the matrix:
 | Data classification, routing, residency, retention | Wrong data to wrong model / place / time | Never skip | Closed | ~0 | [06](06-cloud-and-data-guardrails.md) |
 | Logging, SOC alerts, kill switch | Silent failure, slow attacks | Never skip | n/a | Storage | [09](09-roles-raci-and-operating-model.md) |
 
+### 5.1 Every control has a price: twelve enterprise controls
+
+Leadership decks often list twelve "must-have" enterprise AI controls and stop there. Each one protects against something specific, and each one costs something. You pay in four currencies: **latency** (on every request), **money** (licences, tokens, storage), **false blocks** (benign users stopped) and **people's time** (reviews, approvals, tuning). On top of that, some controls cost **availability** when they fail closed or are pulled. A guardrail design is the set that meets your risk target inside those budgets. "Turn everything on" is not a design.
+
+| Control (rule IDs) | What it protects | What it costs | How you measure that it works | Cheapest acceptable version | When NOT to use it |
+|---|---|---|---|---|---|
+| **Grounding check** (GR-RAG-005) | Answers the sources do not support, when people act on them (OWASP LLM07:2026 Misinformation) | The highest runtime latency of the twelve when an LLM judges the answer (hundreds of ms to seconds). Judge tokens can double the cost of a request. Blocks good paraphrases and summaries | Labelled set of supported and unsupported answers: catch rate and false-block rate. Weekly sample review of production answers | Only on answers that state facts, numbers or policy, or only at Tier 3. A small entailment model or the provider's groundedness feature. Async sampling at Tier 1 | Brainstorming and drafting that a human rewrites and owns; answers with no sources (nothing to ground against) |
+| **Citations with a claim-to-source check** (GR-RAG-005, GR-OUT-005) | Unverifiable answers, made-up sources, citation laundering. Gives users and auditors a way to check ([§5.3](#53-citations-as-a-control-claim-to-source-checking)) | Low latency if deterministic (ID membership, span match). Prompt tokens for chunk IDs, screen space, and false blocks when the model cites loosely | Share of factual sentences with a valid citation. Share of citations that point to a chunk retrieved for this request and visible to this user. Sampled support check | Require chunk IDs from the retrieved set and reject unknown IDs (membership), then sample the support check | No retrieval; output read only by code (validate the schema instead); citing would reveal a title the user must not know exists (fix the ACL first) |
+| **PII redaction** (GR-IN-003, GR-OUT-001) | Personal data reaching the provider, the logs or the wrong user (LLM02:2026; India DPDP) | Tens of ms. False positives that break the task (a support reply needs the customer's name), entity lists the DPO must maintain, misses on local formats and languages | Precision and recall on a labelled sample that includes Indian name, phone and ID formats; canary values that must never appear in logs | Deterministic patterns for the high-risk identifiers (cards, government IDs, phone, email) plus redaction **in the logs** | The task needs the data and the model is approved for that class in your tenancy. Then protect access and logs; don't break the task |
+| **Access control** (GR-RAG-001, GR-AGT-001, GR-AGT-004) | Users reading what they may not; agents acting beyond the user's rights (LLM02:2026, LLM03:2026 Excessive Agency) | Near-zero latency but a big one-time build: ACL sync from the source systems, on-behalf-of tokens. Fail-closed on a missing ACL gives "no answer" complaints | Cross-user canary documents in CI; share of chunks with ACL metadata; denied-retrieval logs | Security-trimmed search filter on group IDs, or one index per audience; no ACL = not retrievable | Truly public corpora. Even then, keep tenant isolation |
+| **Audit logs** (GR-OPS-001, GR-OPS-004) | "Nobody can say what happened." Enables investigation, SOC detections and evidence (EU AI Act Art 12 record-keeping for high-risk systems) | SIEM ingestion and retention, often the largest running cost. Full-prompt logs become a personal-data store of their own | One request ID reconstructs the whole path; every decision has rule ID and model version; the hash chain verifies; a test event fires the SOC rule | Decisions and metadata (hashed user, rule, verdict, versions) to the SIEM. Full prompts only at Tier 3, short retention, restricted access | Never skip. Skip *full-text* prompt logging where you don't need it |
+| **Offline evals and a release gate** (GR-PIPE-007) | Silent regressions after a model, prompt, retriever or guardrail change | Building and labelling the set (people), tokens per run, minutes to hours on each release | The gate fails a build with a seeded known regression; every past incident and red-team finding is a test case; pass-rate trend | 50-200 cases from real tickets plus every red-team finding, run on every change, deterministic checks first | Throwaway prototypes in a sandbox. Never for production |
+| **Red teaming** (GR-PIPE-007) | The bypasses your evals did not think of | Expert days, the most expensive hours in the table. Tooling, triage, and cost or rate-limit hits if run against production | Attack success rate per release; share of findings turned into regression tests; time to fix | Automated scanner runs in CI, plus a focused manual exercise before a Tier 3 launch and yearly | Tier 1 with no tools and only public data: a smoke eval is enough. Nothing changed since the last test: re-run the regression suite instead |
+| **Human approval bound to the action** (GR-AGT-002, GR-AGT-007) | Irreversible or high-value actions taken on injected or wrong instructions (LLM03:2026) | Minutes per approval × volume, usually the most expensive control at scale. Approval fatigue, latency for the user, out-of-hours cover | Approval rate (≈100 % approved means rubber-stamping), time to decide, rejections; a red-team test where an injected action reaches the approver with a visible diff | Deterministic rules auto-allow tiny reversible actions and auto-deny clearly bad ones; people only see the middle, with the exact action and arguments | Reversible, low-value actions, where fatigue is worse than the risk; no tools |
+| **Rate limits and token quotas** (GR-OPS-002, GR-OPS-003) | Denial of wallet, scraping, extraction, floods (LLM06:2026 Unbounded Consumption) | ~0 ms. Legitimate power users and batch jobs hit the limit; tuning per tier | 429 rate per user; cost-per-user distribution; a test that trips the cost anomaly alert | Per-user and per-app token quotas at the gateway, plus a daily budget cap with an alert | Never skip. Give internal batch jobs their own, larger quota |
+| **Model cards and version inventory** (GR-OPS-008) | Unknown or unapproved model versions; nobody wrote down the limits; no evidence for auditors | People's time only; no runtime cost | Every deployed model version is in the inventory (diff the inventory against the deployment list); the card changes when the version changes | One page per model and use: intended and out-of-scope use, eval results, known limits, owner, version, data. Generate what you can from the pipeline ([model cards lesson](../07-ai-governance/05-model-cards-data-documentation-and-transparency.md)) | Never in production. Keep it to one page at Tier 1 |
+| **Fallback paths** (GR-OPS-005) | An outage that stops the business, or that becomes a leak through an unguarded backup route ([§5.2](#52-fallback-paths-the-backup-route-needs-the-same-guardrails)) | Standby capacity or a second provider, duplicated guardrail configuration, failover drills, evals on the fallback model | Failover drill with the same guardrail decisions on both routes; parity diff = 0; fallback eval within tolerance; time to fail over | A degrade-to-safe answer (static message, queue for a person). Then the same model in a second region, before a different model | When people can absorb the work during an outage and the business accepts it. The static safe answer is still your fallback |
+| **Kill switch** (GR-OPS-005, GR-AGT-006) | A runaway agent, an active attack, a bad release (EU AI Act Art 14(4)(e) "stop" button; NIST AI RMF MANAGE 2.4) | Availability when you pull it; engineering for a clean stop (pending actions, partial state); a rota of who may pull it | Drill: time from decision to zero traffic, pending actions cancelled, who pulled it logged | A gateway feature flag that disables the tools or the whole app, plus a credential-revocation runbook | Never skip when there are tools. For a pure FAQ bot, disabling the route at the gateway is enough |
+
+How to use the table:
+
+1. **Price every control in all four currencies** before you argue about it. The latency or false-block budget usually breaks first, not the money budget.
+2. **Pick the cheapest version that meets the target.** A deterministic check that does 80 % of the job inside the budget beats an LLM judge that breaks it.
+3. **"When not to use it" is a written decision,** with numbers and an approver ([09 §4](09-roles-raci-and-operating-model.md#4-exception-process)), and it is reopened when the workload changes (a new tool, new data, new users).
+4. **If nothing fits, cut exposure, not controls:** a lower refund cap, less data in the context, templated replies, fewer tools.
+
+**Try it:** the [guardrail-budget lab](labs/guardrail-budget/README.md) turns this table into numbers for three fake workloads, picks the cheapest set that meets a risk target, and shows the trade-off. Its "How to check the numbers" section is the checklist for a vendor's or an AI's cost claims. The opposite question, cutting AI cost without dropping controls, is in [Cutting AI cost without cutting controls](../06-ai-devsecops/ai-cost-optimisation-security/README.md).
+
+### 5.2 Fallback paths: the backup route needs the same guardrails
+
+A fallback is what serves the request when the primary route fails: a timeout, `429` throttling, a regional outage, a tripped guardrail service. There are three kinds. Use them in this order:
+
+| Order | Kind | Example | Main risk |
+|---|---|---|---|
+| 1 | **Same model, another deployment or region** | The same model version in a second approved region | Its guardrail configuration, filters and logging were set up separately and have drifted |
+| 2 | **Different model or provider** | A smaller model, or another provider's endpoint | Different behaviour on the same prompt, different safety tuning, different data terms and region |
+| 3 | **Degrade to a safe answer** | Static message, "your request is queued for a person", read-only mode, tools off | Users are unhappy, but nothing leaks and nothing irreversible happens |
+
+The chain **always ends in kind 3**. "Everything is down" must never mean "send it to any model that answers".
+
+**Parity rules: what the fallback must match**
+
+| Must match | Why | How you check it |
+|---|---|---|
+| Same guardrails, same or stronger modes | Attackers and outages both push traffic to the fallback; a weaker route is the one they will use | Diff the guardrail configuration of both routes (not the diagram) |
+| Data residency and data classes | A backup in another region can move personal data across borders (DPDP, GDPR, contracts) | For each data class the route accepts, the region is on the allowed list |
+| Identity and access | The fallback must use the same on-behalf-of identity and ACL pre-filter | Cross-user canary test on the fallback route |
+| Logging | Requests on the fallback must reach the same SIEM, with a `route` field | Decision count per request is the same on both routes |
+| Evals ("consistency") | A different model answers differently. It must pass the app's eval suite within an agreed tolerance | Run the same suite on the fallback model; record the result |
+| Provider-side settings | Some platforms attach safety settings per deployment. In Azure, for example, a content-filter configuration is created at resource level and then associated with deployments, so a deployment in a second resource has its own (learn.microsoft.com, checked Dec 2026) | Compare the filter and safety configuration of each deployment |
+| Tested, owned, dated | An untested failover fails on the day you need it. An "emergency" route with no expiry becomes permanent | Drill dates; owner; expiry on every emergency route |
+
+**Triggers.** Gateways usually fail over on errors or throttling. Example: Azure API Management can group backends into **priority-based pools** with a **circuit breaker** on each backend, and uses a lower-priority group only when the higher-priority backends have tripped. Its documentation also warns that Azure OpenAI backends can return `429` with a long `Retry-After`, which the circuit breaker should honour (learn.microsoft.com, checked Dec 2026; other gateways have similar fallback lists). The trigger is part of the control: decide which errors fail over, which fail closed (01 [§6](01-guardrail-fundamentals.md#6-fail-open-vs-fail-closed)) and which degrade.
+
+**What the frameworks say.** For high-risk systems the EU AI Act says robustness may be achieved through technical redundancy, which may include backup or fail-safe plans (Art 15(4); check the consolidated text on EUR-Lex after the Digital Omnibus amendments). NIST AI RMF asks that systems can fail safely (MEASURE 2.6), and that there are mechanisms to supersede, disengage or deactivate a system that behaves outside its intended use (MANAGE 2.4).
+
+**What the SOC sees.** Put a `route` field on every guardrail decision. Then alert on two things: traffic moving to a fallback route, and guardrail decisions per request dropping while traffic stays the same, which suggests the fallback is skipping guardrails. Illustrative KQL over a custom table (the table name is an example; use your own):
+
+```kusto
+AIGuardrailDecisions_CL
+| where TimeGenerated > ago(1h)
+| summarize requests = dcount(RequestId), decisions = count() by Route, bin(TimeGenerated, 5m)
+| extend decisions_per_request = todouble(decisions) / requests
+| order by TimeGenerated asc
+```
+
+**How to check someone's fallback design (a colleague's, a vendor's or an AI's):** ask for the guardrail configuration of each route and diff it; ask for the last failover drill and the decision logs from it; ask which data classes the fallback accepts and where it runs; ask for the fallback model's eval result; look for any route marked "emergency" and its expiry. The gateway lesson's [outage-weekend scenario](../09-enterprise-architecture/06-secure-llm-ai-gateway.md) shows what happens without this. The [guardrail-budget lab](labs/guardrail-budget/README.md) has a parity checker that runs every check above.
+
+### 5.3 Citations as a control: claim-to-source checking
+
+A citation is a **claim that can be checked**: "this sentence comes from that chunk". A citation that nobody checks is decoration. Worse, it makes a false answer look official ("citation laundering"). Treat citations as a control with five checks:
+
+| Check | Question | How | Cost |
+|---|---|---|---|
+| **Membership** | Is the cited ID one of the chunks retrieved for *this* request? | Set lookup | ~0 ms; catches made-up sources |
+| **Entitlement** | May *this* user open the cited document? | The same ACL as retrieval | ~0 ms; stops title and existence leaks |
+| **Support** | Does the cited span actually support the sentence? | Span or quote match first; an entailment model or LLM judge for paraphrase | Low (match) to high (judge) |
+| **Coverage** | Does every factual sentence (numbers, dates, policy, names) carry a citation? | Sentence split plus a simple "is this a factual claim" rule | Low |
+| **Freshness** | Is the cited version still the current one? | Compare the document version or hash with the index | ~0 ms; catches stale policy |
+
+How to build it so it can be checked:
+
+1. Ask the model for **structured output**: a list of claims, each with chunk IDs (and a quoted span where you can). Free-text "[1]" markers are hard to validate.
+2. Validate in code: membership and entitlement **block**; coverage and support start in **warn** and move to block after a shadow period ([09 §5](09-roles-raci-and-operating-model.md#5-rollout-lifecycle-shadow--warn--block)).
+3. Show citations the user can click and open, so they can check the source themselves.
+4. Log the claim → chunk mapping with the request ID, so an auditor or the SOC can reconstruct why the answer said what it said.
+
+**Cheap first, expensive only where needed.** Membership, entitlement and freshness are deterministic and nearly free, so run them on every answer. Run the support check on a sample at Tier 1 and on every answer that states policy, money or decisions about people at Tier 3. That is why, in the budget lab, the support assistant picks citations over an LLM grounding judge: most of the protection, at a fraction of the latency and false blocks.
+
+**For your SOC work:** the same control applies to an AI triage report. Every claim ("the user signed in from a new country", "the hash is known-bad") should cite the alert ID, the log rows or the query that produced it. Checking the AI's work then means re-running the cited query and comparing, not trusting the summary. That is the evidence-mode rule in the SOC agent exception above, and the pattern in [SOC copilot and threat hunting](../cybersecurity-track/15-ai-for-security-operations/05-soc-copilot-and-threat-hunting.md). The deeper attack-and-defence treatment, with a lab that launders a false claim through a real policy citation, is in [Response security §2.3](../03-rag-security/response-security/README.md#23-what-citation-validation-really-checks).
+
 ---
 
 ## 6. Common mistakes
@@ -245,6 +337,21 @@ Relying only on the system prompt for things that must never happen; guardrails 
 Run it in log (shadow) mode on real traffic for a defined period and measure hit rate, false-positive rate, misses from red-team tests and latency. Tune the threshold, then switch to warn so users and developers see it, then block. Each step has a named approver who did not write the rule, and Tier 3 block-mode changes need two approvers. Keep alerts on the guardrail's error rate and a fast, expiring exception path for genuine false positives.
 </details>
 
+<details><summary><b>Q6. Leadership wants all twelve enterprise AI controls on every app. How do you respond?</b></summary>
+
+Each control costs latency, money, false blocks and staff time, and some cost availability. So I price each one for the workload, set a risk target with the business, and pick the cheapest set that meets it inside the latency, cost and false-block budgets. Some controls do nothing for some apps: human approval with no tools, grounding with no retrieval. If no set meets the target, I don't drop controls quietly. I cut exposure (a lower refund cap, less data, templated replies) or get a written risk acceptance from the right approver.
+</details>
+
+<details><summary><b>Q7. What must a fallback model route have before you allow it?</b></summary>
+
+The same guardrails in the same or stronger modes, the same identity and ACL filtering, logging to the same SIEM with a route field, a region allowed for every data class it accepts, an eval result within tolerance of the primary, a recent failover drill and an owner. Emergency routes have an expiry. The chain ends in a static safe answer, so an outage can never turn into "send it to any model that answers".
+</details>
+
+<details><summary><b>Q8. Why are citations a control and not just a UX feature?</b></summary>
+
+Because a citation is a checkable claim. Membership (the ID was retrieved for this request), entitlement (the user may open it) and freshness are cheap, deterministic checks that block made-up sources and existence leaks. Support and coverage checks catch citation laundering and unsupported facts. Logged claim-to-chunk mappings give auditors and the SOC a way to reconstruct an answer. Shown but unchecked, citations make false answers look more official.
+</details>
+
 ---
 
 ## References
@@ -252,6 +359,7 @@ Run it in log (shadow) mode on real traffic for a defined period and measure hit
 - OWASP Top 10 for LLM Applications (2026 names in this repo) and Top 10 for Agentic Applications: https://genai.owasp.org/ · [OWASP LLM 2023 vs 2026 mapping](../caisp-course/ch3-llm-top-10-vulnerabilities/owasp-llm-2023-vs-2026.md)
 - NIST AI RMF 1.0 (Govern, Map, Measure, Manage) and NIST AI 600-1: https://www.nist.gov/itl/ai-risk-management-framework
 - ISO/IEC 42001:2023 AI management systems · EU AI Act (high-risk obligations from 2 Dec 2027 / 2 Aug 2028 after the Omnibus, verify) · India DPDP Act 2023 and Rules 2025 (verify)
+- For §5.1-5.3: Regulation (EU) 2024/1689 Art 12 (record-keeping), Art 14(4)(e) (stop button), Art 15(4) (technical redundancy, backup or fail-safe plans): https://eur-lex.europa.eu/eli/reg/2024/1689/oj · NIST AI RMF core, MEASURE 2.6 and MANAGE 2.4: https://airc.nist.gov/airmf-resources/airmf/5-sec-core/ · Azure API Management backends, pools and circuit breaker (an example of gateway failover): https://learn.microsoft.com/en-us/azure/api-management/backends · Azure content filter configurations associated per deployment (an example of per-deployment safety settings): https://learn.microsoft.com/en-us/azure/ai-foundry/openai/how-to/content-filters
 - Repo: [AI risk management](../07-ai-governance/03-ai-risk-management.md) · [Model approval lifecycle and AI incidents](../07-ai-governance/06-model-approval-lifecycle-and-ai-incidents.md) · [EU AI Act](../08-ai-compliance/01-eu-ai-act.md) · [Privacy: GDPR and India DPDP](../08-ai-compliance/02-privacy-gdpr-and-india-dpdp.md) · [Types of AI security cheat sheet](../cheat-sheets/01-types-of-ai-security.md) · [AI SOAR playbooks lab](../brightix-course/m06-ai-security-monitoring-and-soc/labs/ai-soar-playbooks/)
 - This handbook: [01](01-guardrail-fundamentals.md) · [02](02-ai-llm-guardrails.md) · [03](03-agent-and-tool-guardrails.md) · [04](04-ai-coding-assistant-guardrails.md) · [05](05-pipeline-guardrails.md) · [06](06-cloud-and-data-guardrails.md) · [08 Rules catalog](08-rules-catalog.md) · [09 Roles, RACI and operating model](09-roles-raci-and-operating-model.md)
 

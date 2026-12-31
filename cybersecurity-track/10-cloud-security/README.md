@@ -57,7 +57,7 @@ Your cloud estate now has AI services and agents in it, and they are cloud resou
 Go deeper (the full lessons, with labs):
 
 - AWS: [Module 09 lesson 02](../../09-enterprise-architecture/02-aws-ai-security.md), including the governance services for AIF-C01 / AIP-C01 (section 2.8).
-- Azure and Microsoft 365: [Module 09 lesson 03](../../09-enterprise-architecture/03-azure-ai-security.md), which covers every SC-500 "Implement security for AI" skill (section 2.8) and has an offline tenant posture review lab (Step 6).
+- Azure and Microsoft 365: [Module 09 lesson 03](../../09-enterprise-architecture/03-azure-ai-security.md), which covers every SC-500 "Implement security for AI" skill (section 2.8) and has an offline tenant posture review lab (Step 6). For a single **Microsoft Foundry** project (the new name of Azure AI Foundry), use its [component-by-component table](../../09-enterprise-architecture/03-azure-ai-security.md#29-securing-microsoft-foundry-component-by-component), the [request-path walk-through](../../09-enterprise-architecture/03-azure-ai-security.md#210-one-request-through-foundry-step-by-step) and the offline Foundry review lab (Step 7).
 - Google Cloud: [Module 09 lesson 04](../../09-enterprise-architecture/04-gcp-ai-security.md), including SCC AI Protection and agent governance (section 2.8).
 
 > **From DBA to security.** An AI agent is a new kind of application service account that can be talked into things. Review it the way you would review a schema owner account that an app uses: who owns it, what it can reach, how it logs in, and who reads its audit trail.

@@ -480,4 +480,4 @@ That sub-technique was removed in ATLAS 2026.10. Training a copy on the model's 
 - MITRE ATT&CK, Stealth (TA0005) and Defense Impairment (TA0112): <https://attack.mitre.org/tactics/TA0005/> · <https://attack.mitre.org/tactics/TA0112/>
 - Repo pages this sheet links instead of repeating: [threat modelling, section 2.4](../01-ai-security-fundamentals/03-ai-threat-modeling.md) · [ATT&CK vs ATLAS and the 14 tactics](../caisp-course/ch2-understanding-and-attacking-llms/02-attck-vs-atlas-and-the-14-tactics.md) · [sheet 03 detection signals](03-attacks-and-detection-signals.md) · [sheet 04 agent threat matrix](04-agent-threat-matrix.md)
 
-[← 08 Enterprise AI build lifecycle](08-enterprise-ai-build-lifecycle.md) · [Cheat sheets home](README.md)
+[← 08 Enterprise AI build lifecycle](08-enterprise-ai-build-lifecycle.md) · [Cheat sheets home](README.md) · [Next: 10 SOC analyst bookmarks →](10-soc-analyst-bookmarks.md)

@@ -261,4 +261,4 @@ Five items arrive at a fictional fintech's security GRC analyst. Decide kind, ow
 
 ---
 
-Previous: [04. The audit lifecycle](04-the-audit-lifecycle.md) · [Module home](README.md)
+Previous: [04. The audit lifecycle](04-the-audit-lifecycle.md) · [Module home](README.md) · Next: [06. COSO 2013, SOX 404 vs SOC 2, and sufficient audit evidence](06-coso-sox-404-and-soc-2.md)

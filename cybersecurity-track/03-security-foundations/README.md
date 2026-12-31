@@ -72,6 +72,8 @@ In Cloud Security and SOC work, you will see these ideas every day: sign-in aler
 | `lab/test_fail_modes_lab.py` | 8 tests |
 | `lab/cert_scope.py` | RFC 9525 certificate name matching (SAN only, one-label wildcards), leaked-key blast radius, and four certificate-scope findings (lesson 03, sections 2.9 and 2.10); run it directly |
 | `lab/test_cert_scope_lab.py` | 6 tests |
+| `lab/adcs_template_audit.py` | AD CS audit on a fake estate (`lab/samples/adcs_estate.json`): ESC1, ESC2, ESC3, ESC4 and ESC6 template and CA findings, a `harden()` fix, and a CRL checker for a two-tier hierarchy that shows how an expired offline-root CRL blocks every leaf (lesson 03, sections 2.12 to 2.14); run it directly |
+| `lab/test_adcs_template_audit.py` | 16 tests |
 
 ## Mini-project: "Is this email safe?" runbook (about 3 hours)
 

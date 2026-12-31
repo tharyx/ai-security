@@ -490,4 +490,4 @@ Use NIST's control overlays for AI (the COSAiS project, renamed COSIS in October
 - NIST SP 800-53 Rev. 5: https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final
 - Regulation (EU) 2024/1689 (EU AI Act), Art 11, 18, Annex IV: https://eur-lex.europa.eu/eli/reg/2024/1689/oj
 - Tools that produce AI test evidence: Microsoft PyRIT https://github.com/Azure/PyRIT · garak https://garak.ai/ · Promptfoo https://www.promptfoo.dev/ · Ragas https://docs.ragas.io/
-- Cloud provider security documentation (inputs to shared-responsibility mappings): AWS Bedrock https://docs.aws.amazon.com/bedrock/latest/userguide/security.html · Azure AI Foundry https://learn.microsoft.com/azure/ai-foundry/ · Vertex AI https://cloud.google.com/vertex-ai/docs/general/security
+- Cloud provider security documentation (inputs to shared-responsibility mappings): AWS Bedrock https://docs.aws.amazon.com/bedrock/latest/userguide/security.html · Microsoft Foundry https://learn.microsoft.com/azure/ai-foundry/ · Vertex AI https://cloud.google.com/vertex-ai/docs/general/security

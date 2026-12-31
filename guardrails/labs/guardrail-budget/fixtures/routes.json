@@ -1,0 +1,151 @@
+{
+  "today": "2026-12-31",
+  "max_days_since_test": 90,
+  "eval_tolerance": 0.05,
+  "critical_guardrails": [
+    "pii_redaction",
+    "access_control",
+    "audit_logs",
+    "output_dlp"
+  ],
+  "mode_strength": {
+    "off": 0,
+    "log": 1,
+    "warn": 2,
+    "redact": 3,
+    "escalate": 3,
+    "block": 4
+  },
+  "apps": [
+    {
+      "app": "support-reply-assistant",
+      "owner": "Platform / DevOps Engineer",
+      "primary": {
+        "name": "primary-in-region",
+        "model": "model-a-2026-10",
+        "region": "india-central",
+        "data_classes": [
+          "internal",
+          "confidential"
+        ],
+        "eval_pass_rate": 0.96,
+        "guardrails": {
+          "pii_redaction": "redact",
+          "access_control": "block",
+          "audit_logs": "log",
+          "citations": "block",
+          "grounding": "warn",
+          "output_dlp": "block",
+          "rate_limits": "block"
+        }
+      },
+      "fallbacks": [
+        {
+          "name": "secondary-region",
+          "model": "model-a-2026-10",
+          "region": "india-south",
+          "data_classes": [
+            "internal",
+            "confidential"
+          ],
+          "eval_pass_rate": 0.96,
+          "last_tested": "2026-11-20",
+          "guardrails": {
+            "pii_redaction": "redact",
+            "access_control": "block",
+            "audit_logs": "log",
+            "citations": "block",
+            "grounding": "warn",
+            "output_dlp": "block",
+            "rate_limits": "block"
+          }
+        },
+        {
+          "name": "safe-answer",
+          "kind": "safe_answer",
+          "last_tested": "2026-11-20",
+          "message": "The assistant is unavailable. Your ticket is queued for a person."
+        }
+      ],
+      "residency": {
+        "confidential": [
+          "india-central",
+          "india-south"
+        ],
+        "restricted": [
+          "india-central",
+          "india-south"
+        ]
+      }
+    },
+    {
+      "app": "refund-agent",
+      "owner": "Platform / DevOps Engineer",
+      "primary": {
+        "name": "primary",
+        "model": "model-a-2026-10",
+        "region": "india-central",
+        "data_classes": [
+          "internal",
+          "confidential",
+          "restricted"
+        ],
+        "eval_pass_rate": 0.95,
+        "guardrails": {
+          "pii_redaction": "redact",
+          "access_control": "block",
+          "audit_logs": "log",
+          "human_approval": "escalate",
+          "output_dlp": "block",
+          "rate_limits": "block"
+        }
+      },
+      "fallbacks": [
+        {
+          "name": "cheap-model",
+          "model": "model-b-mini",
+          "region": "india-central",
+          "data_classes": [
+            "internal",
+            "confidential",
+            "restricted"
+          ],
+          "eval_pass_rate": 0.81,
+          "last_tested": "2026-10-15",
+          "guardrails": {
+            "pii_redaction": "redact",
+            "access_control": "block",
+            "audit_logs": "log",
+            "human_approval": "warn",
+            "rate_limits": "block"
+          }
+        },
+        {
+          "name": "public-api-emergency",
+          "model": "model-c-public",
+          "region": "us-east",
+          "emergency": true,
+          "data_classes": [
+            "internal",
+            "confidential",
+            "restricted"
+          ],
+          "last_tested": "2026-05-01",
+          "guardrails": {
+            "rate_limits": "block"
+          }
+        }
+      ],
+      "residency": {
+        "confidential": [
+          "india-central",
+          "india-south"
+        ],
+        "restricted": [
+          "india-central",
+          "india-south"
+        ]
+      }
+    }
+  ]
+}

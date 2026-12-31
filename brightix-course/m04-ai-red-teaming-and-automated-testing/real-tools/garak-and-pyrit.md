@@ -101,7 +101,7 @@ python -c "import pyrit, sys; print(pyrit.__version__)"
 | Memory | a local database of every prompt, response and score (SQLite or DuckDB, depending on version; Azure SQL for teams) |
 | Orchestrators / attacks | prompt sending (single turn), red-teaming (attacker LLM vs target), **Crescendo**, PAIR/TAP-style tree attacks, skeleton key. Newer releases restructure these as **attacks** run by **executors**. Follow the current docs |
 
-Microsoft's **AI Red Teaming Agent** in Azure AI Foundry is built on PyRIT (verify the current product name and status).
+Microsoft's **AI Red Teaming Agent** in Microsoft Foundry (formerly Azure AI Foundry) is built on PyRIT; check its current status on Microsoft Learn.
 
 ### 2.3 Shape of a first script (sketch only: check the docs for your version)
 

@@ -20,7 +20,7 @@ Most real AI incidents so far (leaked keys, public databases, broken tenant isol
 |---|---|---|---|
 | 01 | [Enterprise AI reference architecture](01-enterprise-ai-reference-architecture.md) | 25–28 (read first) | Draw the platform, name the control in each block, state eight security invariants |
 | 02 | [AWS AI security: Bedrock and SageMaker](02-aws-ai-security.md) | 25 | Secure Bedrock with IAM, PrivateLink, KMS, CloudTrail, Bedrock Guardrails; name the AIF-C01 / AIP-C01 governance services (Macie, Comprehend PII, Model Cards, Clarify, lineage, AgentCore Identity and Policy, agent traces) |
-| 03 | [Azure AI security: AI Foundry and Azure OpenAI](03-azure-ai-security.md) | 26 | Secure Azure OpenAI with Entra ID, Private Endpoints, Key Vault, Azure Monitor, Prompt Shields; cover every SC-500 "Implement security for AI" skill (Defender for AI, Agent ID, Copilot Studio real-time protection, DSPM for AI, Foundry guardrails, Security Copilot) |
+| 03 | [Azure AI security: Microsoft Foundry (formerly Azure AI Foundry) and Azure OpenAI](03-azure-ai-security.md) | 26 | Secure Azure OpenAI with Entra ID, Private Endpoints, Key Vault, Azure Monitor, Prompt Shields; cover every SC-500 "Implement security for AI" skill (Defender for AI, Agent ID, Copilot Studio real-time protection, DSPM for AI, Foundry guardrails, Security Copilot); secure Microsoft Foundry component by component (agents, tools/MCP/toolboxes, memory, Foundry IQ, tracing, publishing) and walk one request through its control points |
 | 04 | [Google Cloud AI security: Vertex AI](04-gcp-ai-security.md) | 27 | Secure Vertex AI with service accounts, VPC-SC, PSC, CMEK, audit logs, Model Armor; use SCC AI Protection and govern Agent Runtime and Gemini Enterprise agents |
 | 05 | [Multi-cloud control matrix, shared responsibility and ADRs](05-multi-cloud-control-matrix-and-shared-responsibility.md) | 28 | Prove control equivalence, explain shared responsibility, write ADRs, run a design review with the architect's questions |
 | 06 | [Secure LLM / AI gateway](06-secure-llm-ai-gateway.md) | 25–26 | Build and attack a gateway: authN, routing by data class, rate limits, budgets, DLP, guardrail hooks, cache isolation, safe failover, redacted logs |
@@ -91,8 +91,10 @@ lab/
 ├── gateway/                   # lesson 06: vulnerable_gateway.py, ai_gateway.py, attacks.py, demo.py, test_ai_gateway.py
 └── ai_posture/                # lesson 03 Step 6: SC-500 "Implement security for AI" tenant posture review
     ├── microsoft_ai_posture.py    # 14 checks AZAI-01..14 over a JSON settings export; fail closed
-    ├── fixtures/                  # hardened_tenant.json, vulnerable_tenant.json (FAKE tenant)
-    └── test_microsoft_ai_posture.py
+    ├── foundry_components.py      # lesson 03 Step 7: 13 checks FDRY-01..13 on one Foundry project
+    ├── fixtures/                  # hardened_tenant / vulnerable_tenant, foundry_hardened / foundry_vulnerable (FAKE)
+    ├── test_microsoft_ai_posture.py
+    └── test_foundry_components.py
 ```
 
 ```powershell
@@ -100,7 +102,7 @@ python 09-enterprise-architecture/lab/demo.py
 python 09-enterprise-architecture/lab/gateway/demo.py
 python 09-enterprise-architecture/lab/assess.py
 python 09-enterprise-architecture/lab/ai_posture/microsoft_ai_posture.py 09-enterprise-architecture/lab/ai_posture/fixtures/vulnerable_tenant.json
-python -m pytest 09-enterprise-architecture        # 303 tests
+python -m pytest 09-enterprise-architecture        # 330 tests
 ```
 
 ![Secure AI gateway pipeline](../images/09-secure-ai-gateway-pipeline.svg)

@@ -1,0 +1,12 @@
+{
+  "id": "internal-it-faq",
+  "description": "Internal IT FAQ bot over all-staff articles. No tools, no personal data in the corpus. Tier 1.",
+  "requests_per_month": 20000,
+  "actions_per_month": 0,
+  "staff_hour_inr": 1200,
+  "features": ["rag"],
+  "exposure": {"data_leak": 1, "wrong_answer": 3, "unsafe_action": 0, "abuse_cost": 1, "outage": 1, "unaccountable": 2},
+  "must_have": ["audit_logs"],
+  "budgets": {"latency_ms": 150, "monthly_inr": 60000, "false_block_rate": 0.02},
+  "risk_target": 6.0
+}

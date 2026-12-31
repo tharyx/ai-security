@@ -343,7 +343,7 @@ None is needed for the tests. These are **examples, verify names, features and s
 - **Drift and data quality:** Evidently (open source; data drift presets with PSI, KS and others), WhyLabs / whylogs (check the current status of the hosted platform), Arize and its open-source Phoenix.
 - **Fairness:** Fairlearn (`MetricFrame` for sliced metrics, `demographic_parity_difference`, `equalized_odds_difference`, mitigation algorithms), Aequitas (bias audit reports).
 - **LLM and RAG evaluation:** promptfoo (rubric assertions, CI), RAGAS (faithfulness, answer relevance for RAG), DeepEval (G-Eval style judges, hallucination metrics), Langfuse (LLM-as-a-judge evaluators on sampled production traces).
-- **Cloud:** Azure AI Foundry evaluations (groundedness and other built-in evaluators), Amazon Bedrock model evaluation (automatic, human and LLM-as-a-judge evaluation, including RAG evaluation).
+- **Cloud:** Microsoft Foundry evaluations (groundedness and other built-in evaluators), Amazon Bedrock model evaluation (automatic, human and LLM-as-a-judge evaluation, including RAG evaluation).
 
 Try: compute `demographic_parity_difference` with Fairlearn on the lab's router predictions and compare it with `fairness.fairness_metrics`; run an Evidently drift report on two months of `simulator.generate_week` output written to CSV.
 
@@ -477,4 +477,4 @@ Because some drift is an attack: poisoned documents or training data, coordinate
 - Hardt, Price, Srebro, *Equality of Opportunity in Supervised Learning* (2016): https://arxiv.org/abs/1610.02413
 - Cohen, J., *A coefficient of agreement for nominal scales*, Educational and Psychological Measurement (1960)
 - Wilson score interval: https://en.wikipedia.org/wiki/Binomial_proportion_confidence_interval
-- Tool documentation (examples, verify at source): Evidently https://docs.evidentlyai.com/ · Fairlearn https://fairlearn.org/ · Aequitas https://github.com/dssg/aequitas · promptfoo https://www.promptfoo.dev/docs/ · RAGAS https://docs.ragas.io/ · DeepEval https://docs.confident-ai.com/ · Langfuse https://langfuse.com/docs · Arize Phoenix https://docs.arize.com/phoenix · WhyLabs https://whylabs.ai/ · Azure AI Foundry evaluations https://learn.microsoft.com/azure/ai-foundry/ · Amazon Bedrock model evaluation https://docs.aws.amazon.com/bedrock/
+- Tool documentation (examples, verify at source): Evidently https://docs.evidentlyai.com/ · Fairlearn https://fairlearn.org/ · Aequitas https://github.com/dssg/aequitas · promptfoo https://www.promptfoo.dev/docs/ · RAGAS https://docs.ragas.io/ · DeepEval https://docs.confident-ai.com/ · Langfuse https://langfuse.com/docs · Arize Phoenix https://docs.arize.com/phoenix · WhyLabs https://whylabs.ai/ · Microsoft Foundry evaluations https://learn.microsoft.com/azure/ai-foundry/ · Amazon Bedrock model evaluation https://docs.aws.amazon.com/bedrock/

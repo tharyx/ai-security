@@ -1,0 +1,54 @@
+{
+  "_comment": "FAKE model inventory for lesson 09 (auditing AI systems). One system, three registered versions. 1.4.0-rc1 is deliberately NOT listed.",
+  "as_of": "2026-11-30",
+  "systems": [
+    {
+      "system_id": "AI-SUP-01",
+      "name": "Support reply assistant",
+      "purpose": "Draft replies to customer tickets; approve refunds up to the configured limit",
+      "business_owner": "Head of Customer Support",
+      "technical_owner": "Support Platform Lead",
+      "log_store": "decision-log (append-only object storage, separate account)",
+      "log_retention_days": 90
+    }
+  ],
+  "models": [
+    {
+      "model_id": "support-reply",
+      "version": "1.2.0",
+      "status": "retired",
+      "valid_from": "2026-08-01",
+      "valid_to": "2026-10-19",
+      "approved_by": "AI Governance Board",
+      "approved_on": "2026-07-28",
+      "model_card": "MC-SUP-1.2.0",
+      "rollback_to": null,
+      "first_version": true,
+      "change_ref": "CHG-0412"
+    },
+    {
+      "model_id": "support-reply",
+      "version": "1.3.0",
+      "status": "production",
+      "valid_from": "2026-10-20",
+      "valid_to": null,
+      "approved_by": "AI Governance Board",
+      "approved_on": "2026-10-16",
+      "model_card": "MC-SUP-1.3.0",
+      "rollback_to": "1.2.0",
+      "change_ref": "CHG-0457"
+    },
+    {
+      "model_id": "support-reply",
+      "version": "1.3.1",
+      "status": "candidate",
+      "valid_from": null,
+      "valid_to": null,
+      "approved_by": null,
+      "approved_on": null,
+      "model_card": null,
+      "rollback_to": null,
+      "change_ref": "CHG-0481"
+    }
+  ]
+}

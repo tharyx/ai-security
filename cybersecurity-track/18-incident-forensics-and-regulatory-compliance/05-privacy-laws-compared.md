@@ -14,7 +14,7 @@
 - All five laws share the same roots (fair information practice principles): **collect little, say why, use it only for that, keep it safe, let people see and fix it, be accountable**.
 - They differ in **model**: GDPR and UK GDPR need a **lawful basis** for every use; DPDP is **consent or listed legitimate uses**; PIPEDA is **meaningful consent** with exceptions; CCPA/CPRA is **notice plus opt-out** of sale and sharing.
 - They differ in **rights**: portability exists in GDPR, UK GDPR and CCPA, but not PIPEDA or DPDP; only DPDP has a right to **nominate** someone; rights about **automated decisions** are strongest in GDPR and UK GDPR.
-- They differ in **teeth**: GDPR and UK GDPR fines reach 4% of worldwide turnover; DPDP up to INR 250 crore per instance; CCPA per violation; PIPEDA fines are small and limited to specific offences.
+- They differ in **teeth**: GDPR and UK GDPR fines reach 4% of worldwide turnover; DPDP up to INR 250 crore per breach (the Schedule to s.33); CCPA per violation; PIPEDA fines are small and limited to specific offences.
 - Keep the comparison as **data** (the lab's fixture), so a change in law is a one-cell edit with tests, not a rewrite.
 
 ---
@@ -61,6 +61,10 @@ The lab's fixture drives this table (output in section 4). In words:
 - **Automated decisions:** GDPR Article 22 and its UK version (relaxed by the 2025 Act for non-sensitive data; verify); CCPA through the CPPA's new automated decision-making regulations (phased); not explicit in PIPEDA or DPDP.
 - **Nominate:** only DPDP lets a person name someone to exercise their rights after death or incapacity.
 - **Grievance first:** DPDP requires using the fiduciary's grievance process before going to the Board.
+- **Consent through an intermediary:** only DPDP has Board-registered **consent managers** (s.2(g), s.6(7)-(9), DPDP Rules rule 4), through which a person gives, reviews and withdraws consent across companies; registration opened on 13 November 2026.
+- **Duties on the person:** only DPDP puts duties on individuals (s.15: no impersonation, no false or frivolous complaints, authentic information for corrections), with a penalty of up to INR 10,000 (Schedule item 5).
+
+For the section, rule and article number behind every DPDP vs GDPR difference (consent managers, Significant Data Fiduciaries, nomination, guardians, transfers, lawful grounds, minimisation vs one-year log retention, remedies) and what each means for an AI system, see [08-ai-compliance lesson 02, section 2.7](../../08-ai-compliance/02-privacy-gdpr-and-india-dpdp.md#27-dpdp-vs-gdpr-provision-by-provision) and its lab `dpdp_gdpr_compare.py`.
 
 ### 2.4 Accountability roles
 
@@ -69,17 +73,17 @@ The lab's fixture drives this table (output in section 4). In words:
 | GDPR / UK GDPR | Data Protection Officer | Public bodies, large-scale monitoring, large-scale special-category data |
 | CCPA | No DPO duty | Risk assessments and cybersecurity audits for higher-risk processing under CPPA regulations (phased; verify) |
 | PIPEDA | An individual accountable for compliance | Always (Principle 1) |
-| DPDP | DPO **based in India** | Significant Data Fiduciaries (also independent audits and DPIAs); others publish a contact person |
+| DPDP | DPO **based in India** | Significant Data Fiduciaries, notified by the government (s.10): also an independent data auditor and a DPIA and audit every 12 months with a report to the Board (DPDP Rules rule 13); others publish a contact person (s.8(9), rule 9) |
 
 ### 2.5 Cross-border transfers
 
 | Law | Model |
 |---|---|
-| GDPR | Allowed to adequate countries, or with safeguards (standard contractual clauses, binding corporate rules), or narrow derogations; transfer impact assessments |
+| GDPR | Chapter V (Art 44-50): allowed to adequate countries (Art 45), or with safeguards (standard contractual clauses, Art 46; binding corporate rules, Art 47), or narrow derogations (Art 49); transfer impact assessments |
 | UK GDPR | UK adequacy regulations, the UK IDTA or the UK Addendum to EU SCCs |
 | CCPA | No transfer restriction; contracts with service providers and third parties |
 | PIPEDA | Allowed; the organisation stays accountable, uses contracts for comparable protection and tells people their data may be processed abroad |
-| DPDP | Allowed except to countries the Government restricts (a "negative list"); sector rules can be stricter (RBI's payment data localisation; CERT-In log retention in India) |
+| DPDP | Allowed except to countries the Government restricts by notification (s.16(1), a "negative list"); stricter Indian laws still apply (s.16(2)): for example RBI's payment data localisation and CERT-In log retention in India; Rule 15 lets the government set requirements for data made available to foreign States; Significant Data Fiduciaries may have to keep data the government specifies in India (rule 13(4)) |
 
 ### 2.6 Penalties and enforcement
 
@@ -89,7 +93,7 @@ The lab's fixture drives this table (output in section 4). In words:
 | UK GDPR | GBP 17.5 million or 4% of worldwide annual turnover | Yes |
 | CCPA / CPRA | Per violation, about USD 2,500, or 7,500 if intentional or involving minors (inflation-adjusted) | Only for certain data breaches, with statutory damages |
 | PIPEDA | Up to CAD 100,000 for specific offences (for example knowingly not reporting a breach) | Federal Court application after an OPC complaint |
-| DPDP | Up to INR 250 crore per instance (security failures); INR 200 crore for breach-notice and children's-data failures | No compensation route in the Act; complaints to the Board |
+| DPDP | Schedule to s.33: up to INR 250 crore (security safeguards, s.8(5)); 200 crore (breach notice, s.8(6); children, s.9); 150 crore (SDF duties, s.10); 50 crore (any other breach); up to INR 10,000 on an individual for breaching the s.15 duties | No compensation route in the Act: complaints to the Board, penalties credited to the Consolidated Fund of India (s.34), civil courts barred on matters the Board decides (s.39) |
 
 ### 2.7 What changed since most textbooks
 

@@ -250,7 +250,7 @@
       "example_products": [
         "Amazon Bedrock Guardrails denied topics",
         "NVIDIA NeMo Guardrails dialog rails (Colang)",
-        "Azure AI Foundry custom categories (verify)"
+        "Microsoft Foundry custom categories (verify)"
       ],
       "mappings": {
         "owasp_llm_2026": [
@@ -1159,7 +1159,7 @@
       "example_products": [
         "agent framework tool registry",
         "MCP gateway allowlist",
-        "Amazon Bedrock AgentCore / Azure AI Foundry Agent Service tool configuration (verify)"
+        "Amazon Bedrock AgentCore / Foundry Agent Service tool configuration (verify)"
       ],
       "mappings": {
         "owasp_llm_2026": [
@@ -2667,7 +2667,7 @@
       "false_positive_notes": "Some evaluation jobs need raw output. Run them in an isolated research account.",
       "example_products": [
         "IAM condition bedrock:GuardrailIdentifier (verify)",
-        "Azure OpenAI / Azure AI Foundry content filter configuration",
+        "Azure OpenAI / Microsoft Foundry content filter configuration",
         "Vertex AI safety settings"
       ],
       "mappings": {

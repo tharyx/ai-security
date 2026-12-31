@@ -1,0 +1,18 @@
+{
+  "_note": "FAKE threat-intel and asset tables for the Wazuh + n8n pipeline lab. Shapes loosely like an IP-reputation service (abuse score 0-100) and a multi-engine file lookup (engines flagging the hash). Invented numbers for invented indicators; the lab makes no network calls.",
+  "ip_reputation": {
+    "203.0.113.45": {"abuse_score": 97, "reports": 412, "last_reported": "2026-12-29"},
+    "198.51.100.23": {"abuse_score": 12, "reports": 3, "last_reported": "2026-10-02"},
+    "203.0.113.99": {"abuse_score": 88, "reports": 57, "last_reported": "2026-12-27"}
+  },
+  "file_reputation": {
+    "954adeb9614e2149e1087e7cfc0430af9ec9d38c920350b5186ad19665d24ce4": {"engines_flagging": 52, "engines_total": 70, "label": "fake-dropper"}
+  },
+  "assets": {
+    "web-01": {"owner": "web-platform@contoso.example", "criticality": "high", "env": "prod"},
+    "web-02": {"owner": "web-platform@contoso.example", "criticality": "medium", "env": "prod"},
+    "db-01": {"owner": "dba-team@contoso.example", "criticality": "crown_jewel", "env": "prod"},
+    "app-01": {"owner": "app-team@contoso.example", "criticality": "medium", "env": "prod"},
+    "fw-01": {"owner": "network-team@contoso.example", "criticality": "high", "env": "prod"}
+  }
+}

@@ -1,0 +1,24 @@
+{
+  "_comment": "FAKE audit scope for lesson 09. source_counts come from the ticket system (AI-handled tickets per day), independent of the decision log.",
+  "system_id": "AI-SUP-01",
+  "period_start": "2026-11-01",
+  "period_end": "2026-11-07",
+  "source_counts": {
+    "2026-11-01": 7,
+    "2026-11-02": 7,
+    "2026-11-03": 7,
+    "2026-11-04": 7,
+    "2026-11-05": 7,
+    "2026-11-06": 7,
+    "2026-11-07": 8
+  },
+  "control_frequency": "many_per_day",
+  "human_review_above_inr": 1000,
+  "min_log_retention_days": 180,
+  "sampling": {"seed": 42, "random": 8, "risk_based": 8},
+  "risk_rules": {
+    "high_amount_inr": 1000,
+    "low_confidence": 0.6,
+    "complaint_words": ["complaint", "consumer court", "chargeback", "not received"]
+  }
+}

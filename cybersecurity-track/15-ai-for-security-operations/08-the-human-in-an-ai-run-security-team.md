@@ -5,7 +5,7 @@
 > **Certification map:** OWASP Top 10 for Agentic Applications 2026 (ASI01 agent goal hijack, ASI02 tool misuse and exploitation, ASI03 identity and privilege abuse, ASI09 human-agent trust exploitation); OWASP LLM06:2025 excessive agency; NIST AI RMF (Govern, Manage); SC-200 (automation and response); CySA+ (security operations); separation of duties for Security+ and audit.
 > **Lab:** [`lab/approval_gate.py`](lab/approval_gate.py), policy [`lab/fixtures/approval_policy.json`](lab/fixtures/approval_policy.json), 13 fake agent requests [`lab/fixtures/approval_requests.json`](lab/fixtures/approval_requests.json), tests [`lab/test_approval_gate.py`](lab/test_approval_gate.py).
 
-**Navigation:** [← 07 Building a guarded SOC agent](07-building-a-guarded-soc-agent.md) · [Module 15 README](README.md) · [Module 16 →](../16-ai-assisted-security-testing/)
+**Navigation:** [← 07 Building a guarded SOC agent](07-building-a-guarded-soc-agent.md) · [Module 15 README](README.md) · [09 Open-source SOC automation (Wazuh + n8n) →](09-open-source-soc-automation-wazuh-and-n8n.md)
 
 ---
 
@@ -368,4 +368,4 @@ Names of GitHub settings and their defaults change; check the current page.
 
 ---
 
-**Navigation:** [← 07 Building a guarded SOC agent](07-building-a-guarded-soc-agent.md) · [Module 15 README](README.md) · [Module 16 →](../16-ai-assisted-security-testing/)
+**Navigation:** [← 07 Building a guarded SOC agent](07-building-a-guarded-soc-agent.md) · [Module 15 README](README.md) · [09 Open-source SOC automation (Wazuh + n8n) →](09-open-source-soc-automation-wazuh-and-n8n.md)

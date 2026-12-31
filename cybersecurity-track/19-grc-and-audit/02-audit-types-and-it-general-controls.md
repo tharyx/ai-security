@@ -114,6 +114,7 @@ Notes, all to verify at source:
 - **India's equivalent** is internal financial controls (IFC): the Companies Act 2013 asks the statutory auditor to report on internal financial controls over financial reporting (section 143(3)(i)), with ICAI guidance. ITGC testing for IFC looks very similar to SOX ITGC testing. Sector regulators (RBI, SEBI, IRDAI) add their own IT audit expectations ([module 18, lesson 04](../18-incident-forensics-and-regulatory-compliance/04-sector-regulation-finance-health-payments.md)).
 - **SOC 2 Type I** reports on design at a point in time; **Type II** reports on operating effectiveness over a period (commonly 6 to 12 months). Reading a vendor's SOC 2 report is a core third-party risk skill.
 - **ISO 27001** certification audits sample Annex A controls listed in your Statement of Applicability ([module 04, lesson 03](../04-risk-management-and-iso27001/03-iso-27001-2022.md#24-statement-of-applicability-soa)).
+- COSO's 17 principles, SOX 404(a) vs 404(b), and a full SOX 404 vs SOC 2 comparison are in [lesson 06](06-coso-sox-404-and-soc-2.md#28-sox-404-vs-soc-2-side-by-side).
 
 ### 2.7 The culture audit, and why security culture matters
 

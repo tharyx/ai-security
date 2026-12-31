@@ -92,7 +92,7 @@ When the whole population sits in a system, script the test over 100% of it. Sam
 | **Re-performable** | Another auditor gets the same result | Recorded seed, query and extract metadata |
 | **Integrity** | Unchanged since collection | SHA-256 manifest in the UAR evidence pack |
 
-The evidence-strength ladder (re-performance down to screenshots and interviews) is in [08-ai-compliance lesson 03](../../08-ai-compliance/03-control-mapping-and-evidence.md#24-what-auditors-accept-as-evidence).
+The evidence-strength ladder (re-performance down to screenshots and interviews) is in [08-ai-compliance lesson 03](../../08-ai-compliance/03-control-mapping-and-evidence.md#24-what-auditors-accept-as-evidence). Sufficiency vs appropriateness, the seven audit procedures, why inquiry alone is never enough, the reliability ladder, IPE checks and red flags, with a script that grades an evidence pack, are in [lesson 06, section 2.10](06-coso-sox-404-and-soc-2.md#210-sufficient-appropriate-audit-evidence).
 
 ### 2.5 Writing a finding: the five parts
 

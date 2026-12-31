@@ -1,0 +1,12 @@
+{
+  "id": "support-reply-assistant",
+  "description": "Drafts replies to customer tickets from the help-centre corpus. Agents read and send the draft; the assistant has no tools.",
+  "requests_per_month": 300000,
+  "actions_per_month": 0,
+  "staff_hour_inr": 1200,
+  "features": ["rag"],
+  "exposure": {"data_leak": 8, "wrong_answer": 7, "unsafe_action": 0, "abuse_cost": 4, "outage": 3, "unaccountable": 5},
+  "must_have": ["audit_logs"],
+  "budgets": {"latency_ms": 400, "monthly_inr": 250000, "false_block_rate": 0.03},
+  "risk_target": 8.0
+}
