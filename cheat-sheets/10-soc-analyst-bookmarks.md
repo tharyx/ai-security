@@ -177,4 +177,4 @@ Not on that alone. I check which source it used and when, look at a second sourc
 - FIRST EPSS (probability of exploitation in the next 30 days, daily scores): <https://www.first.org/epss/>
 - Repo pages this sheet links instead of repeating: [05.04 threat intelligence basics](../cybersecurity-track/05-soc-fundamentals/04-threat-intelligence-basics.md) · [08.03 scoring and prioritisation](../cybersecurity-track/08-vulnerability-management/03-scoring-and-prioritization.md) · [sheet 03 attacks and detection signals](03-attacks-and-detection-signals.md)
 
-[← 09 MITRE ATLAS map](09-mitre-atlas-map.md) · [Cheat sheets home](README.md)
+[← 09 MITRE ATLAS map](09-mitre-atlas-map.md) · [Cheat sheets home](README.md) · [11 Standards and regulations directory →](11-standards-and-regulations-directory.md)

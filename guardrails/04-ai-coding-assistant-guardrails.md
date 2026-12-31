@@ -102,7 +102,7 @@ Create hooks in Kiro's hook UI; it stores them under `.kiro/hooks/`. The JSON be
   "when": { "type": "fileEdited", "patterns": ["infra/**/*.tf"] },
   "then": {
     "type": "askAgent",
-    "prompt": "Run `checkov -f <saved file> --compact --quiet` and `gitleaks detect --no-git --source <saved file>`. For each finding, explain it and propose a minimal fix. Never add suppressions. Never edit .checkov.yaml."
+    "prompt": "Run `checkov -f <saved file> --compact --quiet` and `gitleaks dir <saved file>`. For each finding, explain it and propose a minimal fix. Never add suppressions. Never edit .checkov.yaml."
   }
 }
 ```

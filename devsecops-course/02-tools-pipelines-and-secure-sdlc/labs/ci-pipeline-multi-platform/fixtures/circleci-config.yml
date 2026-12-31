@@ -4,12 +4,12 @@ version: 2.1
 jobs:
   secrets-scan:
     docker:
-      - image: zricethezav/gitleaks:v8.18.2
+      - image: zricethezav/gitleaks:v8.30.1
     steps:
       - checkout
       - run:
           name: gitleaks
-          command: gitleaks detect --source . --no-banner --redact
+          command: gitleaks git . --no-banner --redact
   sca:
     docker:
       - image: cimg/node:20.11.1

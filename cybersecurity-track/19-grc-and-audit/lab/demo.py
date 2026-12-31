@@ -1,4 +1,4 @@
-"""Run all four parts of the module 19 lab.
+"""Run all five parts of the module 19 lab.
 
 From the repository root:
     .venv/Scripts/python cybersecurity-track/19-grc-and-audit/lab/demo.py
@@ -11,6 +11,7 @@ from datetime import date
 from pathlib import Path
 
 import evidence_grader as eg
+import evidence_redflag as rf
 import itgc_tests as itgc
 import registers as reg
 import uar
@@ -51,8 +52,14 @@ def part_d() -> None:
     eg.main([])
 
 
+def part_e() -> None:
+    print("\n=== (e) QUESTIONNAIRE RED FLAGS ===")
+    rf.main([])
+
+
 if __name__ == "__main__":
     part_a()
     part_b()
     part_c()
     part_d()
+    part_e()

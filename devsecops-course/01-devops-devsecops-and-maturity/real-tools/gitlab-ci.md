@@ -21,7 +21,7 @@ default:
 secrets-scan:
   stage: test
   image: zricethezav/gitleaks:latest   # example only: pin a version
-  script: [gitleaks detect --source . --redact]
+  script: [gitleaks git . --redact]    # gitleaks 8.19+ (`detect` is deprecated); `gitleaks dir .` scans files without git history
 
 audit:
   stage: test

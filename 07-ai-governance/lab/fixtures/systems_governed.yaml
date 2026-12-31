@@ -19,6 +19,7 @@
   human_oversight: approve_each
   controls: [CTL-REG, CTL-AUP, CTL-TM, CTL-EVAL, CTL-LOG, CTL-PRIV, CTL-VEND, CTL-HO, CTL-MON, CTL-IR]
   last_review: 2026-09-15
+  ai_roles: [ai_producer, ai_customer]
   egress_domains: [api.llm-vendor-a.example]
   exceptions:
     - finding: GOV-05:CTL-RT
@@ -43,6 +44,7 @@
   human_oversight: human_decides
   controls: [CTL-REG, CTL-AUP, CTL-TM, CTL-EVAL, CTL-LOG, CTL-PRIV, CTL-VEND, CTL-HO, CTL-RT, CTL-MON, CTL-IR, CTL-IA]
   last_review: 2026-10-20
+  ai_roles: [ai_producer, ai_customer]
   egress_domains: [api.genai-vendor-b.example]
 
 - id: AI-003
@@ -60,6 +62,7 @@
   use_domains: [software_engineering]
   controls: [CTL-REG, CTL-AUP, CTL-TM, CTL-EVAL, CTL-LOG, CTL-VEND]
   last_review: 2026-08-01
+  ai_roles: [ai_customer]
   egress_domains: [api.llm-vendor-a.example]
 
 - id: AI-004
@@ -78,6 +81,7 @@
   human_oversight: sample_review
   controls: [CTL-REG, CTL-AUP, CTL-TM, CTL-EVAL, CTL-LOG, CTL-PRIV, CTL-VEND]
   last_review: 2026-07-15
+  ai_roles: [ai_provider, ai_customer]
   egress_domains: [api.genai-vendor-b.example]
 
 - id: AI-005
@@ -95,6 +99,7 @@
   human_oversight: sample_review
   controls: [CTL-REG]
   last_review: 2026-10-01
+  ai_roles: [ai_producer, ai_customer]
 
 - id: AI-006
   name: Sales meeting notes
@@ -112,4 +117,5 @@
   human_oversight: approve_each
   controls: [CTL-REG, CTL-AUP, CTL-TM, CTL-EVAL, CTL-LOG, CTL-PRIV, CTL-VEND]
   last_review: 2026-11-01
+  ai_roles: [ai_customer]
   egress_domains: [transcribe.ai-notes.example]

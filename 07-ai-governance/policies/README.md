@@ -1,6 +1,6 @@
 # AI Policy Pack (templates)
 
-Seven short, practical templates you can adapt for your capstone organization or a real job. Each one has the same parts, so an auditor (or the linter) can check it:
+Eight short, practical templates you can adapt for your capstone organization or a real job. Each one has the same parts, so an auditor (or the linter) can check it:
 
 **Header** (ID, version, owner, approver, effective date, next review) · **1. Purpose** · **2. Scope** · **3. Roles** · **4. Requirements** (numbered and testable, each with "how we check") · **5. Exceptions** · **6. Review cycle** · **7. Framework mapping** (NIST AI RMF and ISO/IEC 42001, plus laws and OWASP where useful).
 
@@ -13,6 +13,7 @@ Seven short, practical templates you can adapt for your capstone organization or
 | 05 | [AI Third-Party Risk Assessment](05-ai-third-party-risk-assessment.md) | Vendor tiers, the 14-question questionnaire, contract clauses | Module 08 evidence checker (CTL-VEND) |
 | 06 | [AI Incident Response Policy](06-ai-incident-response-policy.md) | Severity, kill switch, evidence, legal clocks, lessons learned | `incident_triage.py`; Module 08 `incident_clock.py` |
 | 07 | [AI Security Standard](07-ai-security-standard.md) | 15 technical controls by tier, mapped to OWASP LLM / Agentic / MCP Top 10 | Modules 02-06 labs |
+| 08 | [AI System Impact Assessment Procedure](08-ai-impact-assessment-procedure.md) | Who is affected, benefits and harms, severity / reach / reversibility, decision and sign-off, feed into the risk register; ISO/IEC 42005-style template with the AI-002 worked example | `impact_assessment.py` |
 
 ## How the pack fits together
 
@@ -22,7 +23,8 @@ AI policy (principles, board-approved)            <- one page, not included: wri
  ├─ 02 Risk Management         (how we decide)
  │    ├─ 03 Model Approval     (gate for models and versions)
  │    ├─ 04 Data Governance    (gate for data)
- │    └─ 05 Third-Party Risk   (gate for vendors)
+ │    ├─ 05 Third-Party Risk   (gate for vendors)
+ │    └─ 08 Impact Assessment  (what the system does to people)
  ├─ 06 Incident Response       (when things go wrong)
  └─ 07 AI Security Standard    (the technical controls everything above relies on)
 ```
@@ -43,6 +45,7 @@ Expected output (as of 2026-11-15):
 05-ai-third-party-risk-assessment.md           9 requirements  OK
 06-ai-incident-response-policy.md             11 requirements  OK
 07-ai-security-standard.md                    15 requirements  OK
+08-ai-impact-assessment-procedure.md          11 requirements  OK
 ```
 
 Break it yourself: delete the "How we check" text of one requirement, or set a "Next review" date in the past, and run the linter again (POL-04, POL-05).

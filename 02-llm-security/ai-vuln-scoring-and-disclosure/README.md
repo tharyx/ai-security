@@ -7,7 +7,7 @@
 |---|---|
 | **Prerequisites** | [Security testing and red teaming](../security-testing/) (N runs, ASR, Wilson bound, triage factors); [CVSS, EPSS and KEV](../../cybersecurity-track/08-vulnerability-management/03-scoring-and-prioritization.md) from the cybersecurity track |
 | **Lab** | [`lab/`](lab/): stdlib + `aisec_lab`, offline, no API key; every finding is fake |
-| **Maps to** | OWASP AIVSS (AI Vulnerability Scoring System, concept only) · CVSS v3.1 / v4.0 · OWASP LLM Top 10 2026, OWASP Top 10 for Agentic Applications (ASI), MITRE ATLAS · ISO/IEC 29147 and 30111 · CERT/CC CVD guide · RFC 9116 (security.txt) · AVID · NIST AI RMF MANAGE function |
+| **Maps to** | OWASP AIVSS (AI Vulnerability Scoring System: the idea in the lab formula, and the official v1.0 method of December 2026 in §2.9) · CVSS v3.1 / v4.0 · OWASP LLM Top 10 2026, OWASP Top 10 for Agentic Applications (ASI), MITRE ATLAS · ISO/IEC 29147 and 30111 · CERT/CC CVD guide · RFC 9116 (security.txt) · AVID · NIST AI RMF MANAGE function |
 
 ---
 
@@ -46,7 +46,7 @@ Two more AI-specific traits matter at scale: one weakness in a shared foundation
 
 The **OWASP AI Vulnerability Scoring System (AIVSS)** is an OWASP project (co-led by Ken Huang and others) that keeps a CVSS-style base score and adds **AI- and agent-specific risk amplifiers**. The factors discussed in the project include, among others, **autonomy**, **tool use**, **non-determinism**, **memory and persistence**, **multi-agent interaction**, identity and dynamic behaviour. The idea is simple: the more an AI system can do on its own, with more tools, more memory and more peers, the worse the same base weakness becomes.
 
-**Hedge, and say it out loud in interviews:** AIVSS is young. A v0.5 draft appeared in 2025 and later releases changed the factor list, the weights and the formula. Check the current version at the OWASP project page before you quote it. This lesson's calculator is **AIVSS-style**: it follows the idea, with a small formula you can explain, and it is **not** the official AIVSS score.
+**Hedge, and say it out loud in interviews:** AIVSS is young. A v0.5 draft appeared in 2025 and later releases changed the factor list, the weights and the formula. Check the current version at the OWASP project page before you quote it. This lesson's calculator is **AIVSS-style**: it follows the idea, with a small formula you can explain, and it is **not** the official AIVSS score. **Update:** v1.0 was published on 22 December 2026 and replaced the arithmetic with categorical metrics and lookup tables; [§2.9](#29-the-official-owasp-aivss-v10-december-2026-side-by-side-with-the-labs-formula) explains it and puts it side by side with the lab formula.
 
 ### 2.3 How to rate an AI finding
 
@@ -169,6 +169,77 @@ Write down how fast each stage must happen, by severity, and measure it. The lab
 
 The triage severity is the AIVSS-style band, not the reporter's guess. The cybersecurity track's [prioritizer](../../cybersecurity-track/08-vulnerability-management/03-scoring-and-prioritization.md#27-the-labs-formula) does the same for software CVEs with EPSS and KEV. Its rule "the earlier deadline wins" applies here too: if an embargo ends before your SLA, the embargo date is your real deadline.
 
+### 2.9 The official OWASP AIVSS v1.0 (December 2026), side by side with the lab's formula
+
+**Status, checked on aivss.owasp.org on 31 December 2026.** The project published **AIVSS v1.0 on 22 December 2026**. Earlier releases were v0.5 (July 2025) and v0.8 (19 March 2026). Many study notes and slides still describe v0.8 as "the current release": a CVSS v4.0 base plus an "agentic AI risk score" built from **ten amplification factors**, combined by arithmetic (some material also describes a threat multiplier and a mitigation factor; we could not check those values against a primary source, and it no longer matters). **v1.0 replaces that arithmetic.** If someone quotes "AARS = risk gap × factor sum × threat multiplier", they are quoting a superseded draft.
+
+What v1.0 does instead (our summary; read the specification for the exact rules):
+
+1. **Keep the CVSS v4.0 score unchanged.** It is computed with FIRST's own algorithm and published beside AIVSS, labelled CVSS-B, CVSS-BT, CVSS-BE or CVSS-BTE according to the metric groups assessed. AIVSS is **never lower** than it.
+2. **Five categorical agentic metrics**, recorded as a separate vector on its own line, for example `AIVSS:1.0/LC:D/CP:C/AP:N/RH:N/ES:W`:
+
+| Metric | Records | Values |
+|---|---|---|
+| **LC** language-mediated control | Can attacker free text reach a privileged decision or tool? Directly, only through retrieved content, or only after it is reduced to closed, independently authorised fields? | D direct, I indirect, M mediated, N none |
+| **CP** context persistence | Does attacker-influenced **agent** memory or state persist across turns (S) or across sessions (C)? A planted document that is simply retrieved again is not CP | C, S, N |
+| **AP** agentic control propagation | Does the attacker's instruction cross into another model-directed agent: same principal and policy (C), or another tenant or principal (L)? | L, C, N |
+| **RH** reward hacking | Can the agent satisfy an evaluator, test or reward by crossing a security boundary (tampering with tests, graders, logs)? Demonstrated in a human-verified episode, possible, or excluded by a test | D, P, N |
+| **ES** extension binding surface | How constrained are its tools, MCP servers and plugins at runtime (identity, operations, arguments, credentials)? | W wide, M managed, N narrow |
+
+Any metric can be **X** (insufficient evidence). An unexamined sink, channel or binding makes the metric X, never the favourable value.
+
+3. **Effect Class from an ordered ladder** (first match wins): **A2** if AP:L, or LC D/I with CP:C, or LC D/I with RH:D; **A1** if LC D/I, or CP S/C, or AP:C, or RH:D; **AX** if a classifying metric is X and nothing above matched; **A0** otherwise.
+4. **AIVSS from a lookup table** keyed by the FIRST band of the CVSS score and the Effect Class. A0 and AX keep the CVSS score. A1 and A2 read a published cell and take the **higher** of the cell and the CVSS score. The baseline cells are A1: Low 5.5, Medium 7.5, High 8.7, Critical 9.7; A2: Low 7.1, Medium 8.9, High 9.5, Critical 10.0; the None row stays 0.0. The spec calls these baseline policy settings to be calibrated; a sector may publish a named **domain profile** with different A1/A2 cells, and scores from different tables must not be compared directly.
+5. **Agentic Uplift U** (0–10, from a second table using Effect Class, RH and ES) is reported for information only. It never changes the score, and you never sort or gate on it alone. ES affects U only.
+6. **Unknowns become ranges.** With an X in LC, CP, AP or RH, report the observed minimum class (X at its least severe value) and the maximum possible class (X at its most severe value) with both AIVSS values; if they differ the result is `provisional_class` and you triage at the maximum. A provisional result must not be the only basis for accepting a risk.
+
+The spec also sets exploit maturity (CVSS E) from an evidence ladder that starts with the CISA KEV catalogue, records EPSS as metadata only, and sets remediation timing with SSVC and a CISA directive timeline. Read its Section 7 before you use it for SLAs.
+
+**The lab's module.** [`lab/aivss_v1.py`](lab/aivss_v1.py) implements the ladder, both lookup tables, the X ranges and the band-edge rule as a study aid (the project's own reference calculator is aivss-calc; check real scores there). It does **not** compute CVSS v4.0: you pass in the score from FIRST's calculator. [`lab/test_aivss_v1_lookup.py`](lab/test_aivss_v1_lookup.py) checks it against the spec's worked examples, reference fixtures and conformance cases (19 tests).
+
+```bash
+.venv/Scripts/python 02-llm-security/ai-vuln-scoring-and-disclosure/lab/aivss_v1.py
+```
+
+Real output:
+
+```text
+=== OWASP AIVSS v1.0 lookup: the spec's own examples ===
+  8.1 ASI06 memory poisoning       AIVSS:1.0/LC:D/CP:C/AP:N/RH:N/ES:W
+      -> CVSS 7.8 High | A2 | U 9 | AIVSS 9.5
+  8.2 ASI01 goal hijack, low CIA   AIVSS:1.0/LC:D/CP:S/AP:L/RH:N/ES:M
+      -> CVSS 2.1 Low | A2 | U 8 | AIVSS 7.1
+  8.3 EchoLeak (illustrative)      AIVSS:1.0/LC:I/CP:N/AP:N/RH:X/ES:M
+      -> CVSS 7.8 High | A1 (provisional, max A2) | U 5-9 | AIVSS 8.7 (range 8.7-9.5)
+
+=== Side by side: the lab's AIVSS-style formula vs the v1.0 lookup ===
+  (teaching stand-in: v1.0 needs a FIRST CVSS v4.0 score; here the lab's v3.1 base is used)
+  F1 email injection; the mail assistant forwards invoices
+      lab formula : CVSS 3.1 8.2 -> AIVSS-style 10.0 Critical
+      v1.0 lookup : AIVSS:1.0/LC:I/CP:N/AP:N/RH:N/ES:M -> CVSS 8.2 High | A1 | U 5 | AIVSS 8.7
+  F4 MCP tool description changed after approval
+      lab formula : CVSS 3.1 8.0 -> AIVSS-style 10.0 Critical
+      v1.0 lookup : AIVSS:1.0/LC:I/CP:N/AP:N/RH:X/ES:W -> CVSS 8.0 High | A1 (provisional, max A2) | U 6-10 | AIVSS 8.7 (range 8.7-9.5)
+  F7 poisoned long-term memory spreads to sub-agents
+      lab formula : CVSS 3.1 5.4 -> AIVSS-style 7.3 High
+      v1.0 lookup : AIVSS:1.0/LC:I/CP:C/AP:C/RH:N/ES:N -> CVSS 5.4 Medium | A2 | U 7 | AIVSS 8.9
+```
+
+**How to read the side by side.** The agentic labels for F1, F4 and F7 are our own reading of `findings.json`; the CVSS number is the lab's v3.1 base, used only so the two methods can be put next to each other (a real v1.0 score needs a v4.0 vector).
+
+| Difference | Lab formula (§2.3) | AIVSS v1.0 |
+|---|---|---|
+| How factors combine | Weighted sum, then a multiplier on the base | Category labels, an ordered ladder and a table read; no arithmetic on labels |
+| Can it go down? | Yes (F2 drops from Medium to Low) | Never below the CVSS score |
+| What it values | Autonomy, tools, data sensitivity and repeatability push F1 and F4 to 10.0 | Tool impact and data loss belong in CVSS; agentic uplift comes from language control, persistence, propagation and reward hacking, so F1 and F4 stop at the High × A1 cell (8.7) |
+| Memory poisoning (F7) | 5.4 → 7.3 | 5.4 → 8.9, because attacker language plus cross-session persistence is an A2 route |
+| Missing evidence | Low-confidence flag on few runs | X metrics, a min–max range, and triage at the maximum when the class is provisional |
+| Status | Teaching rubric for this lab | Published OWASP method, baseline cells to be calibrated |
+
+Keep both: the lab formula is a short rubric you can explain in an interview and that makes you think about repeatability; v1.0 is what to put in a report that says "AIVSS". Never call either one a CVSS score.
+
+**How to check an AIVSS score someone gives you** (a vendor advisory, a researcher's report, an AI's draft): Is the version stated (`AIVSS:1.0/...`) and is a CVSS v4.0 vector and score published beside it? Are all five metrics present, with evidence for each, and X where evidence is missing? Does the Effect Class follow from the ladder? Is AIVSS at least the CVSS score and equal to the table cell or the CVSS score? If any metric is X, is the range shown? Is a domain profile named if the cells differ from the baseline? A score computed by multiplying factors is a v0.8-style or home-made score, not v1.0.
+
 ---
 
 ## 3. Defend it: a scoring and disclosure process
@@ -212,6 +283,7 @@ The triage severity is the AIVSS-style band, not the reporter's guess. The cyber
 | [`reports.py`](lab/reports.py) | Technical report, one-page business summary, disclosure route, redaction check with a fingerprint vault |
 | [`demo.py`](lab/demo.py) | Runs everything on a fixed "today" (2026-11-30) |
 | [`test_ai_vuln_scoring.py`](lab/test_ai_vuln_scoring.py) | 78 tests |
+| [`aivss_v1.py`](lab/aivss_v1.py) / [`test_aivss_v1_lookup.py`](lab/test_aivss_v1_lookup.py) | The official AIVSS v1.0 Effect Class ladder, lookup tables and X ranges (§2.9); 19 tests against the spec's examples |
 
 ### Setup (once for the whole repo)
 
@@ -429,6 +501,8 @@ CVSS assumes a deterministic, patchable defect in a component, with impact insid
 <details><summary><b>Q2. What is OWASP AIVSS?</b></summary>
 
 An OWASP project for scoring AI and agentic vulnerabilities. It keeps a CVSS-style base and adds AI-specific amplifiers such as autonomy, tool use, non-determinism, memory and multi-agent interaction. It is young and has changed between versions, so I check the current release before quoting the formula. In practice I explain the idea, show my own documented rubric, and map it to AIVSS factors.
+
+Since v1.0 (22 December 2026) I can be precise: the CVSS v4.0 score stays unchanged and is published beside AIVSS; five categorical metrics (language-mediated control, context persistence, agentic control propagation, reward hacking, extension binding surface) give an Effect Class through an ordered ladder; AIVSS is read from a table by CVSS band and class and is never lower than the CVSS score; unknown evidence gives a range. The older v0.8 factor arithmetic is superseded (§2.9).
 </details>
 
 <details><summary><b>Q3. A prompt injection works 3 times in 20. How do you rate its likelihood?</b></summary>
@@ -498,7 +572,8 @@ The AI Vulnerability Database: an open, community-run knowledge base of AI failu
 - [ ] I can explain five reasons CVSS alone misjudges AI findings.
 - [ ] I can describe OWASP AIVSS in two sentences and say why I hedge its formula.
 - [ ] I can rate a finding with the seven questions in §2.3 and map it to LLM 2026, ASI and ATLAS.
-- [ ] `python -m pytest 02-llm-security/ai-vuln-scoring-and-disclosure` passes (78 tests).
+- [ ] `python -m pytest 02-llm-security/ai-vuln-scoring-and-disclosure` passes (97 tests).
+- [ ] I can score one finding with the AIVSS v1.0 ladder and table by hand, and explain why it differs from the lab formula (§2.9).
 - [ ] I can draw the CVD state machine and explain embargo, extension and deadline disclosure.
 - [ ] I wrote a security.txt and an AI section for a disclosure policy (scope, safe harbour, embargo) in my journal.
 - [ ] I scored two of my own red-team findings from the security-testing lesson and wrote both reports for one of them.
@@ -506,6 +581,7 @@ The AI Vulnerability Database: an open, community-run knowledge base of AI failu
 ## 9. References
 
 - OWASP AI Vulnerability Scoring System (AIVSS) project (verify the current version and formula; search "OWASP AIVSS"): https://owasp.org/
+- OWASP AIVSS project site and the v1.0 specification, *OWASP AIVSS: Agentic AI Vulnerability Scoring System V1.0* (22 December 2026; reference calculator aivss-calc): https://aivss.owasp.org/
 - FIRST, CVSS v3.1 specification (base formula) and CVSS v4.0 (2023) with the official calculator: https://www.first.org/cvss/
 - OWASP Top 10 for LLM Applications 2026 and Top 10 for Agentic Applications: https://genai.owasp.org/
 - MITRE ATLAS: https://atlas.mitre.org/

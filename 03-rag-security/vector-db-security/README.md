@@ -351,7 +351,7 @@ Partly. It protects disks, snapshots, backups and stolen files, if the key is he
 - Morris et al., *Text Embeddings Reveal (Almost) As Much As Text* (2023): https://arxiv.org/abs/2310.06816
 - OpenAI, *March 20 ChatGPT outage: Here's what happened* (2023): https://openai.com/index/march-20-chatgpt-outage/
 - GDPR Article 17, Right to erasure: https://gdpr-info.eu/art-17-gdpr/
-- NIST SP 800-88 Rev. 1, *Guidelines for Media Sanitization* (background on secure deletion): https://csrc.nist.gov/pubs/sp/800/88/r1/final
+- NIST SP 800-88 Rev. 2, *Guidelines for Media Sanitization* (September 2025, replaces Rev. 1; background on secure deletion): https://csrc.nist.gov/pubs/sp/800/88/r2/final
 - OWASP Authorization Cheat Sheet: https://cheatsheetseries.owasp.org/cheatsheets/Authorization_Cheat_Sheet.html
 - NIST AI 600-1, *Generative AI Profile* (2024): https://doi.org/10.6028/NIST.AI.600-1
 - Product docs to compare (check the current version): Pinecone namespaces, Weaviate multi-tenancy, Qdrant security and payload filtering, Milvus RBAC, PostgreSQL row-level security with pgvector.

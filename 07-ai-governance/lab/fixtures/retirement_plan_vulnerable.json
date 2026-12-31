@@ -1,0 +1,34 @@
+{
+  "_comment": "FAKE retirement plan for lesson 06 section 2.5. CV summarizer for AI-002 (restricted data, personal data). Written the way many real plans look: endpoint off, a few deletes, no proof.",
+  "system_id": "AI-002",
+  "model": "cv-summarizer",
+  "version": "2.3.0",
+  "data_class": "restricted",
+  "personal_data": true,
+  "hash_scan": [
+    {"location": "s3://models-prod.example/cv-summarizer/2.3.0/model.safetensors", "sha256": "4f9a3c0b1d2e8f7a6b5c4d3e2f1a0b9c8d7e6f5a4b3c2d1e0f9a8b7c6d5e4f30"},
+    {"location": "nfs://gpu-eval.example/scratch/cv-summarizer-2.3.0-q4.gguf", "sha256": "b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2"},
+    {"location": "laptop://LT-0042.corp.example/Users/dev/Downloads/cv-summarizer-2.3.0.safetensors", "sha256": "4f9a3c0b1d2e8f7a6b5c4d3e2f1a0b9c8d7e6f5a4b3c2d1e0f9a8b7c6d5e4f30"}
+  ],
+  "keys": {
+    "kms-ai002-models": {"state": "enabled", "protects": ["AI-002 model artefacts"], "encrypted_from_start": true},
+    "kms-shared-backup": {"state": "enabled", "protects": ["AI-002 backups", "HR payroll backups"], "encrypted_from_start": true}
+  },
+  "items": [
+    {"id": "W1", "kind": "weights", "location": "s3://models-prod.example/cv-summarizer/2.3.0/model.safetensors", "sha256": "4f9a3c0b1d2e8f7a6b5c4d3e2f1a0b9c8d7e6f5a4b3c2d1e0f9a8b7c6d5e4f30", "storage": "cloud", "disposition": "delete", "method": "crypto_erase", "key_id": "kms-ai002-models", "done_by": "a.rao", "verified_by": "a.rao", "verified_on": "2026-12-10", "evidence": "screenshot"},
+    {"id": "A1", "kind": "adapter", "location": "s3://models-prod.example/cv-summarizer/2.3.0/lora-hr/", "storage": "cloud", "disposition": "delete", "method": "logical_delete", "done_by": "a.rao"},
+    {"id": "C1", "kind": "checkpoint", "location": "s3://training.example/cv-summarizer/run-17/", "storage": "cloud"},
+    {"id": "V1", "kind": "vector_snapshot", "location": "vectordb://cv-index.example/snapshots/2026-11-30", "storage": "cloud", "disposition": "delete", "method": "destroy", "done_by": "k.menon", "verified_by": "s.gupta", "verified_on": "2026-12-10", "evidence": "TKT-9001"},
+    {"id": "P1", "kind": "prompt_log", "location": "logs://ai-gateway.example/ai-002/", "storage": "cloud", "disposition": "archive"},
+    {"id": "E1", "kind": "eval_set", "location": "git://evals.example/ai-002/fairness-set", "storage": "cloud", "disposition": "retain_legal_hold"},
+    {"id": "B1", "kind": "backup", "location": "backup://vault.example/ai-002/", "storage": "cloud", "disposition": "delete", "method": "crypto_erase", "key_id": "kms-shared-backup", "done_by": "k.menon", "verified_by": "s.gupta", "verified_on": "2026-12-11", "evidence": "TKT-9002"},
+    {"id": "VC1", "kind": "vendor_copy", "location": "vendor://llm-vendor.example/fine-tunes/ft-cv-0007", "storage": "cloud", "disposition": "delete", "method": "crypto_erase", "key_id": "kms-ai002-models", "done_by": "a.rao", "verified_by": "k.menon", "verified_on": "2026-12-11", "evidence": "email asking vendor to delete"},
+    {"id": "K1", "kind": "api_key", "location": "gateway key ai002-prod", "status": "active"},
+    {"id": "N1", "kind": "non_human_identity", "location": "sp-cv-summarizer-prod", "status": "active"},
+    {"id": "EP1", "kind": "endpoint", "location": "https://cv-summarizer.models.example/v1", "status": "disabled", "done_by": "a.rao", "verified_by": "k.menon", "verified_on": "2026-12-10", "evidence": "curl returns 403"},
+    {"id": "D1", "kind": "dns_record", "location": "cv-summarizer.models.example CNAME cvsum-prod.azurewebsites.example", "status": "disabled", "done_by": "a.rao", "verified_by": "k.menon", "verified_on": "2026-12-10", "evidence": "TKT-9003"}
+  ],
+  "signoff": [
+    {"role": "system_owner", "name": "a.rao", "date": "2026-12-12"}
+  ]
+}

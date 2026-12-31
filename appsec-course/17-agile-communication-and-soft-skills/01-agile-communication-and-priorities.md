@@ -29,6 +29,34 @@ Principles for agile security communication:
 
 **Why collaboration matters:** security people are outnumbered (often 1 per 50–100 developers). Without the teams' cooperation, nothing gets fixed. Champions exist because influence travels better inside a team than from outside it (see [chapter 01](../01-security-champions-and-appsec-basics/README.md) on the champions programme).
 
+### 1.1 In an incident: the AppSec engineer's role
+
+Collaboration is tested hardest during an incident. When the SOC escalates something that touches an application (a web shell, a vulnerable library under active exploitation, data leaving through an API), the AppSec engineer or champion **supports the incident commander (IC); they do not take over**. The IC decides and coordinates; the operations lead runs the technical work; a communications lead handles stakeholders; a scribe keeps the timeline (roles as in the repo's [incident response lesson](../../cybersecurity-track/05-soc-fundamentals/05-incident-response-nist-800-61.md#23-roles-in-an-incident)).
+
+**What to bring to the bridge (have it ready before you are asked):**
+
+| Bring | Answers the IC's question | Where it comes from |
+|---|---|---|
+| **Service map** | Which services, owners and data are involved? What is internet-facing? What talks to what? | Service catalogue, architecture diagrams, threat models, `CODEOWNERS` |
+| **Recent changes** | What changed in the last days: deploys, config, feature flags, dependency bumps, pipeline or gate changes, break-glass uses? | CI/CD history, change tickets, the gate's override log |
+| **Dependency / SBOM lookup** | Where are we running the vulnerable component, which versions, in which images, and is the vulnerable code reachable? | SBOMs per build, SCA results, container image inventory |
+| **Fix and containment options** | What can we do now, and what does each cost? | Feature flag off, WAF or API-gateway rule, rollback to a known-good build, hotfix through the pipeline (break-glass only if needed, logged), rotate exposed secrets |
+| **Application evidence** | What would the app log show, and where? | Log fields, request IDs, audit tables; who can query them |
+
+**How to behave on the bridge:**
+
+- **Facts, then hypotheses, labelled as such**, with timestamps: "Fact: `orders-api` runs the affected library version in 3 images (SBOM, 14:05). Hypothesis: the endpoint is reachable from the internet; checking the gateway config."
+- **Options, not orders:** give the IC two or three options with risk and effect ("flag off: feature down for 2% of users, closes the path in 5 minutes; hotfix: 2 hours, needs a regression run").
+- **Do not change production quietly.** Every action goes through the IC and into the timeline. A quiet "quick fix" can destroy evidence and confuse the SOC's analysis. Preserve logs and images **before** you patch, if the IC agrees.
+- **Speak to the right audience:** technical detail on the bridge, business impact in the IC's updates. Never speculate to customers or in public channels.
+- **Hand over cleanly** if the incident runs long: what is known, what is running, what is next (see [module 12 lesson 03](../../cybersecurity-track/12-soft-skills/03-escalation-handover-and-on-call.md)).
+
+**After the incident:** join the blameless review; turn the root cause into a regression test, a [variant hunt](../../devsecops-course/05-static-analysis-and-secrets/04-variant-analysis-and-custom-rules.md) across sibling services, and a gate or secure default so the class does not return.
+
+**Example.** During a Log4Shell-style event (CVE-2021-44228, December 2021, a remote-code-execution flaw in the Log4j 2 library), the first hour's question was "where do we run it?". Teams with SBOMs per build answered in minutes; teams without them grepped servers for days. The AppSec engineer's most useful contribution was the lookup and a ranked list of internet-facing services, not a lecture on JNDI.
+
+**How to check the work (yours, an AI's, a colleague's):** an AI assistant or SBOM tool can produce the "where do we run it" list fast; check it against the deployed image inventory (an SBOM of a build that was never deployed, or a missing service, changes the answer), and say how complete the list is ("SBOMs cover 41 of 47 services; 6 checked by hand").
+
 ## 2. Handling conflicting priorities among teams
 
 Conflicts about priorities are normal: product wants features, operations wants stability, security wants risk reduction, compliance wants evidence, and everyone has a deadline. The champion's job is not to win, but to make the trade-off **visible, comparable and decided by the right person**.
@@ -70,10 +98,24 @@ A KEV-listed vulnerability in an HTTP library affects the internet-facing checko
 - [ ] I can list six principles of agile security communication.
 - [ ] I can run the five-step method for conflicting priorities.
 - [ ] I can explain risk-based, MoSCoW and RICE prioritisation, and when to use each.
+- [ ] I can say what an AppSec engineer brings to an incident bridge (service map, recent changes, SBOM lookup, fix and containment options) and why I support the incident commander instead of acting alone.
+
+<details>
+<summary>Interview: you join an incident bridge as the AppSec engineer. What do you do in the first 30 minutes?</summary>
+
+Find out who the incident commander is and what they need. Bring the service map for the affected services, the list of recent changes (deploys, flags, dependency bumps, gate overrides), and an SBOM/SCA lookup of where the affected component runs and whether it is internet-facing and reachable. Offer containment options with their cost (feature flag, WAF rule, rollback, hotfix). Report facts and hypotheses separately with timestamps, change nothing in production without the IC, and preserve evidence before patching.
+</details>
+
+<details>
+<summary>Interview: a developer wants to hotfix production during an active incident without telling anyone. What do you say?</summary>
+
+Thank them, then route the fix through the incident commander so it lands in the timeline, does not destroy evidence the SOC needs, and is tested and deployed through the pipeline (break-glass logged if a gate must be bypassed). Offer to help write the regression test while the IC decides.
+</details>
 
 ## References
 
 - The 2020 Scrum Guide (scrumguides.org).
 - OWASP Security Champions Guide (verify current version); OWASP SAMM "Education & Guidance".
 - Intercom's RICE article; DSDM MoSCoW; SAFe WSJF.
+- NIST SP 800-61 Rev. 3, Incident Response Recommendations and Considerations for Cybersecurity Risk Management (2025): <https://csrc.nist.gov/pubs/sp/800/61/r3/final>; CISA SBOM resources: <https://www.cisa.gov/sbom>; NVD entry for CVE-2021-44228: <https://nvd.nist.gov/vuln/detail/CVE-2021-44228>.
 - Repo: [cybersecurity-track 12 soft skills](../../cybersecurity-track/12-soft-skills/README.md), [chapter 05 Scrum events and security requirements](../05-agile-threat-modeling-as-code/README.md).

@@ -161,6 +161,54 @@ Product, ML, security and the SOC should read **the same** dashboard, so a compl
 
 **Privacy in eval sampling.** Eval samples are copies of customer conversations. Redact personal data (email, phone, card numbers, IDs) **before** the sample is stored or sent to a judge, keep only the fields evaluation needs (never the system prompt), restrict access, and set a short retention. Purpose limitation applies: data collected to answer a support question is not automatically available for model training (GDPR, DPDP). This is the same rule as security telemetry in the [runtime security lesson](../runtime-security/README.md).
 
+### 2.11 Decisions about people: the four-fifths rule, disparate impact and three kinds of bias
+
+When the AI's yes/no output is a decision about a person (shortlist a CV, approve a loan, flag a claim for investigation), auditors and lawyers use some vocabulary the metrics in section 2.5 do not cover.
+
+**Disparate treatment vs disparate impact** (US employment law terms, now used far beyond it):
+
+| | Disparate treatment | Disparate impact |
+|---|---|---|
+| What it is | Treating people differently **because of** a protected characteristic | A rule that looks neutral but harms one group much more than another |
+| Intent needed? | Yes (or the characteristic is used directly) | No |
+| AI example | The model takes gender as an input; per-group thresholds set by group | A CV screen that down-ranks career gaps, which hits people who took parental leave |
+| Where it comes from | Title VII of the US Civil Rights Act of 1964 | US Supreme Court, *Griggs v. Duke Power Co.* (1971); written into Title VII in 1991 |
+
+Removing the protected column does not remove disparate impact: proxies (postcode, college, career gaps, language) carry it back in. That is also why the per-group thresholds suggested as a fix in section 2.5 need legal review: they can turn an impact problem into a treatment problem.
+
+**The impact ratio and the four-fifths rule.** The US *Uniform Guidelines on Employee Selection Procedures* (1978, 29 CFR Part 1607, section 4(D)) give the screening statistic most auditors start with:
+
+1. Selection rate per group = selected ÷ applicants in that group.
+2. Impact ratio = each group's rate ÷ the rate of the **highest** group (not the majority group, not the average).
+3. A ratio below 0.8 (four-fifths) is generally taken as evidence of adverse impact.
+
+Worked by hand: 90 of 200 group-X applicants shortlisted (45%) and 27 of 90 group-Y applicants (30%). Impact ratio for Y = 0.30 ÷ 0.45 = 0.67, below 0.8: adverse impact indicated. The lab test `test_hand_computed_shortlist_example_is_flagged` checks exactly these numbers.
+
+What the rule is **not**, according to the agencies' own Questions and Answers on the Guidelines: it is a rule of thumb, not a legal definition of discrimination; a ratio above 0.8 does not prove a selection process is fair; and with small numbers a ratio below 0.8 may mean nothing (their test: if one more selection would reverse the result, do not conclude adverse impact without other evidence), while with very large numbers a small but statistically significant gap can matter. The lab's `four_fifths_check()` reports `small_sample` and `one_selection_flips_it` next to every verdict for that reason. New York City's Local Law 144 bias audits of automated employment decision tools are built on the same impact ratio, calculated per sex, race/ethnicity and their intersections (as summarised from the city's 2023 rules; check the current rule text before relying on details).
+
+**Predictive parity** asks a different question: when the model says *yes*, is it equally often right for each group? It is precision (positive predictive value) per group. A shortlist can pass the four-fifths check and still be wrong far more often for one group, or the other way round. When base rates differ, predictive parity and equal error rates (equalized odds) generally cannot both hold (Chouldechova, 2017; Kleinberg, Mullainathan and Raghavan, 2016), so choosing a metric is a decision someone must own and write down.
+
+**Three kinds of bias (NIST SP 1270, 2022).** NIST groups AI bias into **systemic** (from institutions and history: who was hired before, which neighbourhoods were redlined), **statistical and computational** (unrepresentative samples, proxies, aggregation: the refund router's group B problem in this lab), and **human** (cognitive biases of the people who build, label and use the system: anchoring, confirmation bias, automation bias in reviewers). Its point is that most tooling measures only the second kind. A fairness metric run on a data set will not show you that the historic hiring decisions used as labels were themselves biased.
+
+**What the lab shows.** Run `python 06-ai-devsecops/ai-quality-monitoring/lab/fairness.py`; the header and new lines of its real output (the slice and metric lines in between are left out here):
+
+```text
+before: overall 89.0%
+   impact ratio A: 376/1200 selected = 31.3%, ratio 1.00  NO_ADVERSE_IMPACT_INDICATED
+   impact ratio B: 38/200 selected = 19.0%, ratio 0.61  ADVERSE_IMPACT_INDICATED
+   predictive parity (precision): A 90.4%  B 78.9%  gap 0.115
+after: overall 91.5%
+   impact ratio A: 376/1200 selected = 31.3%, ratio 0.85  NO_ADVERSE_IMPACT_INDICATED
+   impact ratio B: 74/200 selected = 37.0%, ratio 1.00  NO_ADVERSE_IMPACT_INDICATED
+   predictive parity (precision): A 90.4%  B 89.2%  gap 0.012
+```
+
+Two lessons are in those six lines. Before the fix, Hinglish-speaking customers got the refund flow at 61% of the English speakers' rate: the four-fifths check fails, and so does predictive parity. After the fix, B is selected **more** often than A, because B's customers ask for refunds more often (40% of B's test cases vs 33% of A's). The highest group changed, and A's ratio (0.85) is now the one to watch. The impact ratio compares outcomes; it knows nothing about who *should* be selected. That is why it is a screening statistic, not a verdict.
+
+**India and the EU.** India has no statutory equivalent of the four-fifths rule that we know of, but a Significant Data Fiduciary must do due diligence that its algorithmic software is not likely to risk people's rights (DPDP Rules, Rule 13(3); see [Module 08 Lesson 02 §2.7](../../08-ai-compliance/02-privacy-gdpr-and-india-dpdp.md#27-dpdp-vs-gdpr-provision-by-provision)), and the impact ratio is a simple, explainable statistic to put in that evidence. The EU AI Act asks providers of high-risk systems to examine training data for possible biases (Art 10). Module 07's [AI impact assessment procedure](../../07-ai-governance/policies/08-ai-impact-assessment-procedure.md) uses a four-fifths stop condition for the CV-screening example.
+
+**How to check a fairness claim** (a vendor's bias audit, a colleague's notebook, an AI-written summary): Which groups, and how many people in each? Was the ratio divided by the highest group's rate? Is any group small enough that one decision flips it? Which metric was chosen, why, and by whom? What are the labels, and could they carry systemic bias? Was the check run on the production population or on a convenient test set? "No adverse impact" from one statistic on one sample is not "fair".
+
 ---
 
 ## 3. Defend it
@@ -202,12 +250,13 @@ Product, ML, security and the SOC should read **the same** dashboard, so a compl
 | File | What it is |
 |---|---|
 | [`lab/hallucination.py`](lab/hallucination.py) | KB, grounded (MockLLM + retrieval + citation) vs ungrounded assistant, groundedness scorer, rubric and lenient judges, Cohen's kappa by hand, position-swap test, judge trust gate |
-| [`lab/fairness.py`](lab/fairness.py) | Refund-intent router (weighted naive Bayes with a minimum-count vocabulary), sliced eval, Wilson interval, slice verdicts, DP / EO / equalized odds, reweighting and oversampling, release check |
+| [`lab/fairness.py`](lab/fairness.py) | Refund-intent router (weighted naive Bayes with a minimum-count vocabulary), sliced eval, Wilson interval, slice verdicts, DP / EO / equalized odds, reweighting and oversampling, release check; impact ratio and four-fifths check with small-sample flags, predictive parity (section 2.11) |
 | [`lab/drift.py`](lab/drift.py) | PSI with bands, KS by hand, hashed bag-of-words embedding and centroid distance, OOV rate, `HysteresisAlert`, versioned `EvalSet` with digest, contamination check, canary set and a provider that changes silently |
 | [`lab/online_eval.py`](lab/online_eval.py) | Hash-based 10% sampling, PII redaction, the redacted sample store, per-slice summary |
 | [`lab/simulator.py`](lab/simulator.py) | Six months of FAKE traffic with events, golden-v1 and golden-v2, the release gate, the monthly dashboard rows |
 | [`lab/demo.py`](lab/demo.py) | Prints the three loops and the dashboard |
 | [`lab/test_ai_quality_monitoring.py`](lab/test_ai_quality_monitoring.py) | 23 tests |
+| [`lab/test_impact_ratio_fairness.py`](lab/test_impact_ratio_fairness.py) | 8 tests: impact ratio by hand, exactly 0.8, small and fragile samples, the router before and after the fix, predictive parity |
 
 All data is fake: example.com mail addresses, `+91 90000` phone numbers, made-up policies, products and customers.
 
@@ -321,7 +370,7 @@ Start with `fairness.Router.fit` (look for `min_count`) and `fairness.release_ch
 python -m pytest 06-ai-devsecops/ai-quality-monitoring -v
 ```
 
-Expected: `23 passed`. The groups: hallucination (scorer, grounded vs ungrounded, kappa by hand, lenient judge caught, position bias, no secrets in the judge prompt); bias (overall hides the gap, Wilson interval and small slices, fairness metrics by hand, reweighting closes the gap and every group is retested); drift statistics (PSI bands, KS, embedding and OOV); operations (hysteresis fires once, six-month alert fires once, drift visible in inputs and slices, refreshed set has no train/test overlap, stale set stays green, recovery after the fix and not without it, canary catches the silent update, PII redacted before storage, reproducible sampling, deterministic run).
+Expected: `31 passed` (23 in `test_ai_quality_monitoring.py` and 8 in `test_impact_ratio_fairness.py` for section 2.11). The groups in the first file: hallucination (scorer, grounded vs ungrounded, kappa by hand, lenient judge caught, position bias, no secrets in the judge prompt); bias (overall hides the gap, Wilson interval and small slices, fairness metrics by hand, reweighting closes the gap and every group is retested); drift statistics (PSI bands, KS, embedding and OOV); operations (hysteresis fires once, six-month alert fires once, drift visible in inputs and slices, refreshed set has no train/test overlap, stale set stays green, recovery after the fix and not without it, canary catches the silent update, PII redacted before storage, reproducible sampling, deterministic run).
 
 ### Step 4: Break it yourself
 
@@ -333,6 +382,7 @@ Predict first, then run the tests or the demo:
 4. In `online_eval.py`, remove `("PHONE", PHONE_RE)` from `PII_PATTERNS`. Which test fails, and what would have ended up in the eval store?
 5. In `simulator.py`, remove `"pl se emi pe lena hai"` from `FIX_TRAINING_TEXTS`. Does `g-013` stay in golden-v2? Is the new set more or less trustworthy?
 6. Run `simulator.run(pin_snapshot=False)` in a Python shell. When does the canary alert close?
+7. In `fairness.impact_ratios`, divide by the **majority** group's rate (group A) instead of the highest rate. Which test in `test_impact_ratio_fairness.py` fails, and what would an audit have wrongly concluded about group B after the fix?
 
 **Revert your changes afterwards** (`git checkout -- 06-ai-devsecops/ai-quality-monitoring`).
 
@@ -451,15 +501,36 @@ Because some drift is an attack: poisoned documents or training data, coordinate
 "Our assistant can be wrong in three ways that no hacker is needed for: it can make things up, it can work worse for some customers, and it can slowly get worse as our products, our customers' language and our AI provider change. We check a small, privacy-protected sample of real conversations every week against a quality bar, broken down by customer group, and we test the provider's model every day for silent changes. When something slips, one alert goes to one owner, we fix it, and we prove the fix worked for every group before and after release."
 </details>
 
+<details><summary><b>Q12. What is the four-fifths rule, and how do you compute it?</b></summary>
+
+From the US Uniform Guidelines on Employee Selection Procedures (29 CFR 1607.4(D)): compute each group's selection rate, divide it by the rate of the group with the highest rate, and treat a ratio below 0.8 as evidence of adverse impact. Example: 30% vs 45% gives 0.67. It is a rule of thumb, not a legal test: with small numbers one decision can flip it, with large numbers a smaller gap can still matter, and a ratio above 0.8 does not prove the process is fair.
+</details>
+
+<details><summary><b>Q13. Disparate treatment vs disparate impact: what is the difference, and which one can an AI cause without a protected attribute?</b></summary>
+
+Disparate treatment is treating people differently because of a protected characteristic; disparate impact is a neutral-looking rule that harms one group far more, with no intent needed. An AI without the protected column can still cause disparate impact through proxies such as postcode, college or career gaps. Per-group thresholds used to fix impact can create treatment, so they need legal review.
+</details>
+
+<details><summary><b>Q14. Name NIST SP 1270's three categories of AI bias and say which one tools miss.</b></summary>
+
+Systemic (from institutions and history), statistical and computational (unrepresentative data, proxies, aggregation), and human (cognitive biases of builders, labellers and users, including automation bias). Most fairness tooling measures only the statistical kind; it cannot tell you that the historic labels themselves were biased.
+</details>
+
+<details><summary><b>Q15. A model passes the four-fifths check. Is it fair?</b></summary>
+
+Not necessarily. The impact ratio compares outcomes only. I also check predictive parity (is a "yes" equally reliable per group), error rates per group, group sizes and fragility, intersectional groups, and where the labels came from. When base rates differ, predictive parity and equal error rates cannot generally both hold, so the chosen metric must be justified and signed off.
+</details>
+
 ---
 
 ## 8. Checklist (definition of done)
 
 - [ ] I can explain hallucination, bias and drift with one user complaint, one detection method and one fix each.
-- [ ] `python -m pytest 06-ai-devsecops/ai-quality-monitoring` passes (23 tests).
+- [ ] `python -m pytest 06-ai-devsecops/ai-quality-monitoring` passes (31 tests).
+- [ ] I can compute an impact ratio by hand, say when the four-fifths rule should not be trusted, and explain disparate treatment vs disparate impact and NIST SP 1270's three bias categories.
 - [ ] I ran `demo.py` and can explain every number in the three loops, including why `golden-v1` stays at 100%.
 - [ ] I can compute Cohen's kappa, a Wilson interval and PSI by hand for a small example.
-- [ ] I did the six "break it yourself" steps and reverted them.
+- [ ] I did the seven "break it yourself" steps and reverted them.
 - [ ] Week 24 journal entry: the quality metrics, slices, alert thresholds and eval-set refresh triggers I would use for my capstone, and who owns each.
 
 ## 9. References
@@ -475,6 +546,12 @@ Because some drift is an attack: poisoned documents or training data, coordinate
 - Chen, Zaharia, Zou, *How is ChatGPT's behavior changing over time?* (2023): https://arxiv.org/abs/2307.09009
 - Zheng et al., *Judging LLM-as-a-Judge with MT-Bench and Chatbot Arena* (2023; position, verbosity and self-enhancement biases): https://arxiv.org/abs/2306.05685
 - Hardt, Price, Srebro, *Equality of Opportunity in Supervised Learning* (2016): https://arxiv.org/abs/1610.02413
+- Uniform Guidelines on Employee Selection Procedures, 29 CFR Part 1607 (section 1607.4(D), adverse impact and the four-fifths rule), in the US Electronic Code of Federal Regulations
+- US Equal Employment Opportunity Commission (EEOC), *Questions and Answers to Clarify and Provide a Common Interpretation of the Uniform Guidelines on Employee Selection Procedures* (EEOC website, Laws and Guidance section)
+- NIST, "There's More to AI Bias Than Biased Data, NIST Report Highlights" (March 2022, on SP 1270): https://www.nist.gov/news-events/news/2022/03/theres-more-ai-bias-biased-data-nist-report-highlights
+- Chouldechova, *Fair prediction with disparate impact: A study of bias in recidivism prediction instruments* (2016): https://arxiv.org/abs/1610.07524
+- Kleinberg, Mullainathan, Raghavan, *Inherent Trade-Offs in the Fair Determination of Risk Scores* (2016): https://arxiv.org/abs/1609.05807
+- *Griggs v. Duke Power Co.*, 401 U.S. 424 (1971)
 - Cohen, J., *A coefficient of agreement for nominal scales*, Educational and Psychological Measurement (1960)
 - Wilson score interval: https://en.wikipedia.org/wiki/Binomial_proportion_confidence_interval
 - Tool documentation (examples, verify at source): Evidently https://docs.evidentlyai.com/ · Fairlearn https://fairlearn.org/ · Aequitas https://github.com/dssg/aequitas · promptfoo https://www.promptfoo.dev/docs/ · RAGAS https://docs.ragas.io/ · DeepEval https://docs.confident-ai.com/ · Langfuse https://langfuse.com/docs · Arize Phoenix https://docs.arize.com/phoenix · WhyLabs https://whylabs.ai/ · Microsoft Foundry evaluations https://learn.microsoft.com/azure/ai-foundry/ · Amazon Bedrock model evaluation https://docs.aws.amazon.com/bedrock/

@@ -102,7 +102,7 @@ python 09-enterprise-architecture/lab/demo.py
 python 09-enterprise-architecture/lab/gateway/demo.py
 python 09-enterprise-architecture/lab/assess.py
 python 09-enterprise-architecture/lab/ai_posture/microsoft_ai_posture.py 09-enterprise-architecture/lab/ai_posture/fixtures/vulnerable_tenant.json
-python -m pytest 09-enterprise-architecture        # 330 tests
+python -m pytest 09-enterprise-architecture        # 346 tests
 ```
 
 ![Secure AI gateway pipeline](../images/09-secure-ai-gateway-pipeline.svg)

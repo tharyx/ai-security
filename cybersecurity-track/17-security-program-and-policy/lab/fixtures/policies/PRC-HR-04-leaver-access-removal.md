@@ -10,6 +10,7 @@
 | Effective | 2026-01-10 |
 | Next review | 2027-01-10 |
 | Parent |  |
+| CSF subcategories | PR.AA-05 |
 
 ## Purpose
 

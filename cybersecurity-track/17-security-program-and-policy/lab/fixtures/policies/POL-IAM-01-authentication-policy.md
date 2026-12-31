@@ -10,6 +10,7 @@
 | Effective | 2026-03-01 |
 | Next review | 2027-03-01 |
 | Parent | none |
+| CSF subcategories | GV.PO-01, PR.AA-01, PR.AA-03 |
 
 ## Purpose
 

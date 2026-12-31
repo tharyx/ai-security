@@ -48,6 +48,32 @@ The **learning paradigm** decides which data an attacker must touch:
 
 Rule: **whoever controls the training signal (data, labels, rewards, ratings) controls the model.**
 
+#### Evolutionary computation and genetic algorithms
+
+Not every method learns with gradients. **Evolutionary computation** searches the way natural selection does. A **genetic algorithm** keeps a *population* of candidate solutions, scores each one with a **fitness function**, keeps the best, combines pairs of them (**crossover**), makes small random changes (**mutation**), and repeats for many *generations*. Related methods include evolution strategies and genetic programming (which evolves small programs). It is useful when there is no gradient to follow: scheduling, design search, choosing hyperparameters or network shapes.
+
+Why a security engineer meets it:
+
+| Where | What happens | Security angle |
+|---|---|---|
+| **Fuzzing** | The AFL fuzzer describes itself as an instrumentation-guided genetic algorithm: inputs that reach new code survive and are mutated further | The same idea that finds crashes in parsers finds them in model-serving code and file loaders |
+| **Black-box evasion** | An attacker who sees only a score can still evolve inputs (a phishing email, a malware sample, a prompt) until a classifier says "benign" | Every confidence score you return is a fitness signal for the attacker; return labels only where you can ([model extraction](../02-llm-security/model-threats/README.md#23-model-extraction-and-theft-llm062026)) |
+| **Automated jailbreaks** | AutoDAN (Liu et al., ICLR 2024) used a hierarchical genetic algorithm to evolve readable jailbreak prompts that slipped past perplexity filters | A filter for "weird-looking text" does not stop a search that keeps the text fluent |
+| **Defenders' optimisation** | Searching detection thresholds or rule sets against a labelled set | The fitness function is your objective. Optimise only for "fewer alerts" and the search will happily drop the alerts that matter |
+
+**DBA analogy.** PostgreSQL's planner switches to its Genetic Query Optimizer (GEQO) when a query joins too many tables to try every join order: it evolves join orders instead of enumerating them. A good-enough plan, found by search, judged only by the cost model it is given. Feed it a bad cost model and it finds a bad plan quickly.
+
+#### AI types by capability and by functionality (as commonly taught)
+
+Courses and exam guides often use two more groupings. They are teaching categories, not definitions from a standard, and different sources draw the lines differently.
+
+| Grouping | Types | Exists today? | Security reading |
+|---|---|---|---|
+| **By capability** | **Narrow AI** (one task or a family of tasks) · **general AI / AGI** (human-level across tasks) · **superintelligence** (beyond humans) | Only narrow AI. AGI and superintelligence are hypotheses and policy topics | Everything you secure, LLMs included, is narrow AI. Note the acronym clash: "ASI" can mean artificial superintelligence, but in this repo it is usually the prefix of the OWASP Top 10 for Agentic Applications IDs (ASI01–ASI10) |
+| **By functionality** (Hintze, 2016) | **Reactive machines** (respond to the current input only, no memory; IBM's Deep Blue is the usual example) · **limited memory** (use recent or stored data: self-driving perception, recommenders; chat assistants are usually put here) · **theory of mind** (would model other agents' beliefs and intentions) · **self-aware** (would represent its own state) | The first two. The last two are research ideas | Memory is where the new attack surface is: a "limited memory" assistant with long-term memory can be poisoned once and misbehave for weeks. A vendor claiming "theory of mind" or "self-awareness" is making a marketing claim; ask for the evaluation |
+
+The two groupings measure different things (how broad vs how the system uses the past), so one system has a place in both: a support chatbot is narrow AI with limited memory.
+
 ### 2.2 Neural networks in ten minutes
 
 A **neural network** is layers of simple units. Each unit multiplies its inputs by **weights**, adds a **bias**, and passes the sum through an **activation function** (a simple non-linear function such as ReLU, which turns negative numbers into 0). Stack many layers and the network can represent very complex patterns. "Deep" learning just means many layers.
@@ -235,9 +261,14 @@ Security meaning in one line each: long-term memory is a data store an attacker 
 | Layer | What it is | Security concern |
 |---|---|---|
 | **GPU / TPU / NPU** | Accelerators for matrix maths | Expensive, so they attract **resource hijacking** (cryptomining, stolen compute) |
+| **CPU** | General-purpose processor with a few powerful cores; runs the serving code, tokenizers, retrieval and small models | Classic side channels (speculative-execution bugs) and firmware; the CPU's trusted execution environment is what confidential computing builds on |
+| **GPU** | Thousands of simple cores doing the same maths in parallel; the default for training and large-model inference | Driver and runtime vulnerabilities, leftover memory between jobs (LeftoverLocals), shared GPUs between tenants |
+| **ASIC** (application-specific chip) | A chip built for one job. **TPU** is Google's product name for its ML ASICs (not a general word for AI chips); AWS builds **Inferentia** for inference and **Trainium** for training | You cannot inspect or move the stack easily: one cloud's chip means that cloud's toolchain, quotas and shared-responsibility terms. Treat it as a supplier dependency in the threat model |
+| **NPU** | A small neural-processing unit in phones and laptops for on-device AI | Data can stay on the device, but the model file also sits there (see the SLM row in §2.11) |
+| **FPGA** (field-programmable gate array) | A chip whose circuits are configured after manufacture by a **bitstream**; used for low-latency inference and network functions | The bitstream is firmware that defines the hardware's behaviour: sign it, control who can load it, and verify it like any other firmware |
 | **Accelerator memory (HBM)** and the **KV cache** | Holds weights and attention state | Data may remain between jobs or tenants (**data remanence**, LeftoverLocals); prompts linger in caches |
 | **Multi-tenant sharing** | Several workloads on one GPU (time slicing, partitioning) | Prefer hardware partitioning or dedicated GPUs for sensitive tenants; patch drivers |
-| **Interconnects and storage** | Fast links between GPUs; checkpoint storage | **Checkpoint theft** = model theft; encrypt and restrict storage |
+| **Interconnects and storage** | Fast links between GPUs; checkpoint storage | **Checkpoint theft** = model theft; encrypt and restrict storage, and audit every copy ([model-threats §2.9](../02-llm-security/model-threats/README.md#29-protecting-model-weights-at-rest)) |
 | **Confidential computing** | Hardware-protected memory for data in use | Protects prompts and weights from the host operator; check what your provider supports |
 
 ### 2.11 Model types as security topics: SLMs, GANs, pruning, distillation and quantization
@@ -495,6 +526,16 @@ Quantization stores weights in fewer bits to save memory and cost. It slightly c
 It moves the risk rather than removing it. The SLM keeps data on the device and has no API keys or provider to attack, which is a real gain. But small models usually have weaker safety tuning, so they are easier to jailbreak; the model file can be copied, studied or fine-tuned by whoever holds the device; and pruned or quantized builds may have lost some safety behaviour. So I would put input and output guardrails in the application, sign and pin the model file, manage the devices, and run the evals on the exact build we ship (§2.11).
 </details>
 
+<details><summary><b>Q17. What is a genetic algorithm, and why should a security engineer care?</b></summary>
+
+A search method modelled on natural selection: a population of candidates is scored by a fitness function, the best are kept, combined (crossover) and randomly changed (mutation), over many generations. It needs only a score, not a gradient. That is why it matters for security: fuzzers such as AFL use it to find crashing inputs, and an attacker who can see a classifier's confidence score can evolve a phishing email, a malware sample or a jailbreak prompt (AutoDAN did this for jailbreaks) until it passes. So I return labels rather than scores where I can, rate-limit, and test my own detectors with the same kind of search.
+</details>
+
+<details><summary><b>Q18. Compare CPU, GPU, TPU/ASIC and FPGA for AI, with one security point each.</b></summary>
+
+A CPU has a few powerful general-purpose cores and runs the serving code around the model; its side channels and trusted execution environments matter. A GPU has thousands of simple cores for parallel maths and is the default for training and big-model inference; watch driver bugs, leftover memory between jobs and shared tenancy. An ASIC is built for one job: TPU is Google's ML ASIC, and AWS has Inferentia and Trainium; the security point is supplier lock-in and a stack you cannot inspect. An FPGA is reconfigured after manufacture by a bitstream, so the bitstream is firmware that must be signed and controlled.
+</details>
+
 ---
 
 ## 8. Checklist (definition of done)
@@ -503,6 +544,7 @@ It moves the risk rather than removing it. The SLM keeps data on the device and 
 - [ ] I can explain prefill, decode, the KV cache and the sampling settings, with one security point each.
 - [ ] I can explain pre-training, SFT, RLHF/DPO, LoRA, QLoRA and quantization, with the risk of each.
 - [ ] I can compare an SLM with an LLM, explain what a GAN is and why it matters for deepfakes, and say why a pruned or distilled model needs its own safety evals (§2.11).
+- [ ] I can explain a genetic algorithm and one way attackers use it, place a system in both "AI types" groupings, and give one security point each for CPU, GPU, ASIC (TPU) and FPGA (§2.1, §2.10).
 - [ ] `python -m pytest 01-ai-security-fundamentals/lab/test_tiny_llm.py` passes, and I did the four "break it yourself" exercises.
 - [ ] I can answer Q1, Q3, Q4 and Q8 aloud in under two minutes each (skills matrix row 1).
 
@@ -524,6 +566,12 @@ It moves the risk rather than removing it. The SLM keeps data on the device and 
 - Gu et al., *Auditing Prompt Caching in Language Model APIs* (2025), https://arxiv.org/abs/2502.07776
 - Trail of Bits, *LeftoverLocals* (2024), https://blog.trailofbits.com/2024/01/16/leftoverlocals-listening-to-llm-responses-through-leaked-gpu-local-memory/
 - Kwon et al., *Efficient Memory Management for Large Language Model Serving with PagedAttention* (vLLM, 2023), https://arxiv.org/abs/2309.06180
+- Liu et al., *AutoDAN: Generating Stealthy Jailbreak Prompts on Aligned Large Language Models* (ICLR 2024), https://arxiv.org/abs/2310.04451
+- AFL (american fuzzy lop) README, https://github.com/google/AFL
+- PostgreSQL documentation, *Genetic Query Optimizer*, https://www.postgresql.org/docs/current/geqo.html
+- Hintze, *Understanding the four types of AI, from reactive robots to self-aware beings* (The Conversation, November 2016; republished by the World Economic Forum as *The four types of AI: what you need to know*)
+- Google Cloud, *TPU architecture* (TPUs are Google-designed ASICs), https://cloud.google.com/tpu/docs/system-architecture-tpu-vm
+- AWS Inferentia and Trainium product pages, https://aws.amazon.com/ai/machine-learning/inferentia/ and https://aws.amazon.com/ai/machine-learning/trainium/
 - OWASP Top 10 for LLM Applications 2026 (verify the current edition at the source), https://genai.owasp.org/llm-top-10/
 - MITRE ATLAS, https://atlas.mitre.org/
 - From your library (titles only): *AI Engineering* (Pachaar and Chawla, DailyDoseofDS) for LLM building blocks, generation parameters, LoRA variants and deployment patterns; *Building Agentic AI* (Ozdemir) chapter 1 for prompting, inference parameters, prompt caching and agents; the *ISC2 AI Security Study Guide* Domain 1 for exam-style coverage.

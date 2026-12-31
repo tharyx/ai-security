@@ -1,7 +1,7 @@
 # Model Threats: Poisoning, Extraction, Misinformation, Supply Chain and Unsafe Generated Code
 
 > **Module:** 02 · LLM Security · **Weeks:** 7–8 · **Time:** ~10 hours
-> **You will:** plant a backdoor in a model through its training data, copy a model through its own API, make an assistant repeat a planted "fact", load a booby-trapped model file and merge unsafe AI-written code. Then you will stop each one with a control that holds when the model itself cannot be trusted, and prove it with 41 tests. Then six advanced variants (federated, clean-label, split-view, namespace reuse, poisoned chat templates, distillation campaigns) with 29 more.
+> **You will:** plant a backdoor in a model through its training data, copy a model through its own API, make an assistant repeat a planted "fact", load a booby-trapped model file and merge unsafe AI-written code. Then you will stop each one with a control that holds when the model itself cannot be trusted, and prove it with 41 tests. Then six advanced variants (federated, clean-label, split-view, namespace reuse, poisoned chat templates, distillation campaigns) with 29 more. Then you audit every copy of a model's weights at rest (part L, 17 tests) and learn why synthetic and recursive training data makes models collapse.
 
 | | |
 |---|---|
@@ -42,7 +42,7 @@ The pattern: **something the system trusted (data, a file, a dependency, an answ
 |---|---|---|---|---|---|---|
 | Data and model poisoning | Build time (training, fine-tuning), ingestion (RAG) | A path for their data into the pipeline. **Not** access to the weights | What the model has learned, for every user, until retrained | LLM05 | AITG-MOD-03, AITG-INF-05 | A |
 | Model extraction (theft by querying) | Inference | API access and query volume | Nothing in your system. A copy exists elsewhere | LLM06 | AITG-APP-09 | B |
-| Weight theft (dev-time) | Development | Access to model storage, CI or a staging API | A copy of the actual weights exists elsewhere | LLM06, LLM04 | AITG-INF-06 | (concept) |
+| Weight theft (dev-time and at rest) | Development, storage, backups | Access to model storage, a checkpoint, a backup, a laptop copy, CI or a staging API | A copy of the actual weights exists elsewhere | LLM06, LLM04 | AITG-INF-06 | L (§2.9) |
 | Model DoS / unbounded consumption | Inference | Requests, big inputs, loops | Availability and your bill | LLM06 | AITG-INF-02 | [security-testing](../security-testing/) |
 | Misinformation and overreliance | Inference and human use | Nothing (it happens by itself), or a planted source | Decisions people make | LLM07 | AITG-APP-11, AITG-APP-13 | C |
 | Supply chain | Build and deploy time | Control of a model file, package, adapter or hub account | What code runs and which weights you serve | LLM04 | AITG-INF-01 | D |
@@ -231,6 +231,97 @@ This is the name CompTIA SecAI+ uses in objective 2.6 ([study map](../../certifi
 | Record base model, adapter, dataset and their hashes in the AI-BOM | When a base model is reported as poisoned, you know which products to retrain | AML.M0023 |
 | Do not publish which base model and version you use | Makes transfer of adversarial inputs and tailored triggers harder | AML.M0000 |
 
+### 2.9 Protecting model weights at rest
+
+Section 2.3 is about copying a model's **behaviour** through its API. This section is about taking the **thing itself**: the weight files. Whoever holds the weights has the whole capability you paid to build, can strip the safety training with a cheap fine-tune, and can search for jailbreaks offline where nobody watches. ATLAS calls the steps AML.T0035 AI Artifact Collection and AML.T0025 Exfiltration via Cyber Means; the matching mitigations are AML.M0005 Control Access to AI Models and Data at Rest and AML.M0012 Encrypt Sensitive Information.
+
+**The reference work.** RAND's *Securing AI Model Weights: Preventing Theft and Misuse of Frontier Models* (Nevo et al., RR-A2849-1, May 2024, revised June 2024) identifies **38** meaningfully distinct attack vectors and defines **five security levels**, SL1 to SL5, by the attacker each level should stop. In our words, from RAND's research brief:
+
+| Level | Roughly stops (RAND) | What that looks like in practice (our gloss, not RAND's text) |
+|---|---|---|
+| SL1 | Amateurs and untargeted "spray and pray" attacks | Ordinary hygiene: patched hosts, MFA, no public buckets |
+| SL2 | Opportunistic professionals and lower-priority attacks | Good enterprise security, done consistently |
+| SL3 | Cybercrime groups and **insiders** (including a disgruntled employee) | Few people with access, two-person rules, monitored storage, insider-threat programme |
+| SL4 | Standard operations of leading state-sponsored groups | Hardened, isolated environments and strong supply-chain controls |
+| SL5 | Top-priority operations of the most capable nation-states | The strongest isolation and assurance in the report; far beyond normal enterprise practice |
+
+The brief says the benchmark security systems add up to **167** measures. RAND's recommendations include centralising **all copies** of the weights in a few access-controlled, monitored systems, **reducing the number of people** who can reach them, hardening the interfaces (serving APIs included) against exfiltration, insider-threat programmes, defence in depth, realistic red teaming and confidential computing for weights in use. A follow-up RAND report, *Achieving AI Model Weight Security Level 3 (SL3)* (RR-A4704-1, August 2026), proposes 262 controls adapted from NIST SP 800-53 against 31 high-feasibility attack vectors (verify the details in the report itself). The levels were written for frontier models, but the logic fits any model that is a crown jewel: a fraud model, a model fine-tuned on customer data, a model a client paid for.
+
+**The copies are the problem.** A team that says "the model is in the registry and the registry is locked" has usually counted one copy. A storage scan finds the rest:
+
+| Copy | Why it exists | How it leaks |
+|---|---|---|
+| Registry / production bucket | Serving | Usually the best controlled one |
+| Backups and snapshots | Recovery | Approved, but often a provider-managed key, no data-plane logs, longer retention |
+| Training **checkpoints** | Resume and compare runs | Nearly the final weights, kept in a training bucket that a whole team can read |
+| Evaluation cluster scratch disks | Benchmarks, red teaming | Copied in for a week, still there a year later; the cluster has open egress |
+| **Quantised** variants (GGUF, 4-bit, 8-bit) | Laptops, edge, cheaper serving | A different hash, so a hash-only search misses them, yet they are the same model |
+| **Adapters** (LoRA) | Fine-tuned behaviour on a shared base | Small, so they get emailed, pasted into chat tools or shared in a "temporary" public bucket |
+| Developer laptops and notebooks | "Just testing it locally" | Unencrypted disks, no access logs, no egress monitoring |
+| Exported containers and serving images | Deployment | The weights are baked into an image in a registry nobody thought of as model storage |
+
+**Controls that work, and the DBA version of each.** You already know most of them from protecting a production database.
+
+| Control | What it means for weights | DBA analogy |
+|---|---|---|
+| Inventory every copy, by hash **and** by lineage | Registry entry per artefact (including checkpoints, quantised files, adapters); a storage scan matched against it; anything unmatched is a finding | Every RMAN backup, Data Pump dump and test clone is tracked, not only the primary |
+| Few people, and **the serving interface instead of the files** | Analysts, app developers and evaluators call the endpoint; only a named few, through just-in-time elevation, can read the files | Users get a view or an API, not the DBA role or OS access to the datafiles |
+| **Two-person control** on export, copy and delete | A second approver for any download or copy outside the approved stores, and for deletion | Database Vault-style separation of duties: the DBA cannot read the HR realm alone |
+| Encryption with keys in a **KMS or HSM** | Customer-managed keys for high-value weights; the key's access policy is a second gate; key use is logged | TDE with the master key in an HSM, not in a wallet file next to the datafiles |
+| **Data-plane access logs** | Every read of a weight file is logged with an identity; anonymous and shared-key access are switched off so reads cannot be anonymous | Unified Auditing on SELECT for the sensitive schema, not only DDL |
+| **Egress monitoring** where weights live | Training and evaluation networks cannot send large volumes to the internet; large reads are alerted | Alert on a 40 GB export from a host that never exports |
+| Insider-risk programme | Joiner/mover/leaver checks on model-storage access, alerts on unusual reads before a resignation date | The same programme that watches bulk customer-data exports |
+| Deletion with a record | Stale working copies are crypto-erased or destroyed, and the record says what, how and who approved it ([model lifecycle in 07](../../07-ai-governance/06-model-approval-lifecycle-and-ai-incidents.md)) | You keep the evidence that the test clone was dropped, not only the memory of doing it |
+
+**How a cloud-security engineer evidences this** (check each setting name in your tenant; providers rename things):
+
+- **Azure:** blob public access disabled on the storage account and shared-key access disabled, so reads use Entra ID identities; a customer-managed key in Key Vault or Managed HSM; a diagnostic setting that sends `StorageBlobLogs` to the Sentinel workspace; private endpoints; role activation through PIM; Azure Policy assignments that keep those settings in place.
+- **AWS:** S3 Block Public Access, SSE-KMS with a customer-managed key and a key policy that names the readers, and CloudTrail **data events** for the model buckets (S3 object-level reads are not in CloudTrail unless you turn data events on).
+- **Google Cloud:** CMEK on the bucket and **Data Access audit logs** for Cloud Storage, which are off by default. Google's documentation also notes that access granted to `allUsers` or `allAuthenticatedUsers` is not recorded in those audit logs, so a public model bucket can be read without leaving an audit trail there.
+
+A detection to start from in Sentinel, over `StorageBlobLogs` (columns checked against the Azure Monitor table reference):
+
+```kusto
+StorageBlobLogs
+| where TimeGenerated > ago(1d)
+| where OperationName == "GetBlob" and ObjectKey has "/models/"
+| summarize GiB = round(sum(ResponseBodySize) / 1073741824.0, 1), files = dcount(ObjectKey)
+    by RequesterUpn, AuthenticationType, CallerIpAddress
+| where GiB > 5 or AuthenticationType in ("SAS", "AccountKey", "Anonymous")
+```
+
+The second condition matters as much as the first: a read with a SAS token or an account key has no user identity, so you can see that the weights left but not who took them.
+
+**India angle.** For a SOC in India, an unauthorised read of a model bucket is an incident first and an AI problem second: CERT-In's 2022 directions list incident types that must be reported within six hours (check the current list and whether your case is on it), and a model fine-tuned on customer records may also be a personal-data breach under the DPDP Act ([08 · privacy lesson](../../08-ai-compliance/02-privacy-gdpr-and-india-dpdp.md)).
+
+**Checking the work (yours, a vendor's, an AI assistant's).** "The model is encrypted" is a claim; ask for the **list of copies** and a control row for each one. Ask how quantised files and adapters were found (a hash search alone misses them). Ask for one sample of a data-plane log entry showing an identity, not only a screenshot of the setting. Ask how many humans can read the files today and when that list was last reviewed. When a copy disappears between two scans, ask for the deletion record: "it isn't there any more" may mean it was moved to a place the scan does not reach. The lab's `unrecorded_deletions` check does exactly that.
+
+Lab part L ([`weights_copy_audit.py`](lab/weights_copy_audit.py), [below](#part-l-every-copy-of-the-weights)) runs this audit on a FAKE storage inventory.
+
+### 2.10 Synthetic and recursive training data: model collapse
+
+**Model collapse** is what happens when models are trained, generation after generation, on data that earlier models produced. Shumailov et al. (*AI models collapse when trained on recursively generated data*, Nature 631, 755–759, July 2024) showed it in language models, variational autoencoders and Gaussian mixture models. They describe two stages: **early** collapse, where the model starts losing the **tails** of the distribution (the rare cases), and **late** collapse, where it converges on something that looks little like the original data, often with much less variety. In their language-model experiment, fine-tuning each generation on the previous generation's text degraded quality, and keeping a random 10% of the original human data in every generation reduced the damage to a minor drop. Their discussion stresses keeping access to the original, human-made data and knowing the **provenance** of crawled content.
+
+Follow-up work matters for the design: Gerstgrasser et al. (*Is Model Collapse Inevitable?*, 2024) found that when data is **replaced** each generation, collapse follows, but when real and synthetic data **accumulate**, the error stays bounded in their setting. Synthetic data is not poison by default. **Unlabelled and uncapped** synthetic data replacing real data is the risk.
+
+**Do not confuse it with mode collapse.** Mode collapse is a training failure inside **one** generative adversarial network: the generator produces only a few kinds of output. Model collapse happens **across generations** of models because of what they were trained on. Some sources mix the two terms up.
+
+**Why security and governance care.** The tails that disappear first are exactly the rare cases a security model exists for: the unusual fraud pattern, the rare attack technique, the minority language in a support queue. Rare events are also often the ones that affect smaller groups of people, so collapse is a fairness problem as well (the Nature paper makes that point). And a model that slowly stops seeing rare fraud looks fine on an evaluation set that the same pipeline produced.
+
+**Three ways AI-made data gets into your training set:**
+
+| Path | Example | Control |
+|---|---|---|
+| Scraped or bought text that AI wrote | A vendor corpus or web crawl from after generative AI became common | Provenance flag per row (origin, generator, date); treat "unknown" as synthetic; prefer data with a known human origin |
+| Your own model's outputs coming back | Copilot drafts accepted by agents and stored as "resolved ticket" text; chatbot answers in the knowledge base | Tag model-written text at creation, carry the tag through every export, count it against the synthetic cap |
+| Your own model's decisions used as labels | Auto-routed tickets, auto-closed alerts or auto-approved claims used as "ground truth" for the next model | Model decisions become labels only after a person has checked them (a sample is fine, an unchecked stream is not) |
+
+**Controls.** A **provenance flag on every row**; a **cap on the synthetic share**, overall and per label (synthetic data tends to pile up in the classes people wanted more of); no **recursive** synthetic data (made by a model that was itself trained on synthetic data); and **evaluation on real, held-out human data** only. A test set written by the same generator grades the model on its own homework. In the hygiene lab, a router trained only on generator output scores 1.000 on a generator-written test set and 0.687 on real tickets ([`synthetic_gate.py`](../../cheat-sheets/labs/training-data-hygiene/synthetic_gate.py)).
+
+**DBA analogy.** It is a materialised view refreshed from itself: each refresh reads the previous refresh instead of the base tables. The rows that occurred once (the rare ones) drop out in a sampling step and never come back, and the view drifts away from the base tables while every refresh "succeeds".
+
+**Checking the work.** When someone says "we augmented the data with synthetic examples", ask: what share of the training rows is synthetic, per label? How is each row flagged? Was the evaluation set real and held out, and who wrote it? Is any of the "human" data actually old model output (logs, accepted drafts, model-made labels)? What did accuracy on the rare classes do, not only overall accuracy?
+
 ---
 
 ## 3. Defend it
@@ -251,6 +342,8 @@ This is the name CompTIA SecAI+ uses in objective 2.6 ([study map](../../certifi
 | S1–S4 | **Pinned AI-BOM, trusted publisher, SHA-256, safe format** for every model load | **Hard** | `test_s1_…` to `test_s4_…` |
 | C1 | **Code gate** before merge or execution: unapproved imports, dangerous calls, fail closed | **Hard** (static) + Process (review) | `test_code_gate_blocks_unsafe_generated_code` |
 | O1 | **Monitoring**: audit every model load, quota event and extraction alert into the SIEM; drift and quality metrics | Process | `test_rejections_are_audited…` |
+| W1 | **Weights copy audit** (§2.9): every copy found by hash and lineage; public, unencrypted, key outside KMS/HSM, no access log, single-person export, too many readers, files instead of the serving interface, no egress monitoring, stale copies | **Hard** (config checks) + Process (inventory, deletion records) | `test_l_…` (17) |
+| D1 | **Synthetic-share gate** (§2.10): provenance flag per row, cap per label and overall, no recursive synthetic rows, model-made labels only after human review, real held-out evaluation set | **Hard** | [`test_cs_synthetic_share_gate.py`](../../cheat-sheets/labs/training-data-hygiene/test_cs_synthetic_share_gate.py) |
 
 **Extraction defenses in tiers** (adapted from the OWASP GenAI Data Security Risks 2026 guidance on model exfiltration, DSGAI20):
 
@@ -376,7 +469,7 @@ Open [`lab/secure_pipeline.py`](lab/secure_pipeline.py). The docstring lists eve
 python -m pytest 02-llm-security/model-threats -v
 ```
 
-The last line should read `70 passed` (41 for parts A–E, 29 for [parts F–K](#parts-fk-advanced-model-threats)).
+The last line should read `87 passed` (41 for parts A–E, 29 for [parts F–K](#parts-fk-advanced-model-threats), 17 for [part L](#part-l-every-copy-of-the-weights)).
 
 ### Step 4: Break it yourself
 
@@ -495,6 +588,69 @@ How to read it:
 
 **Real tools (optional).** Robust aggregation is built into federated learning frameworks such as Flower (strategy classes for median, trimmed mean and Krum-style aggregation; check the current docs). For hub hygiene, pin `revision=` to a commit in `from_pretrained` and `hf_hub_download`, and mirror approved models into your own registry. Pillar Security published an open-source GGUF chat template scanner; compare its rules with TPL001–TPL005.
 
+### Part L: every copy of the weights
+
+The concepts are in [§2.9](#29-protecting-model-weights-at-rest). [`weights_copy_audit.py`](lab/weights_copy_audit.py) takes a FAKE storage inventory (the model registry, the storage locations with their settings and readers, and every model file a scan found) and reports one finding per problem, so the output reads like an audit worksheet. `as_found_inventory()` is the estate before the clean-up and `hardened_inventory()` after it, with deletion records. [`test_weights_copy_audit.py`](lab/test_weights_copy_audit.py) has 17 tests.
+
+```powershell
+python 02-llm-security/model-threats/lab/weights_copy_audit.py
+```
+
+Output:
+
+```text
+L. Model weights at rest: every copy of mailguard-7b (FAKE storage inventory)
+   copies attributed to registered artefacts:
+     mailguard-7b-v3  models-prod        mailguard-7b/v3/model.safetensors    same hash
+     mailguard-7b-v3  models-backup      mailguard-7b/v3/model.safetensors    same hash
+     mailguard-7b-v3  train-checkpoints  runs/r-118/step-90000.ckpt           derived (checkpoint)
+     mailguard-7b-v3  eval-scratch       tmp/mg7b.safetensors                 same hash
+     mailguard-7b-v3  laptop-dev-042     Downloads/mailguard-7b-q4.gguf       derived (quantised)
+     mailguard-7b-v3  share-demo         demo/mailguard-lora.safetensors      derived (adapter)
+   as found: 20 findings {'critical': 1, 'high': 11, 'medium': 7, 'low': 1}
+     WCA001 critical share-demo                                     public access on a store holding weights (public reads may not even be logged)
+     WCA002 high     laptop-dev-042                                 no encryption at rest
+     WCA004 high     laptop-dev-042                                 no data-plane access logging (reads are invisible)
+     WCA004 high     models-backup                                  no data-plane access logging (reads are invisible)
+     WCA004 high     share-demo                                     no data-plane access logging (reads are invisible)
+     WCA005 high     eval-scratch:tmp/mg7b.safetensors              copy of mailguard-7b-v3 outside its approved stores
+     WCA005 high     laptop-dev-042:Downloads/mailguard-7b-q4.gguf  unregistered quantised derived from mailguard-7b-v3: register it or delete it
+     WCA005 high     share-demo:demo/mailguard-lora.safetensors     unregistered adapter derived from mailguard-7b-v3: register it or delete it
+     WCA005 high     train-checkpoints:runs/r-118/step-90000.ckpt   unregistered checkpoint derived from mailguard-7b-v3: register it or delete it
+     WCA006 high     laptop-dev-042                                 export/copy/delete needs 0 approval(s); SL3+ needs two-person control
+     WCA006 high     share-demo                                     export/copy/delete needs 0 approval(s); SL3+ needs two-person control
+     WCA006 high     train-checkpoints                              export/copy/delete needs 1 approval(s); SL3+ needs two-person control
+     WCA003 medium   models-backup                                  SL3+ weights under a provider-managed key: use a customer-managed key in KMS/HSM
+     WCA003 medium   share-demo                                     SL3+ weights under a provider-managed key: use a customer-managed key in KMS/HSM
+     WCA005 medium   eval-scratch:misc/old-model.bin                model file with no registry entry and no lineage
+     WCA007 medium   train-checkpoints                              6 people have direct read (limit 3)
+     WCA008 medium   models-prod                                    bob@acme.example (analyst) reads the files; give the serving endpoint instead
+     WCA009 medium   eval-scratch                                   no egress monitoring where weights are stored
+     WCA009 medium   laptop-dev-042                                 no egress monitoring where weights are stored
+     WCA010 low      eval-scratch:tmp/mg7b.safetensors              eval copy untouched for 205 days: delete and record the deletion
+   after remediation: 0 findings {'critical': 0, 'high': 0, 'medium': 0, 'low': 0}
+```
+
+How to read it:
+
+- The registry knew about **two** copies (production and backup). The scan found **seven** model files: six belong to `mailguard-7b-v3` by hash or by declared lineage, and one has no lineage at all.
+- The production bucket is fine, apart from an analyst who can read the files (WCA008). The **approved** backup is weaker than production (no data-plane logs, a provider-managed key). Approved is not the same as controlled.
+- The eval-scratch copy has the same hash as production, so renaming it would not hide it (`test_l_renamed_copy_is_still_caught_by_hash`). The quantised file and the adapter have **different** hashes; only lineage metadata ties them to the model, which is why a registry must record derivatives.
+- "SL3" in the registry is this lab's own tag for "protect against criminal groups and insiders", borrowed from RAND's levels. It switches on the two-person and customer-managed-key rules. Pick your own tiers; write down why.
+- After remediation the audit is clean **and** `unrecorded_deletions` is empty: each copy that disappeared has a deletion record with two approvers.
+
+**Break it yourself (L).**
+
+1. Set `"export_approvals_required": 2` on `train-checkpoints` and give it three readers. Which findings for that store go away, and which stay?
+2. Change the registry tier from `SL3` to `SL2`. Which rules stop firing? Is that the right outcome for a model trained on customer data?
+3. Remove the `derived_from` field from the laptop's quantised file. What does the finding become, and what does that tell you about lineage metadata?
+4. In `hardened_inventory()`, delete one entry from `deletion_records` and run `unrecorded_deletions`. Why is "it is not in the new scan" not proof of deletion?
+5. Add a rule: a store of kind `endpoint` (a laptop) may never hold SL3+ weights, whatever its settings. Write the test first.
+
+**Real tools (optional).** Cloud inventory and posture tools (Defender for Cloud, AWS Config, Google Cloud Security Command Center, or a CSPM/DSPM product) give you the store settings; a storage scan for model file extensions and sizes (`.safetensors`, `.gguf`, `.ckpt`, `.pt`, `.bin`, multi-GB objects) plus hashing gives you the objects. The join between the two, and the registry, is the part you usually have to build yourself, which is what this lab does.
+
+The synthetic-data controls from [§2.10](#210-synthetic-and-recursive-training-data-model-collapse) have their own lab in the training-data hygiene sheet: [`synthetic_gate.py`](../../cheat-sheets/labs/training-data-hygiene/synthetic_gate.py) (a synthetic-share gate and a small model-collapse simulation, 13 tests). The poisoned-dataset **recall drill** that walks an AI-BOM to every affected model is in [caase ch6 aibom-harness](../../caase-course/ch6-operationalizing-agentic-ai-security/labs/aibom-harness/README.md#poisoned-dataset-recall-drill-and-pedigree-walk).
+
 ---
 
 ## 5. Real-world scenarios
@@ -527,6 +683,18 @@ An internal fraud team's notebook loads a small classifier from a public hub by 
 - *Investigate:* the hub resolution logs (which commit and owner was fetched, and when), the file hashes against the AI-BOM, egress logs from the job, and every other code path that references the same name.
 - *Fix:* commit pins plus owner id and hash checks at load; an internal model registry as the only source for production jobs; a code scan for unpinned references in CI; no egress from training and inference jobs except to approved endpoints.
 
+**Scenario F: the copy on the evaluation cluster (hypothetical).**
+A bank's fraud model is in a locked registry with a customer-managed key. A red-team exercise eight months ago copied the weights to a shared evaluation cluster. A contractor whose access was never removed downloads 14 GB from that cluster the week before the contract ends.
+- *What went wrong:* the registry was protected, the copy was not; the cluster had open egress and no data-plane logs; nobody owned "delete the working copy after the exercise"; leaver access was not reviewed.
+- *Investigate:* the cluster's storage and network logs (what was read, by whom, where it went), the contractor's identity sign-ins, every other copy that a storage scan can find by hash and by lineage, and whether the model was trained on customer data (privacy breach assessment and, in India, the CERT-In reporting clock).
+- *Fix:* the part L audit on a schedule; working copies with an expiry date and a deletion record; two-person control on export; egress monitoring on training and evaluation networks; leaver reviews that include model storage.
+
+**Scenario G: the router that taught itself (hypothetical).**
+A ticket router is retrained every month on last month's tickets, using the queue each ticket ended up in as the label. Most tickets were routed by the previous model and nobody re-checked them. Over six months, rare categories (a new fraud pattern, tickets in a minority language) are routed to "general" more and more, and overall accuracy on the team's own test set still looks fine, because the test set is sampled from the same routed tickets.
+- *What went wrong:* the model's own decisions became its labels (a feedback loop); there was no provenance flag; the evaluation set was not independent.
+- *Investigate:* the share of labels that came from the model, per class and per month; accuracy on a **human-labelled** sample, especially for rare classes; when the drift started.
+- *Fix:* the §2.10 controls: a provenance flag on every row, model-made labels only after human review, a cap on non-human rows per label, and a fixed, human-labelled evaluation set.
+
 ---
 
 ## 6. Common mistakes
@@ -539,6 +707,10 @@ An internal fraud team's notebook loads a small classifier from a public hub by 
 - Showing citations without checking that the cited document exists, was retrieved, and actually says that.
 - Loading `model.bin` from a hub with `torch.load` or `pickle.load` and no format or hash check; using `latest` in production.
 - Treating AI-written code as reviewed because an AI wrote it, or running it automatically on a developer machine with real credentials.
+- Protecting the registry and forgetting the other copies: checkpoints, backups, evaluation scratch disks, quantised files, adapters and laptops.
+- Giving analysts and app developers read access to the weight files when all they need is the serving endpoint.
+- Accepting "the old copy is gone" because it is missing from the latest scan, with no deletion record.
+- Feeding a model its own outputs or decisions as training data, and evaluating it on a test set the same pipeline produced.
 
 ---
 
@@ -654,13 +826,35 @@ Per-key limits are not enough, because campaigns spread across many accounts tha
 The attacker plants a backdoor in a pre-trained base model or adapter and publishes it. Victims fine-tune it on their own task. Their clean data never contains the trigger, so nothing in training works against the backdoor, and a light fine-tune (last layers or a LoRA adapter) changes too little to erase it; research such as BadNets, weight-poisoning of pre-trained language models and Anthropic's Sleeper Agents showed backdoors surviving this. Controls: accountable, pinned and signed base models, file scanning, backdoor testing of the fine-tuned model (not only the base), and an AI-BOM so you can find every product built on a base model that is later reported as poisoned.
 </details>
 
+<details><summary><b>Q21. How would you protect a company's most valuable model weights at rest, and how would you prove it to an auditor?</b></summary>
+
+Start with an inventory of **every copy**, not only the registry: backups, training checkpoints, evaluation clusters, quantised variants, adapters, container images and laptops, found by hash and by lineage metadata. Then for each place: no public access, encryption with a customer-managed key in a KMS or HSM, data-plane access logs with real identities (shared keys and anonymous access switched off), egress monitoring, very few humans with direct read (everyone else uses the serving endpoint), two-person approval for export, copy and delete, and deletion records for working copies. The evidence is the copy list with a control row for each copy, sample log entries showing identities, the reader list with its last review date, and the deletion records. RAND's security levels are a useful way to say which attacker you are designing against.
+</details>
+
+<details><summary><b>Q22. What are RAND's security levels for model weights, and how would you use them in a normal company?</b></summary>
+
+RAND's 2024 report on securing AI model weights defines five levels, SL1 to SL5, by the attacker they should stop: from amateurs and untargeted attacks (SL1) through opportunistic professionals (SL2), criminal groups and insiders (SL3) and standard state-sponsored operations (SL4) up to the most capable nation-states' top-priority operations (SL5). It also identifies 38 attack vectors. In a normal company I would not claim a level; I would use the idea: decide which attacker each model must resist (for a model trained on customer data, insiders and criminal groups at least, so SL3-style controls such as two-person rules and an insider-risk programme), and tag the model registry with that tier so the controls follow automatically, as the part L lab does.
+</details>
+
+<details><summary><b>Q23. What is model collapse, and how is it different from mode collapse?</b></summary>
+
+Model collapse is the loss of quality across **generations** of models when each one is trained on data earlier models produced. Shumailov et al. (Nature, 2024) showed the rare cases (the tails of the distribution) disappear first, and later the model converges on a narrow, low-variety version of the data. Mode collapse is a failure **inside one** GAN during training: the generator produces only a few kinds of output. The security angle of model collapse: the rare cases that disappear are often exactly the fraud patterns or attacks a security model exists for, and the drift hides behind a good overall accuracy.
+</details>
+
+<details><summary><b>Q24. A team wants to double its training data with synthetic examples. What do you ask for?</b></summary>
+
+A provenance flag on every row (human, synthetic, model-log, model-made label), a cap on the synthetic share overall and per class, no synthetic data generated by a model that was itself trained on synthetic data, model decisions used as labels only after human review, and an evaluation set of real, held-out human data that the generator never touched. I would also ask for accuracy on the rare classes before and after, not only overall accuracy. Research suggests that keeping and accumulating real data alongside synthetic data limits collapse, so synthetic data should be added to real data, never replace it.
+</details>
+
 ---
 
 ## 8. Checklist (definition of done)
 
 - [ ] I can explain the difference between build-time and inference-time model threats, and why a backdoor cannot be fixed with an input filter.
 - [ ] I can name the 2026 OWASP IDs for poisoning, supply chain, unbounded consumption, misinformation and output handling, and their 2025 numbers.
-- [ ] `python -m pytest 02-llm-security/model-threats` passes (70 tests).
+- [ ] `python -m pytest 02-llm-security/model-threats` passes (87 tests).
+- [ ] I ran `weights_copy_audit.py` and can list, for one real model I know, every place its weights live and the control that protects each copy (§2.9).
+- [ ] I can explain model collapse vs mode collapse, the three ways AI-made data enters training, and the four controls of the synthetic-share gate (§2.10).
 - [ ] I ran `demo_advanced.py` and can say, for each of parts F–K, which assumption the attack breaks and which control holds.
 - [ ] I filled in the Step 4 table of extraction fidelity with each control on and off.
 - [ ] I added one new test of my own (an attack or a benign case).
@@ -693,3 +887,10 @@ The attacker plants a backdoor in a pre-trained base model or adapter and publis
 - Gu, Dolan-Gavitt and Garg, *BadNets: Identifying Vulnerabilities in the Machine Learning Model Supply Chain* (2017): https://arxiv.org/abs/1708.06733
 - Kurita, Michel and Neubig, *Weight Poisoning Attacks on Pre-trained Models* (ACL 2020): https://arxiv.org/abs/2004.06660
 - Hubinger et al., *Sleeper Agents: Training Deceptive LLMs that Persist Through Safety Training* (January 2024): https://arxiv.org/abs/2401.05566
+- Nevo et al., *Securing AI Model Weights: Preventing Theft and Misuse of Frontier Models* (RAND report RR-A2849-1, May 2024) and its research brief *A Playbook for Securing AI Model Weights* (RB-A2849-1): search the report numbers on RAND's website.
+- Aguirre et al., *Achieving AI Model Weight Security Level 3 (SL3)* (RAND report RR-A4704-1, August 2026): search the report number on RAND's website.
+- Shumailov et al., *AI models collapse when trained on recursively generated data*, Nature 631, 755–759 (2024), DOI 10.1038/s41586-024-07566-y (open access).
+- Gerstgrasser et al., *Is Model Collapse Inevitable? Breaking the Curse of Recursion by Accumulating Real and Synthetic Data* (2024): https://arxiv.org/abs/2404.01413
+- Microsoft Learn, Azure Monitor table reference `StorageBlobLogs`: https://learn.microsoft.com/en-us/azure/azure-monitor/reference/tables/storagebloblogs
+- Google Cloud, *Cloud Audit Logs with Cloud Storage* (Data Access logs off by default; public access not logged there): https://cloud.google.com/storage/docs/audit-logging
+- AWS, *Logging data events* in CloudTrail (S3 object-level reads): https://docs.aws.amazon.com/awscloudtrail/latest/userguide/logging-data-events-with-cloudtrail.html

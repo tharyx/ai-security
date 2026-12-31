@@ -41,7 +41,7 @@ Every syllabus line of the chapter, in course order.
 |---|---|---|---|---|
 | [redteam-release-gate](labs/redteam-release-gate/README.md) | Red-team gate in CI/CD | yes | 8 | Critical success or high ASR breaks the build; suite cannot shrink |
 | [agent-observability-dashboard](labs/agent-observability-dashboard/README.md) | Trace dashboard + drift | yes | 8 | Baseline drift rules; escaped HTML/Markdown dashboard |
-| [aibom-harness](labs/aibom-harness/README.md) | AIBOM for a harness | yes | 7 | CycloneDX-style output, validation, diff |
+| [aibom-harness](labs/aibom-harness/README.md) | AIBOM for a harness | yes | 18 | CycloneDX-style output, validation, diff; poisoned-dataset recall drill and pedigree walk |
 | [model-provenance-vetting](labs/model-provenance-vetting/README.md) | Open-weight model vetting | yes | 11 | Hashes, format, org, licence, evals give a routing decision |
 | [sign-verify-harness](labs/sign-verify-harness/README.md) | Sign/verify with cosign | yes (+ hedged real cosign) | 9 | Modified, missing, extra files and forged signatures are rejected |
 | [marketplace-skill-batch-scan](labs/marketplace-skill-batch-scan/README.md) | Scan marketplace skills | yes | 9 | Batch scoring and reports; no misses or false positives on planted set |

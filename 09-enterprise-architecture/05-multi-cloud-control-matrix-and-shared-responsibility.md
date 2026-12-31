@@ -6,8 +6,8 @@
 | | |
 |---|---|
 | **Prerequisites** | Lessons [01](01-enterprise-ai-reference-architecture.md)–[04](04-gcp-ai-security.md) |
-| **Lab** | [`lab/control_matrix.yaml`](lab/control_matrix.yaml), [`lab/reviewer.py`](lab/reviewer.py), [`lab/test_control_matrix.py`](lab/test_control_matrix.py) |
-| **Maps to** | NIST AI RMF (GOVERN, MANAGE) · ISO/IEC 42001 (AI management system) · CIS Controls v8 · CSA AI Controls Matrix v1.1 · Google SAIF / CoSAI Risk Map · Databricks DASF v3.0 · CISA/NSA/FBI joint AI guidance (2024–2026) |
+| **Lab** | [`lab/control_matrix.yaml`](lab/control_matrix.yaml), [`lab/reviewer.py`](lab/reviewer.py), [`lab/test_control_matrix.py`](lab/test_control_matrix.py), [`lab/sourcing/ai_sourcing_adr.py`](lab/sourcing/ai_sourcing_adr.py) (build vs buy and key ownership, sections 2.9 and 2.10) |
+| **Maps to** | NIST AI RMF (GOVERN, MANAGE) · ISO/IEC 42001 (AI management system) · CIS Controls v8 · CSA AI Controls Matrix v1.1 · Google SAIF / CoSAI Risk Map · Databricks DASF v3.0 · CISA/NSA/FBI joint AI guidance (2024–2026) · NIST SP 800-57 Part 1 Rev. 5 (key management) |
 
 ---
 
@@ -155,6 +155,61 @@ These are free, short and written for operators. Each "asks you to do" a handful
 
 The full map of NIST documents (AI RMF, AI 600-1, AI 800-1, the Cyber AI Profile and the SP 800-53 overlays) is in [Module 07 Lesson 03, section 2.9](../07-ai-governance/03-ai-risk-management.md#29-the-wider-nist-and-partner-map-where-each-document-lives-in-this-repo).
 
+### 2.9 Build vs buy for a whole AI system: an ADR that rules out before it scores
+
+"Which model?" is the small question. The big one is how you source the **whole system**: buy a finished product, call a hosted model, run open weights yourself, or fine-tune. Each moves a different set of jobs to the vendor, and none moves the accountability.
+
+| Option | What you get | What stays yours (always) | Security questions that decide it |
+|---|---|---|---|
+| **SaaS AI product** (a copilot inside an app you subscribe to) | A finished feature | The data you put in, who has access, tenant settings, how outputs are used in decisions | Where are prompts, logs, abuse-monitoring copies and support access located? Is your data used for training? Tenant isolation, admin controls, log export, sub-processors, exit |
+| **Hosted model API** (a managed foundation model) | A model as a service | Prompts, retrieval, tools, guardrails, identity, logging, the app | Region pinning, retention and caching terms, private networking, customer-managed keys for stored artefacts, version pinning |
+| **Self-hosted open-weight model** | Weights you run on your GPUs | Everything above, plus patching, GPU isolation, weight protection, licence terms, evaluation | Every copy of the weights inventoried and protected, model file scanning (pickle and friends), licence restrictions, the skills to run it |
+| **Fine-tune** (vendor-hosted or your own) | A model adapted to your data | The training data rights, the tuned weights (a new restricted asset), re-approval of every new tune | Where the tuned weights live and who can call them, deletion on exit ([Module 07 Lesson 06 §2.5](../07-ai-governance/06-model-approval-lifecycle-and-ai-incidents.md#25-decommissioning-and-disposal-is-it-really-gone)), whether the vendor may reuse your data |
+
+**The method, in order:**
+
+1. **Write the hard limits first.** Legal and residency (which regions may hold or process the data, including abuse-monitoring and support copies), the data class the option must be approved for, contract terms (no training on your data, breach notice, sub-processor list, audit rights), the key control you need (section 2.10) and an exit plan (export of logs, eval sets and tuned artefacts; deletion on exit). In India, DPDP s.16 allows transfers unless the government restricts a country, but stricter sector rules still apply ([Module 08 Lesson 02 §2.7](../08-ai-compliance/02-privacy-gdpr-and-india-dpdp.md#27-dpdp-vs-gdpr-provision-by-provision)). One example: RBI's *Storage of Payment System Data* direction (6 April 2018) requires payment system providers to store the entire payment data only in India (check the current RBI text before relying on details).
+2. **Rule out every option that breaks a hard limit, before any scoring.** A weighted score averages things out; a legal limit does not average. A brilliant SaaS product that processes data in a region you may not use is not "a 3.8 out of 5"; it is out.
+3. **Agree the weights before anyone sees the scores** (otherwise people tune the weights to the answer they wanted), then score the survivors: security, quality on **your own** evaluation set (not the vendor's benchmark), time to value, total cost (GPUs, people and run cost, not only licence), and lock-in or exit cost.
+4. **Record it as an ADR** (section 2.5 format): the ruled-out options with the limit each broke, the scores, the decision, residual risk, owner, review date and exit plan.
+5. **Write down who stays accountable.** The buyer. The tribunal in *Moffatt v. Air Canada* (section 1) did not accept "the chatbot said it". Under DPDP the data fiduciary remains responsible for processing done on its behalf by a processor (s.8(1)); under the EU AI Act a deployer keeps deployer duties whoever built the system. A vendor clause that says "we are accountable" does not move that.
+
+**A DBA way to see it.** Moving from Oracle on your own VMs to a managed database service hands over patching, backups and the hardware. It does not hand over the schema, the users and their grants, the data, or what the application does with it. Buying AI is the same deal.
+
+**How to check a build-vs-buy recommendation** (from a vendor, a consultant or an AI assistant): does it list the options it ruled out and the limit each broke? Were weights fixed before scores? Is quality measured on your data? Does cost include people and exit? Is "the vendor is ISO/IEC 42001 or SOC 2 certified" being used in place of checking the certificate's scope? If the top-scoring option breaks a hard limit and still wins, the method is wrong, whatever the numbers say. The lab's `naive_best_score()` shows exactly that mistake.
+
+### 2.10 Key ownership: who can decrypt your AI data, and who can lose it
+
+Encryption at rest is on by default almost everywhere. The question for an AI system is **who controls the key** that protects the prompt logs, vector index, fine-tuned weights, uploaded files and agent memory, because the key holder decides who can read them, and whether you can destroy them.
+
+| Model | Key material created and held by | What you can do | What it costs you | AWS | Azure | Google Cloud |
+|---|---|---|---|---|---|---|
+| **Provider-managed** | The provider | Nothing per key; you trust the provider's process | Least effort; no crypto-erase per data set, little audit visibility | AWS owned keys; AWS managed keys (legacy: AWS says no new services create them since 2021) | Microsoft-managed keys | Google default encryption |
+| **Customer-managed (CMK)** | The provider's KMS or HSM, under **your** key policy | Grant and revoke use, disable, rotate, schedule deletion (crypto-erase), audit every use | Key policy, rotation and deletion are now your job | Customer managed keys in AWS KMS (optionally in a CloudHSM key store) | Customer-managed keys in Key Vault (Premium recommended minimum) or Managed HSM | CMEK in Cloud KMS (software or Cloud HSM keys) |
+| **BYOK** (a CMK whose material you create and import) | You create it in your own HSM; a copy is imported into the provider's KMS | All of CMK, plus you hold the original material and can prove where it was generated | You must protect and back up that original yourself | KMS keys with imported key material | Import HSM-protected keys into Key Vault or Managed HSM | Imported key versions in Cloud KMS |
+| **HYOK / external key manager** | You, outside the provider; the provider must call your key manager for each operation | Cut off the provider's access to your data by disconnecting | Your key manager's uptime becomes the AI system's uptime; latency; much more operations work | External key store (XKS): AWS itself calls this "hold your own keys" and warns the availability and latency risk exceeds the benefit for most workloads | Managed HSM external key management through a customer-run EKM proxy (wrap and unwrap only; not covered by the Managed HSM SLA) | Cloud EKM: the external key material never leaves your key manager; Key Access Justifications add a reason code to each request |
+
+Names checked on docs.aws.amazon.com, learn.microsoft.com and docs.cloud.google.com in December 2026; these products change, so check the current pages. Two things are easy to confuse: Google's **CSEK** (you send the key with each request to Cloud Storage or Compute Engine) is not CMEK, and Microsoft 365's Double Key Encryption is a separate, document-level scheme. Which AI artefacts accept a CMK differs per service and per feature (fine-tuned models, files, indexes, agent threads): check each one, and record the ones that do not in the ADR.
+
+**Choosing.** Match the key model to the data class and the threat. Provider-managed is fine for public and internal data. Confidential and restricted stores should be on CMK at least, **one key per data set** so you can crypto-erase one without destroying others. Pick BYOK when you must prove where the key was generated; pick HYOK only when a regulator or contract demands that the provider must never hold the key, and only with a highly available key manager and a tested outage runbook. Separate duties: the people and identities that administer a key should not be the ones that use it to decrypt.
+
+**Key states (NIST SP 800-57 Part 1 Rev. 5, section 7).** A key moves through pre-activation, active, suspended, deactivated, compromised and destroyed, and every transition should be recorded. Two rules matter most: a compromised key is revoked and may only be used to process (decrypt or verify) data protected before the compromise, never to protect new data; and a key that is no longer needed goes to destroyed. Cloud KMS states map roughly: enabled ≈ active, disabled ≈ suspended, rotated-out versions still used to decrypt old data ≈ deactivated, and "pending deletion" (AWS) / soft-deleted (Azure) / "destroy scheduled" (Google) before destroyed. There is no cloud state called *compromised*: that one is your process. (NIST published an initial public draft of Rev. 6 for comment; check whether it has replaced Rev. 5 before you quote section numbers.)
+
+**Rotation is not recovery.** Rotation gives the key new material for **new** encryptions. The old material is kept so old data still decrypts (AWS's KMS documentation describes exactly that), so rotation alone neither re-encrypts what already exists nor locks out someone who already has decrypt permission or old data keys. And rotation cannot save you when the key is lost: Google's Cloud EKM documentation warns that rotating to a new version does not recover data when the current version is unavailable, and AWS warns that a lost external key makes its ciphertext unrecoverable. Recovery is a separate control: deletion protection (waiting period, soft delete and purge protection), backups of any key material you hold (the BYOK original, HSM backups), and a restore drill you have actually run.
+
+**A key leaks. The order:**
+
+1. **Contain:** remove the path that leaked. Revoke the grant or role that let the attacker call decrypt, disable the key if you can afford the outage, block the identity, stop using exposed key material.
+2. **Scope from the logs:** which principals used the key, for which resources, from where and when (CloudTrail for AWS KMS, Key Vault diagnostic logs on Azure, Cloud Audit Logs on Google, where Data Access logs for Cloud KMS must have been enabled beforehand). This tells you which data is exposed and who must be told.
+3. **Re-encrypt and rotate:** create a new key, re-encrypt the data (re-wrapping the data keys is enough only if the data keys themselves did not leak), then deactivate the old key and destroy it once nothing needs it.
+4. **Verify and record:** alarm on any further use of the old key, record each state transition, and add the case to the incident timeline.
+
+Rotating first feels like action but changes nothing for data already encrypted and leaves the leaked path open; the lab flags that runbook (KEY-04).
+
+**A DBA way to see it.** Oracle TDE keeps a master encryption key in a keystore (wallet or HSM). Rekeying the master key re-wraps the table and tablespace keys; it does not re-encrypt the data. Lose the keystore and its backups and the data is gone. That is CMK, rotation and "rotation is not recovery" in one product you already know.
+
+**What the SOC watches:** key policy and grant changes, keys disabled or scheduled for deletion, decrypt calls from new principals or unusual volume, use of a key that is pending deletion (AWS documents a CloudTrail-based alarm for it), and any encryption of your data with a key you do not own.
+
 ---
 
 ## 3. Defend it
@@ -256,7 +311,7 @@ Redirect it to a file (`> matrix.csv`) and open it in a spreadsheet. The YAML st
 python -m pytest 09-enterprise-architecture
 ```
 
-Expected last line: `303 passed` (the time differs per machine; the count includes the gateway and posture labs from lessons 06 and 08). Read [`test_control_matrix.py`](lab/test_control_matrix.py) and [`test_reviewer.py`](lab/test_reviewer.py). Which test would fail if someone deleted the `gcp` mapping of `LOG-01`? Which would fail if someone wrote a new check but forgot to link it to a control?
+Expected last line: `346 passed` (the time differs per machine; the count includes the gateway and posture labs from lessons 06 and 08 and the sourcing lab from Step 6 below). Read [`test_control_matrix.py`](lab/test_control_matrix.py) and [`test_reviewer.py`](lab/test_reviewer.py). Which test would fail if someone deleted the `gcp` mapping of `LOG-01`? Which would fail if someone wrote a new check but forgot to link it to a control?
 
 ### Step 3: Break the matrix (predict first)
 
@@ -273,6 +328,45 @@ Pick two decisions from your AWS, Azure and GCP designs (weeks 25–27), for exa
 ### Step 5: Run a design review
 
 Use the checklist on one of your three designs (or on `vulnerable_aws.yaml` as a practice target). Record a gate decision: pass, pass with conditions, or fail.
+
+### Step 6: Build vs buy and key ownership (sections 2.9 and 2.10)
+
+The fixture [`lab/sourcing/ai_sourcing_options.json`](lab/sourcing/ai_sourcing_options.json) is a fake sourcing decision for an HR policy assistant at an Indian company: four options (SaaS, hosted API, self-hosted open weights, vendor fine-tune) and a key plan for its data stores.
+
+```powershell
+python 09-enterprise-architecture/lab/sourcing/ai_sourcing_adr.py
+```
+
+```text
+naive (highest score wins): OPT-1
+# ADR: sourcing for HR policy assistant (AI-007)
+- Status: Proposed   Owner: platform-security   Review by: 2027-06-30
+- Hard limits: regions ['india-central', 'india-south'], data class confidential, key control >= customer_managed, no-training clause, exit plan
+- Ruled out first:
+  - OPT-1 SaaS HR copilot: SRC-01 data leaves the allowed regions: eu-west, us-east; SRC-04 key control 'provider_managed' below required 'customer_managed'
+  - OPT-4 Vendor-hosted fine-tune of a frontier model: SRC-03 no contractual commitment that our data is not used for training; SRC-04 key control 'provider_managed' below required 'customer_managed'; SRC-05 no exit plan (export and deletion on exit)
+- Scored (weights security 0.3, quality 0.2, time_to_value 0.2, cost 0.15, lock_in 0.15):
+  - OPT-2 Hosted model API in an India region: 3.7
+  - OPT-3 Self-hosted open-weight model in our subscription: 3.55
+- Decision: OPT-2 (Hosted model API in an India region)
+- Note: OPT-1: the vendor's claim of accountability does not move it; the buyer stays accountable for the AI system's outcomes
+
+Key plan findings:
+  KEY-01  vector-index       confidential data on a 'provider_managed' key (needs customer_managed or stronger)
+  KEY-05  k-shared           one key for confidential, internal data: crypto-erase of one data set destroys the others
+  KEY-02  k-weights          external key manager has no high availability: when it is down, the AI system is down
+  KEY-03  k-weights          we hold the key material but never tested restoring it; rotation is not recovery
+  KEY-06  k-weights          mi-hr-assistant can both manage and use the key
+  KEY-04  runbook            key-leak steps ['rotate', 'contain', 'scope'] should be contain -> scope -> re-encrypt/rotate
+```
+
+The first line is the spreadsheet answer: OPT-1 has the highest weighted score (3.8) and would have won. It processes data in regions the company may not use, so it is ruled out before scoring. Then run the tests:
+
+```powershell
+python -m pytest 09-enterprise-architecture/lab/sourcing -v
+```
+
+Sixteen tests. Predict first: give OPT-1 a perfect 5 on every criterion. Does it win now? (`test_hard_limits_are_applied_before_any_score`.) Then fix the key plan until `check_key_plan` returns nothing, and compare with `test_fixed_key_plan_is_clean`. Finally, write the real ADR for one of your own designs with the same sections.
 
 ### Stretch goals
 
@@ -388,6 +482,31 @@ They do different jobs. AICM (v1.1: 247 control objectives in 18 domains) is a c
 *Deploying AI Systems Securely* (2024): protect model weights and validate the system before deployment. *AI Data Security* (2025): track data provenance and verify integrity with hashes and signatures against poisoning and drift. *Principles for the Secure Integration of AI in OT* (2025): keep a human in control and put AI in the incident response plan. *Careful Adoption of Agentic AI Services* (2026): start with low-risk use cases and avoid broad agent permissions.
 </details>
 
+<details><summary><b>Q15. How do you decide between SaaS, a hosted model API, self-hosted open weights and a fine-tune?</b></summary>
+
+I write the hard limits first: residency (including abuse-monitoring and support copies), the data class, contract terms such as no training on our data, the key control we need and an exit plan. Any option that breaks one is ruled out before scoring. The survivors are scored on weights agreed beforehand: security, quality on our own eval set, time to value, total cost including people, and lock-in. The result is an ADR with the ruled-out options and why, the decision, residual risk, owner and review date. Whatever we choose, we stay accountable.
+</details>
+
+<details><summary><b>Q16. Explain CMK, BYOK and HYOK, and when you would pick each.</b></summary>
+
+CMK: the provider's KMS holds the key, but under my key policy, so I control use, rotation, disabling and deletion, and I see every use in the logs. BYOK: a CMK whose material I generated in my own HSM and imported, when I must prove where the key came from. HYOK: the key stays in my own key manager outside the provider (AWS XKS, Azure Managed HSM external key management, Google Cloud EKM), so I can cut the provider off, but my key manager's uptime becomes the system's uptime. Most confidential AI data needs CMK with one key per data set; HYOK only when a regulator or contract demands it.
+</details>
+
+<details><summary><b>Q17. "We rotate our keys every year, so we can recover." What is wrong with that?</b></summary>
+
+Rotation creates new material for new encryptions and keeps the old material for decrypting old data. It does not re-encrypt existing data, does not remove anyone's decrypt permission, and cannot bring back a key that was lost or deleted. Recovery needs deletion protection, backups of any key material we hold, and a restore drill that was actually run.
+</details>
+
+<details><summary><b>Q18. A key for the vector index is exposed. Walk me through the first hours.</b></summary>
+
+Contain: revoke the grant or role that leaked and block the identity; disable the key if the outage is acceptable. Scope: read the KMS audit logs for every decrypt with that key (who, what, where, when) to know which data is exposed and who to notify. Then re-encrypt with a new key, deactivate the old one and destroy it once nothing depends on it. Alarm on any further use of the old key and record every state change. Rotating first would leave the leaked path open.
+</details>
+
+<details><summary><b>Q19. Name the key states in NIST SP 800-57 and the rule for a compromised key.</b></summary>
+
+Pre-activation, active, suspended, deactivated, compromised, destroyed (Part 1 Rev. 5, section 7). A compromised key is revoked and used only to process data protected before the compromise, such as decrypting it for re-encryption; it never protects new data. Every transition is recorded. Cloud KMS has no "compromised" state, so that part is our own process.
+</details>
+
 ---
 
 ## 8. Checklist (definition of done: Phase 7 gate)
@@ -397,6 +516,8 @@ They do different jobs. AICM (v1.1: 247 control objectives in 18 domains) is a c
 - [ ] I can explain three provider differences that change the security outcome.
 - [ ] I wrote at least two ADRs with options, consequences, residual risk, owner and review date.
 - [ ] I ran a design review with the checklist **and** the twelve architect's questions, and recorded a gate decision.
+- [ ] I can source a whole AI system with an ADR that rules out options on hard limits before scoring, and I ran the sourcing lab (Step 6).
+- [ ] I can explain provider-managed, CMK, BYOK and HYOK with each cloud's names, why rotation is not recovery, and the key-leak order.
 - [ ] Week 28 journal entry and the Phase 7 gate in [`00-program/assessment-rubric.md`](../00-program/assessment-rubric.md).
 
 ## 9. References
@@ -418,3 +539,8 @@ They do different jobs. AICM (v1.1: 247 control objectives in 18 domains) is a c
 - NIST AI Risk Management Framework, https://www.nist.gov/itl/ai-risk-management-framework
 - ISO/IEC 42001:2023 AI management systems, https://www.iso.org/standard/81230.html
 - Moffatt v. Air Canada, 2024 BCCRT 149 (decision of the BC Civil Resolution Tribunal)
+- NIST SP 800-57 Part 1 Rev. 5, *Recommendation for Key Management: Part 1 – General* (May 2020), section 7 Key States and Transitions: https://csrc.nist.gov/pubs/sp/800/57/pt1/r5/final
+- AWS KMS Developer Guide, *AWS KMS keys* (customer managed, AWS managed and AWS owned keys; key hierarchy and rotation): https://docs.aws.amazon.com/kms/latest/developerguide/concepts.html and *External key stores*: https://docs.aws.amazon.com/kms/latest/developerguide/keystore-external.html
+- Microsoft Learn, *How to choose the right Azure key management solution*: https://learn.microsoft.com/azure/security/fundamentals/key-management-choose
+- Google Cloud, *Cloud External Key Manager*: https://docs.cloud.google.com/kms/docs/ekm
+- Reserve Bank of India, *Storage of Payment System Data* (6 April 2018): https://www.rbi.org.in/scripts/NotificationUser.aspx?Id=11244

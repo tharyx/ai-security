@@ -1,0 +1,103 @@
+# ISO/IEC 42001 control-level Statement of Applicability for ACME (FICTIONAL), first draft.
+# FAKE data for lesson 04. This draft was "generated and reviewed" in an afternoon: it has
+# 39 rows and every row has a status, so a quick review says it looks complete. It is not.
+# Each planted problem is marked with the finding code aims_soa_lint.py should report.
+# Compare with aims_soa_clean.yaml. Evidence paths are relative to 07-ai-governance/.
+
+organisation: ACME Example Ltd (fictional)
+as_of: 2026-12-15
+
+scope:
+  statement: All AI at ACME.                  # SCOPE-04: too vague to audit
+  units: [Customer Support, HR, Engineering]
+  locations: [Pune office, Bengaluru office]
+  roles: [ai_producer, ai_provider, ai_customer]
+  interfaces: []                              # SCOPE-04: no interfaces or dependencies named
+  in_scope_systems: [AI-001, AI-003, AI-004, AI-008]   # SCOPE-03: AI-008 is not in the inventory
+  exclusions:
+    - system: AI-005
+      reason: Retired in March 2026 and prohibited by policy; decommissioning record DEC-2026-03 kept.
+    - system: AI-002                          # SCOPE-06: a high-tier pilot excluded from scope
+      reason: Still a pilot; we will add it next year.
+    - system: AI-007                          # SCOPE-02: no reason
+      reason: ""
+  # AI-006 is in the inventory but neither in scope nor excluded  -> SCOPE-01
+
+inventory:
+  - {id: AI-001, name: InboxBot email summarizer, status: production, tier: high}   # SCOPE-05: no role
+  - {id: AI-002, name: CV screening assistant, status: pilot, tier: high, roles: [ai_producer, ai_customer]}
+  - {id: AI-003, name: Internal code assistant, status: production, tier: medium, roles: [ai_customer]}
+  - {id: AI-004, name: Website support chatbot, status: production, tier: medium, roles: [ai_producer, ai_provider]}
+  - {id: AI-005, name: Meeting mood monitor, status: retired, tier: prohibited, roles: [ai_producer]}
+  - {id: AI-006, name: Sales meeting notes, status: pilot, tier: medium, roles: [ai_customer]}
+  - {id: AI-007, name: Staff assistant, status: production, tier: medium, roles: [ai_customer]}
+
+soa:
+  - {id: A.2.2, applicable: true, status: implemented, evidence: [policies/01-ai-acceptable-use-policy.md]}
+  - {id: A.2.3, applicable: true, status: implemented, evidence: [policies/README.md]}
+  - {id: A.2.4, applicable: true, status: implemented, evidence: [02-roles-policies-and-operating-model.md]}
+  - {id: A.3.2, applicable: true, status: implemented, evidence: [02-roles-policies-and-operating-model.md]}
+  - {id: A.3.3, applicable: true, status: done, evidence: [02-roles-policies-and-operating-model.md]}   # SOA-13
+  - {id: A.4.2, applicable: true, status: implemented, evidence: [lab/fixtures/systems_governed.yaml]}
+  - {id: A.4.2, applicable: true, status: implemented, evidence: [lab/fixtures/systems_governed.yaml]}  # SOA-03
+  - {id: A.4.3, applicable: true, status: implemented, evidence: [lab/fixtures/documentation_governed.yaml]}
+  - {id: A.4.4, applicable: true, status: implemented, evidence: [lab/fixtures/systems_governed.yaml]}
+  - {id: A.4.5, applicable: true, status: implemented, evidence: [lab/fixtures/systems_governed.yaml]}
+  - {id: A.4.6, applicable: true, status: implemented, evidence: ["record:HR/skills-matrix-ai-2026"]}
+  - id: A.5.2                                  # SOA-10: clause 6.1.4 requires the process anyway
+    applicable: false
+    justification: Our GDPR DPIA process covers this.
+  - {id: A.5.3, applicable: true, status: implemented, evidence: [lab/fixtures/systems_governed.yaml]}
+  - {id: A.5.4, applicable: true, status: implemented, evidence: [lab/fixtures/systems_governed.yaml]}
+  - {id: A.5.5, applicable: true, status: implemented, evidence: [lab/fixtures/systems_governed.yaml]}
+  - id: A.6.1.2                                # SOA-09: ACME builds AI-004 (producer/provider)
+    applicable: false
+    justification: We only use vendor models.
+  - {id: A.6.1.3, applicable: true, status: implemented, evidence: [policies/03-ai-model-approval-policy.md]}
+  - {id: A.6.2.2, applicable: true, status: implemented, evidence: [lab/fixtures/model_requests.yaml]}
+  - id: A.6.2.3
+    applicable: true
+    status: implemented
+    evidence: [lab/fixtures/documentation_governed.yaml]
+    not_applicable_to:
+      - {system: AI-003}                       # SOA-08: use-only system, no reason given
+  - {id: A.6.2.4, applicable: true, status: implemented, evidence: [lab/fixtures/model_requests.yaml]}
+  - {id: A.6.2.5, applicable: true, status: implemented, evidence: [lab/fixtures/model_requests.yaml]}
+  - {id: A.6.2.6, applicable: true, status: implemented, evidence: []}               # SOA-05
+  - {id: A.6.2.7, applicable: true, status: implemented, evidence: [lab/fixtures/documentation_governed.yaml]}
+  - {id: A.6.2.8, applicable: true, status: implemented, evidence: [lab/fixtures/ai_decision_log.jsonl], applies_to: [AI-001, AI-004, AI-009]}  # SOA-11
+  - {id: A.7.2, applicable: true, status: implemented, evidence: [policies/04-ai-data-governance-policy.md]}
+  - {id: A.7.3, applicable: true, status: implemented, evidence: [policies/04-ai-data-governance-policy.md]}
+  - {id: A.7.4, applicable: true, status: implemented, evidence: [lab/fixtures/data_quality_report.csv]}  # SOA-06
+  - {id: A.7.5, applicable: true, status: implemented, evidence: [lab/fixtures/documentation_governed.yaml]}
+  - {id: A.7.6, applicable: true, status: implemented, evidence: [policies/04-ai-data-governance-policy.md]}
+  - {id: A.8.2, applicable: true, status: implemented, evidence: [lab/fixtures/documentation_governed.yaml]}
+  # A.8.3 has no row at all                                                        -> SOA-01
+  - {id: A.8.4, applicable: true, status: implemented, evidence: [policies/06-ai-incident-response-policy.md, lab/fixtures/incidents.yaml]}
+  - {id: A.8.5, applicable: false}                                                   # SOA-04
+  - {id: A.9.2, applicable: true, status: implemented, evidence: [policies/01-ai-acceptable-use-policy.md]}
+  - {id: A.9.3, applicable: true, status: implemented, evidence: [policies/01-ai-acceptable-use-policy.md]}
+  - {id: A.9.4, applicable: true, status: implemented, evidence: [lab/fixtures/systems_governed.yaml], applies_to: [AI-001, AI-005]}  # SOA-12
+  - {id: A.10.2, applicable: true, status: implemented, evidence: [policies/05-ai-third-party-risk-assessment.md]}
+  - {id: A.10.3, applicable: true, status: implemented, evidence: [policies/05-ai-third-party-risk-assessment.md]}
+  - {id: A.10.4, applicable: true, status: planned}                                  # SOA-07
+  - {id: A.5.15, applicable: true, status: implemented, evidence: [policies/07-ai-security-standard.md]}  # SOA-02: a 27001 ID
+
+documented_information:
+  "4.3": lab/fixtures/aims_soa.yaml
+  "5.2": policies/01-ai-acceptable-use-policy.md
+  "6.1.2": policies/02-ai-risk-management-policy.md
+  "6.1.3": policies/02-ai-risk-management-policy.md
+  "6.1.4": "record:DMS/AIMS/impact-assessment-procedure-v1"
+  # "6.2" AI objectives: none written yet                                           -> DOC-01
+  "7.2": "record:LMS/ai-training-completions-2026Q4"
+  "8.1": lab/fixtures/model_requests.yaml
+  "8.2": lab/fixtures/risks_governed.csv
+  "8.3": lab/fixtures/risks_governed.csv
+  "8.4": lab/fixtures/systems_governed.yaml
+  "9.1": lab/fixtures/ai_decision_log.jsonl
+  "9.2": "record:DMS/AIMS/internal-audit-2026"
+  "9.3": records/management-review-2026.pdf     # DOC-01: path does not exist
+  "10.2": "record:ticket-queue/AIMS-CAPA"
+
+readiness: {"4": 2, "5": 3, "6": 2, "7": 2, "8": 2, "9": 1, "10": 1}

@@ -1,0 +1,119 @@
+# ISO/IEC 42001 control-level Statement of Applicability for ACME (FICTIONAL), after the fixes.
+# FAKE data for lesson 04. aims_soa_lint.py reports no findings for this file.
+# Evidence paths are relative to 07-ai-governance/ (the linter checks that they exist);
+# "record:..." means a record kept in another system (document store, LMS, ticket queue).
+# Control labels are this lab's own paraphrases, not the standard's titles.
+
+organisation: ACME Example Ltd (fictional)
+as_of: 2026-12-15
+
+scope:
+  statement: >-
+    Development, provision and use of the AI systems listed in in_scope_systems by the
+    Customer Support, HR and Engineering units of ACME Example Ltd, including the shared
+    AI governance processes (register, risk, impact assessment, model approval, incidents).
+  units: [Customer Support, HR, Engineering, AI Governance Office]
+  locations: [Pune office, Bengaluru office, cloud tenant acme-prod (region ap-south)]
+  roles: [ai_producer, ai_provider, ai_customer]
+  interfaces:
+    - LLM Vendor A and GenAI Vendor B model APIs (suppliers; A.10.3)
+    - AI Notes Co meeting-notes SaaS (supplier)
+    - Group IT identity provider and logging platform (shared service, outside scope)
+  in_scope_systems: [AI-001, AI-002, AI-003, AI-004, AI-006, AI-007]
+  exclusions:
+    - system: AI-005
+      reason: Retired in March 2026 and prohibited by policy; decommissioning record DEC-2026-03 kept.
+
+# The organisation's ISO/IEC 22989 role(s) for each system.
+inventory:
+  - {id: AI-001, name: InboxBot email summarizer, status: production, tier: high, roles: [ai_producer, ai_customer]}
+  - {id: AI-002, name: CV screening assistant, status: pilot, tier: high, roles: [ai_producer, ai_customer]}
+  - {id: AI-003, name: Internal code assistant, status: production, tier: medium, roles: [ai_customer]}
+  - {id: AI-004, name: Website support chatbot, status: production, tier: medium, roles: [ai_producer, ai_provider]}
+  - {id: AI-005, name: Meeting mood monitor, status: retired, tier: prohibited, roles: [ai_producer]}
+  - {id: AI-006, name: Sales meeting notes, status: pilot, tier: medium, roles: [ai_customer]}
+  - {id: AI-007, name: Staff assistant, status: production, tier: medium, roles: [ai_customer]}
+
+soa:
+  # A.2 policies related to AI
+  - {id: A.2.2, applicable: true, status: implemented, evidence: [policies/01-ai-acceptable-use-policy.md]}
+  - {id: A.2.3, applicable: true, status: implemented, evidence: [policies/README.md]}
+  - {id: A.2.4, applicable: true, status: implemented, evidence: [02-roles-policies-and-operating-model.md]}
+  # A.3 internal organisation
+  - {id: A.3.2, applicable: true, status: implemented, evidence: [02-roles-policies-and-operating-model.md]}
+  - {id: A.3.3, applicable: true, status: implemented, evidence: [02-roles-policies-and-operating-model.md]}
+  # A.4 resources for AI systems
+  - {id: A.4.2, applicable: true, status: implemented, evidence: [lab/fixtures/systems_governed.yaml]}
+  - {id: A.4.3, applicable: true, status: implemented, evidence: [lab/fixtures/documentation_governed.yaml]}
+  - {id: A.4.4, applicable: true, status: implemented, evidence: [lab/fixtures/systems_governed.yaml]}
+  - {id: A.4.5, applicable: true, status: implemented, evidence: [lab/fixtures/systems_governed.yaml]}
+  - {id: A.4.6, applicable: true, status: implemented, evidence: ["record:HR/skills-matrix-ai-2026"]}
+  # A.5 assessing impacts of AI systems
+  - {id: A.5.2, applicable: true, status: implemented, evidence: [policies/02-ai-risk-management-policy.md]}
+  - {id: A.5.3, applicable: true, status: implemented, evidence: [lab/fixtures/systems_governed.yaml]}
+  - {id: A.5.4, applicable: true, status: implemented, evidence: [lab/fixtures/systems_governed.yaml]}
+  - {id: A.5.5, applicable: true, status: implemented, evidence: [lab/fixtures/systems_governed.yaml]}
+  # A.6 AI system life cycle. ACME builds AI-001, AI-002 and AI-004, so the development
+  # controls apply; the bought-in systems are excluded per system, each with a reason.
+  - id: A.6.1.2
+    applicable: true
+    status: implemented
+    evidence: [policies/07-ai-security-standard.md]
+    not_applicable_to:
+      - {system: AI-003, reason: Bought IDE plugin; ACME does not develop it. Covered by A.10.3 supplier review.}
+      - {system: AI-006, reason: SaaS bought from AI Notes Co; no ACME development.}
+      - {system: AI-007, reason: Vendor-hosted assistant used as delivered; no ACME development.}
+  - {id: A.6.1.3, applicable: true, status: implemented, evidence: [policies/03-ai-model-approval-policy.md]}
+  - id: A.6.2.2
+    applicable: true
+    status: implemented
+    evidence: [lab/fixtures/model_requests.yaml]
+    not_applicable_to:
+      - {system: AI-003, reason: ACME writes acceptance criteria only (A.6.2.4), not a system specification.}
+  - {id: A.6.2.3, applicable: true, status: implemented, evidence: [lab/fixtures/documentation_governed.yaml]}
+  - {id: A.6.2.4, applicable: true, status: implemented, evidence: [lab/fixtures/model_requests.yaml]}
+  - {id: A.6.2.5, applicable: true, status: implemented, evidence: [lab/fixtures/model_requests.yaml]}
+  - {id: A.6.2.6, applicable: true, status: implemented, evidence: [lab/fixtures/ai_decision_log.jsonl]}
+  - {id: A.6.2.7, applicable: true, status: implemented, evidence: [lab/fixtures/documentation_governed.yaml]}
+  - {id: A.6.2.8, applicable: true, status: implemented, evidence: [lab/fixtures/ai_decision_log.jsonl], applies_to: [AI-001, AI-002, AI-004, AI-007]}
+  # A.7 data for AI systems
+  - {id: A.7.2, applicable: true, status: implemented, evidence: [policies/04-ai-data-governance-policy.md]}
+  - {id: A.7.3, applicable: true, status: implemented, evidence: [policies/04-ai-data-governance-policy.md]}
+  - {id: A.7.4, applicable: true, status: implemented, evidence: [lab/fixtures/documentation_governed.yaml]}
+  - {id: A.7.5, applicable: true, status: implemented, evidence: [lab/fixtures/documentation_governed.yaml]}
+  - {id: A.7.6, applicable: true, status: implemented, evidence: [policies/04-ai-data-governance-policy.md]}
+  # A.8 information for interested parties
+  - {id: A.8.2, applicable: true, status: implemented, evidence: [lab/fixtures/documentation_governed.yaml]}
+  - {id: A.8.3, applicable: true, status: implemented, evidence: [policies/06-ai-incident-response-policy.md]}
+  - {id: A.8.4, applicable: true, status: implemented, evidence: [policies/06-ai-incident-response-policy.md, lab/fixtures/incidents.yaml]}
+  - {id: A.8.5, applicable: true, status: implemented, evidence: [lab/fixtures/documentation_governed.yaml]}
+  # A.9 use of AI systems
+  - {id: A.9.2, applicable: true, status: implemented, evidence: [policies/01-ai-acceptable-use-policy.md]}
+  - {id: A.9.3, applicable: true, status: implemented, evidence: [policies/01-ai-acceptable-use-policy.md]}
+  - {id: A.9.4, applicable: true, status: implemented, evidence: [lab/fixtures/systems_governed.yaml]}
+  # A.10 third-party and customer relationships
+  - {id: A.10.2, applicable: true, status: implemented, evidence: [policies/05-ai-third-party-risk-assessment.md]}
+  - {id: A.10.3, applicable: true, status: implemented, evidence: [policies/05-ai-third-party-risk-assessment.md]}
+  - {id: A.10.4, applicable: true, status: implemented, evidence: ["record:CRM/customer-ai-requirements-2026"]}
+
+# Mandatory documented information, by clause (see lesson 04 section 2.10).
+documented_information:
+  "4.3": lab/fixtures/aims_soa_clean.yaml
+  "5.2": policies/01-ai-acceptable-use-policy.md
+  "6.1.2": policies/02-ai-risk-management-policy.md
+  "6.1.3": policies/02-ai-risk-management-policy.md
+  "6.1.4": "record:DMS/AIMS/impact-assessment-procedure-v2"
+  "6.2": "record:DMS/AIMS/ai-objectives-2027"
+  "7.2": "record:LMS/ai-training-completions-2026Q4"
+  "8.1": lab/fixtures/model_requests.yaml
+  "8.2": lab/fixtures/risks_governed.csv
+  "8.3": lab/fixtures/risks_governed.csv
+  "8.4": lab/fixtures/systems_governed.yaml
+  "9.1": lab/fixtures/ai_decision_log.jsonl
+  "9.2": "record:DMS/AIMS/internal-audit-2026"
+  "9.3": "record:DMS/AIMS/management-review-2026-11"
+  "10.2": "record:ticket-queue/AIMS-CAPA"
+
+# Stretch: readiness scorecard, maturity 0-4 per clause (0 absent, 1 ad hoc, 2 defined,
+# 3 operating, 4 measured and improving).
+readiness: {"4": 3, "5": 3, "6": 3, "7": 3, "8": 3, "9": 3, "10": 2}

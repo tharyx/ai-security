@@ -1,0 +1,12 @@
+{
+  "_note": "FAKE confirmed-bug history for the teaching lab. One row per confirmed (not suspected) bug.",
+  "confirmed_bugs": [
+    {"id": "BUG-101", "date": "2026-02-10", "repo": "orders-api", "bug_class": "CWE-89 SQL injection", "found_by": "bug bounty"},
+    {"id": "BUG-117", "date": "2026-04-22", "repo": "payments-api", "bug_class": "CWE-798 hard-coded credential", "found_by": "secret scan"},
+    {"id": "BUG-123", "date": "2026-06-03", "repo": "reports-batch", "bug_class": "CWE-78 OS command injection", "found_by": "code review"},
+    {"id": "BUG-131", "date": "2026-07-15", "repo": "loyalty-web", "bug_class": "CWE-798 hard-coded credential", "found_by": "secret scan"},
+    {"id": "BUG-140", "date": "2026-09-01", "repo": "loyalty-web", "bug_class": "CWE-639 IDOR", "found_by": "pen-test"},
+    {"id": "BUG-152", "date": "2026-12-01", "repo": "payments-api", "bug_class": "CWE-89 SQL injection", "found_by": "pen-test"},
+    {"id": "BUG-088", "date": "2025-10-20", "repo": "payments-api", "bug_class": "CWE-89 SQL injection", "found_by": "pen-test"}
+  ]
+}

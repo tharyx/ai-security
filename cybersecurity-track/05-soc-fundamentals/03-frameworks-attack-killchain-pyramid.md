@@ -1,7 +1,7 @@
 # 03 · Frameworks: MITRE ATT&CK, Cyber Kill Chain, Pyramid of Pain, IOCs vs IOAs
 
 > **Module:** 05 · SOC Fundamentals · **Week:** 5 · **Time:** ~8 hours
-> **You will:** map any alert to an ATT&CK tactic and technique, explain the Kill Chain, use the Pyramid of Pain to choose better detections, and link alerts into campaigns with the Diamond Model.
+> **You will:** map any alert to an ATT&CK tactic and technique, explain the Kill Chain, use the Pyramid of Pain to choose better detections, link alerts into campaigns with the Diamond Model, map plant incidents with ATT&CK for ICS, and add the defensive side with MITRE D3FEND.
 
 | | |
 |---|---|
@@ -191,6 +191,85 @@ They fit together in one event: the Diamond's **phase** meta-feature holds the K
 
 **Two traps the lab makes you hit.** (1) **Shared infrastructure glues unrelated incidents together**: a CDN or shared-hosting address, a cloud provider range or a popular file-sharing domain is used by thousands of unrelated sites. Pivoting on it merges an adware download with an intrusion. Keep a "do not pivot on" list. (2) **A technique is not a link**: thousands of unrelated intrusions use T1071.001 (web protocols for C2). Two events that share only a technique ID are not related; a shared hash, C2 address or unusual domain is a much stronger link.
 
+### 2.9 ATT&CK for ICS: the plant-floor matrix
+
+Section 2.1 mentioned a separate **ICS** matrix. You need it as soon as your SOC monitors a plant, a utility, a building-management system or a data centre's cooling and power. It describes what attackers do **after** they reach the control network: the PLCs, HMIs, engineering workstations, historians and safety systems explained in [module 03, section 2.7](../03-security-foundations/05-security-architecture-and-operations.md#27-ics-ot-and-iot-basics).
+
+**Tactics (12, ATT&CK v20, checked December 2026).** Initial Access (TA0108), Execution (TA0104), Persistence (TA0110), Privilege Escalation (TA0111), Evasion (TA0103), Discovery (TA0102), Lateral Movement (TA0109), Collection (TA0100), Command and Control (TA0101), **Inhibit Response Function (TA0107)**, **Impair Process Control (TA0106)** and Impact (TA0105). The two in bold have no Enterprise equivalent: stopping the plant from protecting itself (alarms, safety functions, protection relays) and making the process do the wrong thing. ICS impact is about the physical world: loss of view, loss of control, loss of safety, damage to property.
+
+**v19 restructured the matrix.** ATT&CK v19 (April 2026) added **sub-techniques to ICS** and new technique IDs in the T1691-T1695 range. Two well-known techniques were revoked into sub-techniques of the new **T1692 Unauthorized Message**:
+
+| Old (revoked in v19) | New |
+|---|---|
+| T0855 Unauthorized Command Message | **T1692.001** Unauthorized Message: Command Message |
+| T0856 Spoof Reporting Message | **T1692.002** Unauthorized Message: Reporting Message |
+
+The v20 matrix lists 78 techniques and 26 sub-techniques (check the current count on the site). OT sensor products, Sigma rules, vendor reports and training slides written before mid-2026 still use T0855 and T0856; translate them when you map, and record which ATT&CK version you used.
+
+**The techniques a SOC analyst meets most** (names as on the v20 matrix):
+
+| Technique | What it looks like | Where you would see it |
+|---|---|---|
+| T0822 External Remote Services, T0886 Remote Services | Vendor VPN, remote-desktop jump host, engineering software reached remotely | Remote-access gateway logs, firewall, session recordings |
+| T0859 Valid Accounts | A reused IT password that also works on OT | Directory and OT application logons |
+| T0847 Replication Through Removable Media | Malware on a USB stick used for HMI updates | USB logs on engineering workstations ([06/02 section 2.9](../06-siem-sentinel-splunk/02-detection-engineering.md#29-usb-and-removable-media-detection)) |
+| T0843 Program Download (sub-techniques: download all, online edit, program append) | New logic pushed to a controller | OT sensor, OT change-management log |
+| T0836 Modify Parameter | A setpoint or recipe value changed | Historian trend, OT sensor writes |
+| T1692.001 Unauthorized Message: Command Message | A command sent to a controller outside normal operation | OT sensor: new function code, off-shift write |
+| T0858 Change Operating Mode | Controller switched to program or stop mode | OT sensor, controller diagnostics |
+| T0882 Theft of Operational Information | Historian or project files copied out | Flow logs, DMZ firewall, OT sensor |
+| T0829 Loss of View, T0827 Loss of Control, T0880 Loss of Safety | Operators cannot see, cannot control, or the safety system cannot act | Operator reports, HMI and SIS alarms |
+
+**Mapping an OT incident.** Most plant incidents start in IT. Map the IT part to **Enterprise** (phishing, valid accounts, remote services) and the plant part to **ICS**, write both with the version, and keep the mapping evidence-based: "parameter changed" is T0836, but which message carried the change (T1692.001) and how the attacker reached the workstation (T0886, T0859) are separate claims. Module 18, lesson 06 walks three OT incidents with their mappings ([OT/ICS incident response](../18-incident-forensics-and-regulatory-compliance/06-ot-ics-incident-response-and-recovery.md#29-three-scenarios-in-our-own-words)).
+
+### 2.10 Real OT incidents to know
+
+Interviewers for OT-facing SOC roles expect these five. Learn what happened and the lesson, not the gossip. Technique IDs below come from the ATT&CK pages for each campaign or software (v20).
+
+| Incident | What happened (public record) | ATT&CK entry | Lesson for a SOC |
+|---|---|---|---|
+| **TRITON / TRISIS** (2017) | Attackers inside a petrochemical plant's control network targeted its **Triconex safety instrumented system** controllers: they used remote services and valid accounts, sent unauthorized commands to the safety controllers and appended logic to them. A controller trip shut the plant down for more than a week; public reporting says the unexpected trips are what started the investigation. | Campaign C0030 (June-August 2017; MITRE lists TEMP.Veles); software Triton S1009. T0886, T0859, T1692.001, T0843.003 | The safety system is a target, not only a backstop. Monitor engineering access to safety controllers; never let response actions touch them |
+| **Industroyer2** (2022) | Malware speaking the **IEC-104** power-grid protocol, built to switch high-voltage substation equipment in Ukraine. Compiled in March 2022 and scheduled for 8 April 2022; it was found and stopped before it took effect, per public reporting. | Software S1072 (MITRE: Sandworm Team). T0836 Modify Parameter, T0881 Service Stop, T0806 Brute Force I/O | Protocol-aware malware can be small and specific to one site's configuration. Watch for new talkers and commands on grid protocols |
+| **FrostyGoop** (2024) | In January 2024 a municipal district heating company in Ukraine lost control of heating equipment: the malware used **legitimate Modbus/TCP commands (port 502)** to change values on controllers, and customers lost heat (public reports describe hundreds of apartment buildings for about two days). | Campaign C0041, software S1165. T0836 Modify Parameter, T0829 Loss of View, T0826 Loss of Availability, T1693.001 (system firmware) | No exploit was needed: Modbus has no authentication. Any internet- or IT-reachable Modbus device is exposed; detect writes, not only malware |
+| **Colonial Pipeline** (2021) | On 7 May 2021 ransomware (DarkSide, per the FBI) hit the company's **IT** systems. The company **proactively shut down pipeline operations** for about five days out of concern that the malware could reach the OT network; its CEO told the US Senate in June 2021 there was no evidence so far that operational systems were affected. Fuel shortages followed. | No ATT&CK for ICS entry; the IT side maps to Enterprise ransomware techniques | An IT incident can force an OT shutdown. Know your IT/OT dependencies (billing, scheduling, identity) and decide in advance when IT trouble means stopping the plant |
+| **Norsk Hydro** (2019) | **LockerGoga** ransomware in March 2019 hit the aluminium producer's production systems as well as IT, causing loss of view and loss of control; many plants switched to **manual operations** while it recovered. | Software S0372 (LockerGoga). T0829 Loss of View, T0827 Loss of Control, T0828 Loss of Productivity and Revenue | Manual fallback procedures and practised recovery are what keep production going. The company's open communication during recovery is widely cited as good practice |
+
+> **Attribution is not your job here.** Say "MITRE's ATT&CK page attributes C0030 to TEMP.Veles" rather than "Russia did TRITON". Lead with the technique and the defensive lesson; attribution claims need their source and confidence ([Diamond Model, section 2.8](#28-the-diamond-model-of-intrusion-analysis)).
+
+### 2.11 MITRE D3FEND: the defensive side of the map
+
+ATT&CK lists what attackers do. **D3FEND** (MITRE, funded by the NSA; d3fend.mitre.org) is a **knowledge graph of defensive countermeasures**: named defensive techniques with IDs, grouped under seven tactics: **Model, Harden, Detect, Isolate, Deceive, Evict, Restore**. The site showed knowledge-graph version 1.7.0 when checked (December 2026).
+
+Examples you will meet (IDs as shown on d3fend.mitre.org):
+
+| D3FEND technique | ID | Tactic / family | OT or SOC use |
+|---|---|---|---|
+| Network Traffic Analysis | D3-NTA | Detect | Parent of most network detections |
+| Application Protocol Command Analysis | D3-APCA | Detect (under NTA) | Inspecting protocol-level commands: an OT sensor flagging writes |
+| Protocol Metadata Anomaly Detection | D3-PMAD | Detect (under NTA) | Baseline deviation on protocol metadata |
+| Network Traffic Community Deviation | D3-NTCD | Detect (under NTA) | "New talker" style detections |
+| Administrative Network Activity Analysis | D3-ANAA | Detect (under NTA) | Remote admin and engineering sessions |
+| Remote Firmware Update Monitoring | D3-RFUM | Detect (under APCA) | Firmware pushed to a device |
+| File Integrity Monitoring | D3-FIM | Detect | Changes to HMI project files |
+| IO Port Restriction | D3-IOPR | Isolate | USB filtering and allow-lists on engineering workstations |
+| Hardware Component Inventory | D3-HCI | Model | Knowing which devices (and USB sticks) exist |
+| Executable Allowlisting | D3-EAL | Isolate | Allow-listing on HMIs and engineering workstations |
+
+**How D3FEND links to ATT&CK: through digital artifacts.** D3FEND models the **things** both sides touch (a process, network traffic, a removable media device, a file). An ATT&CK technique is linked to an artifact it acts on; a defensive technique is linked to the artifact it analyses, filters or hardens; the shared artifact gives an **inferred** countermeasure. Example from the site: T1091 *Replication Through Removable Media* (Enterprise) "executes" a *Removable Media Device*; D3-IOPR *IO Port Restriction* "filters" a *Removable Media Device*, so IO Port Restriction is an inferred countermeasure. D3FEND labels these mappings **inferred and experimental**, and coverage of ICS techniques is still thin (the T1692 page said no artifacts were defined yet). Use it to structure a coverage review, not as proof that a control works.
+
+**Mapping one detection to both frameworks** (do this for each rule you own):
+
+| Detection (repo lab) | ATT&CK | D3FEND | Data source | Tested? |
+|---|---|---|---|---|
+| OT off-shift controller write (`ot_baseline.py`) | ICS T1692.001, T0836 | D3-APCA | OT sensor protocol decode | Yes: `test_off_shift_parameter_write_from_the_engineering_workstation` |
+| OT new talker (`ot_baseline.py`) | ICS T0886 | D3-NTCD | OT sensor flows | Yes |
+| USB on an OT host (`removable_media.py`) | ICS T0847 / Enterprise T1091 | Detection evidence for D3-IOPR (Isolate) and D3-HCI (Model) | DriverFrameworks, 6416, Defender `DeviceEvents` | Yes |
+| Encoded PowerShell (module 06 mini SIEM) | Enterprise T1059.001 | Look up the inferred Detect techniques for T1059.001 on the site | Process creation | Yes |
+
+Steps: (1) map the rule to the ATT&CK technique the evidence supports; (2) open that technique's page on d3fend.mitre.org and read the inferred defensive techniques and the artifacts; (3) record the D3FEND technique your rule or control implements and the artifact it watches; (4) mark it tested only if a test or exercise proves it fires. A coverage sheet with both columns shows managers what you **detect** and what you **prevent or isolate**, and where the same artifact has no control at all.
+
+**Checking the work.** If an AI or a vendor slide says "we cover D3FEND D3-XYZ for T0843": open both IDs on the official sites (an invented or outdated ID is common), check whether the mapping is inferred, and ask for the test that shows the detection fired on that technique in your environment.
+
 ---
 
 ## 3. Hands-on
@@ -291,6 +370,8 @@ How to read it:
 
 **Scenario 4: Three tickets, one campaign?** Three beacon alerts on three hosts over five days, three different hashes. Your AI triage skill closed each one separately as "contained, host reimaged". *Investigate:* draw the three diamonds. Two share a C2 address, two share a hash. *Do:* reopen as one incident, pivot from the C2 address across the proxy and DNS logs for the whole estate (infrastructure → victim) to find hosts that never alerted, and ask the AI to show the query it used for scope. Per-alert closure hides campaigns.
 
+**Scenario 5: An OT sensor alert tagged T0855.** The plant's OT sensor raises "Unauthorized Command Message (T0855)" for a write from the engineering workstation to a conveyor PLC at 02:14. Your ATT&CK Navigator layer (v20) has no T0855. *Fix:* T0855 was revoked in ATT&CK v19; map it to **T1692.001 Unauthorized Message: Command Message** (Impair Process Control / Evasion), add T0836 Modify Parameter if the historian shows a value changed, and note the version. *Do:* call the plant contact before touching anything, check the change calendar, and follow the OT response in [module 18, lesson 06](../18-incident-forensics-and-regulatory-compliance/06-ot-ics-incident-response-and-recovery.md). In the coverage sheet, add the D3FEND column (D3-APCA for the protocol-command analysis) so the gap "we detect writes but nothing restricts who can send them" is visible.
+
 ---
 
 ## 5. Common mistakes
@@ -369,6 +450,26 @@ A thread is the ordered chain of events against one victim (cause and effect, ph
 Not yet. First check what the IP is: a CDN, shared hosting, a cloud provider range or a VPN exit is shared by many unrelated users. Look for a second, rarer link (same hash, same unusual domain, same certificate, same methodology) before you merge them.
 </details>
 
+<details><summary><b>Q16. How is ATT&CK for ICS different from Enterprise ATT&CK?</b></summary>
+It covers what happens on the control network: PLCs, HMIs, engineering workstations, historians and safety systems. It has 12 tactics, including two with no Enterprise equivalent: Inhibit Response Function (stopping alarms and safety functions) and Impair Process Control (making the process do the wrong thing). Impact is physical: loss of view, control, safety, damage to property. Since v19 (April 2026) it has sub-techniques.
+</details>
+
+<details><summary><b>Q17. A vendor report cites T0855. What do you write in your mapping?</b></summary>
+T1692.001 Unauthorized Message: Command Message, with a note that T0855 Unauthorized Command Message was revoked into it in ATT&CK v19, and the ATT&CK version you mapped against. Spoof Reporting Message (T0856) became T1692.002 the same way.
+</details>
+
+<details><summary><b>Q18. Why is TRITON/TRISIS important?</b></summary>
+It targeted a plant's safety instrumented system, the independent controllers that shut a process down to protect people. Attackers reached the safety controllers through remote services and valid accounts, sent unauthorized commands and appended logic. It showed that safety systems are targets and that monitoring and access control must cover them, and that response actions must never weaken them.
+</details>
+
+<details><summary><b>Q19. What does Colonial Pipeline teach an OT security team?</b></summary>
+That an IT-only ransomware incident can stop OT: the company halted pipeline operations as a precaution because it could not rule out spread to the OT network. Know the IT/OT dependencies, segment so you can keep OT running with IT down, and decide in advance when an IT incident justifies stopping operations.
+</details>
+
+<details><summary><b>Q20. What is MITRE D3FEND and how do you use it with ATT&CK?</b></summary>
+A knowledge graph of defensive techniques (with IDs such as D3-NTA, D3-IOPR) under seven tactics: Model, Harden, Detect, Isolate, Deceive, Evict, Restore. It links to ATT&CK through digital artifacts both act on, which gives inferred countermeasures for a technique. Map each rule to its ATT&CK technique and to the D3FEND technique it implements, and mark it tested only with evidence. The mappings are labelled inferred and experimental.
+</details>
+
 ---
 
 ## 7. Checklist
@@ -380,10 +481,17 @@ Not yet. First check what the IP is: a CDN, shared hosting, a cloud provider ran
 - [ ] I built a small Navigator layer for the lab rules.
 - [ ] I can draw a diamond for one alert, name the six meta-features, and say which corner I would pivot from next.
 - [ ] I ran `diamond.py` and can explain why A-2006 leaves the group when `192.0.2.80` is ignored.
+- [ ] I can name the two ICS-only tactics and map an off-shift PLC write to current ATT&CK for ICS IDs (not T0855).
+- [ ] I can tell the story and the SOC lesson of TRITON, Industroyer2, FrostyGoop, Colonial Pipeline and Norsk Hydro.
+- [ ] I added a D3FEND column to a coverage sheet for three of my rules.
 
 ## 8. References
 
 - MITRE ATT&CK: https://attack.mitre.org
+- ATT&CK for ICS: tactics https://attack.mitre.org/tactics/ics/ and techniques https://attack.mitre.org/techniques/ics/; v19 release notes (ICS sub-techniques, T0855 and T0856 revoked): https://attack.mitre.org/resources/updates/updates-april-2026/
+- ATT&CK pages for the incidents in section 2.10: Triton campaign https://attack.mitre.org/campaigns/C0030/, Industroyer2 https://attack.mitre.org/software/S1072/, FrostyGoop campaign https://attack.mitre.org/campaigns/C0041/, LockerGoga https://attack.mitre.org/software/S0372/
+- Colonial Pipeline: CISA, "The Attack on Colonial Pipeline: What We've Learned and What We've Done Over the Past Two Years" (May 2023): https://www.cisa.gov/news-events/news/attack-colonial-pipeline-what-weve-learned-what-weve-done-over-past-two-years ; testimony of the company's CEO to the US Senate Homeland Security and Governmental Affairs Committee, 8 June 2021 (search the committee's site by date)
+- MITRE D3FEND: https://d3fend.mitre.org/ (for example Network Traffic Analysis https://d3fend.mitre.org/technique/d3f:NetworkTrafficAnalysis/ and IO Port Restriction https://d3fend.mitre.org/technique/d3f:IOPortRestriction/)
 - ATT&CK Navigator: https://mitre-attack.github.io/attack-navigator/
 - Lockheed Martin Cyber Kill Chain: search the Lockheed Martin site, "Cyber Kill Chain".
 - David Bianco, "The Pyramid of Pain" (2013 blog post, still available online).

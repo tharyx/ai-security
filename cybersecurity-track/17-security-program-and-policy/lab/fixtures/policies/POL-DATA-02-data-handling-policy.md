@@ -10,6 +10,7 @@
 | Effective | 2024-07-01 |
 | Next review | 2025-07-01 |
 | Parent | none |
+| CSF subcategories | PR.DS-01, PR.DS-02, ID.AM-07 |
 
 ## Purpose
 

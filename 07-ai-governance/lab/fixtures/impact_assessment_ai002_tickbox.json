@@ -1,0 +1,49 @@
+{
+  "_comment": "The 'tick-box' version of the AI-002 impact assessment: every section is filled in, so a checkbox review passes it. FAKE data for the lab.",
+  "assessment_id": "AIA-2026-002-draft",
+  "system_id": "AI-002",
+  "version": "0.9",
+  "assessed_on": "2025-11-20",
+  "model_version": "vendor-b-large-2",
+  "assessor": "hr.techlead",
+  "scope": {
+    "intended_use": "Summarize each application against the published job criteria; a recruiter makes every shortlisting decision.",
+    "deployment_context": "Internal HR tool.",
+    "lifecycle_stage": "pilot",
+    "jurisdictions": ["IN", "EU"],
+    "public_body": false,
+    "decision_impact": "informs_human"
+  },
+  "affected_parties": [
+    {"id": "P1", "group": "recruiters", "is_user": true, "vulnerable": false},
+    {"id": "P2", "group": "hiring managers", "is_user": true, "vulnerable": false}
+  ],
+  "impacts": [
+    {"id": "H1", "type": "harm", "party": "P1", "category": "fairness", "source": "intended_use",
+     "description": "Summaries may be biased.",
+     "severity": 3, "reach": 3, "reversibility": "reversible",
+     "safeguards": [
+       {"control": "Quarterly bias audit", "status": "planned", "evidence": ""}
+     ],
+     "residual": {"severity": 1, "reach": 1}},
+    {"id": "H2", "type": "harm", "party": "P1", "category": "accuracy", "source": "intended_use",
+     "description": "Summaries may contain errors.",
+     "severity": 5, "reach": 2, "reversibility": "sometimes",
+     "safeguards": [],
+     "residual": {"severity": 1, "reach": 1}}
+  ],
+  "decision": {
+    "outcome": "proceed",
+    "rationale": "Low risk: a recruiter is in the loop.",
+    "conditions": []
+  },
+  "sign_off": [
+    {"role": "assessor", "name": "hr.techlead", "date": "2025-11-20"},
+    {"role": "approver", "name": "hr.techlead", "authority": "business_owner", "date": "2025-11-20"}
+  ],
+  "review": {
+    "next_review": "2026-06-01",
+    "triggers": []
+  },
+  "related_assessments": {}
+}

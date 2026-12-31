@@ -96,6 +96,40 @@ The SANS report describes the same idea for agents as five stages: creation (reg
 
 Just-in-time access replaces standing privilege: admin rights for the model registry or the guardrail configuration are granted for one task, approved, and expire.
 
+### 2.6 Purpose-based access control: the attribute RBAC forgets
+
+RBAC asks *who are you*, ABAC adds *in what context*. Neither asks **why**. Yet privacy rules are written around purpose: GDPR's purpose limitation (Art 5(1)(b)), DPDP consent that is limited to a specified purpose (s.6(1)), and NIST SP 800-53 Rev. 5 control **PT-3** (identify and document the purposes for processing personal data and restrict processing to what is compatible with them; enhancement PT-3(1) attaches the purposes to the data as tags, PT-3(2) tracks them automatically). AI makes the gap visible: a data scientist's role allows reading call recordings, so the role check passes when the same recordings are pulled to train a sales model nobody consented to.
+
+**The model** (from database research, for example Byun and Li, *Purpose based access control for privacy protection in relational database systems*, VLDB Journal, 2008):
+
+- Each data asset carries **intended purposes** (what it may be used for) and **prohibited purposes**.
+- Each request carries an **access purpose** (what this read is for).
+- Purposes form a tree: `support.refund` is a kind of `support`, so data intended for `support` may serve a refund case.
+- Allow only if the access purpose is within an intended purpose **and** not within a prohibited one. **Deny wins**: a prohibition set by the privacy officer beats any inherited allow.
+- **Who may claim which purpose is itself an authorisation.** The purpose comes from something the organisation controls (the person's role, an assigned case or incident, a consent record), never from free text in a request or a prompt.
+- No purpose, or an unknown one, means deny (fail closed).
+
+**Where each piece lives in an enterprise:**
+
+| Piece | Owner and system | Example |
+|---|---|---|
+| Purpose vocabulary (the tree) | Privacy office / data governance | `support` > `support.refund`, `security` > `security.incident_response` |
+| Intended and prohibited purposes per asset | Data owner, as tags in the data catalogue | `call-recordings`: support, incident response; prohibited: marketing |
+| Purposes each principal may claim | IdP groups, HR role, case or incident assignment, consent records | A SOC analyst may claim `security.incident_response` while an incident is assigned to them |
+| Access purpose of one request | Set by the app or broker, carried in the request or token (there is no single standard claim name; agree one) | `purpose=support.refund` on the token-exchange request for a refund tool |
+| Decision | The PDP (OPA/Cedar style) or the data platform's tag-based policies | Allow or deny, with the rule that decided |
+| Evidence | Access logs that record the purpose | "Why did this identity read that table?" has an answer |
+
+Data platforms increasingly evaluate tag-based policies themselves (for example Databricks Unity Catalog's ABAC with governed tags, row filters, column masks and deny policies; BigQuery policy tags for column-level access). These are examples only: feature names and preview or GA status change, so check the current documentation. Healthcare has done this for years with *purpose of use* codes in its interoperability standards (treatment, payment, operations and others; check the HL7 terminology for the current code list).
+
+**Agents: task-scoped grants.** An agent should never hold a standing purpose. When a task starts, the broker issues a grant naming the task, the agent, the user it acts for, **one** purpose, the resources and an expiry. The agent's effective right is the intersection of that grant and the user's own purpose rights: an agent never has more purpose than the person it serves. The grant dies with the task. This is the purpose-aware version of the token exchange in section 2.3.
+
+**A DBA way to see it.** Oracle Virtual Private Database (`DBMS_RLS`) attaches a policy function to a table; the function reads an application context (`SYS_CONTEXT`) and appends a `WHERE` clause. If a trusted package sets the context to the purpose only after checking the user's open case, you have purpose-based access control. If the client can set the context itself, you have a filter anyone can switch off. Byun and Li enforce their model the same way, by rewriting queries.
+
+**How to check it is real** (an AI assistant's design, a vendor's "purpose-aware" claim, or your own): request with no purpose (must be denied); request with a prohibited purpose that is also inherited as allowed (deny must win); a purpose claimed in the prompt (must change nothing); a sample of 20 logged reads (does each purpose match a real case, ticket or consent?); and the share of reads under a catch-all purpose such as `general` or `other` (a high share means there is no control at all). The SOC angle: alert on purposes with no matching case (for example `security.incident_response` reads with no open incident for that analyst) and on agents asking for resources outside their task grant.
+
+The RAG version, with a runnable lab, is in [Module 03 access control §2.8](../03-rag-security/access-control/README.md#28-purpose-based-access-why-is-this-read-happening).
+
 ---
 
 ## 3. Defend it
@@ -287,6 +321,16 @@ Check whose identity the retrieval used (agent's own or delegated), whether the 
 "Each AI agent can take actions in our systems, like an employee. If they all share one login, we cannot tell which one did what, we cannot limit each one to its job, and we cannot switch one off without switching off all of them. Giving each agent its own identity, with a named owner, is how we keep control."
 </details>
 
+<details><summary><b>Q13. What is purpose-based access control, and why does RBAC not cover it?</b></summary>
+
+Data carries intended and prohibited purposes, each request carries an access purpose, and access is allowed only if the access purpose fits an intended one and no prohibited one (deny wins). RBAC only checks the role, so a data scientist allowed to read call recordings could also use them to train an unrelated model. NIST SP 800-53 PT-3 and the purpose-limitation principle in GDPR and DPDP are the reasons to add it; the purpose a person may claim must come from something we control, like a case assignment, never from the request text.
+</details>
+
+<details><summary><b>Q14. How do you scope an agent's access to one task?</b></summary>
+
+The broker issues a task grant when the task starts: task ID, agent, the user it acts for, one purpose, the resources and an expiry. Every call is checked against the grant and against the user's own rights, so the agent never has more purpose than the user. The grant expires with the task; another agent cannot reuse it; calls outside it are denied and logged as a detection.
+</details>
+
 ---
 
 ## 8. Checklist (definition of done)
@@ -296,6 +340,7 @@ Check whose identity the retrieval used (agent's own or delegated), whether the 
 - [ ] My own design passes IAM-01..IAM-06 in the reviewer.
 - [ ] I wrote three network-tier and five identity-tier rules for the ops assistant.
 - [ ] Journal entry: the delegation option I chose for agents and why.
+- [ ] I can explain intended vs access purpose, deny wins and task-scoped agent grants, and I ran the purpose lab in Module 03 access control.
 
 ## 9. References
 
@@ -307,3 +352,7 @@ Check whose identity the retrieval used (agent's own or delegated), whether the 
 - OWASP Top 10 for Agentic Applications 2026 and OWASP MCP Top 10 (beta): verify ids at https://genai.owasp.org/ and https://owasp.org/www-project-mcp-top-10/
 - US Cyber Safety Review Board, *Review of the Summer 2023 Microsoft Exchange Online Intrusion* (2024), https://www.cisa.gov/resources-tools/resources/CSRB-review-summer-2023-microsoft-exchange-online-intrusion
 - Microsoft Security Response Center, *Microsoft actions following attack by nation state actor Midnight Blizzard* (2024), https://msrc.microsoft.com/blog/
+- NIST SP 800-53 Rev. 5, control PT-3 *Personally Identifiable Information Processing Purposes* (with PT-3(1) data tagging), https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final
+- NIST SP 800-162, *Guide to Attribute Based Access Control (ABAC) Definition and Considerations*, https://csrc.nist.gov/pubs/sp/800/162/upd2/final
+- Byun and Li, *Purpose based access control for privacy protection in relational database systems*, VLDB Journal 17(4), 2008, https://doi.org/10.1007/s00778-006-0023-0
+- Databricks documentation, *Unity Catalog attribute-based access control (ABAC)* (check feature status), Databricks documentation site

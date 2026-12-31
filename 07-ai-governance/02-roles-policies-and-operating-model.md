@@ -7,8 +7,8 @@
 |---|---|
 | **Prerequisites** | [Lesson 01](01-ai-inventory-and-system-register.md) (the register) |
 | **Lab** | [`lab/`](lab/): exceptions, non-waivable findings and the release gate in `secure_register.py`; `policy_lint.py` for the policy pack |
-| **Policy pack** | [`policies/`](policies/): seven templates (acceptable use, risk management, model approval, data governance, third-party risk, incident response, AI security standard) |
-| **Maps to** | NIST AI RMF GOVERN 1 (policies), GOVERN 2 (accountability), GOVERN 4 (culture), GOVERN 5 (engagement) · ISO/IEC 42001 clause 5 (leadership, AI policy, roles), Annex A.2–A.3 · EU AI Act Art 4 (AI literacy), Art 26(2) (competent oversight staff) · OWASP LLM AI Cybersecurity & Governance Checklist v1.1 · OECD AI Principles (2019, updated 2024) |
+| **Policy pack** | [`policies/`](policies/): eight templates (acceptable use, risk management, model approval, data governance, third-party risk, incident response, AI security standard, impact assessment procedure) |
+| **Maps to** | NIST AI RMF GOVERN 1 (policies), GOVERN 2 (accountability), GOVERN 4 (culture), GOVERN 5 (engagement) · ISO/IEC 42001 clause 5 (leadership, AI policy, roles), Annex A.2–A.3 (A.3.3 reporting of concerns) · EU AI Act Art 87 (whistleblower protection) · US CLOUD Act (2018) and the EU-US Data Privacy Framework (2023) for data sovereignty · EU AI Act Art 4 (AI literacy), Art 26(2) (competent oversight staff) · OWASP LLM AI Cybersecurity & Governance Checklist v1.1 · OECD AI Principles (2019, updated 2024) |
 
 ---
 
@@ -91,7 +91,7 @@ Triggers for an early review: a new law or regulator guidance; a serious inciden
 
 **Enforce in code where you can.** "Do not send customer data to unapproved AI tools" becomes a proxy rule plus DLP. "High-tier systems need human oversight" becomes the GOV-03 check in the release gate. A policy that is only words depends on everyone remembering it.
 
-**The full pack.** This repo's [`policies/`](policies/) folder has seven short templates with the same structure: purpose, scope, roles, numbered requirements that each say *how we check*, exceptions, review cycle and a NIST AI RMF / ISO/IEC 42001 mapping. `python 07-ai-governance/lab/policy_lint.py` checks that structure, so a policy without evidence or past its review date is a finding, just like a system without an owner.
+**The full pack.** This repo's [`policies/`](policies/) folder has eight short templates with the same structure: purpose, scope, roles, numbered requirements that each say *how we check*, exceptions, review cycle and a NIST AI RMF / ISO/IEC 42001 mapping. `python 07-ai-governance/lab/policy_lint.py` checks that structure, so a policy without evidence or past its review date is a finding, just like a system without an owner.
 
 ### 2.4b The board's role: what directors must see and decide
 
@@ -153,6 +153,15 @@ Job descriptions, audits and certification syllabi (for example CompTIA SecAI+) 
 
 For AI this means asking, per system: where are prompts, outputs, logs, embeddings and fine-tuning data stored and processed; can the provider's staff in other countries see them; which data may leave the country at all. Record the answer in the register and the vendor assessment ([third-party questionnaire](policies/05-ai-third-party-risk-assessment.md)); the cloud design side is in [Module 09 Lesson 05](../09-enterprise-architecture/05-multi-cloud-control-matrix-and-shared-responsibility.md) (requirement 5, residency) and India's cross-border transfer rules under the DPDP Act are in [Module 08 Lesson 02](../08-ai-compliance/02-privacy-gdpr-and-india-dpdp.md).
 
+**Two legal mechanisms that make "sovereignty" concrete** (status checked on official sites, December 2026; not legal advice):
+
+| Mechanism | What it is | Why an AI system owner cares |
+|---|---|---|
+| **US CLOUD Act** (Clarifying Lawful Overseas Use of Data Act, March 2018) | A US law that amended the Stored Communications Act so US authorities can require a provider subject to US jurisdiction to disclose data in its **possession, custody or control, wherever it is stored**, with a route for the provider to challenge an order that conflicts with another country's law. It also lets the US sign executive agreements with partner countries; the US Department of Justice lists agreements with the **United Kingdom** and **Australia** | An India or EU region at a US-headquartered AI or cloud provider is **residency, not sovereignty**: the provider can still receive a lawful US order for prompts, logs or embeddings. Ask the provider for its law-enforcement request policy and transparency report, whether you are notified, and whether customer-managed keys (or keys held outside the provider) are supported, so a disclosed copy is unreadable without you |
+| **EU-US Data Privacy Framework (DPF)** | An EU adequacy decision (Commission Implementing Decision (EU) 2023/1795, adopted 10 July 2023) that lets personal data flow from the EU to **US organisations that self-certify** to the DPF, without extra transfer tools. The EU General Court **dismissed** an annulment action against it on 3 September 2025 (Case T-553/23, *Latombe v Commission*); an **appeal is pending** at the Court of Justice (Case C-703/25 P) | If your company sends EU personal data to a US AI provider, check that the provider (the right legal entity) is **on the DPF list** and covers the right data types; otherwise you need standard contractual clauses and a transfer assessment. Keep a fallback ready: the two earlier EU-US frameworks (Safe Harbor in 2015, Privacy Shield in 2020) were struck down by the Court of Justice, and this one is under appeal |
+
+For an India-based team the order of questions is: (1) which laws require the data to stay in India (RBI payment data, CERT-In logs, sector rules); (2) for EU personal data, which transfer basis covers each AI provider (DPF, SCCs or nothing); (3) which foreign authorities can reach each provider regardless of region (CLOUD Act and others); (4) what you can do about it (region pinning, minimisation, pseudonymisation before the prompt, customer-held keys, contract notification clauses). Write each answer in the system card and in the vendor assessment.
+
 ### 2.7 Walking the OWASP LLM AI Cybersecurity & Governance Checklist
 
 The **OWASP *LLM AI Cybersecurity & Governance Checklist*** (OWASP Top 10 for LLM Applications team, now the GenAI Security Project; **v1.1, published 11 April 2024**, v1.0 was February 2024) is written for executives, security, privacy, legal and compliance leads who are starting a GenAI program. It first asks you to decide your **deployment strategy** (it describes a range from using public consumer apps to training your own model on private data, and the more control you take, the more of the work is yours). Then it gives 13 checklist areas. Use it as a gap check against this module. Our mapping (headings are the checklist's; descriptions are our summary):
@@ -174,6 +183,45 @@ The **OWASP *LLM AI Cybersecurity & Governance Checklist*** (OWASP Top 10 for LL
 | 3.13 | AI red teaming | Make red teaming a standard practice for AI | [Security testing](../02-llm-security/security-testing/README.md) | Red-team report with fixes tracked |
 
 **How to run it:** copy the 13 rows into your capstone's tracker, mark each **Done / Partial / Gap** with a link to the evidence, and present the Gaps to the AI governance board as decisions (fund, accept with expiry, or stop). The checklist is from 2024 and is LLM-focused; for agents, add the OWASP Agentic Top 10 controls from [Lesson 08](08-agent-controls-and-audit-evidence.md).
+
+### 2.8 Reporting concerns: the speak-up channel (ISO/IEC 42001 A.3.3)
+
+The case studies in section 1 share one failure: **people saw the problem and the warning went nowhere.** ISO/IEC 42001 Annex A has a control for this, **A.3.3 Reporting of concerns**: the organization defines and runs a process for people to raise concerns about its role with respect to AI systems across their life cycle. Read your licensed copy for the exact wording and its Annex B implementation guidance; practitioner summaries of that guidance mention confidential or anonymous options, protection from reprisal, reports reaching someone with the authority to act, and escalation, but do not treat those as quoted requirements. The *external* side, letting users and other interested parties report adverse impacts, is a separate Annex A.8 topic; you need both.
+
+**What a working channel looks like:**
+
+| Property | In practice | How you check it |
+|---|---|---|
+| **More than one route** | The line manager, the AI Governance Office mailbox or form, and the company's existing ethics or whistleblowing hotline (often run by a third party) with an AI category | Routes listed in the AUP and on the intranet AI page; test report sent through each |
+| **Confidential, anonymous if wanted** | Reporter identity known only to the case handler; anonymous web form with a case number for follow-up | Hotline configuration; who can read the case records |
+| **Anti-retaliation** | Written rule that nobody is punished for a concern raised in good faith, even if it turns out wrong; retaliation is itself a disciplinary matter; HR checks the reporter's reviews and assignments for a period afterwards | Policy text; HR monitoring record; zero retaliation complaints upheld (and if one is upheld, the action taken) |
+| **Triage with deadlines** | Acknowledge within 2 working days; a named handler; serious concerns (people harmed, law broken, prohibited use) go to the AI Governance Board chair and, if it is an incident, into [AI incident triage](06-model-approval-lifecycle-and-ai-incidents.md) | Concerns log: received, acknowledged, owner, outcome, closed date |
+| **Independence** | A concern about a board member or the CISO's own project goes to someone outside that line (internal audit or the board's audit committee) | Escalation path in the procedure |
+| **Feedback and learning** | The reporter hears what happened (as far as confidentiality allows); themes go to the quarterly board report; a concern that led to a fix is told (anonymised) as a story in training | Board pack; training material |
+| **Covers contractors and vendors** | Contractors, offshore teams and the vendor's staff working on your system can use it | Contract clause; vendor onboarding pack |
+
+**India and EU notes.** In India, listed companies must have a vigil mechanism for directors and employees (Companies Act 2013 s. 177 and SEBI's LODR Regulation 22; verify current text), and many organisations reuse it for AI concerns. In the EU, the Whistleblower Directive (Directive (EU) 2019/1937) protects people reporting breaches of listed Union law, and the EU AI Act adds AI Act breaches to its scope (Art 87). The lesson: route AI concerns through a channel that already has legal protection, rather than inventing a new mailbox nobody trusts.
+
+**Metrics that show it works:** concerns per quarter (zero is a warning sign, not a success), time to acknowledge and close, share anonymous, share leading to a change, and repeat concerns about the same system. **DBA analogy:** it is the "raise a P1 even if you are the junior on shift" rule; a team where juniors are afraid to wake the senior DBA finds out about the corrupt block at month-end close.
+
+**How to check it (yours, a vendor's, or one an AI drafted):** send a test concern through every route and time the acknowledgement; ask the handler who else can read the case; ask for the last four quarters of the concerns log and look for the board report entries; read the anti-retaliation clause and ask HR how it is monitored. A channel that has never received a report, or only receives them by email to the person being reported on, does not meet the intent of A.3.3.
+
+### 2.9 Named leadership roles: Chief AI Officer, AI champions, ethics board vs risk committee
+
+Section 2.6 listed working roles. Job titles at the top cause more confusion, so here is what each one is **for**, and where it sits in the three lines.
+
+| Role or forum | Purpose | Line | Decision rights | Common failure |
+|---|---|---|---|---|
+| **Chief AI Officer (CAIO)** | One senior executive accountable for the AI strategy and for AI being used well and safely across the company | 1st (owns adoption) and often chairs or sponsors the 2nd-line forum | Sets AI strategy and priorities; owns the AI portfolio and the register; is the "senior accountable leader" the Director's Guide asks for | Also being the only approver of high-risk systems: the person paid to adopt AI should not be the only one who can stop it. Keep a separate 2nd-line challenge (AI risk officer, CISO, DPO) |
+| **AI champions** | Trained people in each business team who are the first point of contact for AI questions, spot new use cases, coach colleagues on the AUP and send intake requests | 1st | None; they advise and escalate | Treated as approvers ("the champion said it's fine"). They also become the people who notice shadow AI first, so give them the reporting route in 2.8 |
+| **AI ethics review board** (or responsible-AI council) | Looks at whether a use is **right**: fairness, dignity, transparency, impact on people and society, often with outside or employee members | 2nd (advisory or binding, by charter) | Must have the right to block or require changes for defined cases (Scenario B below is what happens when it is only "advisory") | Reviews the same system as the risk committee with no shared record, so the two give contradicting answers |
+| **AI risk committee** (or AI governance board) | Decides whether the **risk** is acceptable: tier, residual risk against appetite, exceptions, release of high and critical systems | 2nd, reporting to the board's risk or audit committee | Approve, reject, accept risk, grant time-limited exceptions | Becomes a monthly bottleneck that approves every chatbot (2.1) |
+
+**Ethics board vs risk committee in one line:** the ethics board asks "should we do this, and for whom could it be unfair?"; the risk committee asks "can we do this within our appetite, and who signs for what is left?". Small organisations merge them into one AI governance board with an ethics item on the agenda; large ones keep both and share one record per system: the [impact assessment](policies/08-ai-impact-assessment-procedure.md) goes to the ethics board, the risk entry to the risk committee, and both are linked by the system ID.
+
+**Public-sector reference.** In the US federal government, OMB memo M-25-21 (April 2025), which replaced M-24-10, requires each agency to retain or designate a Chief AI Officer and gives the role a focus on AI adoption as well as governance (checked on whitehouse.gov). It is a useful model of a CAIO job description even outside government.
+
+**How to check the set-up:** read each forum's charter and ask three questions: what can it **stop**, who **chairs** it (and do they own the systems under review), and where is the **record** of its last three decisions? If two forums can approve the same system, ask which decision wins.
 
 ---
 
@@ -417,6 +465,31 @@ As a starting gap check for a GenAI program: choose the deployment strategy, the
 Adopted in 2019 and updated in 2024, non-binding: inclusive growth and well-being; human rights and democratic values including fairness and privacy; transparency and explainability; robustness, security and safety; accountability. Plus five recommendations to governments. They are the shared vocabulary behind many national frameworks. Security controls are the evidence for "robustness, security and safety" and much of "accountability" (logging, ownership, audit trails).
 </details>
 
+<details><summary><b>Q20. An auditor asks how you meet ISO/IEC 42001 A.3.3. What do you show?</b></summary>
+
+The reporting-of-concerns procedure (routes, confidentiality and anonymity, anti-retaliation rule, triage deadlines, escalation outside the line for concerns about senior people), the concerns log with acknowledgement and closure dates, two or three closed cases with the action taken, the board report entries, and the AUP and training slide that tell staff about the channel. I would also show that I tested each route. A channel with no reports and no test is a finding, not evidence.
+</details>
+
+<details><summary><b>Q21. A data scientist says the new scoring model is unfair, and her manager tells her to drop it. What should happen?</b></summary>
+
+She should be able to go around the manager: the AI Governance Office form or the ethics hotline, anonymously if she wants. The handler acknowledges within days, reviews the evidence (an impact-ratio check, the impact assessment), and if the concern holds, the release is paused through the gate. The manager's instruction is itself a possible retaliation issue for HR. In India the company's vigil mechanism may already give her protection; in the EU the Whistleblower Directive covers AI Act breaches through Art 87.
+</details>
+
+<details><summary><b>Q22. What is a Chief AI Officer for, and what should they not do alone?</b></summary>
+
+One senior person accountable for the AI strategy, the portfolio and the register, and for adoption being safe. They should not be the only approver of high-risk systems they are paid to deliver: second-line challenge (AI risk officer, CISO, DPO) and the governance board keep decision rights for high and critical systems. AI champions in each team help adoption but approve nothing.
+</details>
+
+<details><summary><b>Q23. Ethics board or risk committee: which one approves a high-risk AI system?</b></summary>
+
+The risk committee decides whether the residual risk is acceptable and approves release; the ethics board decides whether the use is right and for whom it could be unfair, and must be able to block defined cases. If both exist, they share one record per system (impact assessment plus risk entry, joined by the system ID) and the charter says which decision wins. Two forums with separate files give two answers.
+</details>
+
+<details><summary><b>Q24. Our model runs in an India region of a US cloud provider. Is the data sovereign?</b></summary>
+
+It is resident in India, which may satisfy localisation rules, but it is not out of reach of US law: under the CLOUD Act a US-jurisdiction provider can be ordered to disclose data in its possession, custody or control wherever it is stored, and may challenge the order only on limited grounds. I would minimise and pseudonymise what goes into prompts and logs, prefer keys the provider cannot use alone, read the provider's law-enforcement request policy and transparency report, and record the residual risk. For EU personal data going to a US provider I would also check its Data Privacy Framework listing, keep SCCs as a fallback, and watch the pending Court of Justice appeal.
+</details>
+
 ---
 
 ## 8. Checklist (definition of done)
@@ -428,6 +501,9 @@ Adopted in 2019 and updated in 2024, non-binding: inclusive growth and well-bein
 - [ ] I wrote a one-page board AI report with the four elements (strategy, structure, practices, enablers).
 - [ ] I walked the 13 OWASP checklist areas for my capstone and marked each Done / Partial / Gap with evidence links.
 - [ ] I can explain AI CoE vs board, three named AI roles, the OECD principles, and residency vs sovereignty vs localisation.
+- [ ] I designed a reporting-of-concerns channel (routes, anti-retaliation, triage deadlines, escalation outside the line, metrics) and know how to test it.
+- [ ] I can explain the CAIO, AI champions, and ethics board vs risk committee, and say what each one can stop.
+- [ ] I can explain what the CLOUD Act and the EU-US Data Privacy Framework mean for an AI provider, and the current status of the DPF appeal.
 - [ ] `python -m pytest 07-ai-governance` passes.
 - [ ] Journal: which exception would I refuse, and how would I explain that to the requester?
 
@@ -442,3 +518,10 @@ Adopted in 2019 and updated in 2024, non-binding: inclusive growth and well-bein
 - OECD AI Principles (adopted 2019, updated May 2024): https://oecd.ai/en/ai-principles
 - RBI circular *Storage of Payment System Data* (6 April 2018): https://www.rbi.org.in/scripts/notificationUser.aspx?Id=11244
 - Royal Commission into the Robodebt Scheme, final report (2023): https://robodebt.royalcommission.gov.au/
+- ISO/IEC 42001:2023 Annex A.3.3 (reporting of concerns) and Annex B guidance: licensed text at https://www.iso.org/standard/42001
+- Directive (EU) 2019/1937 (Whistleblower Directive): https://eur-lex.europa.eu/eli/dir/2019/1937/oj ; EU AI Act Art 87 applies it to AI Act breaches
+- US Department of Justice, CLOUD Act resources (text of the Act, UK and Australia agreements): https://www.justice.gov/criminal/cloud-act-resources
+- Commission Implementing Decision (EU) 2023/1795 (EU-US Data Privacy Framework adequacy decision): https://eur-lex.europa.eu/eli/dec_impl/2023/1795/oj ; the DPF participant list is on the US Department of Commerce's official Data Privacy Framework website (search "Data Privacy Framework list")
+- General Court, Case T-553/23 *Latombe v Commission*, judgment of 3 September 2025: https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:62023TJ0553 ; appeal Case C-703/25 P (pending when checked, December 2026; search the case number on curia.europa.eu)
+- OMB Memorandum M-25-21, *Accelerating Federal Use of AI through Innovation, Governance, and Public Trust* (April 2025): https://www.whitehouse.gov/wp-content/uploads/2025/02/M-25-21-Accelerating-Federal-Use-of-AI-through-Innovation-Governance-and-Public-Trust.pdf
+- India: Companies Act 2013 s. 177 (vigil mechanism) and SEBI LODR Regulation 22: verify current text at mca.gov.in and sebi.gov.in

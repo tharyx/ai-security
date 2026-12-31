@@ -1,0 +1,502 @@
+{
+ "company": "Example Traders Pvt Ltd (fictional)",
+ "framework": "CIS Controls v8.1",
+ "group": "IG1",
+ "assessed_by": "alice@example.com",
+ "date": "2026-12-15",
+ "safeguards": [
+  {
+   "id": "1.1",
+   "status": "implemented",
+   "evidence": [
+    "evidence/1-1.md"
+   ],
+   "owner": "it-ops@example.com",
+   "last_reviewed": "2026-10-15"
+  },
+  {
+   "id": "1.2",
+   "status": "implemented",
+   "evidence": [
+    "evidence/1-2.md"
+   ],
+   "owner": "it-ops@example.com",
+   "last_reviewed": "2026-10-15"
+  },
+  {
+   "id": "2.1",
+   "status": "implemented",
+   "evidence": [
+    "evidence/2-1.md"
+   ],
+   "owner": "it-ops@example.com",
+   "last_reviewed": "2026-10-15"
+  },
+  {
+   "id": "2.2",
+   "status": "implemented",
+   "evidence": [
+    "evidence/2-2.md"
+   ],
+   "owner": "it-ops@example.com",
+   "last_reviewed": "2026-10-15"
+  },
+  {
+   "id": "2.3",
+   "status": "implemented",
+   "evidence": [
+    "evidence/2-3.md"
+   ],
+   "owner": "it-ops@example.com",
+   "last_reviewed": "2026-10-15"
+  },
+  {
+   "id": "3.1",
+   "status": "implemented",
+   "evidence": [
+    "evidence/3-1.md"
+   ],
+   "owner": "dpo@example.com",
+   "last_reviewed": "2026-10-15"
+  },
+  {
+   "id": "3.2",
+   "status": "implemented",
+   "evidence": [
+    "evidence/3-2.md"
+   ],
+   "owner": "dpo@example.com",
+   "last_reviewed": "2026-10-15"
+  },
+  {
+   "id": "3.3",
+   "status": "implemented",
+   "evidence": [
+    "evidence/3-3.md"
+   ],
+   "owner": "dpo@example.com",
+   "last_reviewed": "2026-10-15"
+  },
+  {
+   "id": "3.4",
+   "status": "implemented",
+   "evidence": [
+    "evidence/3-4.md"
+   ],
+   "owner": "dpo@example.com",
+   "last_reviewed": "2026-10-15"
+  },
+  {
+   "id": "3.5",
+   "status": "implemented",
+   "evidence": [
+    "evidence/3-5.md"
+   ],
+   "owner": "dpo@example.com",
+   "last_reviewed": "2026-10-15"
+  },
+  {
+   "id": "3.6",
+   "status": "partial",
+   "evidence": [
+    "intune-encryption-report-2026-12.csv"
+   ],
+   "owner": "dpo@example.com",
+   "last_reviewed": "2026-10-15",
+   "note": "laptops encrypted, 6 shared desktops are not"
+  },
+  {
+   "id": "4.1",
+   "status": "implemented",
+   "evidence": [
+    "evidence/4-1.md"
+   ],
+   "owner": "it-ops@example.com",
+   "last_reviewed": "2026-10-15"
+  },
+  {
+   "id": "4.2",
+   "status": "not_applicable",
+   "owner": "it-ops@example.com",
+   "last_reviewed": "2026-10-15",
+   "na_reason": "no network devices of our own; the office router is run by the ISP under contract"
+  },
+  {
+   "id": "4.3",
+   "status": "implemented",
+   "evidence": [
+    "evidence/4-3.md"
+   ],
+   "owner": "it-ops@example.com",
+   "last_reviewed": "2026-10-15"
+  },
+  {
+   "id": "4.4",
+   "status": "implemented",
+   "evidence": [
+    "evidence/4-4.md"
+   ],
+   "owner": "it-ops@example.com",
+   "last_reviewed": "2026-10-15"
+  },
+  {
+   "id": "4.5",
+   "status": "implemented",
+   "evidence": [
+    "evidence/4-5.md"
+   ],
+   "owner": "it-ops@example.com",
+   "last_reviewed": "2026-10-15"
+  },
+  {
+   "id": "4.6",
+   "status": "implemented",
+   "evidence": [
+    "evidence/4-6.md"
+   ],
+   "owner": "it-ops@example.com",
+   "last_reviewed": "2026-10-15"
+  },
+  {
+   "id": "4.7",
+   "status": "implemented",
+   "evidence": [
+    "evidence/4-7.md"
+   ],
+   "owner": "it-ops@example.com",
+   "last_reviewed": "2026-10-15"
+  },
+  {
+   "id": "5.1",
+   "status": "implemented",
+   "evidence": [
+    "evidence/5-1.md"
+   ],
+   "owner": "iam-team@example.com",
+   "last_reviewed": "2026-10-15"
+  },
+  {
+   "id": "5.2",
+   "status": "implemented",
+   "evidence": [
+    "evidence/5-2.md"
+   ],
+   "owner": "iam-team@example.com",
+   "last_reviewed": "2026-10-15"
+  },
+  {
+   "id": "5.3",
+   "status": "implemented",
+   "evidence": [
+    "evidence/5-3.md"
+   ],
+   "owner": "iam-team@example.com",
+   "last_reviewed": "2026-10-15"
+  },
+  {
+   "id": "5.4",
+   "status": "implemented",
+   "evidence": [
+    "evidence/5-4.md"
+   ],
+   "owner": "iam-team@example.com",
+   "last_reviewed": "2026-10-15"
+  },
+  {
+   "id": "6.1",
+   "status": "implemented",
+   "evidence": [
+    "evidence/6-1.md"
+   ],
+   "owner": "iam-team@example.com",
+   "last_reviewed": "2026-10-15"
+  },
+  {
+   "id": "6.2",
+   "status": "implemented",
+   "evidence": [
+    "evidence/6-2.md"
+   ],
+   "owner": "iam-team@example.com",
+   "last_reviewed": "2026-10-15"
+  },
+  {
+   "id": "6.3",
+   "status": "implemented",
+   "evidence": [],
+   "owner": "iam-team@example.com",
+   "last_reviewed": "2026-10-15"
+  },
+  {
+   "id": "6.4",
+   "status": "implemented",
+   "evidence": [
+    "evidence/6-4.md"
+   ],
+   "owner": "iam-team@example.com",
+   "last_reviewed": "2026-10-15"
+  },
+  {
+   "id": "6.5",
+   "status": "partial",
+   "evidence": [
+    "entra-ca-policy-export.json"
+   ],
+   "owner": "iam-team@example.com",
+   "last_reviewed": "2026-10-15",
+   "note": "cloud admins use MFA; two legacy database admin logins do not"
+  },
+  {
+   "id": "7.1",
+   "status": "implemented",
+   "evidence": [
+    "evidence/7-1.md"
+   ],
+   "owner": "vuln-mgmt@example.com",
+   "last_reviewed": "2026-10-15"
+  },
+  {
+   "id": "7.2",
+   "status": "implemented",
+   "evidence": [
+    "evidence/7-2.md"
+   ],
+   "owner": "vuln-mgmt@example.com",
+   "last_reviewed": "2026-10-15"
+  },
+  {
+   "id": "7.3",
+   "status": "implemented",
+   "evidence": [
+    "evidence/7-3.md"
+   ],
+   "owner": "vuln-mgmt@example.com",
+   "last_reviewed": "2026-10-15"
+  },
+  {
+   "id": "7.4",
+   "status": "not_implemented",
+   "evidence": [],
+   "owner": "vuln-mgmt@example.com",
+   "last_reviewed": "2026-10-15"
+  },
+  {
+   "id": "8.1",
+   "status": "implemented",
+   "evidence": [
+    "evidence/8-1.md"
+   ],
+   "owner": "soc@example.com",
+   "last_reviewed": "2026-10-15"
+  },
+  {
+   "id": "8.2",
+   "status": "implemented",
+   "evidence": [
+    "evidence/8-2.md"
+   ],
+   "owner": "soc@example.com",
+   "last_reviewed": "2026-10-15"
+  },
+  {
+   "id": "8.3",
+   "status": "implemented",
+   "evidence": [
+    "evidence/8-3.md"
+   ],
+   "owner": "soc@example.com",
+   "last_reviewed": "2025-06-30"
+  },
+  {
+   "id": "9.1",
+   "status": "implemented",
+   "evidence": [
+    "evidence/9-1.md"
+   ],
+   "owner": "it-ops@example.com",
+   "last_reviewed": "2026-10-15"
+  },
+  {
+   "id": "9.2",
+   "status": "implemented",
+   "evidence": [
+    "evidence/9-2.md"
+   ],
+   "owner": "it-ops@example.com",
+   "last_reviewed": "2026-10-15"
+  },
+  {
+   "id": "10.1",
+   "status": "implemented",
+   "evidence": [
+    "evidence/10-1.md"
+   ],
+   "owner": "soc@example.com",
+   "last_reviewed": "2026-10-15"
+  },
+  {
+   "id": "10.2",
+   "status": "implemented",
+   "evidence": [
+    "evidence/10-2.md"
+   ],
+   "owner": "soc@example.com",
+   "last_reviewed": "2026-10-15"
+  },
+  {
+   "id": "10.3",
+   "status": "not_applicable",
+   "owner": "soc@example.com",
+   "last_reviewed": "2026-10-15"
+  },
+  {
+   "id": "11.1",
+   "status": "implemented",
+   "evidence": [
+    "evidence/11-1.md"
+   ],
+   "owner": "dba-team@example.com",
+   "last_reviewed": "2026-10-15"
+  },
+  {
+   "id": "11.2",
+   "status": "implemented",
+   "evidence": [
+    "evidence/11-2.md"
+   ],
+   "owner": "dba-team@example.com",
+   "last_reviewed": "2026-10-15"
+  },
+  {
+   "id": "11.3",
+   "status": "implemented",
+   "evidence": [
+    "evidence/11-3.md"
+   ],
+   "owner": "dba-team@example.com",
+   "last_reviewed": "2026-10-15"
+  },
+  {
+   "id": "11.4",
+   "status": "not_applicable",
+   "owner": "dba-team@example.com",
+   "last_reviewed": "2026-10-15",
+   "na_reason": "backups are in the cloud"
+  },
+  {
+   "id": "12.1",
+   "status": "implemented",
+   "evidence": [
+    "evidence/12-1.md"
+   ],
+   "owner": "",
+   "last_reviewed": "2026-10-15"
+  },
+  {
+   "id": "14.1",
+   "status": "implemented",
+   "evidence": [
+    "evidence/14-1.md"
+   ],
+   "owner": "hr-learning@example.com",
+   "last_reviewed": "2026-10-15"
+  },
+  {
+   "id": "14.2",
+   "status": "implemented",
+   "evidence": [
+    "evidence/14-2.md"
+   ],
+   "owner": "hr-learning@example.com",
+   "last_reviewed": "2026-10-15"
+  },
+  {
+   "id": "14.3",
+   "status": "implemented",
+   "evidence": [
+    "evidence/14-3.md"
+   ],
+   "owner": "hr-learning@example.com",
+   "last_reviewed": "2026-10-15"
+  },
+  {
+   "id": "14.4",
+   "status": "implemented",
+   "evidence": [
+    "evidence/14-4.md"
+   ],
+   "owner": "hr-learning@example.com",
+   "last_reviewed": "2026-10-15"
+  },
+  {
+   "id": "14.5",
+   "status": "implemented",
+   "evidence": [
+    "evidence/14-5.md"
+   ],
+   "owner": "hr-learning@example.com",
+   "last_reviewed": "2026-10-15"
+  },
+  {
+   "id": "14.6",
+   "status": "implemented",
+   "evidence": [
+    "evidence/14-6.md"
+   ],
+   "owner": "hr-learning@example.com",
+   "last_reviewed": "2026-10-15"
+  },
+  {
+   "id": "15.1",
+   "status": "implemented",
+   "evidence": [
+    "evidence/15-1.md"
+   ],
+   "owner": "procurement@example.com",
+   "last_reviewed": "2026-10-15"
+  },
+  {
+   "id": "17.1",
+   "status": "implemented",
+   "evidence": [
+    "evidence/17-1.md"
+   ],
+   "owner": "soc@example.com",
+   "last_reviewed": "2026-10-15"
+  },
+  {
+   "id": "17.2",
+   "status": "implemented",
+   "evidence": [
+    "evidence/17-2.md"
+   ],
+   "owner": "soc@example.com",
+   "last_reviewed": "2026-10-15"
+  },
+  {
+   "id": "17.3",
+   "status": "not_implemented",
+   "evidence": [],
+   "owner": "soc@example.com",
+   "last_reviewed": "2026-10-15"
+  },
+  {
+   "id": "5.5",
+   "status": "implemented",
+   "evidence": [
+    "evidence/5-5.md"
+   ],
+   "owner": "iam-team@example.com",
+   "last_reviewed": "2026-10-15"
+  },
+  {
+   "id": "13.1",
+   "status": "partial",
+   "evidence": [
+    "sentinel-workspace-notes.md"
+   ],
+   "owner": "soc@example.com",
+   "last_reviewed": "2026-10-15"
+  }
+ ]
+}

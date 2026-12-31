@@ -10,6 +10,7 @@
 | Effective | 2026-03-15 |
 | Next review | 2027-03-15 |
 | Parent | POL-IAM-01 |
+| CSF subcategories | PR.AA-01, PR.AA-02, PR.AA-03, PR.AA-05 |
 
 ## Purpose
 

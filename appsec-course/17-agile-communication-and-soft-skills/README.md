@@ -58,6 +58,7 @@ All Python labs run offline: `.venv/Scripts/python -m pytest appsec-course/17-ag
 - **Conflicting priorities:** shared criteria (risk, regulation, value, effort), options, and the decision goes to the owner.
 - **Accountability = one owner + date + visibility + follow-through,** not blame. RACI has exactly one "A".
 - **Assertive ≠ aggressive.** DESC: Describe, Express, Specify, Consequences.
+- **In an incident, support the incident commander** with a service map, recent changes, an SBOM lookup and fix options; facts and hypotheses labelled; no quiet production changes ([lesson 01 section 1.1](01-agile-communication-and-priorities.md#11-in-an-incident-the-appsec-engineers-role)).
 - **Champion traits:** curiosity, credibility, communication, empathy, teaching, pragmatism, persistence, integrity.
 
 ## Interview / exam questions

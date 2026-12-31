@@ -1,0 +1,10 @@
+{
+  "_note": "FAKE: which rungs of the fix-the-class ladder already exist per bug class (event -> bug -> gate -> secure default -> template).",
+  "ladder": ["event", "bug", "gate", "secure_default", "template"],
+  "classes": {
+    "CWE-89 SQL injection":          {"event": true, "bug": true, "gate": false, "secure_default": false, "template": false},
+    "CWE-798 hard-coded credential": {"event": true, "bug": true, "gate": true,  "secure_default": true,  "template": false},
+    "CWE-78 OS command injection":   {"event": true, "bug": true, "gate": false, "secure_default": false, "template": false},
+    "CWE-639 IDOR":                  {"event": true, "bug": true, "gate": false, "secure_default": false, "template": false}
+  }
+}

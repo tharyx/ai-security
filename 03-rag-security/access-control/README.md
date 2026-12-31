@@ -123,6 +123,49 @@ hits = [c for c in retriever.invoke(q) if can_read(principal, c)]   # re-check b
 
 Filter syntax differs between vector stores and framework versions (some take a dict, some a store-specific expression, FAISS has no server-side metadata filter at all). Check the documentation of the exact version you use, and test that the filter really runs inside the search.
 
+### 2.8 Purpose-based access: why is this read happening?
+
+Everything above answers *may this person read this document?* There is a second question that ACLs cannot answer: **for what?** A support engineer may read call recordings to solve a ticket. The same engineer, or a data scientist with a broad role, pulling the same recordings into a training set for a sales model is a different use, and privacy law treats it differently (GDPR purpose limitation, DPDP consent limited to a specified purpose; NIST SP 800-53 PT-3 asks you to restrict processing to compatible purposes). RAG makes the reuse easy: the index already holds the text, and "export the chunks as a fine-tuning set" is one script away.
+
+The model in one paragraph (the architecture side is in [Module 09 Lesson 07 §2.6](../../09-enterprise-architecture/07-centralized-ai-iam-and-zero-trust.md#26-purpose-based-access-control-the-attribute-rbac-forgets)): every asset carries **intended** and **prohibited** purposes; every request carries an **access purpose**; purposes form a tree (`support.refund` is a kind of `support`); the read is allowed only if the access purpose is within an intended purpose and within no prohibited one, and **deny wins**. The purposes a caller may claim come from the organisation (role, assigned case, consent record), never from the request or the prompt. No purpose means deny. An agent works under a **task grant** (task, agent, user, one purpose, resources, expiry) and never has more purpose than the user it serves.
+
+In a RAG pipeline that means:
+
+- **Purposes travel with the chunks.** Copy the source's purpose tags onto every chunk at ingestion, exactly like the ACL (section 2.5), and keep them in sync. A chunk without purpose tags is denied, like a chunk without an ACL.
+- **The retrieval filter includes the purpose:** tenant AND group overlap AND access purpose within the chunk's intended purposes AND not within its prohibited ones.
+- **Derived artefacts keep the strictest purposes.** A summary, FAQ or fine-tuning set built from chunks keeps the intersection of their intended purposes and the union of their prohibitions. "We only used the embeddings" does not create a new purpose.
+- **Exporting from the index is a read with a purpose.** Bulk export, evaluation-set building and fine-tuning extraction go through the same policy as chat, with the purpose `model_training.<model>`.
+- **Log the purpose with every read**, so "why did this identity read that recording?" has an answer.
+
+**DBA analogy.** Oracle VPD with an application context: a trusted package sets `SYS_CONTEXT('app', 'purpose')` after checking the user's case, and the policy function adds the matching `WHERE` clause. Let the client set the context and the control is gone.
+
+**Lab: [`lab/purpose_access.py`](lab/purpose_access.py).** A fake data catalogue (call recordings, chat transcripts, refund tickets, salary bands) with intended and prohibited purposes, authorised purposes per person, and one task grant for a refund agent. Every scenario passes the role check; the purpose check decides.
+
+```powershell
+python 03-rag-security/access-control/lab/purpose_access.py
+```
+
+```text
+scenario                                            RBAC only  purpose-aware  reason
+------------------------------------------------------------------------------------------------------------------------
+support agent reads a refund ticket                 allow      allow          -
+same read, no purpose given                         allow      DENY           P1 no access purpose declared
+data scientist trains a sales recommender on calls  allow      DENY           P3 'model_training.sales_recommender' is not an intended purpose of call-recordings
+data scientist trains a sales recommender on chats  allow      DENY           P4 'model_training.sales_recommender' is prohibited for chat-transcripts (deny wins)
+data scientist trains the support bot on chats      allow      allow          -
+data scientist uses calls for marketing             allow      DENY           P3 'marketing.recommendation' is not an intended purpose of call-recordings
+data scientist trains on salary bands               allow      DENY           P3 'model_training.support_bot' is not an intended purpose of salary-bands
+SOC analyst pulls a call for an incident            allow      allow          -
+support agent claims 'fraud' in the prompt          allow      DENY           P2 alice@contoso.example may not claim purpose 'fraud.investigation'
+refund agent, inside its task                       allow      allow          -
+refund agent wanders to call recordings             allow      DENY           P5 call-recordings is outside the task's assets
+refund agent with no task id                        allow      DENY           P5 agent has no task grant for this task
+```
+
+Read rows 4 and 5 together: chat transcripts are intended for `model_training`, so training the support bot is allowed, but the privacy officer prohibited `model_training.sales_recommender`, and the prohibition wins over the inherited allow. Tests: `python -m pytest 03-rag-security/access-control/lab/test_purpose_based_access.py -v` (10 tests).
+
+**How to check a "purpose-aware" design or an AI's answer about one:** send a request with no purpose; a purpose typed into the prompt; a prohibited child of an allowed purpose; an agent call one minute after its task grant expired; and an agent call on behalf of a user who could not claim that purpose. All five must be denied. Then sample the logs: does every logged purpose match a real ticket, case or consent, and how many reads use a catch-all purpose?
+
 ---
 
 ## 3. Defend it
@@ -185,6 +228,8 @@ Files:
 | [`attacks.py`](lab/attacks.py) | Users, sessions, index, source ACLs, attacks, benign requests, and the test oracle `can_really_read` |
 | [`demo.py`](lab/demo.py) | Scorecard |
 | [`test_access_control.py`](lab/test_access_control.py) | 68 tests, including a full user × document matrix and checks on the prompt the model received |
+| [`purpose_access.py`](lab/purpose_access.py) | Purpose-based access (section 2.8): fake data catalogue, purpose tree, deny wins, task grants for agents, RBAC-only baseline |
+| [`test_purpose_based_access.py`](lab/test_purpose_based_access.py) | 10 tests for the purpose policy |
 
 The MockLLM copies the `<context>` block into its answer. So **anything that reaches the context leaks**, which makes authorization failures easy to see.
 
@@ -234,7 +279,7 @@ Open [`lab/vulnerable_rag.py`](lab/vulnerable_rag.py) and find the six `VULN` co
 python -m pytest 03-rag-security/access-control -v
 ```
 
-You should see `68 passed`. The most important test is `test_full_matrix_every_user_against_every_sensitive_doc`. It asks for every sensitive document **using the document's own text** (the most similar query possible) as every user, and checks the result against the oracle `can_really_read`, which uses the source-system ACLs. Build this matrix for every RAG system you review.
+You should see `78 passed` (68 in `test_access_control.py`, 10 for the purpose lab in section 2.8). The most important test is `test_full_matrix_every_user_against_every_sensitive_doc`. It asks for every sensitive document **using the document's own text** (the most similar query possible) as every user, and checks the result against the oracle `can_really_read`, which uses the source-system ACLs. Build this matrix for every RAG system you review.
 
 Part 4 of the tests (`test_secure_app_never_puts_forbidden_text_into_the_prompt`) covers the roadmap scenario **"authorization happens before content reaches the model"**. It inspects `MockLLM.calls`, the prompts the model actually received, instead of the answer. A real model might not repeat a forbidden chunk, but once the chunk is in the prompt it has already reached the model, its provider and its logs.
 
@@ -248,6 +293,8 @@ Predict first, then run:
 4. `SecureRagApp(..., prefilter=False, recheck=False)`: now `tenant_spoof_in_request` leaks, even though the tenant still comes from the session. What does this teach you about "we use server-side identity, so we're safe"?
 5. Change the board minutes in `SOURCE_ACL` back to `blue:all` with version 1. Run the demo. What does Bob see now, and is that correct?
 6. Add a new user who is in **no** groups. Add them to the matrix test. What should they see?
+7. In `purpose_access.py`, remove `"marketing"` from the call recordings' prohibited purposes and add `"marketing"` to their intended purposes. Which scenario flips, and who should have to approve that change in real life?
+8. Change the refund agent's grant to `on_behalf_of="dev@contoso.example"`. Why does the agent lose access even though its own grant still matches?
 
 ### Step 5: Try it on a real model (optional)
 
@@ -393,14 +440,25 @@ A chunk or summary must never mix content from documents with different ACLs, or
 Broken Object Level Authorization (OWASP API1:2023): an endpoint returns an object by ID without checking the caller's rights. In RAG, look beyond the chat endpoint: "open source document", citation links, previews, export, "related documents", feedback and admin APIs. Every one needs a server-side check with identity from the session, deny by default, the same response for "missing" and "forbidden", and logging of denials.
 </details>
 
+<details><summary><b>Q16. A user may read a document. Why might the RAG system still refuse to use it?</b></summary>
+
+Because the read has a purpose. Purpose-based access tags each document with intended and prohibited purposes and checks the request's access purpose against them; deny wins. A support engineer reading call recordings for a ticket is allowed; exporting the same chunks to train a sales model is a new purpose and is refused unless the data owner and privacy approve it. The purpose a caller may claim comes from their role or assigned case, not from the request or the prompt.
+</details>
+
+<details><summary><b>Q17. How would you stop the RAG index from quietly becoming a training set?</b></summary>
+
+Treat export as a read with a purpose (`model_training.<model>`), copy purpose tags onto every chunk at ingestion, let derived sets keep the strictest purposes of their sources, deny chunks without tags, and log the purpose of every bulk read. Then test it: an export request for an unapproved model must be denied, and the logs must show who tried.
+</details>
+
 ---
 
 ## 8. Checklist (definition of done)
 
 - [ ] I can explain "similarity is not authorization" and the seven steps without notes.
 - [ ] I can explain pre-filter vs post-filter, with trade-offs.
-- [ ] `python -m pytest 03-rag-security/access-control` passes (68 tests).
-- [ ] I did the six "break it yourself" exercises.
+- [ ] `python -m pytest 03-rag-security/access-control` passes (78 tests).
+- [ ] I can explain intended vs access purpose and "deny wins", and I ran `purpose_access.py` (section 2.8).
+- [ ] I did the eight "break it yourself" exercises.
 - [ ] I added a new user and a new sensitive document to the matrix test.
 - [ ] Week 11 journal: my cross-tenant test plan and the revocation SLA I would propose for HR data, with reasons.
 
@@ -417,3 +475,5 @@ Broken Object Level Authorization (OWASP API1:2023): an endpoint returns an obje
 - Pang et al., *Zanzibar: Google's Consistent, Global Authorization System* (USENIX ATC 2019): https://research.google/pubs/zanzibar-googles-consistent-global-authorization-system/
 - Open Policy Agent: https://www.openpolicyagent.org/ · Cedar policy language: https://www.cedarpolicy.com/
 - NIST AI 600-1, *Generative AI Profile* (2024): https://doi.org/10.6028/NIST.AI.600-1
+- NIST SP 800-53 Rev. 5, control PT-3 *Personally Identifiable Information Processing Purposes*: https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final
+- Byun and Li, *Purpose based access control for privacy protection in relational database systems*, VLDB Journal 17(4), 2008: https://doi.org/10.1007/s00778-006-0023-0

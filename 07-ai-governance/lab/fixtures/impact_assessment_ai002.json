@@ -1,0 +1,86 @@
+{
+  "_comment": "Filled AI system impact assessment for the CV screening assistant (register AI-002). FAKE data for the lab. Template: policies/08-ai-impact-assessment-procedure.md",
+  "assessment_id": "AIA-2026-002",
+  "system_id": "AI-002",
+  "version": "1.1",
+  "assessed_on": "2026-11-10",
+  "model_version": "vendor-b-large-3",
+  "assessor": "aig.analyst1",
+  "scope": {
+    "intended_use": "Summarize each application against the published job criteria; a recruiter makes every shortlisting decision.",
+    "deployment_context": "Internal HR tool used by 12 recruiters for engineering and support roles; about 9,000 applications a year.",
+    "lifecycle_stage": "pilot",
+    "jurisdictions": ["IN", "EU"],
+    "public_body": false,
+    "decision_impact": "informs_human"
+  },
+  "affected_parties": [
+    {"id": "P1", "group": "job applicants", "is_user": false, "vulnerable": false},
+    {"id": "P2", "group": "applicants with career gaps, disabilities or non-standard CVs", "is_user": false, "vulnerable": true},
+    {"id": "P3", "group": "recruiters", "is_user": true, "vulnerable": false},
+    {"id": "P4", "group": "hiring managers", "is_user": false, "vulnerable": false},
+    {"id": "P5", "group": "society: fair access to jobs", "is_user": false, "vulnerable": false}
+  ],
+  "impacts": [
+    {"id": "B1", "type": "benefit", "party": "P3", "description": "Recruiters read a structured summary instead of a 6-page CV; median screening time per application falls from 7 to 3 minutes (pilot measure).", "measure": "time per application, sampled weekly"},
+    {"id": "B2", "type": "benefit", "party": "P1", "description": "Every application is read against the same published criteria, so late applications are not skimmed.", "measure": "share of applications screened within 5 working days"},
+    {"id": "B3", "type": "benefit", "party": "P4", "description": "Hiring managers get a reasoned shortlist about a week sooner.", "measure": "days from job close to shortlist"},
+    {"id": "H1", "type": "harm", "party": "P2", "category": "fairness", "source": "intended_use",
+     "description": "Summaries under-state experience for applicants with career gaps, so recruiters shortlist them less often.",
+     "severity": 3, "reach": 3, "reversibility": "hard_to_reverse",
+     "safeguards": [
+       {"control": "Recruiter decides every shortlist and reads the full CV for borderline cases", "status": "tested", "evidence": "oversight sample OV-2026-10"},
+       {"control": "Protected attributes and career-gap dates removed before the prompt", "status": "tested", "evidence": "CI test suite run 2026-11-02"},
+       {"control": "Quarterly impact-ratio check of shortlisting by group", "status": "planned", "evidence": ""}
+     ],
+     "residual": {"severity": 2, "reach": 2}, "risk_id": "R-003"},
+    {"id": "H2", "type": "harm", "party": "P1", "category": "accuracy", "source": "intended_use",
+     "description": "The model invents a qualification or misses one (confabulation), and the recruiter relies on the summary.",
+     "severity": 2, "reach": 3, "reversibility": "reversible",
+     "safeguards": [
+       {"control": "Every claim in the summary cites a CV line; uncited claims are dropped", "status": "tested", "evidence": "citation check in eval suite EV-14"}
+     ],
+     "residual": {"severity": 2, "reach": 1}},
+    {"id": "H3", "type": "harm", "party": "P1", "category": "privacy", "source": "intended_use",
+     "description": "CV personal data is sent to the model vendor and kept in its logs longer than the hiring process.",
+     "severity": 2, "reach": 3, "reversibility": "hard_to_reverse",
+     "safeguards": [
+       {"control": "Vendor contract: no training on our data, 30-day log retention, India and EU processing only", "status": "implemented", "evidence": "DPA signed 2026-09-01"}
+     ],
+     "residual": {"severity": 2, "reach": 2}},
+    {"id": "H4", "type": "harm", "party": "P1", "category": "misuse", "source": "foreseeable_misuse",
+     "description": "A hiring manager sorts applicants by the summary's match level and rejects the bottom half without reading them (automatic rejection by the back door).",
+     "severity": 3, "reach": 3, "reversibility": "hard_to_reverse",
+     "safeguards": [
+       {"control": "No numeric score or ranking in the output; bulk reject disabled for AI-screened requisitions", "status": "tested", "evidence": "UI test UT-31"},
+       {"control": "Hiring managers trained on the AUP and automation bias", "status": "implemented", "evidence": "LMS completion report 2026-10"}
+     ],
+     "residual": {"severity": 2, "reach": 1}},
+    {"id": "H5", "type": "harm", "party": "P5", "category": "societal", "source": "foreseeable_misuse",
+     "description": "If many employers use similar screeners, the same applicants are filtered out everywhere (homogenisation).",
+     "severity": 2, "reach": 2, "reversibility": "hard_to_reverse",
+     "safeguards": [],
+     "residual": {"severity": 2, "reach": 2}}
+  ],
+  "decision": {
+    "outcome": "proceed_with_conditions",
+    "rationale": "Benefits are real and measured; the main harm (H1) is reduced by tested safeguards but not yet measured by group, so general release waits for the first impact-ratio check.",
+    "conditions": [
+      {"id": "C1", "text": "Run the first quarterly impact-ratio check before general release; stop if any group's ratio is below 0.8", "owner": "Head of Talent Acquisition", "due": "2027-01-15"},
+      {"id": "C2", "text": "Add an applicant notice and a route to ask for a human review of the screening", "owner": "HR Tech team", "due": "2026-12-20"}
+    ]
+  },
+  "sign_off": [
+    {"role": "assessor", "name": "aig.analyst1", "date": "2026-11-10"},
+    {"role": "business_owner", "name": "Head of Talent Acquisition", "date": "2026-11-12"},
+    {"role": "approver", "name": "AI Governance Board", "authority": "board", "date": "2026-11-14"}
+  ],
+  "review": {
+    "next_review": "2027-05-10",
+    "triggers": ["model or model version change", "new jurisdiction or role family", "decision impact changes (for example automatic rejection)", "impact ratio below 0.8 for any group", "complaint, incident or regulator question about screening"]
+  },
+  "related_assessments": {
+    "dpia": "DPIA-2026-014",
+    "fria": "not_required: private employer; EU AI Act Art 27 covers deployers that are public bodies or provide public services, and Annex III point 5(b) and (c) uses"
+  }
+}

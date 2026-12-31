@@ -35,14 +35,14 @@ The common failure is **checkbox compliance**: a document exists for each contro
 | # | Lesson | Weeks | You will |
 |---|---|---|---|
 | 01 | [The EU AI Act](01-eu-ai-act.md) | 32 | Decide scope, role and category; list obligations and dates; avoid classification traps |
-| 02 | [Privacy: GDPR and India's DPDP Act](02-privacy-gdpr-and-india-dpdp.md) | 31 (GDPR, DPIA, retention, vendors), 32 (DPDP) | Choose lawful bases, run DPIAs, handle Art 22 decisions, erase data across a RAG system; compare DPDP and GDPR provision by provision (consent managers, SDFs, nomination, transfers, remedies) |
+| 02 | [Privacy: GDPR and India's DPDP Act](02-privacy-gdpr-and-india-dpdp.md) | 31 (GDPR, DPIA, retention, vendors), 32 (DPDP) | Choose lawful bases, run DPIAs, handle Art 22 decisions, erase data across a RAG system; compare DPDP and GDPR provision by provision (consent managers, SDFs, nomination, transfers, remedies); apply the CJEU's SCHUFA and Dun & Bradstreet Austria rulings to AI scoring |
 | 03 | [Control mapping and evidence](03-control-mapping-and-evidence.md) | 31–32 | Map one control set to six frameworks; build the risk → control → evidence matrix and dashboard; define and check audit-grade evidence |
 | 04 | [Audit readiness and AI incidents](04-audit-readiness-and-ai-incidents.md) | 32 | Prepare documentation and logs; run an incident through several reporting clocks |
-| 05 | [ISO standards and law vs standard](05-iso-standards-and-law-vs-standard.md) | 31 | Use ISO/IEC 23894 for the risk process; interpret ISO/IEC 27001 Annex A for AI; place 42001, 27701, 42005, 27090 |
+| 05 | [ISO standards and law vs standard](05-iso-standards-and-law-vs-standard.md) | 31 | Use ISO/IEC 23894 for the risk process; interpret ISO/IEC 27001 Annex A for AI; place 42001, 27701, 42005, 27090, 38507 (board governance of AI) and TR 24027 (bias) |
 | 06 | [AI audit requirements: CERT-In AI Security Auditing Guidelines](06-cert-in-ai-security-audit.md) | 32 | Tier systems with eight factors, scope nine audit domains, meet evidence expectations, write findings and CAPs |
-| 07 | [Privacy-preserving AI and explainability](07-privacy-preserving-ai-and-explainability.md) | 31–32 | Choose between DP, federated learning, HE, SMPC, enclaves, synthetic data and k-anonymity; run a DP budget, a poisoned federation and an explainer with counterfactuals; meet GDPR, AI Act and DPDP explanation duties |
+| 07 | [Privacy-preserving AI and explainability](07-privacy-preserving-ai-and-explainability.md) | 31–32 | Choose between DP, federated learning, HE, SMPC, enclaves, synthetic data and k-anonymity; run a DP budget, a poisoned federation and an explainer with counterfactuals; meet GDPR, AI Act and DPDP explanation duties (with the 2023 and 2025 CJEU rulings); judge split learning; release keys only to attested TEEs (CPU and GPU) |
 | 08 | [India AI governance and sector rules: MeitY, RBI, SEBI and CERT-In's AIBOM](08-india-ai-governance-and-sector-rules.md) | 32 | Place a system under MeitY's AI Governance Guidelines, RBI's FREE-AI, MRM and responsible-AI guidance, SEBI reg. 16C and CERT-In's BOM guideline; tell law from guidance; check a vendor AIBOM against CERT-In's 19 minimum elements, VEX and freshness |
-| Lab | [`lab/`](lab/) | 31–32 | AI Act questionnaire engine, evidence-gap checker, erasure propagation, incident clocks, compliance matrix and dashboard, CERT-In tiering, DP budget, federated poisoning, explainers, CERT-In AIBOM checker |
+| Lab | [`lab/`](lab/) | 31–32 | AI Act questionnaire engine, evidence-gap checker, erasure propagation, incident clocks, compliance matrix and dashboard, CERT-In tiering, DP budget, federated poisoning, explainers, attestation-gated key release, CERT-In AIBOM checker |
 
 Week-plan deliverables ([36-week plan](../00-program/36-week-plan.md)): week 31 → **privacy impact and vendor assessment**; week 32 → **compliance applicability matrix** and the **Phase 8 gate**.
 
@@ -108,8 +108,9 @@ python 08-ai-compliance/lab/demo.py --section 5                        # complia
 python 08-ai-compliance/lab/certin_audit.py 08-ai-compliance/lab/fixtures/certin_audit.yaml
 python 08-ai-compliance/lab/build_dashboard.py --set vulnerable        # Portfolio Project 5 dashboard (Markdown)
 python 08-ai-compliance/lab/ppml_xai_demo.py                           # Lesson 07: DP budget, federated poisoning, explainers
+python 08-ai-compliance/lab/attested_key_release.py                    # Lesson 07 section 2.10: key broker vs naive broker
 python 08-ai-compliance/lab/certin_aibom_check.py 08-ai-compliance/lab/fixtures/aibom_vendor_claims_triage.cdx.json   # Lesson 08
-python -m pytest 08-ai-compliance -v                                   # 188 tests
+python -m pytest 08-ai-compliance -v                                   # 204 tests
 ```
 
 | File | Role |
@@ -126,6 +127,7 @@ python -m pytest 08-ai-compliance -v                                   # 188 tes
 | `fedavg_poisoning.py` | Toy federated averaging over 3 fake clients, one poisoned; mean vs median vs trimmed mean; single-sample gradient inversion |
 | `xai_explainer.py` | Tiny credit model: occlusion, exact Shapley, integrated gradients, reason codes, permutation importance, minimal actionable counterfactual |
 | `ppml_xai_demo.py` | Script: runs the three Lesson 07 experiments |
+| `attested_key_release.py` | Toy TEE, signed attestation report (measurement, debug flag, TCB version, nonce, key binding, GPU CC mode), verifier and key broker that wraps the key to the attested TEE and logs every decision; naive "it is signed" broker for comparison (Lesson 07 section 2.10) |
 | `certin_audit.py` | CERT-In style tiering (8 factors, 4 tiers, escalation, higher-tier rule), domain readiness, finding checks, remediation deadlines, re-audit rule |
 | `certin_aibom_check.py` | CERT-In AIBOM checker (BOM guideline v2.0): 19 minimum elements, quality (pinned versions, hashes, dataset versions), MUST vs SHOULD by buyer, VEX statuses, freshness against production (Lesson 08) |
 | `fixtures/` | 10 AI Act cases, a 10-control set mapped to 6 frameworks (incl. CERT-In domains), vulnerable and compliant evidence sets, 10 AI risks with OWASP 2026 / ASI / MCP IDs, CERT-In scoping data, a vendor and a hardened AIBOM plus a VEX file, 4 fake processing-activity records for the DPDP/GDPR comparison |
@@ -284,6 +286,9 @@ Verify current editions before use. For each source you rely on, record the edit
 | Compliance priority table (NIST, GenAI Profile, 42001, 23894, OWASP GenAI and MCP Top 10, 27001, GDPR, DPDP, EU AI Act) | All of the above; OWASP 2026 / ASI / MCP IDs in `ai_risks.yaml` and Module 07's AI Security Standard |
 | Portfolio Project 5 (with Module 07) | Mini-project above |
 | Privacy-preserving AI (DP, federated learning, HE, enclaves, synthetic data) and explainable AI (SHAP, LIME, integrated gradients, counterfactuals) | Lesson 07, `dp_counting.py`, `fedavg_poisoning.py`, `xai_explainer.py` |
+| Split learning; confidential computing depth (TEE limits, remote attestation, attestation-gated key release, GPU CC mode) | Lesson 07 sections 2.9–2.10, `attested_key_release.py` |
+| CJEU case law on automated decisions and explanations (C-634/21 SCHUFA, C-203/22 Dun & Bradstreet Austria) | Lesson 02 section 2.2, Lesson 07 section 2.11 |
+| ISO/IEC 38507 (governance of AI for boards), ISO/IEC TR 24027 (bias) and TS 12791 | Lesson 05 section 2.4 |
 | India AI governance (MeitY guidelines, IndiaAI Safety Institute) and sector rules (RBI FREE-AI, MRM and RAAI guidance; SEBI reg. 16C; CERT-In AIBOM) | Lesson 08, `certin_aibom_check.py`; cybersecurity-track 18 lesson 04 |
 | EU GPAI Code of Practice, Commission GPAI guidelines, training-content template | Lesson 01 section 2.6 |
 

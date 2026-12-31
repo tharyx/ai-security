@@ -55,7 +55,7 @@ stages: [secrets, sca, sast, build, image-scan, sign, dast, compliance, deploy]
 secrets-scan:           # stage 1: runs on every merge request
   stage: secrets
   image: <pinned gitleaks image>
-  script: [gitleaks detect --redact]
+  script: [gitleaks git . --redact]   # gitleaks 8.19+; `detect` is the deprecated older form
 
 dependency-scan:        # stage 2
   stage: sca

@@ -1,0 +1,47 @@
+{
+  "_note": "FAKE authorization package for the RMF lab. Every name, system and date is fictional.",
+  "system": "CLAIMS-01",
+  "description": "Example Claims Portal (fictional), a web app hosted on a fictional IaaS provider",
+  "authorizing_official": "AO, Example Agency (fictional)",
+  "fips199": {"confidentiality": "moderate", "integrity": "moderate", "availability": "low"},
+  "baseline": "low",
+  "authorization": {"type": "ATO", "date": "2023-11-15", "termination_date": "2026-11-15",
+                    "ongoing_authorization": false},
+  "ssp_controls": [
+    {"id": "AC-2", "status": "implemented", "responsibility": "system"},
+    {"id": "AC-2(1)", "status": "implemented", "responsibility": "system"},
+    {"id": "IA-2(1)", "status": "partially_implemented", "responsibility": "system"},
+    {"id": "AU-6", "status": "planned", "responsibility": "system"},
+    {"id": "CP-9", "status": "implemented", "responsibility": "hybrid"},
+    {"id": "PE-3", "status": "inherited", "provider": "Example Cloud IaaS (fictional)"},
+    {"id": "SC-28", "status": "inherited", "provider": ""},
+    {"id": "SI-02(07)", "status": "planned", "responsibility": "system"},
+    {"id": "SR-3", "status": "implemented", "responsibility": "system"},
+    {"id": "PT-2", "status": "implemented", "responsibility": "system"},
+    {"id": "AC-2.1", "status": "implemented", "responsibility": "system"},
+    {"id": "XY-1", "status": "implemented", "responsibility": "system"}
+  ],
+  "sar_findings": [
+    {"id": "SAR-01", "control": "IA-2(1)", "result": "other_than_satisfied",
+     "detail": "MFA not enforced for two legacy admin accounts"},
+    {"id": "SAR-02", "control": "CP-9", "result": "other_than_satisfied",
+     "detail": "last restore test failed; nobody re-ran it"},
+    {"id": "SAR-03", "control": "AC-2", "result": "satisfied", "detail": "quarterly reviews sampled"}
+  ],
+  "poam": [
+    {"id": "POAM-001", "control": "IA-2(1)", "source": "SAR-01", "weakness": "MFA gaps on admin accounts",
+     "owner": "iam-lead@example.gov.invalid", "status": "open", "scheduled_completion": "2027-03-31",
+     "milestones": [{"desc": "migrate admin accounts to the IdP", "due": "2027-02-15"},
+                    {"desc": "enforce MFA policy and re-test", "due": "2027-03-31"}]},
+    {"id": "POAM-002", "control": "SI-2(7)", "source": "SSP", "weakness": "patch-status reporting not automated",
+     "owner": "", "status": "open", "scheduled_completion": "2027-06-30", "milestones": []},
+    {"id": "POAM-003", "control": "RA-5", "source": "ConMon-2026-08",
+     "weakness": "vulnerability scans miss the container hosts", "owner": "vuln-team@example.gov.invalid",
+     "status": "open", "scheduled_completion": "2026-09-30",
+     "milestones": [{"desc": "add container hosts to scan scope", "due": "2026-09-30"}]},
+    {"id": "POAM-004", "control": "SC-8", "source": "SAR-2025-07", "weakness": "TLS 1.1 still allowed on one legacy API",
+     "owner": "app-owner@example.gov.invalid", "status": "risk_accepted", "accepted_by": "System Owner",
+     "scheduled_completion": "2027-01-31",
+     "milestones": [{"desc": "retire the legacy API", "due": "2027-01-31"}]}
+  ]
+}

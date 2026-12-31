@@ -13,9 +13,9 @@ default:
 
 secrets-scan:
   stage: secrets
-  image: zricethezav/gitleaks:v8.18.2
+  image: zricethezav/gitleaks:v8.30.1
   script:
-    - gitleaks detect --source . --no-banner --redact
+    - gitleaks git . --no-banner --redact
 
 sca:
   stage: sca

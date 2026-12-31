@@ -1,0 +1,15 @@
+{
+  "_note": "FAKE target profiles for the policy_lint CSF coverage check. Each list is our own selection of NIST CSF 2.0 subcategory IDs for a fictional bank, not an official NIST or community profile. Read the outcome text in the CSF 2.0 Reference Tool.",
+  "profiles": {
+    "identity-and-data": [
+      "GV.PO-01", "GV.PO-02",
+      "PR.AA-01", "PR.AA-02", "PR.AA-03", "PR.AA-05",
+      "PR.DS-01", "PR.DS-02", "PR.DS-11",
+      "ID.AM-07", "PR.IR-01", "PR.AT-01"
+    ],
+    "ransomware-starter": [
+      "GV.RR-02", "ID.AM-01", "ID.AM-02", "PR.AA-05", "PR.DS-11", "PR.PS-02",
+      "DE.CM-09", "RS.MA-01", "RC.RP-01", "RC.RP-03"
+    ]
+  }
+}

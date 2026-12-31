@@ -10,6 +10,7 @@
 | Effective | 2026-04-01 |
 | Next review | 2027-04-01 |
 | Parent | STD-IAM-01 |
+| CSF subcategories | PR.PS-01, PR.AA-03 |
 
 ## Purpose
 

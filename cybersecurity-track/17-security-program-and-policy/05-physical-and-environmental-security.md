@@ -1,7 +1,7 @@
 # 05. Physical and environmental security
 
 > **Module:** 17 · Security Program and Policy · **Time:** ~3 hours
-> **You will:** design layered facility defences, choose a site with environmental risks in mind, control physical access and connect it to identity data, protect equipment (power, fire, cooling, water), dispose of media with NIST SP 800-88 (clear, purge, destroy, crypto-erase), reduce theft, and weigh sustainability against secure disposal.
+> **You will:** design layered facility defences, choose a site with environmental risks in mind, control physical access and connect it to identity data, protect equipment (power, fire, cooling, water), dispose of media with NIST SP 800-88 (clear, purge, destroy, crypto-erase), reduce theft, weigh sustainability against secure disposal, and plan a facility for AI hardware (rack power density, UPS bridging, liquid cooling and leak detection, thermal telemetry as a security signal, dew-point-based humidity limits).
 > **Certification map:** CISSP Domain 3 (site and facility security) and Domain 2 (media sanitisation); Security+ (physical security controls); ISO/IEC 27001:2022 A.7.1 to A.7.14, A.8.10.
 > **Lab:** disposal rules are part of [`lab/handling_matrix.py`](lab/handling_matrix.py) (flows F07, F08, F12, F13).
 
@@ -14,6 +14,7 @@
 - Equipment needs clean **power** (UPS plus generator), **fire** detection and data-centre-safe suppression, **cooling**, and **water** detection.
 - Media leaving your control must be sanitised to the level its class needs: **clear** (logical overwrite), **purge** (defeats lab recovery; includes **crypto-erase**), **destroy** (shred, disintegrate, incinerate). Keep a certificate.
 - In the cloud the provider runs the data-centre layers; your offices, network cupboards, laptops and backups are still yours.
+- **AI racks change the arithmetic** (§2.7): far more kW per rack, so more cooling, bigger UPS bridging, often liquid cooling with layered leak detection. GPU power and temperature telemetry is also a security signal. Humidity limits are set by dew point today, not "20–80% RH".
 
 ---
 
@@ -81,7 +82,7 @@ Design for redundancy (N+1 or 2N), dual power supplies on servers fed from separ
 **Cooling and water**
 
 - Keep inlet temperatures in the vendor's range (ASHRAE's recommended envelope for most IT equipment is roughly 18 to 27 °C); use hot/cold aisle containment.
-- Monitor humidity (too dry: static; too wet: condensation).
+- Monitor humidity (too dry: static; too wet: condensation). Current ASHRAE guidance sets the moisture limits mainly by **dew point**, not by a relative-humidity band; see [§2.7](#27-ai-hardware-facilities-power-cooling-and-leaks) for the figures and why "keep RH between 20 and 80%" is out of date.
 - Leak detection cables under raised floors and near cooling units; no water pipes above racks.
 - Send environmental alarms to a monitored console, not just a local beep.
 
@@ -127,6 +128,53 @@ A lost **encrypted** laptop with proof of encryption is usually a lost asset. A 
 - **Energy:** track PUE (power usage effectiveness: total facility power divided by IT power); consolidate and virtualise; use free cooling where the climate allows.
 - **Reuse vs destroy:** destroying every drive is simple but wasteful. Purging (especially crypto-erase) lets equipment be reused or resold safely. Use **destroy** where the class or the media's condition requires it.
 - **Cloud:** moving to a large provider often improves energy efficiency, and the provider handles physical layers. Your duty becomes checking their assurance reports (ISO/IEC 27001, SOC 2) and understanding the [shared responsibility split](../10-cloud-security/01-cloud-security-fundamentals.md#21-shared-responsibility).
+
+### 2.7 AI hardware facilities: power, cooling and leaks
+
+GPU and accelerator clusters change the facility arithmetic. Almost all electrical power a rack draws becomes heat, so a rack that draws five times more power needs five times more cooling, and a room's power and cooling budget decides how many AI racks it can hold before anyone buys a GPU.
+
+**Power density.** Many existing halls were designed for racks in the single-digit to roughly 20 kW range. Liquid-cooled, rack-scale accelerator systems are publicly reported at around 100 kW per rack and more; check the vendor's site-planning guide for the exact model, because the figure changes with each generation. A worked example with invented figures:
+
+| Item | Traditional racks | Accelerator racks |
+|---|---|---|
+| Power per rack | 8 kW | 40 kW |
+| Racks a hall with 800 kW of IT power and cooling can hold | 100 | 20 |
+| UPS energy to bridge a 2-minute generator start, per rack (kW × minutes ÷ 60) | 0.27 kWh | 1.33 kWh, plus margin |
+
+**UPS bridging and generator start.** The UPS carries the load for the seconds to minutes until the generator starts and takes the load through the automatic transfer switch; it is sized for that gap, not for hours. Emergency-power standards classify generator systems by how fast they must restore power (for example NFPA 110's "Type 10" means within 10 seconds; check the standard and your local code). For AI racks, ask three questions: is the UPS sized for the **new** load, has the generator been tested **under that load**, and can both handle the fast load swings a large synchronised training job can cause (ask the UPS and accelerator vendors for their guidance)?
+
+**Liquid cooling.** Direct-to-chip cold plates fed by a coolant distribution unit (CDU), rear-door heat exchangers and immersion tanks bring water or coolant into the rack. ASHRAE's liquid-cooling classes (W17, W27, W32, W40, W45 and W+) are named after the facility water supply temperature in °C. Liquid cooling adds a **leak risk**, so leak detection is layered:
+
+| Layer | Sensor | Typical automatic action |
+|---|---|---|
+| Server tray | Leak sensors read by the baseboard management controller (BMC) | Power off the tray |
+| Rack | Drip pans and spot sensors | Power off the rack, isolate it electrically and close its coolant valves |
+| Row and room | Leak-sensing cable (rope) along pipes and under floors; CDU pressure and flow | Close facility valves through the building management system (BMS) |
+
+For example, NVIDIA's Mission Control documentation for GB200 and GB300 NVL72 rack systems describes leak policies scoped to device, rack, row, room and building, with actions such as power-off, electrical isolation and liquid isolation, and a BMS integration on the operational-technology side (docs.nvidia.com, checked December 2026). Whatever the vendor, write a runbook that says **who isolates the coolant loop, who powers down the rack, and who tells the service owner**, and test it.
+
+**Thermal and power telemetry as a security signal.** Rack inlet temperature, GPU temperature and throttling, and power per PDU or rack are not only facility data:
+
+| Signal | Possible meaning | Check against |
+|---|---|---|
+| GPU cluster at full power at 03:00 with no scheduled job | Cryptomining or unauthorised training on stolen access | Job scheduler (Slurm, Kubernetes), identity logs |
+| Sudden power drop on several nodes | Failure, or someone powering them off | BMC event log, change tickets, badge and CCTV logs for the hall |
+| Rising inlet temperature in one row | Cooling failure, blocked tiles, or a door left open | BMS alarms, badge logs |
+| Leak alarm | Equipment risk and, on rare occasions, tampering | CCTV, maintenance schedule |
+
+The management plane is itself attack surface: BMCs (Redfish, IPMI), the BMS and the data-centre infrastructure management (DCIM) tools can power racks off or close valves. Keep them on isolated management networks with MFA, patch them, and send their logs to the SIEM. A cluster that holds model weights concentrates value in a few racks, so cages, a two-person rule for the hall, CCTV and badge reconciliation matter more, not less ([protecting model weights at rest](../../02-llm-security/model-threats/README.md#29-protecting-model-weights-at-rest)).
+
+**Humidity: dew point, not "20 to 80%".** Some study material says relative humidity should be kept between 20 and 80 percent. That matches older guidance and today's typical requirement for **tape media**, not the current recommended envelope. ASHRAE's 2021 thermal guidelines (5th edition, checked against the ASHRAE TC 9.9 reference card, December 2026) give, in summary:
+
+| Envelope | Dry-bulb temperature | Moisture |
+|---|---|---|
+| **Recommended** (classes A1 to A4: what facilities should design and operate for) | 18 to 27 °C | From −9 °C dew point up to 15 °C dew point and 70% RH (50% RH where corrosion-coupon tests show gaseous pollutants) |
+| **Allowable, class A1** (what manufacturers test for function, not a reliability target) | 15 to 32 °C | From the higher of −12 °C dew point and 8% RH, up to 17 °C dew point and 80% RH |
+| **High-density class H1**, recommended / allowable | 18 to 22 °C / 15 to 25 °C | Same moisture limits as above |
+
+Why dew point: it measures the actual amount of moisture in the air, while relative humidity changes with temperature, so the same air reads different RH in the cold aisle and the hot aisle. The research ASHRAE cites found that very low humidity raises the risk of static discharge only slightly; ASHRAE pairs the low limit with grounding rules (conductive or static-dissipative furniture bonded to ground, wrist straps during maintenance) and notes that rooms without ESD-safe floors and shoes may need more humidity. Check the current edition before you write a figure into a policy.
+
+**How to check a facility claim** (a colocation provider's, a colleague's or an AI's answer): "We are within ASHRAE guidelines" — which class, recommended or allowable, measured where (rack inlet), and can they show a month of dew-point and temperature logs? "We support AI racks" — what kW per rack, which cooling type, what leak detection and automatic actions, how much UPS autonomy at that load, and when was the generator last tested under load? Ask for the evidence (test records, assurance reports whose scope includes the hall), not the brochure.
 
 ---
 
@@ -186,6 +234,12 @@ A fictional bank's DBA team decommissions an old SAN. The disks are "wiped" by a
 
 <details><summary><b>Q7. What is your responsibility for physical security in the cloud?</b></summary>The provider runs the data-centre controls; you verify them through their assurance reports. You still own offices, network cupboards, endpoints, removable media, backups you hold, and key destruction for crypto-erase.</details>
 
+<details><summary><b>Q8. The business wants to put a GPU cluster in the existing server room. What do you check first?</b></summary>Power and cooling before anything else: kW per rack against what the room and its cooling were designed for, UPS capacity and bridging time at the new load, a generator test under that load, and whether the racks need liquid cooling. If they do: leak detection at tray, rack and room level, automatic isolation actions, and a runbook for who isolates the coolant and powers down. Then physical access (cage, two-person rule, CCTV) because the cluster and its model weights are high-value, and isolation of the BMC and BMS management networks.</details>
+
+<details><summary><b>Q9. How can facility telemetry help the SOC?</b></summary>GPU power and temperature at times with no scheduled job can mean cryptomining or unauthorised training; sudden power drops on several nodes can mean failure or someone switching them off; temperature rises and leak alarms can be correlated with badge and CCTV logs. Join BMC, PDU and BMS data with the job scheduler and identity logs, and treat the BMC and BMS themselves as attack surface whose logs go to the SIEM.</details>
+
+<details><summary><b>Q10. Someone says data-centre humidity should be kept between 20 and 80% RH. Is that right?</b></summary>It is out of date for IT equipment (it matches older guidance and typical tape-media requirements). ASHRAE's 2021 guidelines set moisture limits mainly by dew point: the recommended envelope runs from −9 °C to 15 °C dew point with an RH cap of 70% (50% where gaseous pollutants are present), at 18–27 °C; the allowable A1 envelope is wider. Dew point is used because RH changes with temperature. I would check the current edition before putting a number in a standard.</details>
+
 ---
 
 ## 7. Checklist
@@ -194,6 +248,9 @@ A fictional bank's DBA team decommissions an old SAN. The disks are "wiped" by a
 - [ ] I can choose clear, purge or destroy for each data class and media type.
 - [ ] I added three disposal flows to the lab and predicted the results.
 - [ ] I know where certificates of sanitisation are kept in my organisation.
+- [ ] I can do the rack power and UPS bridging arithmetic in §2.7 for a cluster of my choice.
+- [ ] I can state the ASHRAE recommended envelope in dew-point terms and explain why "20–80% RH" is out of date.
+- [ ] I can name three facility signals the SOC should receive from an AI hardware hall and what each could mean.
 
 ---
 
@@ -203,5 +260,9 @@ A fictional bank's DBA team decommissions an old SAN. The disks are "wiped" by a
 - IEEE 2883-2022, Standard for Sanitizing Storage
 - ISO/IEC 27001:2022 Annex A 7.1 to 7.14 (physical controls) and A.8.10 (information deletion)
 - ASHRAE TC 9.9 thermal guidelines for data processing environments
+- ASHRAE TC 9.9, *2021 Equipment Thermal Guidelines for Data Processing Environments* reference card (5th edition, revised and expanded; recommended and allowable envelopes, class H1, liquid-cooling classes W17–W+), free PDF in the ASHRAE bookstore's supplemental files (search the title on the ASHRAE website)
+- ASHRAE TC 9.9 white paper, *Emergence and Expansion of Liquid Cooling in Mainstream Data Centers* (free on the ASHRAE website)
+- NVIDIA Mission Control documentation, leak detection and BMS integration for GB200/GB300 NVL72 systems (an example of layered leak response): https://docs.nvidia.com/mission-control/
+- NFPA 110, *Standard for Emergency and Standby Power Systems* (generator types by restoration time; National Fire Protection Association, read free online after registration)
 - India E-Waste (Management) Rules, 2022 (Ministry of Environment, Forest and Climate Change): https://cpcb.nic.in/
 - **Further reading from your library:** *Developing Cybersecurity Programs and Policies in an AI-Driven World*, 4th ed. (Omar Santos, Pearson, 2025), chapter 8 (layered facility defence, equipment protection, power, fire, disposal, theft, sustainability).

@@ -7,7 +7,7 @@
 |---|---|
 | **Prerequisites** | [Module 03 RAG security](../03-rag-security/) (chunks, indexes, metadata); [Lesson 01](01-eu-ai-act.md) |
 | **Lab** | [`lab/privacy_rights.py`](lab/privacy_rights.py), `demo.py` section 3, `test_privacy_and_incidents.py`; [`lab/dpdp_gdpr_compare.py`](lab/dpdp_gdpr_compare.py) + `fixtures/processing_activities.json`, `test_dpdp_gdpr_compare.py` (section 2.7, Step 7) |
-| **Maps to** | GDPR (Regulation (EU) 2016/679) Art 5, 6, 9, 12–22, 25, 28, 32–35, 44–50, 82 · India Digital Personal Data Protection Act 2023 (s.2–17, 27–34, 39) and DPDP Rules 2025 (Rules 3–16, First, Third and Fourth Schedules) · OWASP LLM02:2026 Sensitive Information Disclosure (LLM02:2025; the 2026 edition adds reasoning traces, logs and embeddings) · OWASP GenAI Data Security Risks and Mitigations 2026 (DSGAI01, DSGAI07, DSGAI08) · NIST AI 600-1 risk 4 (data privacy) · ISO/IEC 42001 A.7 (data for AI) |
+| **Maps to** | GDPR (Regulation (EU) 2016/679) Art 5, 6, 9, 12–22, 25, 28, 32–35, 44–50, 82 · CJEU C-634/21 *SCHUFA* and C-203/22 *Dun & Bradstreet Austria* (Art 22, 15(1)(h)) · India Digital Personal Data Protection Act 2023 (s.2–17, 27–34, 39) and DPDP Rules 2025 (Rules 3–16, First, Third and Fourth Schedules) · OWASP LLM02:2026 Sensitive Information Disclosure (LLM02:2025; the 2026 edition adds reasoning traces, logs and embeddings) · OWASP GenAI Data Security Risks and Mitigations 2026 (DSGAI01, DSGAI07, DSGAI08) · NIST AI 600-1 risk 4 (data privacy) · ISO/IEC 42001 A.7 (data for AI) |
 
 > **Educational, not legal advice.** Privacy law is detailed and depends on facts and jurisdiction. Use this lesson to ask the right questions and build the right controls; get privacy counsel and your DPO for real decisions. For India's DPDP Rules in particular, **check the current notified text and commencement dates.**
 
@@ -57,6 +57,13 @@ AI systems collect personal data in new places: prompts, retrieved documents, em
 **Automated decisions (Art 22).** People have the right not to be subject to a decision **based solely on automated processing**, including profiling, that produces **legal or similarly significant effects** (for example rejecting a loan or a job application automatically). It is allowed only if necessary for a contract, authorised by law, or based on explicit consent, and then with safeguards: at least the right to human intervention, to express their view and to contest. Transparency rules (Art 13–15) require meaningful information about the logic involved.
 
 **A human "rubber stamp" does not count.** If a reviewer always clicks "approve" without real authority or information, the decision is still solely automated in practice. Human oversight must be meaningful (this links to EU AI Act Art 14 and Module 07 GOV-03).
+
+**What the Court of Justice has added (2023 and 2025).** Two rulings change how Art 22 is applied to AI scoring:
+
+- **C-634/21 *SCHUFA Holding (Scoring)*, 7 December 2023.** A credit bureau's probability score **is itself an automated individual decision** under Art 22(1) when the client that receives it (a bank) gives it a **determining role** in granting the contract. So the vendor that computes the score, not only the company that sends the rejection, needs an Art 22(2) exception and the Art 22(3) safeguards. For AI: a fraud, credit, risk or candidate-ranking score sold to clients who rely on it decisively is in scope.
+- **C-203/22 *Dun & Bradstreet Austria*, 27 February 2025.** Under Art 15(1)(h) the controller must explain **the procedure and principles actually applied**, so the person understands which of their personal data were used and how; telling them how different data would have changed the result can be appropriate; handing over the algorithm is not a sufficient explanation; and claimed trade secrets go to the supervisory authority or court, which decides how much the person gets.
+
+**Correcting a common claim.** "Article 22 gives a right to explanation" is not what the text says. Art 22(3) gives **human intervention, expressing a view and contesting**; the words "obtain an explanation" are in **Recital 71**, which helps interpretation but is not a binding provision on its own; the binding information duty is **Art 13(2)(f), 14(2)(g) and 15(1)(h)** ("meaningful information about the logic involved"), which the Court in C-203/22 read as an explanation of the procedure and principles applied. The only provision *titled* a right to explanation is EU AI Act Art 86 (Lesson 01). The per-decision explanation record that meets both rulings, and the lab that produces reasons and counterfactuals, are in [Lesson 07, section 2.11](07-privacy-preserving-ai-and-explainability.md#211-explanations-in-eu-case-law-schufa-2023-and-dun--bradstreet-austria-2025). When an AI assistant, an audit checklist or a vendor cites a "right to explanation", ask for the article, paragraph and case number, and read them.
 
 **Data subject rights (Art 15–21) and AI:**
 
@@ -513,11 +520,24 @@ GDPR Art 22: a solely automated decision with significant effects needs a contra
 Every row must cite a section, rule or article; open the Gazette text of the Act, the final Rules (G.S.R. 846(E), not the January 2025 draft) and EUR-Lex and confirm each number says what the row says; mark each DPDP item with its commencement date; look for the common errors (DPDP portability, "Art 22 in DPDP", a DPDP sensitive-data list, transfers needing approval, penalties paid to the person). Write the date you checked in the report. Section 2.9 has the full list.
 </details>
 
+#### Art 22 in the case law (section 2.2)
+
+<details><summary><b>Q20. Our company sells a credit-risk score to EU lenders, and the lender makes the final decision. Are we outside Article 22?</b></summary>
+
+Probably not, if lenders give the score a determining role. In C-634/21 SCHUFA (7 December 2023) the CJEU held that producing such a score is itself an automated individual decision under Art 22(1). We would need an Art 22(2) exception, the Art 22(3) safeguards, and, after C-203/22 Dun & Bradstreet Austria (27 February 2025), the ability to explain to each person the procedure and principles actually applied: which of their data were used, how, and what would have changed the result, not the algorithm itself. Trade-secret details go to the supervisory authority or court if needed. I would confirm the analysis with counsel and record it in the DPIA.
+</details>
+
+<details><summary><b>Q21. A colleague's audit checklist says "GDPR Art 22 right to explanation: implemented". What do you fix?</b></summary>
+
+The citation. Art 22(3) gives human intervention, the right to express a view and to contest; "explanation" appears in Recital 71, which is not binding on its own; the information duty is Art 13(2)(f), 14(2)(g) and 15(1)(h), read by the CJEU in C-203/22 as explaining the procedure and principles actually applied. I would split the item into: a working human-review and contest route (Art 22(3)), and a per-decision explanation record (Art 15(1)(h)), each with evidence. If the system is high-risk under the EU AI Act, Art 86 is a separate item with its own date.
+</details>
+
 ---
 
 ## 8. Checklist (definition of done)
 
 - [ ] I can state the GDPR principles, lawful bases and Art 22 conditions without notes.
+- [ ] I can explain what SCHUFA (C-634/21) and Dun & Bradstreet Austria (C-203/22) changed for AI scoring, and why "Art 22 right to explanation" is a wrong citation.
 - [ ] I can list DPDP roles, grounds, children's rules and SDF duties, and I know which details depend on the Rules.
 - [ ] `python -m pytest 08-ai-compliance` passes.
 - [ ] I wrote a DPIA outline with an erasure plan for my capstone system.
@@ -529,6 +549,8 @@ Every row must cite a section, rule or article; open the Gazette text of the Act
 ## 9. References
 
 - GDPR, Regulation (EU) 2016/679: https://eur-lex.europa.eu/eli/reg/2016/679/oj
+- CJEU, C-634/21 *SCHUFA Holding (Scoring)*, 7 December 2023 (ECLI:EU:C:2023:957), press release 186/23: https://curia.europa.eu/jcms/upload/docs/application/pdf/2023-12/cp230186en.pdf
+- CJEU, C-203/22 *Dun & Bradstreet Austria*, 27 February 2025 (ECLI:EU:C:2025:117), press release 22/25: https://curia.europa.eu/jcms/upload/docs/application/pdf/2025-02/cp250022en.pdf
 - European Data Protection Board (guidelines on DPIA, automated decisions; Opinion 28/2024 on AI models): https://www.edpb.europa.eu/
 - Digital Personal Data Protection Act, 2023 and DPDP Rules: Ministry of Electronics and Information Technology, https://www.meity.gov.in/
 - DPDP Act 2023 as published in the Gazette of India, 11 August 2023 (MeitY copy, used for the section numbers in section 2.7): https://www.meity.gov.in/static/uploads/2024/06/2bf1f0e9f04e6fb4f8fef35e82c42aa5.pdf

@@ -1,0 +1,45 @@
+{
+  "_comment": "FAKE build-vs-buy decision for lesson 05 section 2.9: an HR policy assistant for an Indian company. Regions, vendors and scores are made up for teaching.",
+  "requirement": {
+    "system": "HR policy assistant (AI-007)",
+    "data_class": "confidential",
+    "personal_data": true,
+    "allowed_regions": ["india-central", "india-south"],
+    "required_key_control": "customer_managed",
+    "weights": {"security": 0.30, "quality": 0.20, "time_to_value": 0.20, "cost": 0.15, "lock_in": 0.15}
+  },
+  "options": [
+    {"id": "OPT-1", "name": "SaaS HR copilot", "type": "saas",
+     "processing_regions": ["us-east", "eu-west"], "max_data_class": "confidential",
+     "no_training_clause": true, "key_control": "provider_managed", "exit_plan": true,
+     "vendor_says_accountable": true,
+     "scores": {"security": 3, "quality": 5, "time_to_value": 5, "cost": 4, "lock_in": 2}},
+    {"id": "OPT-2", "name": "Hosted model API in an India region", "type": "api",
+     "processing_regions": ["india-central"], "max_data_class": "confidential",
+     "no_training_clause": true, "key_control": "customer_managed", "exit_plan": true,
+     "scores": {"security": 4, "quality": 4, "time_to_value": 4, "cost": 3, "lock_in": 3}},
+    {"id": "OPT-3", "name": "Self-hosted open-weight model in our subscription", "type": "self_hosted",
+     "processing_regions": ["india-south"], "max_data_class": "restricted",
+     "no_training_clause": true, "key_control": "byok", "exit_plan": true,
+     "scores": {"security": 5, "quality": 3, "time_to_value": 2, "cost": 2, "lock_in": 5}},
+    {"id": "OPT-4", "name": "Vendor-hosted fine-tune of a frontier model", "type": "fine_tune",
+     "processing_regions": ["india-central"], "max_data_class": "confidential",
+     "no_training_clause": false, "key_control": "provider_managed", "exit_plan": false,
+     "scores": {"security": 3, "quality": 5, "time_to_value": 3, "cost": 2, "lock_in": 1}}
+  ],
+  "key_plan": {
+    "stores": [
+      {"id": "prompt-logs", "data_class": "confidential", "key_id": "k-logs"},
+      {"id": "vector-index", "data_class": "confidential", "key_id": "k-shared"},
+      {"id": "eval-sets", "data_class": "internal", "key_id": "k-shared"},
+      {"id": "fine-tune-weights", "data_class": "restricted", "key_id": "k-weights"}
+    ],
+    "keys": {
+      "k-logs": {"model": "customer_managed", "admins": ["grp-key-admins"], "users": ["mi-hr-assistant"], "deletion_protection": true},
+      "k-shared": {"model": "provider_managed", "admins": [], "users": ["mi-hr-assistant"], "deletion_protection": true},
+      "k-weights": {"model": "hyok", "admins": ["grp-key-admins", "mi-hr-assistant"], "users": ["mi-hr-assistant"],
+                    "deletion_protection": true, "external_ha": false, "backup_tested": false}
+    },
+    "leak_runbook": ["rotate", "contain", "scope"]
+  }
+}

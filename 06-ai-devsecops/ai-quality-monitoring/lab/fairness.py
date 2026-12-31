@@ -279,6 +279,73 @@ def release_check(slices: dict[str, SliceResult], bar: float = 0.85, max_gap: fl
     }
 
 
+# ---------------------------------------------------------------------------
+# Impact ratio (the "four-fifths rule") and predictive parity.
+# ---------------------------------------------------------------------------
+
+
+def impact_ratios(selected: dict[str, int], totals: dict[str, int]) -> dict[str, float]:
+    """Each group's selection rate divided by the HIGHEST group's selection rate.
+
+    This is how the US Uniform Guidelines on Employee Selection Procedures (29 CFR 1607.4(D))
+    and their official Q&A compute adverse impact. The highest group always gets 1.0.
+    """
+    rates_ = {g: selected[g] / totals[g] for g in totals if totals[g]}
+    top = max(rates_.values())
+    if top == 0:
+        return {g: 1.0 for g in rates_}  # nobody selected: no ratio to compare
+    return {g: round(r / top, 9) for g, r in rates_.items()}  # rounding: 24/30 vs 30/30 is exactly 0.8
+
+
+def four_fifths_check(selected: dict[str, int], totals: dict[str, int], threshold: float = 0.8,
+                      min_n: int = 30) -> dict[str, dict]:
+    """Flag groups whose impact ratio is below ``threshold`` and say how much to trust it.
+
+    A rule of thumb, not a legal finding: the agencies' Q&A say a ratio below 80% "usually"
+    indicates adverse impact, and that very small numbers may not show it. So each result
+    also says whether the group is small and whether ONE more selection would change the
+    verdict (the Q&A's own test for a fragile result).
+    """
+    ratios = impact_ratios(selected, totals)
+    out = {}
+    for g, ratio in ratios.items():
+        flagged = ratio < threshold
+        bumped = dict(selected, **{g: selected[g] + (1 if flagged else -1)})
+        if 0 <= bumped[g] <= totals[g]:
+            fragile = (impact_ratios(bumped, totals)[g] < threshold) != flagged
+        else:
+            fragile = False
+        out[g] = {
+            "rate": selected[g] / totals[g],
+            "impact_ratio": ratio,
+            "verdict": "ADVERSE_IMPACT_INDICATED" if flagged else "NO_ADVERSE_IMPACT_INDICATED",
+            "small_sample": totals[g] < min_n,
+            "one_selection_flips_it": fragile,
+        }
+    return out
+
+
+def router_selection_counts(router: Router, test: list[Example]) -> tuple[dict[str, int], dict[str, int]]:
+    """Selected = the router opened the refund flow. Returns (selected, totals) per group."""
+    selected: dict[str, int] = defaultdict(int)
+    totals: dict[str, int] = defaultdict(int)
+    for ex in test:
+        totals[ex.group] += 1
+        selected[ex.group] += router.predict(ex.text)
+    return dict(selected), dict(totals)
+
+
+def predictive_parity(router: Router, test: list[Example], a: str = "A", b: str = "B") -> dict[str, float]:
+    """Precision (PPV) per group: of the cases the model said YES to, how many were right?"""
+    out = {}
+    for g in (a, b):
+        rows = [(router.predict(ex.text), ex.label) for ex in test if ex.group == g]
+        yes = [y for p, y in rows if p == 1]
+        out[g] = sum(yes) / len(yes) if yes else 0.0
+    out["gap"] = abs(out[a] - out[b])
+    return out
+
+
 def run() -> dict:
     train, test = make_train(), make_test()
     before = Router().fit(train)
@@ -305,3 +372,9 @@ if __name__ == "__main__":
             print(f"  {s.group} n={s.n:<5} {s.rate:.1%}  CI {s.ci[0]:.1%}-{s.ci[1]:.1%}  {s.verdict}")
         print("  ", {k: round(v, 3) for k, v in r["fair_" + label].items()})
         print("  ", release_check(r["slices_" + label]))
+        sel, tot = router_selection_counts(r[label], [ex for ex in r["test"] if ex.group in ("A", "B")])
+        for g, v in four_fifths_check(sel, tot).items():
+            print(f"   impact ratio {g}: {sel[g]}/{tot[g]} selected = {v['rate']:.1%}, "
+                  f"ratio {v['impact_ratio']:.2f}  {v['verdict']}")
+        pp = predictive_parity(r[label], r["test"])
+        print(f"   predictive parity (precision): A {pp['A']:.1%}  B {pp['B']:.1%}  gap {pp['gap']:.3f}")

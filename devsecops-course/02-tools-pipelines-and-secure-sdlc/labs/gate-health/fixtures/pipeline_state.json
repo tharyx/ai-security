@@ -1,0 +1,57 @@
+{
+  "_note": "FAKE pipeline state for the gate-health lab. Services, people and runs are invented; users use the reserved contoso.example domain.",
+  "now": "2026-12-15T10:00:00Z",
+  "policy": {
+    "breakglass_group": "appsec-breakglass",
+    "breakglass_members": ["alice@contoso.example", "dave@contoso.example", "erin@contoso.example"],
+    "max_scan_age_days": {"critical": 1, "high": 7, "low": 30},
+    "review_within_business_days": 1,
+    "max_override_rate": 0.25,
+    "max_fp_rate_blocking": 0.2,
+    "min_triaged_for_block": 10,
+    "never_override": ["verified-secret"]
+  },
+  "services": [
+    {"name": "checkout",  "criticality": "critical", "scanners": ["secrets", "sast", "sca"]},
+    {"name": "login",     "criticality": "critical", "scanners": ["secrets", "sast", "sca"]},
+    {"name": "billing",   "criticality": "high",     "scanners": ["secrets", "sast", "sca", "image"]},
+    {"name": "docs-site", "criticality": "low",      "scanners": ["secrets"]}
+  ],
+  "runs": [
+    {"id": "r-101", "service": "checkout",  "scanner": "secrets", "finished": "2026-12-15T08:00:00Z", "status": "success", "files_scanned": 120, "pipeline": "passed"},
+    {"id": "r-102", "service": "checkout",  "scanner": "sast",    "finished": "2026-12-15T08:02:00Z", "status": "success", "files_scanned": 118, "pipeline": "passed"},
+    {"id": "r-103", "service": "checkout",  "scanner": "sca",     "finished": "2026-12-14T23:10:00Z", "status": "success", "files_scanned": 2,   "pipeline": "passed"},
+    {"id": "r-201", "service": "login",     "scanner": "secrets", "finished": "2026-12-15T07:40:00Z", "status": "success", "files_scanned": 64,  "pipeline": "passed"},
+    {"id": "r-202", "service": "login",     "scanner": "sast",    "finished": "2026-11-05T09:00:00Z", "status": "success", "files_scanned": 61,  "pipeline": "passed"},
+    {"id": "r-203", "service": "login",     "scanner": "sast",    "finished": "2026-12-14T16:00:00Z", "status": "skipped", "files_scanned": 0,   "pipeline": "passed"},
+    {"id": "r-204", "service": "login",     "scanner": "sca",     "finished": "2026-12-15T07:41:00Z", "status": "success", "files_scanned": 0,   "pipeline": "passed"},
+    {"id": "r-301", "service": "billing",   "scanner": "secrets", "finished": "2026-12-15T06:00:00Z", "status": "success", "files_scanned": 210, "pipeline": "passed"},
+    {"id": "r-302", "service": "billing",   "scanner": "sast",    "finished": "2026-12-10T06:00:00Z", "status": "success", "files_scanned": 190, "pipeline": "passed"},
+    {"id": "r-303", "service": "billing",   "scanner": "sast",    "finished": "2026-12-15T06:20:00Z", "status": "timeout", "files_scanned": 0,   "pipeline": "passed"},
+    {"id": "r-304", "service": "billing",   "scanner": "sca",     "finished": "2026-12-15T06:05:00Z", "status": "success", "files_scanned": 3,   "pipeline": "passed"},
+    {"id": "r-401", "service": "docs-site", "scanner": "secrets", "finished": "2026-11-01T12:00:00Z", "status": "success", "files_scanned": 40,  "pipeline": "passed"}
+  ],
+  "rules": [
+    {"id": "verified-secret",            "mode": "block",   "blocked_runs": 5,  "triage": {"tp": 14, "fp": 0}},
+    {"id": "sast-sqli-string-built",     "mode": "block",   "blocked_runs": 10, "triage": {"tp": 9,  "fp": 1}},
+    {"id": "sast-weak-hash",             "mode": "block",   "blocked_runs": 12, "triage": {"tp": 3,  "fp": 9}},
+    {"id": "sca-critical-fix-available", "mode": "block",   "blocked_runs": 2,  "triage": {"tp": 2,  "fp": 0}},
+    {"id": "iac-public-bucket",          "mode": "warn",    "blocked_runs": 0,  "triage": {"tp": 4,  "fp": 2}},
+    {"id": "sast-missing-timeout",       "mode": "observe", "blocked_runs": 0,  "triage": {"tp": 0,  "fp": 0}}
+  ],
+  "overrides": [
+    {"id": "BG-1", "rule": "sast-weak-hash",         "service": "billing",  "run_id": "r-290", "commit": "0000000000000000000000000000000000000a01", "by": "alice@contoso.example", "at": "2026-12-11T18:00:00Z", "reason": "hotfix for payment outage INC-77; weak-hash hit is a cache key", "scope": "run", "reviewed_at": "2026-12-14T11:00:00Z", "reviewer": "bob@contoso.example"},
+    {"id": "BG-2", "rule": "sast-weak-hash",         "service": "billing",  "run_id": "r-291", "commit": "0000000000000000000000000000000000000a02", "by": "carol@contoso.example", "at": "2026-12-14T09:00:00Z", "reason": "release train", "scope": "run", "reviewed_at": "2026-12-14T15:00:00Z", "reviewer": "bob@contoso.example"},
+    {"id": "BG-3", "rule": "sast-weak-hash",         "service": "checkout", "run_id": "r-092", "commit": "0000000000000000000000000000000000000a03", "by": "alice@contoso.example", "at": "2026-12-08T10:00:00Z", "reason": "demo build", "scope": "run", "reviewed_at": "2026-12-11T10:00:00Z", "reviewer": "bob@contoso.example"},
+    {"id": "BG-4", "rule": "sast-weak-hash",         "service": "login",    "run_id": "",      "commit": "0000000000000000000000000000000000000a04", "by": "alice@contoso.example", "at": "2026-12-14T17:00:00Z", "reason": "noisy rule, turn off until January", "scope": "standing", "reviewed_at": "", "reviewer": ""},
+    {"id": "BG-5", "rule": "verified-secret",        "service": "billing",  "run_id": "r-295", "commit": "0000000000000000000000000000000000000a05", "by": "dave@contoso.example", "at": "2026-12-12T08:00:00Z", "reason": "test key, will rotate later", "scope": "run", "rotated": false, "reviewed_at": "2026-12-14T09:30:00Z", "reviewer": "dave@contoso.example"},
+    {"id": "BG-6", "rule": "sast-sqli-string-built", "service": "checkout", "run_id": "r-096", "commit": "", "by": "erin@contoso.example", "at": "2026-12-14T12:00:00Z", "reason": "false positive, rule ticket RULE-12", "scope": "run", "reviewed_at": "2026-12-15T09:00:00Z", "reviewer": "bob@contoso.example"}
+  ],
+  "suppressions": [
+    {"id": "S-1", "rule": "sast-weak-hash",    "path": "billing/legacy/cache_key.py", "reason": "md5 used as a cache key, not for security", "owner": "billing-team", "expires": "2027-03-01"},
+    {"id": "S-2", "rule": "sast-weak-hash",    "path": "login/util/hash.py",          "reason": "",                                          "owner": "identity-team", "expires": "2027-02-01"},
+    {"id": "S-3", "rule": "iac-public-bucket", "path": "docs-site/infra/site.tf",     "reason": "public static website bucket by design",    "owner": "docs-team", "expires": "2026-11-30"},
+    {"id": "S-4", "rule": "sast-sqli-string-built", "path": "checkout/report/export.py", "reason": "table name from a fixed allow-list",   "owner": "", "expires": ""},
+    {"id": "S-5", "rule": "verified-secret",   "path": "billing/tests/fixtures.env",  "reason": "test fixture",                              "owner": "billing-team", "expires": "2027-01-15"}
+  ]
+}

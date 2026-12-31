@@ -10,7 +10,7 @@
 | # | Lesson | Week | Certification objective |
 |---|---|---|---|
 | 01 | [SIEM concepts](01-siem-concepts.md) | 5 | Security+ SY0-701/801 domain 4; SC-200 (configure Sentinel) |
-| 02 | [Detection engineering basics and Sigma](02-detection-engineering.md) | 6-7 | SC-200 (analytics rules); Splunk Power User topics |
+| 02 | [Detection engineering basics and Sigma (+ OT network and USB detection)](02-detection-engineering.md) | 6-7 | SC-200 (analytics rules); Splunk Power User topics; OT monitoring (NIST SP 1800-41, ATT&CK for ICS) |
 | 03 | [Microsoft Sentinel and KQL](03-microsoft-sentinel.md) | 7-9 | **SC-200** (Defender XDR, Sentinel, KQL) |
 | 04 | [Splunk and SPL](04-splunk.md) | 8-10 | Splunk Core Certified User (topics 1-5, incl. UI, search jobs, fields sidebar, `rename`) / Power User basics |
 | 05 | [KQL and SPL cheat sheet: 20 SOC queries](05-kql-spl-cheat-sheet.md) | 9-10 | SC-200; interviews |
@@ -40,16 +40,22 @@ Folder: [`lab/`](lab/). Offline, synthetic data only, standard library + PyYAML.
 | `test_kql_review.py` | 32 tests for the KQL review lab |
 | `splunk_ui.py` | Lesson 04 (2.8-2.14): the Search app rules on the 173 lab events: fields sidebar (selected vs interesting, 20% line), field summary, Fast/Smart/Verbose field discovery, timeline and zoom, `rename` rules, search job pause/finalize/share/expiry |
 | `test_splunk_ui.py` | 21 tests for the Search app lab |
+| `ot_baseline.py` | Lesson 02 (2.8): passive OT baseline on synthetic Modbus/S7-style flows: learn, then flag new assets, new talkers, unauthorised protocols, new function codes, off-shift writes, program downloads, external and large transfers (ATT&CK for ICS v20 IDs); IOC-only baseline and "learning while the attacker is active" shown |
+| `test_ot_baseline.py` | 18 tests for the OT baseline lab |
+| `removable_media.py` | Lesson 02 (2.9): DriverFrameworks 2003/2102, Security 6416 and Defender `DeviceEvents` normalised; unapproved or unscanned USB on OT hosts, first-seen serials, USB-then-project-transfer, silent sources, non-SYSTEM 6416 |
+| `test_removable_media.py` | 10 tests for the removable-media lab |
 | `export_for_tools.py` | Writes `queries/events.csv` (Splunk) and `queries/events_datatable.kql` (KQL) |
 | `queries/` | 12 KQL and SPL exercises, solutions, and `check_answers.py` |
 
-Module total: 156 tests (`python -m pytest cybersecurity-track/06-siem-sentinel-splunk -p no:cacheprovider`).
+Module total: 184 tests (`python -m pytest cybersecurity-track/06-siem-sentinel-splunk -p no:cacheprovider`).
 
 ```bash
 python cybersecurity-track/06-siem-sentinel-splunk/lab/demo.py
 python cybersecurity-track/06-siem-sentinel-splunk/lab/sentinel_pitfalls.py
 python cybersecurity-track/06-siem-sentinel-splunk/lab/splunk_ko.py
 python cybersecurity-track/06-siem-sentinel-splunk/lab/splunk_ui.py
+python cybersecurity-track/06-siem-sentinel-splunk/lab/ot_baseline.py
+python cybersecurity-track/06-siem-sentinel-splunk/lab/removable_media.py
 python -m pytest cybersecurity-track/06-siem-sentinel-splunk
 python cybersecurity-track/06-siem-sentinel-splunk/lab/queries/check_answers.py --show
 ```

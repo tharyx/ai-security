@@ -3,7 +3,9 @@
 - every relative link and #anchor in the maps resolves;
 - every objective row links to the repo or carries an explicit GAP marker;
 - each map lists exactly the official objective IDs (pinned below from the
-  official documents checked on 2026-12-30), so a missing or invented ID fails.
+  official documents checked on 2026-12-30), so a missing or invented ID fails;
+- the ISC2 practice questions: 42, seven per domain, every objective asked,
+  four options, one answer, a rationale and a resolving lesson link each.
 """
 
 import re
@@ -14,7 +16,7 @@ import pytest
 HERE = Path(__file__).resolve().parent
 REPO = HERE.parent
 
-MAPS = ["SECAI-PLUS-MAP.md", "ISC2-AI-MAP.md", "GIAC-SANS-AI-MAP.md", "AISVS-MAP.md"]
+MAPS = ["SECAI-PLUS-MAP.md", "ISC2-AI-MAP.md", "GIAC-SANS-AI-MAP.md", "AISVS-MAP.md", "ISO42001-LI-LA-MAP.md"]
 
 # Official objective IDs, pinned from the sources named in each map.
 SECAI_IDS = {"1.1", "1.2", "1.3", "2.1", "2.2", "2.3", "2.4", "2.5", "2.6", "3.1", "3.2", "3.3", "4.1", "4.2", "4.3"}
@@ -24,20 +26,25 @@ AISVS_SECTIONS = {1: 3, 2: 2, 3: 5, 4: 3, 5: 3, 6: 2, 7: 4, 8: 3, 9: 6, 10: 4, 1
 AISVS_IDS = {f"C{c}.{s}" for c, count in AISVS_SECTIONS.items() for s in range(1, count + 1)}
 GIAC_AREAS = {"GAIPS": 8, "GAIPT": 7, "GOAA": 10, "GASAE": 10}
 GIAC_IDS = {f"{cert}-{n}" for cert, count in GIAC_AREAS.items() for n in range(1, count + 1)}
+# ISO/IEC 42001 Lead Implementer (6) and Lead Auditor (7) competency domains, PECB pages 2026-12-31.
+ISO42001_DOMAINS = {"LI": 6, "LA": 7}
+ISO42001_IDS = {f"{track}-{n}" for track, count in ISO42001_DOMAINS.items() for n in range(1, count + 1)}
 
 ROW_ID = {
     "SECAI-PLUS-MAP.md": re.compile(r"^\d\.\d$"),
     "ISC2-AI-MAP.md": re.compile(r"^\d\.\d$"),
     "AISVS-MAP.md": re.compile(r"^C\d{1,2}\.\d$"),
     "GIAC-SANS-AI-MAP.md": re.compile(r"^(GAIPS|GAIPT|GOAA|GASAE)-\d{1,2}$"),
+    "ISO42001-LI-LA-MAP.md": re.compile(r"^(LI|LA)-\d$"),
 }
 EXPECTED_IDS = {
     "SECAI-PLUS-MAP.md": SECAI_IDS,
     "ISC2-AI-MAP.md": ISC2_IDS,
     "AISVS-MAP.md": AISVS_IDS,
     "GIAC-SANS-AI-MAP.md": GIAC_IDS,
+    "ISO42001-LI-LA-MAP.md": ISO42001_IDS,
 }
-ONE_ROW_PER_ID = {"ISC2-AI-MAP.md", "AISVS-MAP.md", "GIAC-SANS-AI-MAP.md"}
+ONE_ROW_PER_ID = {"ISC2-AI-MAP.md", "AISVS-MAP.md", "GIAC-SANS-AI-MAP.md", "ISO42001-LI-LA-MAP.md"}
 STATUS = re.compile(r"^(Covered|Partial|\*\*GAP\*\*)(?=$|[\s:(])")
 LINK = re.compile(r"\]\(([^)\s]+)\)")
 
@@ -86,7 +93,7 @@ def all_md_files():
     return sorted(HERE.glob("*.md"))
 
 
-def test_the_index_and_four_maps_exist():
+def test_the_index_and_all_maps_exist():
     assert (HERE / "README.md").exists()
     for name in MAPS:
         assert (HERE / name).exists(), name
@@ -212,3 +219,74 @@ def test_giac_course_codes_match_their_certifications():
     text = read("GIAC-SANS-AI-MAP.md")
     for cert, course in (("GAIPS", "SEC545"), ("GAIPT", "SEC536"), ("GOAA", "SEC535"), ("GASAE", "SEC598")):
         assert re.search(rf"^## {cert}: .*\({course}\)$", text, flags=re.M), (cert, course)
+
+
+def test_iso42001_map_states_domain_counts_and_that_it_is_not_an_iso_certificate():
+    text = read("ISO42001-LI-LA-MAP.md")
+    assert "| Exam competency domains | 6 | 7 |" in text
+    assert "## Lead Implementer (LI)" in text and "## Lead Auditor (LA)" in text
+    assert "not ISO certificates" in text
+
+
+# ------------------------------------------------------------------ ISC2 practice questions
+
+PRACTICE = "ISC2-AI-PRACTICE.md"
+QUESTION = re.compile(r"^### Q(\d+)\. ", flags=re.M)
+
+
+def practice_questions():
+    """(number, block text) for every question in the practice file, in order."""
+    text = read(PRACTICE).split("\n## Checklist", 1)[0]
+    starts = list(QUESTION.finditer(text))
+    return [(int(m.group(1)), text[m.start():(starts[i + 1].start() if i + 1 < len(starts) else len(text))])
+            for i, m in enumerate(starts)]
+
+
+def test_the_index_links_the_practice_questions():
+    assert f"]({PRACTICE})" in read("README.md")
+    assert f"]({PRACTICE})" in read("ISC2-AI-MAP.md")
+
+
+def test_practice_has_42_questions_numbered_in_order():
+    numbers = [n for n, _ in practice_questions()]
+    assert numbers == list(range(1, 43)), numbers
+
+
+@pytest.mark.parametrize("number,block", practice_questions(), ids=lambda v: f"Q{v}" if isinstance(v, int) else "")
+def test_each_question_has_four_options_one_answer_and_a_lesson_link(number, block):
+    options = re.findall(r"^- \*\*([A-D])\.\*\* \S", block, flags=re.M)
+    assert options == ["A", "B", "C", "D"], (number, options)
+    answers = re.findall(r"\*\*Answer: ([A-D])\.\*\*", block)
+    assert len(answers) == 1, (number, answers)
+    assert "<details>" in block and "</details>" in block, number
+    rationale = block.split(f"**Answer: {answers[0]}.**", 1)[1].split("**Learn it:**", 1)[0]
+    assert len(rationale.split()) >= 30, (number, "rationale too short")
+    learn = re.search(r"^\*\*Learn it:\*\* (.+)$", block, flags=re.M)
+    assert learn, number
+    repo_links = [h for h in LINK.findall(learn.group(1)) if not h.startswith("http")]
+    assert repo_links, number
+    for href in repo_links:
+        path, _, anchor = href.partition("#")
+        target = (HERE / path).resolve()
+        assert target.exists() and target.suffix == ".md", (number, href)
+        if anchor:
+            assert anchor in slugs(target.read_text(encoding="utf-8")), (number, href)
+
+
+def test_seven_questions_per_domain_and_every_objective_asked():
+    per_domain, objectives = {}, set()
+    for number, block in practice_questions():
+        tag = re.search(r"^\*\*Domain (\d) · objective (\d\.\d)\*\*$", block, flags=re.M)
+        assert tag, number
+        domain, objective = int(tag.group(1)), tag.group(2)
+        assert objective.startswith(f"{domain}.") and objective in ISC2_IDS, (number, objective)
+        per_domain[domain] = per_domain.get(domain, 0) + 1
+        objectives.add(objective)
+    assert per_domain == {d: 7 for d in range(1, 7)}, per_domain
+    assert objectives == ISC2_IDS, sorted(ISC2_IDS - objectives)
+
+
+def test_answer_letters_are_balanced():
+    letters = [re.search(r"\*\*Answer: ([A-D])\.\*\*", b).group(1) for _, b in practice_questions()]
+    counts = {c: letters.count(c) for c in "ABCD"}
+    assert min(counts.values()) >= 8, counts

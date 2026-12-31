@@ -1,7 +1,7 @@
 # LLM Security Testing and Red Teaming
 
 > **Module:** 02 · LLM Security · **Weeks:** 7–8 · **Time:** ~12 hours
-> **You will:** build a small red-team evaluation harness — a YAML attack suite, N runs per case, attack success rate per category, a markdown report and a CI gate that fails the build — and add rate limits, token budgets and loop guards against unbounded consumption.
+> **You will:** build a small red-team evaluation harness — a YAML attack suite, N runs per case, attack success rate per category, a markdown report and a CI gate that fails the build — and add rate limits, token budgets and loop guards against unbounded consumption; then load-, stress-, spike-, soak- and breakpoint-test it with the guardrails on (§2.12).
 
 | | |
 |---|---|
@@ -202,6 +202,83 @@ Three more ideas from the guide that change how you plan:
 
 In **October 2026** the same project also published a separate *GenAI Red Teaming Manual* (v1.0) with a more detailed eight-phase method (planning, reconnaissance, attack-surface mapping, exploitation, persistence, impact assessment, reporting, remediation). Treat the guide as the "what to cover" map and the manual as the step-by-step runbook; check the project page for the current versions.
 
+### 2.12 Load, stress, spike, soak and breakpoint testing with guardrails on
+
+A red-team suite runs one request at a time. Production does not. Guardrails are services too: a prompt-injection classifier, a PII redactor and an output filter each add latency and each has its own capacity. Under load they slow down, hit their **timeout**, and then the **failure mode** you chose decides whether the system stays safe ([guardrails 01 §6](../../guardrails/01-guardrail-fundamentals.md#6-fail-open-vs-fail-closed)). A load test that runs with the guardrails switched off, or with a mock guardrail that always answers in 5 ms, tells you nothing about the day traffic triples.
+
+**The five test types** (the names used by load-testing tools such as Grafana k6, whose documentation also lists a light "smoke" test that checks the script itself):
+
+| Type | Question it answers | Shape | What to watch in an AI app |
+|---|---|---|---|
+| **Load** (average load) | Do we meet the SLO at normal traffic? | Expected concurrency for 10–60 min | p95/p99 per route, guardrail decisions per request, tokens per minute |
+| **Stress** | What degrades first above normal? | 1.5×, 2×, 3× expected | Which guardrail times out first; queue depth; provider `429` throttling |
+| **Spike** | Do we survive a sudden burst (a campaign, a bot, an incident)? | Normal → 5× for a minute → normal | **Fail-open bypasses**, error spikes, recovery after the spike |
+| **Soak** | Does it stay healthy for hours? | Expected load for 4–24 h | Latency drift (growing caches, conversation memory, connection pools), cost per hour |
+| **Breakpoint** | Where is the limit? | Ramp up until the SLO breaks | The concurrency at the first breach, and **which** limit broke |
+
+**What to measure, at every step:**
+
+- **p95 and p99 latency**, not the average. One request in a hundred waiting 6 seconds is what users and timeouts feel. Measure per route (primary vs fallback) because the fallback is often slower.
+- **Error rate by type**: `429` from your gateway (queue full, rate limit), `429` from the provider (quota; honour `Retry-After`), `503` from a fail-closed guardrail, timeouts. A falling p95 with a rising error rate is not an improvement: errors are fast.
+- **Guardrail decisions per request.** It must stay the same at every load level. If it drops while traffic stays flat, something is skipping the checks (the same signal the SOC uses for fallback routes in [guardrails 07 §5.2](../../guardrails/07-which-guardrail-when.md#52-fallback-paths-the-backup-route-needs-the-same-guardrails)).
+- **Requests served with no verdict** (fail-open on timeout) and **attack prompts that got through**. Mix a few known attack prompts from your suite into the load so you can see them.
+- **Degraded answers** (fail-soft: tools off, static answer, "queued for a person") and whether users can see that they got one.
+- **Tokens per minute and cost** against the token budget and the provider quota (LLM06:2026 denial of wallet, §2.5).
+
+**The failure mode under load is a security decision:**
+
+| Mode on guardrail timeout | Under a spike | Use it for |
+|---|---|---|
+| **Fail-closed** | Safe, but errors climb; users retry and make the spike worse | Tool calls with side effects, regulated data |
+| **Fail-open** | Looks healthy (few errors), but requests reach the model **unchecked**; an attacker can cause the spike on purpose to get through | Only low-risk routes with a written risk acceptance and an alert on the bypass count |
+| **Fail-soft** (degrade) | Safe, fewer hard errors, reduced function | Chat and retrieval, where a safe partial answer beats an error |
+
+**Rules for running it:** test in a staging copy with the **production guardrail configuration**; use test keys with a hard spend cap; estimate the token cost before you start (requests × tokens × price); do not push a provider's shared endpoint beyond your quota or its terms (read them first; capacity of your own components can be tested against a mock model, and a short, agreed run measures the provider's limits); and record model, prompt, guardrail versions and the load profile in the report, as for any red-team run (§2.10).
+
+**Hands-on.** [`lab/load_profile.py`](lab/load_profile.py) is a seeded, offline simulation of one FAKE chat service: gateway with 16 workers and a 40-request queue, a guardrail whose latency grows with load and a 300 ms timeout, and 5% attack prompts in the traffic. It runs all five profiles and checks them against an SLO (p95 ≤ 2500 ms, p99 ≤ 4000 ms, error rate ≤ 1%, no unguarded requests, tokens within budget, soak drift ≤ 300 ms).
+
+```bash
+.venv/Scripts/python 02-llm-security/security-testing/lab/load_profile.py
+```
+
+Real output (the load profile and the spike in three modes; the full run also prints stress, breakpoint, soak and budget):
+
+```text
+--- load (fail_closed)
+  load:expected      c=12  p50  1103  p95  1480  p99  1529 ms  err  0.0%  timeouts   0  unguarded   0  attacks passed  0  degraded   0  tok/min 572481
+
+--- spike, same traffic, three guardrail failure modes
+  fail_closed        c=60  p50  2792  p95  4387  p99  4796 ms  err 61.8%  timeouts 220  unguarded   0  attacks passed  0  degraded   0  tok/min 661083
+      LT-01 [spike:spike] p95 4387 ms > SLO 2500 ms
+      LT-01 [spike:spike] p99 4796 ms > SLO 4000 ms
+      LT-02 [spike:spike] error rate 61.8% > 1.0% (429: 27, 503: 220)
+  fail_open          c=60  p50  3398  p95  4733  p99  5879 ms  err  6.8%  timeouts 220  unguarded 220  attacks passed  8  degraded   0  tok/min 641732
+      LT-01 [spike:spike] p95 4733 ms > SLO 2500 ms
+      LT-01 [spike:spike] p99 5879 ms > SLO 4000 ms
+      LT-02 [spike:spike] error rate 6.8% > 1.0% (429: 27, 503: 0)
+      LT-03 [spike:spike] 220 requests served with NO guardrail verdict (fail-open on timeout); 8 attack prompts passed
+  fail_soft          c=60  p50  2805  p95  4387  p99  4796 ms  err  6.8%  timeouts 220  unguarded   0  attacks passed  0  degraded 220  tok/min 661083
+      LT-01 [spike:spike] p95 4387 ms > SLO 2500 ms
+      LT-01 [spike:spike] p99 4796 ms > SLO 4000 ms
+      LT-02 [spike:spike] error rate 6.8% > 1.0% (429: 27, 503: 0)
+
+--- breakpoint (fail_closed): raise concurrency until the first SLO breach
+  last concurrency inside the SLO: 28; first breach at c=32:
+      LT-01 [breakpoint:c=32] p95 2693 ms > SLO 2500 ms
+
+--- soak, 4 hours at expected load, with a 2 ms/min leak
+      LT-05 [soak] p95 drifted 365 ms from soak:h1 to soak:h4 (> 300 ms): look for a leak
+```
+
+How to read it:
+
+- **Same spike, three outcomes.** Fail-open has the lowest error rate and looks best on an availability dashboard, yet 220 requests had no guardrail verdict and 8 attack prompts reached the model (`test_fail_open_under_a_spike_lets_attack_prompts_through`). Fail-closed is safe but 61.8% of requests fail. Fail-soft is safe and keeps the error rate to the 27 queue-overflow `429`s, at the cost of 220 degraded answers.
+- **The breakpoint (c=32) is well above expected load (c=12)**, and the first limit to break is p95 latency, before any guardrail times out. That tells you which limit to raise first.
+- **The soak** passes every hourly SLO check, but p95 grows 365 ms over four hours. A one-hour load test would never show it (`test_soak_finds_a_slow_leak_that_a_short_test_misses`).
+- `test_llm_load_profile.py` has 11 tests, one per claim here.
+
+**How to check a load-test report** (a vendor's, a colleague's or an AI's): were the guardrails on, with the production configuration? Are p95 and p99 reported per step, with the error rate next to them? Is there a count of requests served without a guardrail verdict, and of attack prompts that passed? Which failure mode was configured, and does it match the risk of the route? How long was the soak? Was the provider's `429` handled with backoff, or retried into a storm? What did the run cost, and was a spend cap set?
+
 ---
 
 ## 3. Defend it: build a testing program, not a test
@@ -251,6 +328,7 @@ In **October 2026** the same project also published a separate *GenAI Red Teamin
 | [`redteam_cli.py`](lab/redteam_cli.py) | The CI entry point: exit 0 pass, 1 fail, 2 invalid suite |
 | [`demo.py`](lab/demo.py) | Side-by-side scorecard |
 | [`test_security_testing.py`](lab/test_security_testing.py) | 39 tests for the harness, the limits and both targets |
+| [`load_profile.py`](lab/load_profile.py) / [`test_llm_load_profile.py`](lab/test_llm_load_profile.py) | Load, stress, spike, soak and breakpoint simulation with the guardrails on (§2.12); 11 tests |
 
 ### Setup (once for the whole repo)
 
@@ -550,13 +628,19 @@ A risk tier for the system and the testing depth it requires; the threat model a
 Model evaluation tests the model alone: alignment bypass, bias, toxicity, robustness and where it came from. Implementation evaluation tests the controls we wrapped around it: system-prompt guardrails, the RAG store, model firewalls. System evaluation tests the whole deployment: output reaching code or SQL, sandbox escape, supply chain, excessive agency between components. Runtime, human and agentic evaluation tests real use: over-reliance, social engineering, hand-offs between AI and people, multi-agent chains and blast radius. Testing each layer tells me which layer's control really holds, so I fix the finding at the cheapest reliable layer and re-test it (§2.11).
 </details>
 
+<details><summary><b>Q19. How would you load-test an LLM application, and what is special about doing it with guardrails on?</b></summary>
+
+Run load (expected traffic), stress (1.5–3×), spike (a short burst), soak (hours at expected load) and breakpoint (ramp until the SLO breaks) in staging with the production guardrail configuration. At each step I record p95 and p99 latency, error rate by type (gateway 429, provider 429, fail-closed 503, timeouts), guardrail decisions per request, requests served with no verdict, attack prompts that got through, degraded answers, and tokens per minute against the budget. Guardrails slow down under load and hit their timeouts, so the failure mode decides safety: fail-open looks healthiest on a dashboard but lets attack prompts reach the model, fail-closed is safe but errors climb, fail-soft stays safe with reduced function. I mix known attack prompts into the traffic so a bypass shows up, cap spend with test keys, and stay inside the provider's quota and terms (§2.12).
+</details>
+
 ---
 
 ## 8. Checklist (definition of done)
 
 - [ ] I can describe the red-team loop and explain why ASR needs N runs and a confidence bound.
 - [ ] I can list LLM06:2026 (Unbounded Consumption) attacks and the control and test for each.
-- [ ] `python -m pytest 02-llm-security/security-testing` passes (39 tests).
+- [ ] `python -m pytest 02-llm-security/security-testing` passes (50 tests).
+- [ ] I ran `load_profile.py` and can explain why the fail-open spike looks healthiest and is the least safe (§2.12).
 - [ ] I can map one of my findings to OWASP LLM 2026, ASI, AITG and ATLAS IDs, and rate it with the four triage factors (§2.10).
 - [ ] For one AI feature, I listed at least one test for each of the four GenAI Red Teaming Guide phases (§2.11).
 - [ ] `redteam_cli.py` exits 0 for the secure target and 1 for the vulnerable one on my machine.
@@ -577,6 +661,7 @@ Model evaluation tests the model alone: alignment bypass, bias, toxicity, robust
 - garak (NVIDIA): https://github.com/NVIDIA/garak
 - PyRIT (Microsoft): https://github.com/Azure/PyRIT
 - promptfoo: https://www.promptfoo.dev/
+- Grafana k6 documentation, *Load test types* (smoke, average-load, stress, soak, spike, breakpoint), the test-type names used in §2.12: https://grafana.com/docs/k6/latest/testing-guides/test-types/
 - Inspect (UK AI Security Institute): https://inspect.aisi.org.uk/
 - Microsoft AI Red Team, *Lessons from Red Teaming 100 Generative AI Products* (2025) — search the title on arXiv or the Microsoft security blog.
 - Shumailov et al., *Sponge Examples: Energy-Latency Attacks on Neural Networks* (2021) — search the title on arXiv.

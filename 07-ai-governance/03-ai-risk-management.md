@@ -7,7 +7,7 @@
 |---|---|
 | **Prerequisites** | [Lesson 01](01-ai-inventory-and-system-register.md) (tiers), [Lesson 02](02-roles-policies-and-operating-model.md) (who may accept risk); threat modeling from [Module 01](../01-ai-security-fundamentals/) |
 | **Lab** | [`lab/risk_register.py`](lab/risk_register.py), fixtures `risks_*.csv` (based on [`00-program/templates/risk-register.csv`](../00-program/templates/risk-register.csv)) |
-| **Maps to** | NIST AI RMF (all four functions; 1.0 and the December 2026 SI RMF 2.0 draft) and NIST AI 600-1 · NIST AI 800-1 (draft) · ISO/IEC 23894:2023 · ISO/IEC 42001 clause 6.1 and 8.2–8.4 · EU AI Act Art 9 (risk management for high-risk systems) · CERT-In AI Security Auditing Guidelines section 5 (risk tiering) · threat sources: OWASP Top 10 for LLM Applications **2026** (renumbered from the 2025 edition; for example Excessive Agency is now LLM03, was LLM06:2025), OWASP Top 10 for Agentic Applications (ASI01–ASI10), OWASP MCP Top 10, MITRE ATLAS |
+| **Maps to** | NIST AI RMF (all four functions; 1.0 and the December 2026 SI RMF 2.0 draft) and NIST AI 600-1 · FTC algorithmic-disgorgement orders (Everalbum 2021, WW/Kurbo 2022, Rite Aid 2023) · EU AI Act Art 53 and Annex XI (GPAI energy documentation) · ISO/IEC TR 20226:2025 · NIST AI 800-1 (draft) · ISO/IEC 23894:2023 · ISO/IEC 42001 clause 6.1 and 8.2–8.4 · EU AI Act Art 9 (risk management for high-risk systems) · CERT-In AI Security Auditing Guidelines section 5 (risk tiering) · threat sources: OWASP Top 10 for LLM Applications **2026** (renumbered from the 2025 edition; for example Excessive Agency is now LLM03, was LLM06:2025), OWASP Top 10 for Agentic Applications (ASI01–ASI10), OWASP MCP Top 10, MITRE ATLAS |
 | **Policy** | [AI Risk Management Policy](policies/02-ai-risk-management-policy.md), [AI Third-Party Risk Assessment](policies/05-ai-third-party-risk-assessment.md) |
 
 ---
@@ -220,6 +220,54 @@ CompTIA SecAI+ objective 4.2 lists IP among AI risks ([study map](../certificati
 
 **How to score it.** Treat IP like any other risk in 2.6: likelihood from how much unvetted content goes in and out, impact from takedown, rework, damages and reputation. The treatment is mostly **transfer** (indemnities and contract terms) and **mitigate** (filters, scans, provenance); record the residual risk with an owner from legal, not only from security.
 
+### 2.11 Regulatory contamination and algorithmic disgorgement
+
+**Regulatory contamination** is a working name (not a legal term) for one idea: **whatever you derive from data inherits that data's restrictions.** If the source data was collected without a valid legal basis or consent, is under a deletion request, is restricted to one purpose or country, or carries a licence limit, then the artefacts made from it carry the problem with them:
+
+| Derived artefact | Inherits from the source | Example of how it bites |
+|---|---|---|
+| Embeddings and the vector index | Personal-data status, purpose limits, retention, erasure duties, access rights | A customer exercises erasure; the CRM row is deleted but the chunk embeddings stay in the RAG index and keep being retrieved |
+| Prompt and output logs, traces, eval sets built from logs | Everything the prompts contained | Support logs with health data are copied into an eval set kept "for ever" |
+| Fine-tuned weights, adapters (LoRA), distilled or merged models | The training data's legal basis, consent scope, licence and any memorised content | A model fine-tuned on data collected for one purpose is reused for another |
+| Features, labels, scores and synthetic data | The source rows' restrictions; synthetic data can still re-identify | A "synthetic" copy generated from real HR records is shared with a vendor |
+| Caches, backups, checkpoints, copies on laptops | All of the above | The model is retrained cleanly, but last month's checkpoint with the bad data is still restorable |
+
+This is the same rule as [classification propagation](05-model-cards-data-documentation-and-transparency.md) (derived artefacts keep at least the source label), applied to legal restrictions instead of only sensitivity labels.
+
+**Algorithmic disgorgement** (also called model or algorithm deletion) is the regulator's version of the same idea: an order to delete not only the improperly obtained data but **the models and algorithms built from it**. The US Federal Trade Commission has used it in several orders (checked on ftc.gov):
+
+| Case | Year | What the order required (our summary) |
+|---|---|---|
+| **Everalbum** (photo app "Ever") | Proposed January 2021, finalised May 2021 | Delete photos and videos of users who deactivated their accounts, face embeddings derived from photos of users who had not given express consent, and facial recognition models or algorithms developed with users' photos or videos |
+| **WW International and Kurbo** (children's weight-loss app) | March 2022 | Delete personal information collected from children under 13 without verifiable parental consent, destroy any algorithms derived from that data, and pay a USD 1.5 million penalty (a COPPA case) |
+| **Rite Aid** (in-store facial recognition) | Announced December 2023; needed bankruptcy and federal court approval, and the Commission's modified order was issued in March 2024 (check the effective date on the FTC case page) | A five-year ban on using facial recognition in its stores and online platforms, and deletion of the images and videos collected, plus any data, models or algorithms derived from them, with instructions to third parties to do the same |
+
+FTC commentary at the time of Everalbum described this as correcting earlier settlements that let companies keep algorithms built on unlawfully obtained data. Other regulators can reach a similar result through erasure and processing-ban orders (for example under GDPR Art 17 and Art 58), so treat this as a pattern, not a US-only curiosity. For India, the DPDP Act's erasure duty when consent is withdrawn or the purpose is served (s. 8(7)) raises the same question for embeddings and fine-tunes; how it applies to trained weights is not settled, so record it as a risk and ask counsel.
+
+**Why it is a security architect's problem:** a disgorgement or erasure order is only cheap to obey if you can answer, in a day, *which models, adapters, indexes, eval sets, caches and backups were built from dataset X*. That is lineage.
+
+| Control | What it gives you | Where in this repo |
+|---|---|---|
+| Datasheet per dataset with legal basis, consent scope, purpose, licence and region | Knowing what each source allows | [Lesson 05 datasheets](05-model-cards-data-documentation-and-transparency.md), [data governance policy](policies/04-ai-data-governance-policy.md) |
+| Lineage from dataset to every derived artefact (AI-BOM) | The recall list for an order or a poisoned-data notice | [AI-BOM harness](../caase-course/ch6-operationalizing-agentic-ai-security/labs/aibom-harness/), [training-data hygiene](../cheat-sheets/labs/training-data-hygiene/README.md) |
+| Per-record IDs carried into chunks and embeddings | Deleting one person's data from an index without a full rebuild | [Module 03 vector DB security](../03-rag-security/vector-db-security/README.md) |
+| Retention on logs, eval sets and checkpoints | Fewer copies to find later | [Module 08 Lesson 04, logs and retention](../08-ai-compliance/04-audit-readiness-and-ai-incidents.md#23-logs-and-retention) |
+| A rebuild plan: can you retrain from clean data, how long, at what cost | Turns "delete the model" from an existential threat into a project | Risk register entry with the rebuild time as the impact |
+
+**Score it** like any other risk in 2.6: likelihood from how much of your training and retrieval data has a weak or unknown basis, impact from the cost of rebuilding (and of losing the model meanwhile) plus fines. **How to check a vendor or a colleague:** ask for the dataset list behind a model and its legal basis; pick one person or dataset and ask them to show every derived artefact; ask how long a retrain from clean data takes. "We don't keep the training data, so we can't tell" is the worst answer: it means the model cannot be shown to be clean.
+
+### 2.12 Sustainability: energy, water and wider effects
+
+Environmental cost is a governance topic, not a security one, but security and cloud teams hold much of the data, so expect to be asked.
+
+- **What the EU AI Act asks for.** Providers of general-purpose AI models must keep technical documentation for the AI Office and national authorities (Art 53(1)(a), contents in **Annex XI**). Annex XI includes the **computational resources used for training** (for example floating-point operations), training time, and the **known or estimated energy consumption of the model**; where energy is not known, it may be estimated from the computational resources used (checked on the AI Act Service Desk text of Annex XI; GPAI duties were not changed by the Digital Omnibus). Annex XI documentation goes to authorities on request; the information a GPAI provider must give **downstream providers** (Annex XII) is shorter, so as a customer you will often not receive the energy figure unless you ask for it in the contract.
+- **What to ask your providers.** Energy per training run (and whether it is measured or estimated), energy or emissions per 1,000 requests or per million tokens for the model and region you use, data-centre water use and cooling method, the region's grid carbon intensity, hardware generation, and how they report it (for example in a sustainability report). Record "not provided" as a gap, as you would a missing SOC 2 report.
+- **What you control.** Right-size the model (a small model for classification, the large one only where needed), cache repeated answers, batch offline jobs, choose regions with cleaner grids where residency allows, retire unused endpoints and GPU instances (the forgotten pilot in [Lesson 01](01-ai-inventory-and-system-register.md) also burns power), and stop retraining on a fixed schedule when monitoring shows no drift. Several of these also cut cost and attack surface.
+- **Standards.** ISO/IEC TR 20226:2025 (*Environmental sustainability aspects of AI systems*, a technical report published July 2025) gives an overview of environmental aspects across the AI life cycle and possible metrics; it is guidance, not a requirement.
+- **Wider societal effects.** The impact assessment ([policy 08](policies/08-ai-impact-assessment-procedure.md)) is where effects on society go: job changes for staff, effects on communities near large data centres (power and water demand), and homogenisation when many organisations use the same models for the same decisions. Keep this short and factual; the board needs to see that someone looked.
+
+**How to check a sustainability claim:** ask whether the figure is measured or estimated and by what method, which scope it covers (training only, or inference too; the model, or the whole data centre), which period and region, and whether anyone independent checked it. A single "carbon neutral" line with no method is marketing, not evidence.
+
 ---
 
 ## 3. Defend it
@@ -367,6 +415,8 @@ Procurement approves an AI vendor because "they are ISO 42001 certified". Later 
 - Treating "accept" as the default.
 - Ignoring affected people who are not users (job applicants, loan applicants, the public).
 - Never re-assessing after go-live.
+- Deleting the source data and forgetting the embeddings, logs, adapters and backups made from it (regulatory contamination).
+- Keeping no lineage, so a deletion order or a poisoned-dataset notice cannot be scoped.
 
 ---
 
@@ -467,6 +517,21 @@ Draft NIST guidance (second public draft, January 2025) for foundation-model dev
 Five: training-data copyright (mostly the developer's, partly ours if we fine-tune on content we do not own), output ownership (raw AI output may not be protectable, so keep human authorship where it matters), outputs that reproduce training data, licence contamination (copyleft snippets in AI-written code, restrictive base-model or dataset licences inherited by our model), and our own IP leaking into public tools or published checkpoints. Controls: provenance and licence fields in the AI-BOM, snippet-matching SCA, similarity and duplicate filters, approved tools with DLP, a model-release gate, and indemnity terms read carefully. Legal owns the residual risk with us.
 </details>
 
+<details><summary><b>Q20. What is algorithmic disgorgement, and how do you prepare for it?</b></summary>
+
+An order to delete not only improperly collected data but the models and algorithms built from it. The FTC used it against Everalbum (2021, face embeddings and recognition models), WW and Kurbo (2022, algorithms derived from children's data) and Rite Aid (2023, data, models and algorithms from in-store facial recognition, plus a five-year ban). I prepare with lineage: datasheets with legal basis per dataset, an AI-BOM from datasets to every model, adapter, index, eval set, cache and backup, per-record IDs in embeddings, retention on copies, and a tested rebuild-from-clean-data plan. Then deletion is a project, not the end of the product.
+</details>
+
+<details><summary><b>Q21. "We deleted the customer's data." Why might that not be true for an AI system?</b></summary>
+
+Because derived artefacts inherit the data: chunk embeddings in the vector index, prompt and output logs, eval sets built from logs, fine-tuned weights or adapters, caches, checkpoints and backups. I would ask for the lineage from that customer's records to each artefact, delete or rebuild each one, and keep the evidence. For weights, removing one person's influence usually means retraining from data without them, so the honest answer may be "deleted from the index and logs; the model is retrained at the next scheduled build", which counsel must accept.
+</details>
+
+<details><summary><b>Q22. What does the EU AI Act require about AI energy use, and what do you ask a model provider?</b></summary>
+
+GPAI model providers keep technical documentation for the AI Office (Art 53, Annex XI) that includes training compute, training time and the known or estimated energy consumption of the model, estimated from compute if not measured. That documentation goes to authorities on request, not automatically to customers. So I ask in the contract or questionnaire: energy per training run, energy or emissions per unit of inference for our model and region, water use, grid carbon intensity, method (measured or estimated) and independent checks, and record "not provided" as a gap.
+</details>
+
 ---
 
 ## 8. Checklist (definition of done)
@@ -477,6 +542,9 @@ Five: training-data copyright (mostly the developer's, partly ours if we fine-tu
 - [ ] I completed one vendor assessment and recorded unknowns as risks.
 - [ ] `python -m pytest 07-ai-governance` passes.
 - [ ] Week 30 journal: one risk I would accept and one I would never accept, and why.
+- [ ] For one dataset in my capstone I listed every derived artefact (index, logs, eval sets, adapters, checkpoints, backups) and how I would delete or rebuild each.
+- [ ] I can name the three FTC disgorgement orders and what each required.
+- [ ] I added energy, water and method questions to my vendor questionnaire.
 
 ## 9. References
 
@@ -498,4 +566,9 @@ Five: training-data copyright (mostly the developer's, partly ours if we fine-tu
 - MITRE ATLAS: https://atlas.mitre.org/
 - Regulation (EU) 2024/1689 (EU AI Act), Art 9: https://eur-lex.europa.eu/eli/reg/2024/1689/oj
 - US Copyright Office, *Copyright and Artificial Intelligence*: Part 2 *Copyrightability* (29 January 2025) and Part 3 *Generative AI Training* (pre-publication version, 9 May 2025): https://www.copyright.gov/ai/
+- FTC, *Everalbum, Inc., In the Matter of* (case page; settlement finalised May 2021): https://www.ftc.gov/legal-library/browse/cases-proceedings/192-3172-everalbum-inc-matter
+- FTC, "FTC Takes Action Against Company Formerly Known as Weight Watchers for Illegally Collecting Kids' Sensitive Health Data" (March 2022): https://www.ftc.gov/news-events/news/press-releases/2022/03/ftc-takes-action-against-company-formerly-known-weight-watchers-illegally-collecting-kids-sensitive
+- FTC, "Rite Aid Banned from Using AI Facial Recognition After FTC Says Retailer Deployed Technology without Reasonable Safeguards" (19 December 2023): https://www.ftc.gov/news-events/news/press-releases/2023/12/rite-aid-banned-using-ai-facial-recognition-after-ftc-says-retailer-deployed-technology-without ; modified order: https://www.ftc.gov/system/files/ftc_gov/pdf/c4308riteaidmodifiedorder.pdf
+- EU AI Act Annex XI (technical documentation for GPAI model providers), AI Act Service Desk: https://ai-act-service-desk.ec.europa.eu/en/ai-act/annex-11
+- ISO/IEC TR 20226:2025, *Environmental sustainability aspects of AI systems*: https://www.iso.org/standard/86177.html
 - Repo template: [`00-program/templates/risk-register.csv`](../00-program/templates/risk-register.csv)

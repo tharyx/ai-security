@@ -20,10 +20,16 @@ trufflehog filesystem ./src                                         # scan a dir
 ## gitleaks
 
 ```text
-gitleaks detect --source . --redact --report-format sarif --report-path gitleaks.sarif   # older command style
-gitleaks git . --redact                                                                  # newer command style; verify which your version uses
-gitleaks protect --staged                                                                # pre-commit style scan (older versions)
+gitleaks git . --redact --report-format sarif --report-path gitleaks.sarif   # scan git history (commits, via git log -p)
+gitleaks git . --redact --log-opts="origin/main..HEAD"                       # only the commits of this branch (CI range)
+gitleaks git . --staged --redact                                             # staged changes only (pre-commit style)
+gitleaks dir . --redact                                                      # files on disk, no git history (an unpacked artefact, a build folder)
+cat build.log | gitleaks stdin --redact                                      # anything piped in
 ```
+
+**Command change (verified on the gitleaks README and `cmd/git.go`, Dec 2026).** Version **8.19.0** deprecated `gitleaks detect` and `gitleaks protect`. The current commands are **`git`** (history, flags such as `--staged`, `--pre-commit`, `--log-opts`), **`dir`** (aliases `files`, `directory`) and **`stdin`**. The old commands still run but are hidden from `--help`, so older blog posts and CI templates keep working until they don't: move them now. Mapping: `detect --source .` → `git .`; `detect --no-git --source x` → `dir x`; `protect --staged` → `git --staged`. The project also says gitleaks is now **feature complete** (security fixes only); check its README before you plan around new features.
+
+**How to check a pipeline someone else (or an AI) wrote:** search the CI files for `gitleaks detect` and `gitleaks protect`; check the image tag is a pinned version at or above 8.19.0 (not `latest`); check `--redact` is present; check it scans the merge-request range in CI and the full history on a schedule; and check the job can actually fail (no `allow_failure: true` / `continue-on-error: true`).
 
 - Rules in a TOML file; add your **own rules** for internal token formats (regex, keywords, entropy, allow-lists).
 - Use `--redact` so the secret does not appear in CI logs.

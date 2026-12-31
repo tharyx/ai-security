@@ -7,7 +7,7 @@
 |---|---|
 | **Prerequisites** | [Module 01](../01-ai-security-fundamentals/) trust boundaries; [Module 02 prompt injection](../02-llm-security/prompt-injection/) (the InboxBot example) |
 | **Lab** | [`lab/`](lab/): `secure_register.py`, `vulnerable_register.py`, `demo.py`. Runs offline, synthetic data |
-| **Maps to** | NIST AI RMF GOVERN 1.6 (inventory), MAP 1–2 (context, categorization) · ISO/IEC 42001 clause 4.3 (scope), Annex A.4 (resources) · EU AI Act Art 49 (registration of high-risk systems) |
+| **Maps to** | NIST AI RMF GOVERN 1.6 (inventory), MAP 1–2 (context, categorization) · ISO/IEC 42001 clause 4.1 (roles), 4.3 (scope), 6.1.4 (impact assessment), Annex A.4 (resources) · ISO/IEC 22989:2022 (AI stakeholder roles) · ISO/IEC 42005:2025 (impact assessment guidance) · EU AI Act Art 3 (provider, deployer), Art 49 (registration of high-risk systems) |
 
 ---
 
@@ -110,6 +110,46 @@ Two important properties:
 ### 2.5 The register: more than a list
 
 The **AI system register** is the inventory plus decisions: the computed tier, required and missing controls, findings, waivers and the release decision. In the lab, the deployment pipeline asks the register `can_deploy(system_id)`. That turns the register from documentation into a control.
+
+### 2.6 Your role for each system (ISO/IEC 22989) and why it changes the controls
+
+The same organization plays a **different role for each AI system**, and the role decides which controls apply. ISO/IEC 42001 clause 4.1 asks you to determine your roles with respect to AI systems, and points to the role vocabulary of **ISO/IEC 22989:2022** (*AI concepts and terminology*). Its stakeholder-role clause names six roles (role names checked against the published table of contents; the definitions below are our summary, and the sub-roles are as commonly listed, so check your licensed copy):
+
+| ISO/IEC 22989 role | In plain words | Sub-roles usually listed | ACME example |
+|---|---|---|---|
+| **AI provider** | Offers AI products or services to others | AI platform provider, AI product or service provider | ACME's public support chatbot (`AI-004`) is a service ACME provides to customers |
+| **AI producer** | Designs and develops AI systems or models | AI developer | ACME's HR Tech team built the CV screening assistant (`AI-002`) |
+| **AI customer** | Uses an AI product or service (as an organization) | AI user | ACME uses Vendor A's model and the AI Notes Co SaaS (`AI-003`, `AI-006`) |
+| **AI partner** | Helps others build, run or check AI without owning the system | AI system integrator, data provider, AI auditor, AI evaluator | A consultancy that integrated a model for ACME; an external AI auditor |
+| **AI subject** | Is affected by the system or its data | data subject, other subjects | Job applicants screened by `AI-002`; customers who talk to `AI-004` |
+| **Relevant authorities** | Make or enforce the rules | policymakers, regulators | A data protection authority; a market surveillance authority |
+
+**Record it per system.** The lab's governed register now has an optional `ai_roles` field (for example `AI-002: [ai_producer, ai_customer]` because ACME built the assistant on a vendor model and uses it in its own hiring). `secure_register.py` validates the values; [`impact_assessment.py`](lab/impact_assessment.py) reads them.
+
+**How the role changes the controls** (our reading of ISO/IEC 42001 Annex A; your Statement of Applicability decides):
+
+| If you are... | Controls that weigh most | What an auditor will ask for |
+|---|---|---|
+| Producer | Life-cycle controls (design, verification and validation, deployment), data quality and provenance, technical documentation (Annex A.6, A.7) | Design records, test results, dataset datasheets, model cards |
+| Provider | Information for users and other interested parties, external reporting, instructions for use (A.8) | User documentation, incident and concern reporting routes, change notices |
+| Customer | Responsible use within the intended purpose, human oversight by trained staff, supplier assessment (A.9, A.10) | Intended-use statement, oversight records, vendor assessment, contract terms |
+| Partner | Agreements on responsibilities, data and evidence sharing (A.10) | Contracts that say who does what |
+
+A customer-only system can often mark development controls "not applicable", **with a reason**; a producer cannot. Getting the role wrong gives you the wrong control list; the Statement of Applicability in [Lesson 04](04-iso-42001-ai-management-system.md) is where that shows up.
+
+**Map to the EU AI Act separately; the words differ.** The AI Act has its own roles: **provider** (develops an AI system, or has it developed, and places it on the market or puts it into service under its own name, which includes putting it into service for its own use), **deployer** (uses it under its authority), plus importer, distributor and authorised representative ([Module 08 Lesson 01, section 2.3](../08-ai-compliance/01-eu-ai-act.md#23-roles-the-same-system-different-duties)). There is no one-to-one match:
+
+| ISO/IEC 22989 role(s) for the system | Usual EU AI Act role | Why it matters |
+|---|---|---|
+| Producer (built it), used in-house | **Provider and deployer** | Building a CV screener on a vendor API and using it for your own hiring makes you the provider of a high-risk (Annex III, employment) system, not just a user |
+| Provider (offers it to others under your name) | Provider | Provider duties: risk management, documentation, conformity, post-market monitoring |
+| Customer only | Deployer | Deployer duties: use as instructed, competent oversight, logs, inform people, sometimes a fundamental rights impact assessment (Art 27) |
+| Partner (integrator for someone else) | Usually none of its own, unless it rebrands or substantially modifies the system (then it can become a provider) | Contracts must say who the provider is |
+| Subject | Not an operator role; has rights (information, explanation of individual decisions, complaints) | Feeds the impact assessment's affected parties |
+
+`impact_assessment.py` makes this first mapping (`eu_roles()`: producer or provider gives "provider", customer gives "deployer") and uses it to decide whether an Art 27 assessment can apply. Treat it as a prompt for legal review, not a legal conclusion.
+
+**Impact assessment.** Once you know the system, its affected people and your role, assess what it does to people with the [AI System Impact Assessment Procedure](policies/08-ai-impact-assessment-procedure.md) (policy 08, ISO/IEC 42005-style, worked example on `AI-002`). The register's `CTL-IA` control is the gate for it.
 
 ---
 
@@ -246,7 +286,7 @@ With L2 off, the team's "low" is trusted. Only 3 controls are required instead o
 python -m pytest 07-ai-governance -v
 ```
 
-All 164 tests in the module should pass. Read `test_governance.py` Part 4: each test switches off one layer and shows what gets through.
+All tests in the module should pass (263 at the end of December 2026; the module README has the current count). Read `test_governance.py` Part 4: each test switches off one layer and shows what gets through.
 
 ### Step 6: Break it yourself (predict, then run)
 
@@ -368,6 +408,21 @@ Make the low-risk path fast: a short form, automatic tiering and instant approva
 The deployment pipeline asks the register whether this system ID is approved. If the ID is missing or blocked, the deploy fails. It is the same idea as default-deny in a firewall. It is what turns the register from a document into a control. In the lab, `can_deploy("AI-999")` returns `False`.
 </details>
 
+<details><summary><b>Q12a. What are the ISO/IEC 22989 AI roles, and why record them per system?</b></summary>
+
+AI provider, AI producer, AI customer, AI partner, AI subject and relevant authorities. One organization holds different roles for different systems: producer of the CV screener it built, customer of the meeting-notes SaaS, provider of its public chatbot. The role changes the controls: a producer needs life-cycle, data and documentation controls; a customer leans on intended use, oversight and supplier assessment and can mark development controls not applicable with a reason. ISO/IEC 42001 clause 4.1 asks you to determine your roles, so I keep an `ai_roles` field in each system card.
+</details>
+
+<details><summary><b>Q12b. We only call a vendor's model API. Are we "just a user" under the EU AI Act?</b></summary>
+
+Not necessarily. If we build a system on that API and put it into service under our name, including for our own use, we are the AI Act **provider** of that system as well as its **deployer**. For a high-risk use such as CV screening, that brings provider duties (risk management, technical documentation, conformity assessment, post-market monitoring). ISO "customer" and AI Act "deployer" are not the same thing, so I map the roles separately and ask legal to confirm.
+</details>
+
+<details><summary><b>Q12c. How do you check an impact assessment a team (or an AI assistant) wrote for you?</b></summary>
+
+Read it against the register, not on its own: is the assessed model version the one in production, are the register's affected people all in it, are non-users included, is foreseeable misuse covered, do residual ratings only drop where a tested or implemented safeguard has evidence, does the decision fit the highest residual impact, did someone other than the assessor approve with enough authority, and do medium-or-worse harms reach the risk register? `impact_assessment.py` runs those checks; a document with every section filled in can still fail all of them, as the tick-box fixture shows.
+</details>
+
 <details><summary><b>Q13. Explain to an executive why we need an AI register.</b></summary>
 
 "We're already using AI in more places than anyone can list: in products we build, tools we buy and apps staff use on their own. If one of them leaks customer data or makes an unfair decision, the first questions from regulators, customers and the board will be: did you know it existed, who owned it, and what was it allowed to do? The register lets us answer those questions in minutes, and it lets us focus our controls on the few systems that can really hurt us."
@@ -379,6 +434,8 @@ The deployment pipeline asks the register whether this system ID is approved. If
 
 - [ ] I can list the system-card fields and say why each one matters.
 - [ ] I can name at least five shadow-AI discovery sources and their blind spots.
+- [ ] I can name the six ISO/IEC 22989 roles, record ACME's roles per system, and map them to EU AI Act provider / deployer.
+- [ ] I ran `impact_assessment.py` on both AI-002 fixtures and can explain why the tick-box one fails although every section is filled in.
 - [ ] `python -m pytest 07-ai-governance` passes.
 - [ ] I fixed the `AI-002` typo and predicted the new findings before running.
 - [ ] I wrote system cards for my capstone and recorded the computed tiers.
@@ -389,6 +446,9 @@ The deployment pipeline asks the register whether this system ID is approved. If
 - NIST AI RMF 1.0 (NIST AI 100-1, 2023), GOVERN 1.6 inventory, MAP function: https://www.nist.gov/itl/ai-risk-management-framework
 - ISO/IEC 42001:2023 AI management system: https://www.iso.org/standard/42001
 - Regulation (EU) 2024/1689 (EU AI Act), Art 49 and Art 71 (EU database): https://eur-lex.europa.eu/eli/reg/2024/1689/oj
+- ISO/IEC 22989:2022, *AI concepts and terminology* (stakeholder roles): https://www.iso.org/standard/74296.html
+- ISO/IEC 42005:2025, *AI system impact assessment* (guidance, May 2025): https://www.iso.org/standard/42005
+- EU AI Act Service Desk, Art 27 (fundamental rights impact assessment): https://ai-act-service-desk.ec.europa.eu/en/ai-act/article-27
 - Mitchell et al., *Model Cards for Model Reporting* (2019): https://arxiv.org/abs/1810.03993
 - Gebru et al., *Datasheets for Datasets*: https://arxiv.org/abs/1803.09010
 - OWASP GenAI Security Project (includes guidance on governance checklists): https://genai.owasp.org/

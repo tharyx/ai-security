@@ -1,6 +1,6 @@
 # Chapter 2: Tools, Pipelines and Secure SDLC
 
-This chapter covers **the tools of the trade** (GitLab/GitHub, Docker, five CI systems, ZAP, Ansible, InSpec), the **secure SDLC with its security gates**, the **DSOMM path from level 1 to level 4**, **embedding security in CI/CD** and the limits of pentests and vulnerability assessments. Four offline labs have tests: **no Docker, CI server, Java, Node or cloud account is needed**.
+This chapter covers **the tools of the trade** (GitLab/GitHub, Docker, five CI systems, ZAP, Ansible, InSpec), the **secure SDLC with its security gates**, the **DSOMM path from level 1 to level 4**, **embedding security in CI/CD** and the limits of pentests and vulnerability assessments, plus **how to run the gates once they exist** (observe → warn → block, break-glass, gate health). Five offline labs have tests: **no Docker, CI server, Java, Node or cloud account is needed**.
 
 > **Safety.** Every lab is a simulation: fixture files, fake tool output and an in-memory "web app". Nothing is executed, scanned over a network or sent to a ticket system. Fixtures use FAKE commit SHAs, FAKE demo passwords and `.example` domains.
 
@@ -66,7 +66,7 @@ Sources: **[CDP 2]** DevSecOps Professional chapter 2 and **[CDP 3]** chapter 3.
 1. [Lesson 01: tools of the trade](01-tools-of-the-trade.md), including the five-syntax comparison. About 4 hours.
 2. [ci-pipeline-multi-platform](labs/ci-pipeline-multi-platform/README.md) lab. About 2 hours.
 3. [Lesson 02: secure SDLC and security gates](02-secure-sdlc-and-security-gates.md) (SVG). About 3 hours.
-4. [complete-cicd-pipeline](labs/complete-cicd-pipeline/README.md) lab. About 1.5 hours.
+4. [complete-cicd-pipeline](labs/complete-cicd-pipeline/README.md) lab, then [gate-health](labs/gate-health/README.md) (running the gates: observe → warn → block, break-glass, gate health). About 2.5 hours.
 5. [Lesson 03: DSOMM path, tools in CI/CD and embedding security](03-dsomm-path-and-embedding-security.md). About 4 hours.
 6. [manage-findings-automatically](labs/manage-findings-automatically/README.md) and [bdd-security-codify-threats](labs/bdd-security-codify-threats/README.md) labs. About 4 hours.
 7. Optional hands-on with real tools: [GitLab CI](real-tools/gitlab-ci.md), [GitHub Actions](real-tools/github-actions.md), [Jenkins](real-tools/jenkins.md).
@@ -82,6 +82,7 @@ All labs run offline: `.venv/Scripts/python -m pytest devsecops-course/02-tools-
 | [complete-cicd-pipeline](labs/complete-cicd-pipeline/README.md) | Use the above tools to create a complete CI/CD pipeline; Create a CI/CD pipeline suitable for modern application | 14 |
 | [manage-findings-automatically](labs/manage-findings-automatically/README.md) | Manage the findings in a fully automated pipeline | 26 |
 | [bdd-security-codify-threats](labs/bdd-security-codify-threats/README.md) | Using BDD security to codify threats | 23 |
+| [gate-health](labs/gate-health/README.md) | Extension: running the gate programme (silent scanners, fail-open runs, break-glass rules, override and false-positive rate per blocking rule, suppressions); [lesson 02 section 4.1](02-secure-sdlc-and-security-gates.md#41-running-a-gate-programme-observe-warn-block) | 18 |
 
 Hedged guides for real tools: [GitLab CI](real-tools/gitlab-ci.md), [GitHub Actions](real-tools/github-actions.md), [Jenkins](real-tools/jenkins.md).
 

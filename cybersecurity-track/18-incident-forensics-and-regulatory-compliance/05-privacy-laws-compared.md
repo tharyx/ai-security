@@ -50,6 +50,19 @@ A cloud or SOC engineer touches privacy every day: log retention, which fields g
 | Regulator | National authorities, EDPB | ICO | CPPA and Attorney General | OPC | Data Protection Board |
 | Status | In force since 2018 | Since 2021; Data (Use and Access) Act 2025 changes phased | CPRA amendments since 2023; CPPA regulations on risk assessments, cyber audits and automated decisions phased in from 2026 (verify) | In force; the proposed replacement (Bill C-27) lapsed in January 2025 | Rules notified Nov 2025, duties phased to about May 2027 |
 
+#### Six more laws you will meet: Asia-Pacific, the Gulf, Latin America and Africa
+
+Indian delivery centres and group SOCs often serve customers under these laws. Same questions, one row per law (simplified, checked 31 December 2026; verify each on the regulator's site before you rely on it). They are not in the lab fixture; the one-line directory entries are in [cheat sheet 11](../../cheat-sheets/11-standards-and-regulations-directory.md#23-asia-pacific-and-the-gulf).
+
+| Law | Where | Person / duty holder | Basis model | Regulator | Breach notice | Transfers abroad | Status |
+|---|---|---|---|---|---|---|---|
+| **Singapore PDPA 2012** (amended 2020) | Singapore | Individual / organisation | Consent (including deemed consent) with exceptions, including legitimate interests since the 2020 amendments | PDPC | Assess within 30 days; notify PDPC **within 3 calendar days** once notifiable (significant harm or 500+ people); tell people if significant harm | Allowed if the recipient gives a comparable standard of protection (transfer limitation obligation) | In force |
+| **China PIPL** | China (and processing abroad aimed at people in China) | Individual / personal information handler | Consent or other listed bases (contract, HR management, legal duty, emergencies, news, public information); no general legitimate-interest basis | CAC and other departments | Take remedial steps and notify the authorities and individuals (Art 57; verify timing in current rules) | Security assessment, standard contract or certification, with 2024 easing for some flows (verify) | In force since 1 Nov 2021 |
+| **Saudi PDPL** | Saudi Arabia | Data subject / controller | Consent plus other listed bases, including legitimate interest after the 2023 amendments (verify) | SDAIA | To SDAIA within 72 hours under the implementing regulations (verify) | Under the Transfer Regulations: adequacy or appropriate safeguards (verify) | In force 14 Sep 2023; compliance from September 2024 |
+| **UAE PDPL** (Federal Decree-Law 45/2021) | UAE outside DIFC and ADGM (they have their own laws) | Data subject / controller, processor | Consent with listed exceptions | UAE Data Office (a new federal authority is reported to replace it; verify) | Notify the regulator, and the person in some cases; details await the executive regulations | Adequate countries or listed exceptions (verify) | In force since 2 Jan 2022; executive regulations not published as of late 2026 |
+| **Brazil LGPD** (Law 13.709/2018) | Brazil (and people in Brazil) | Titular (data subject) / controller, operator | Ten legal bases, including legitimate interest and credit protection | ANPD | To ANPD and the people affected **within 3 working days** (ANPD Resolution 15/2024) | Adequacy, standard contractual clauses (ANPD regulation, 2024; verify) and other listed routes | In force; sanctions since August 2021 |
+| **South Africa POPIA** (Act 4 of 2013) | South Africa | Data subject / responsible party, operator | Eight conditions for lawful processing; justification grounds include consent, contract, legal duty and legitimate interest | Information Regulator | To the Regulator and the person **as soon as reasonably possible** (s.22) | Allowed to countries with adequate law, under binding rules or agreements, with consent, or for a contract (s.72) | Enforceable since 1 Jul 2021 |
+
 ### 2.3 Rights compared
 
 The lab's fixture drives this table (output in section 4). In words:
@@ -218,6 +231,8 @@ children_age            16          13          16          -           18
 
 <details><summary><b>Q6. What changed for Canadian privacy law recently?</b></summary>Bill C-27, which would have replaced PIPEDA with a new act and tribunal, lapsed in January 2025 when Parliament was prorogued. PIPEDA still applies; Quebec's Law 25 adds stricter rules in Quebec.</details>
 
+<details><summary><b>Q7. Your Indian SOC handles a breach affecting customers in Singapore and Brazil. Which extra clocks start?</b></summary>Singapore: once the breach is assessed as notifiable (within 30 days of suspecting it), notify the PDPC within 3 calendar days. Brazil: notify the ANPD and the people affected within 3 working days under ANPD Resolution 15/2024. Both run alongside CERT-In's 6 hours and any contract clocks; the runbook uses the shortest that applies, and legal confirms applicability.</details>
+
 ---
 
 ## 8. Checklist
@@ -226,6 +241,7 @@ children_age            16          13          16          -           18
 - [ ] I ran part (d) and can explain why "requires a DPO" has three answers.
 - [ ] I added one law or question to the fixture with a test.
 - [ ] I can explain cross-border rules for an Indian company with EU customers.
+- [ ] I can name the regulator and breach-notice rule for Singapore, China, Saudi Arabia, the UAE, Brazil and South Africa (section 2.2, second table).
 
 ---
 
@@ -239,3 +255,7 @@ children_age            16          13          16          -           18
 - OECD Privacy Guidelines: https://www.oecd.org/digital/privacy/
 - NIST Privacy Framework: https://www.nist.gov/privacy-framework
 - **Further reading from your library:** *Developing Cybersecurity Programs and Policies in an AI-Driven World* (Omar Santos, 4th ed., Pearson), chapter 16: its sections on GDPR, CCPA, PIPEDA and the UK Data Protection Act 2018, and its comparison of the four. It does not cover India's DPDP Act, the UK's 2025 amendments or Bill C-27's lapse.
+
+---
+
+**Next:** [06. OT/ICS incident response and recovery](06-ot-ics-incident-response-and-recovery.md) · **Back to:** [Module 18 overview](README.md)

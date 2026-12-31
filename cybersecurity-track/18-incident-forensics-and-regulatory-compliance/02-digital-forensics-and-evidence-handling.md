@@ -1,7 +1,7 @@
 # 02. Digital forensics and evidence handling
 
 > **Module:** 18 · Incident Forensics and Regulatory Compliance · **Time:** ~7 hours
-> **You will:** collect evidence in the right order, hash and verify it, keep a chain of custody that survives a challenge, handle cloud and database evidence, and know when legal hold and law enforcement come in.
+> **You will:** collect evidence in the right order, hash and verify it, keep a chain of custody that survives a challenge, handle cloud and database evidence, know when legal hold and law enforcement come in, investigate AI incidents (model version, reproducibility, what changed, lineage, confidence), decide when attribution is worth doing, and tell operational, administrative, criminal, civil and regulatory investigations apart.
 > **Certification map:** NIST SP 800-86; RFC 3227; ISO/IEC 27037 (and 27041–27043); GCFE/GCFA and CySA+ forensics objectives; ISO/IEC 27001:2022 A.5.28 (collection of evidence).
 > **Lab:** [`lab/custody.py`](lab/custody.py) (part b of [`lab/demo.py`](lab/demo.py)).
 
@@ -14,6 +14,8 @@
 - **Hash at intake, hash at every hand-off, compare.** SHA-256 is the default.
 - **Chain of custody** = who had the item, when, why, and proof nothing changed. Make the log append-only and tamper-evident.
 - **Legal hold** stops normal deletion (log rotation, backup expiry, RMAN deletion policies). Decide early whether law enforcement will be involved, and preserve accordingly.
+- **AI incidents add five questions** (§2.9): which model version answered, can it be reproduced (as a rate), what changed since the last good state, where the data came from, and how confident you are. The model's own explanation is not evidence; the tool backend's log is.
+- **Attribution only when a decision needs it** (§2.10), with a confidence level. Every case can turn from operational into administrative, criminal, civil or regulatory (§2.11), so collect to the strictest standard from the start.
 
 ---
 
@@ -123,6 +125,66 @@ You already know these sources; now treat them as evidence:
 
 Do your analysis on a **restored copy or a standby**, not on production: queries on production can change statistics, caches and even audit records.
 
+### 2.9 AI forensics: five questions every AI incident adds
+
+When the incident involves an AI system (an assistant gave out data, an agent sent an email nobody approved, a model started answering differently), the usual questions (what, when, who, how) are not enough. Add these five, and collect the evidence that answers them **before** it changes:
+
+| Question | Why it is hard with AI | Evidence that answers it |
+|---|---|---|
+| **1. Which model, at which version, answered?** | A deployment name or alias (`support-gpt`, "latest") can point to a different model version next week; the provider may retire the version | Gateway log with the resolved model version per request; deployment history; model registry entry; system prompt version; guardrail configuration version; tool list enabled at that time |
+| **2. Can we reproduce it?** | Output is sampled: the same input may give a different answer. "We tried once and it did not happen" proves nothing | Replay the same input with the same versions and settings N times and report a **rate** ("6 of 20"), as in [security testing §2.3](../../02-llm-security/security-testing/README.md#23-why-n-runs-success-is-a-rate-not-a-yesno). If the version is gone, say so: the finding stays, the reproduction does not |
+| **3. What changed since the last good state?** | Many things change without a code release: model version, prompt, retrieved documents, memory entries, tool descriptions, guardrail thresholds | Diff each of them between the last known-good date and the incident: config history in Git, vector-store write log, memory store entries with timestamps, MCP tool manifest hashes |
+| **4. Where did the data come from (lineage)?** | The harmful content may have entered through a document, an email, a web page, a fine-tuning set or memory written by an earlier chat | Decision trace (input, retrieved chunks with IDs, tool calls, output) as in [07-ai-governance lesson 09 §2.4](../../07-ai-governance/09-auditing-ai-systems.md#24-the-decision-trace-and-data-lineage); ingestion logs; the AI bill of materials for the model and its data |
+| **5. How confident are we?** | Explanations are tempting and often wrong | State what is verified from logs, what is inferred, and what is unknown. Use words like "confirmed", "likely", "possible", and say what evidence would change the conclusion |
+
+**AI-specific order of volatility.** Add these to the RFC 3227 list in §2.2:
+
+1. **In-memory agent state and open sessions** (context window, scratchpad, pending tool calls): gone when the session ends. Capture through the platform's trace or export, if it has one.
+2. **Short-retention logs**: gateway prompt and completion logs (often truncated or redacted by design), provider-side logs you can request (retention is the provider's choice; check the contract), guardrail decision logs.
+3. **Mutable stores**: vector index and long-term memory change with every new document and every chat. **Snapshot them now** and hash the export. Conversation threads on some agent platforms are not backed up at all ([module 14, lesson 09](../14-defending-against-ai-driven-attacks/09-ai-continuity-and-recovery.md#22-the-dependency-map)).
+4. **Configuration and registry**: prompts, tool manifests, guardrail policies, model registry. Usually in Git; export the exact commit.
+5. **Model weights** (if self-hosted): static, but hash them so you can prove later which file served.
+
+**Do not treat the model's own account as evidence.** Asking the assistant "why did you send that email?" gives you generated text, which may be invented or written by the attacker's injected instructions. Use records written by components the model cannot change: the tool backend's own log of the call, the gateway log, the guardrail decision. The tool backend is the most trustworthy witness of what actually happened.
+
+**From DBA to AI forensics.** This is "which execution plan ran?" Two runs of the same SQL can use different plans after a statistics change; two runs of the same prompt can behave differently after a model or index change. You did not ask the optimiser for its opinion; you pulled AWR and ASH and the plan history. Do the same here with traces and version history.
+
+### 2.10 Attribution: who did it, and only when the answer changes a decision
+
+**Attribution** names the actor behind an incident (a criminal group, a state-linked group, an insider, a competitor). It is a different question from **root cause** (what allowed it). Attribution is the least certain part of most investigations, and you usually do not need it to contain, eradicate or recover. **Never let it delay containment.**
+
+Spend effort on it only when a decision depends on it:
+
+| Decision | Why attribution matters |
+|---|---|
+| Referral to law enforcement | Police and CERT-In will ask what you know about the actor |
+| Paying or not paying an extortion demand | Payments to sanctioned parties can be illegal in some jurisdictions (for example the US Treasury's OFAC has published advisories on ransomware payments; legal must check) |
+| Insurance claim | Some policies treat state-backed attacks differently; the insurer will ask for evidence |
+| Will they come back? | A capable, persistent actor changes how long you monitor and what you harden |
+| Threat-intelligence sharing | Partners need TTPs and indicators, with your confidence |
+
+**Write attribution with a confidence level and the evidence for it.** Use estimative language ("we assess with moderate confidence") in the style of intelligence analytic standards such as the US ODNI's ICD 203, and list the evidence layers separately: technical (infrastructure, malware code, indicators), behavioural (TTPs), and context (timing, targets, motive). Say what would change your view.
+
+**ATT&CK group names are not proof.** MITRE describes its groups as activity clusters tracked by a common name; different organisations' definitions may partially overlap or disagree, and the "associated groups" list is a best-effort match, not an exact one (attack.mitre.org/groups, checked December 2026). Shared tools, leased infrastructure and deliberate false flags make overlaps misleading. "The TTPs match group X" means "consistent with", not "was".
+
+**AI changes attribution in two ways.** Lures and code written by an LLM carry fewer personal habits (language mistakes, coding style) that analysts once used. And AI providers sometimes publish threat reports that name actors using account telemetry you do not have ([module 14 references](../14-defending-against-ai-driven-attacks/README.md#references)); quote them as the provider's assessment, not your own.
+
+**Watermarks as evidence that a model was copied.** If you suspect a competitor or attacker cloned your model by querying it (extraction or distillation), planted watermark answers or fingerprint queries can show that a suspect model **likely derives** from yours: the [model-threats lab](../../02-llm-security/model-threats/README.md#23-model-extraction-and-theft-llm062026) separates a stolen copy (100% of marks) from an independent model (8%). Treat it as probabilistic evidence: it may weaken after fine-tuning or distillation, it needs a documented method, and the queries and responses need the same custody and hashing as any other evidence. Involve legal before you test anyone else's system.
+
+### 2.11 Investigation types, and how one turns into another
+
+| Type | Who leads | Purpose | Standard of proof (typical) | What it means for evidence |
+|---|---|---|---|---|
+| **Operational** | Security / IR team | Restore service, find root cause, prevent repeat | Enough to act | Fast; but collect as in §2.2–2.5 because it may become one of the others |
+| **Administrative** | HR with security and legal | Policy breach by an employee or contractor; discipline | Usually balance of probabilities | Interviews, access logs, DLP records; employee privacy and works-council or local labour rules apply |
+| **Criminal** | Police / prosecutors | Prosecute a crime | Beyond reasonable doubt | Strictest custody and admissibility (section 63 BSA certificate in India, §2.6); do not alert the suspect |
+| **Civil** | Legal (often outside counsel) | Dispute between parties: damages, contract, IP | Balance of probabilities | Legal hold, e-discovery, privilege decisions early |
+| **Regulatory** | A regulator or a body you must report to (CERT-In, the Data Protection Board under DPDP, RBI, SEBI, a foreign DPA) | Check compliance; impose orders or penalties | Set by the regulator | Deadlines for notification ([lesson 03](03-breach-notification-across-jurisdictions.md)); records of what you knew and when |
+
+**How one becomes another.** A malware ticket (operational) shows an employee copying customer data to a personal drive (administrative). The data turns up for sale (criminal). A customer sues (civil). Personal data was involved, so the breach must be notified (regulatory). The same evidence must serve all five. That is why the rules in this lesson apply from the first minute: hash, keep custody, write contemporaneous notes, and **stop and ask legal** before interviewing staff, contacting the suspect, or changing the scope.
+
+**AI cases follow the same path.** An agent that sends the wrong customer's records starts as an operational incident; it can become regulatory (DPDP breach), civil (customer harm) and, if an insider planted the instruction, criminal. Preserve the decision traces and tool logs from §2.9 with the same custody as a disk image.
+
 ---
 
 ## 3. From DBA to security
@@ -201,6 +263,9 @@ Real output, part (b):
 - Storing cloud snapshots in the compromised account.
 - Forgetting time zones; mixing UTC, IST and local server time in one timeline.
 - Letting retention jobs delete logs and archived redo during the investigation.
+- Asking the AI assistant to explain what it did and putting its answer in the report as fact.
+- Recording the deployment alias ("latest") instead of the resolved model version, so the incident cannot be reproduced later.
+- Spending the first hours of an incident on "who is it?" instead of containment.
 
 ---
 
@@ -220,6 +285,14 @@ Real output, part (b):
 
 <details><summary><b>Q7. When would you involve law enforcement?</b></summary>When leadership and legal decide, typically for extortion, fraud with money lost, threats to safety, or when the law requires it. Preserve evidence to a standard police can use, and get any request to delay notification in writing.</details>
 
+<details><summary><b>Q8. An AI agent emailed customer data to the wrong person. What evidence do you collect first?</b></summary>The volatile and mutable parts first: the session trace or thread export, gateway and guardrail logs with short retention, and snapshots of the vector index and long-term memory (they change with every chat), all hashed. Then the configuration at that time: resolved model version, system prompt version, tool manifest, guardrail policy (exact Git commits). The tool backend's own log of the send is the best witness of what happened; the model's explanation of itself is not evidence. Then I replay the input N times on the same versions to report a reproduction rate.</details>
+
+<details><summary><b>Q9. When does attribution matter in an incident?</b></summary>Only when a decision depends on it: a law-enforcement referral, whether an extortion payment could reach a sanctioned party, an insurance claim, how long to monitor for a return, or what to share with partners. It never delays containment. I write it with a confidence level and the evidence layers (technical, behavioural, context), and I treat an ATT&CK group match as "consistent with", because group definitions overlap and tools are shared.</details>
+
+<details><summary><b>Q10. Name the investigation types and explain how one becomes another.</b></summary>Operational (restore and fix), administrative (employee policy breach), criminal (police, beyond reasonable doubt), civil (dispute between parties) and regulatory (a regulator's inquiry or a mandatory notification). A malware case can show insider data theft (administrative), the data can be sold (criminal), a customer can sue (civil) and the breach must be notified (regulatory). So I collect evidence to the strictest standard from the first minute and ask legal before interviews or scope changes.</details>
+
+<details><summary><b>Q11. How would you show that a competitor's model was copied from yours?</b></summary>With evidence planned in advance: watermark answers or fingerprint queries planted in our model's outputs, then a test of the suspect model's public outputs against the watermark log, with legal approval. The result is probabilistic ("likely derived", with the match rate against an independent baseline), it may weaken after fine-tuning, and the queries and responses are kept with hashes and custody like any other evidence.</details>
+
 ---
 
 ## 8. Checklist
@@ -229,6 +302,9 @@ Real output, part (b):
 - [ ] I can describe a cloud evidence collection without terminating anything.
 - [ ] I listed the database evidence I would preserve and how.
 - [ ] I know who issues a legal hold in my organisation.
+- [ ] For one AI system I use, I can name where the resolved model version, the decision trace and the tool-call log are recorded, and how long each is kept.
+- [ ] I can say when attribution is worth the effort and write it with a confidence level.
+- [ ] I can name the five investigation types and give an example of one turning into another.
 
 ---
 
@@ -241,4 +317,8 @@ Real output, part (b):
 - AWS Security Incident Response Guide (forensics in AWS): https://docs.aws.amazon.com/whitepapers/latest/aws-security-incident-response-guide/
 - CERT-In Directions of 28 April 2022 (logs, NTP): https://www.cert-in.org.in/
 - Indian Cyber Crime Coordination Centre portal: https://cybercrime.gov.in/
+- MITRE ATT&CK Groups (activity clusters, overlapping definitions, associated groups as best-effort matches): https://attack.mitre.org/groups/
+- US ODNI, Intelligence Community Directive 203, *Analytic Standards* (confidence and estimative language): on the ODNI website, search "ICD 203"
+- US Treasury OFAC, advisory on potential sanctions risks for facilitating ransomware payments (check the current version on the OFAC website)
+- In this repo: [decision traces and reperformance](../../07-ai-governance/09-auditing-ai-systems.md) · [AI incident management](../../07-ai-governance/06-model-approval-lifecycle-and-ai-incidents.md#24-ai-incident-management) · [model extraction and watermark evidence](../../02-llm-security/model-threats/README.md#23-model-extraction-and-theft-llm062026)
 - **Further reading from your library:** *Developing Cybersecurity Programs and Policies in an AI-Driven World* (Omar Santos, 4th ed., Pearson), chapter 9: "What Happened? Investigation and Evidence Handling", "Working with Law Enforcement" and "Understanding Digital Forensic Analysis".

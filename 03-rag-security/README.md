@@ -5,7 +5,7 @@
 | | |
 |---|---|
 | **Prerequisites** | [Module 01](../01-ai-security-fundamentals/) (trust boundaries, embeddings); [Module 02](../02-llm-security/) (prompt injection, output handling) |
-| **Labs** | Six offline labs plus the Portfolio Project 2 reference build, no API keys: `python -m pytest 03-rag-security` (277 tests) |
+| **Labs** | Six offline labs plus the Portfolio Project 2 reference build, no API keys: `python -m pytest 03-rag-security` (287 tests) |
 | **Maps to** | OWASP Top 10 for LLM Applications 2026: LLM09:2026 Vector and Embedding Weaknesses (was LLM08:2025) · LLM05:2026 Data and Model Poisoning (was LLM04:2025) · LLM01:2026 Prompt Injection · LLM02:2026 Sensitive Information Disclosure · LLM10:2026 Improper Output Handling (was LLM05:2025) · LLM07:2026 Misinformation (was LLM09:2025) · LLM08:2026 Hidden Context Exposure (was LLM07:2025 System Prompt Leakage) · OWASP Agentic ASI06 Memory & Context Poisoning (agentic RAG) · OWASP MCP06 Prompt Injection via Contextual Payloads and MCP10 Context Injection & Over-Sharing (RAG exposed through MCP) · OWASP GenAI Data Security DSGAI01, 04, 05, 07, 11, 13, 15, 17, 18, 21 · OWASP API1:2023 BOLA · NIST AI 600-1 · GDPR Art. 17 · India DPDP Act |
 
 ---

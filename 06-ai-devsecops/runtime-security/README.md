@@ -372,7 +372,7 @@ None is needed for the tests.
 
 - **OpenTelemetry:** `pip install opentelemetry-sdk` and replace `Tracer` with a real tracer and a console exporter; keep the same attribute names.
 - **Secrets manager:** run HashiCorp Vault in dev mode on your machine (`vault server -dev`), store a fake key, and make `SecretStore.get` read it over HTTP with `httpx`. Never use a real provider key in a lab.
-- **Secret scanning:** `gitleaks detect` or `trufflehog filesystem .` on this repository.
+- **Secret scanning:** `gitleaks git .` (gitleaks v8.19+; older guides say `gitleaks detect`) or `trufflehog filesystem .` on this repository.
 - **Dependency advisories:** `pip-audit` or `osv-scanner` against your capstone's lock file, then feed real results into the register format.
 - **Gateways:** most API gateways (Kong, Envoy, cloud API management services) and open-source LLM proxies support key auth, per-consumer rate limits and token-based limits. Compare their settings with the L1–L3 table above.
 

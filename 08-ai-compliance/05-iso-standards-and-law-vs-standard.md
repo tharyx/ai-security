@@ -7,7 +7,7 @@
 |---|---|
 | **Prerequisites** | [Module 07 Lesson 03](../07-ai-governance/03-ai-risk-management.md) (risk), [Lesson 04](../07-ai-governance/04-iso-42001-ai-management-system.md) (ISO/IEC 42001), [Lesson 03](03-control-mapping-and-evidence.md) (mapping) |
 | **Lab** | [`lab/fixtures/controls.yaml`](lab/fixtures/controls.yaml) (`iso_27001` and `iso_42001` columns), `evidence_checker.py` coverage, `compliance_matrix.py` |
-| **Maps to** | ISO/IEC 42001:2023 · ISO/IEC 23894:2023 · ISO/IEC 27001:2022 and 27002:2022 · ISO/IEC 27701 · ISO/IEC 42005:2025 · ISO/IEC 42006:2025 · ISO/IEC 27090:2026 · ISO/IEC 27091 (under publication) · ISO/IEC 5338:2023 · NIST AI RMF GOVERN 1.1 |
+| **Maps to** | ISO/IEC 42001:2023 · ISO/IEC 23894:2023 · ISO/IEC 27001:2022 and 27002:2022 · ISO/IEC 27701 · ISO/IEC 42005:2025 · ISO/IEC 42006:2025 · ISO/IEC 27090:2026 · ISO/IEC 27091 (under publication) · ISO/IEC 5338:2023 · ISO/IEC 38507:2022 · ISO/IEC TR 24027:2021 and ISO/IEC TS 12791:2024 · NIST AI RMF GOVERN 1.1 |
 
 > **Educational.** ISO standards are copyrighted and sold by ISO and national bodies. This lesson describes them at the level of public summaries and clause titles. Use your licensed copy for real work and verify editions (for example, check whether a newer edition or amendment exists).
 
@@ -97,6 +97,8 @@ Organizations certified to 27001 usually build an **integrated management system
 | ISO/IEC 5338:2023 | Which processes make up the AI system life cycle (from data to retirement)? | Engineering / MLOps leads |
 | ISO/IEC 42006:2025 | What must our certification body do to audit 42001? | Whoever selects the auditor |
 | ISO/IEC 22989 | What do the AI terms mean? | Everyone |
+| ISO/IEC 38507:2022 | What must the board (governing body) do to stay accountable when the organisation uses AI? | Board, company secretary, CRO |
+| ISO/IEC TR 24027:2021 (+ ISO/IEC TS 12791:2024) | Where does unwanted bias come from, how is it measured, and how is it treated? | Data science, model risk, fairness reviewers |
 
 #### ISO/IEC 27090 in practice: what to do with it
 
@@ -113,6 +115,25 @@ Organizations certified to 27001 usually build an **integrated management system
 #### ISO/IEC 5338: the life cycle you audit against
 
 ISO/IEC 5338:2023 describes the AI system life cycle as processes, built on the general software and systems life-cycle standards (ISO/IEC/IEEE 12207 and 15288) plus AI-specific processes. It answers the auditor's question "what is your AI life cycle, and where are the controls in it?". Pair it with the 42001 Annex A.6 controls and the model approval gates in [Module 07 Lesson 06](../07-ai-governance/06-model-approval-lifecycle-and-ai-incidents.md).
+
+#### ISO/IEC 38507 (the board's view) and ISO/IEC TR 24027 (bias): two references auditors and boards cite
+
+Both are guidance documents from ISO/IEC JTC 1/SC 42 (the AI committee). Neither is certifiable. Titles and dates below were checked on ISO's catalogue listings in December 2026; the content is described at the level of the public abstracts, so read your licensed copy before quoting clauses.
+
+| | ISO/IEC 38507:2022 | ISO/IEC TR 24027:2021 |
+|---|---|---|
+| **Full title** | *Information technology — Governance of IT — Governance implications of the use of artificial intelligence by organizations* | *Information technology — Artificial intelligence (AI) — Bias in AI systems and AI aided decision making* |
+| **Type, edition** | International Standard (guidance), edition 1, April 2022; developed jointly with SC 40 (IT governance, home of the ISO/IEC 38500 family) | **Technical Report** (TR), edition 1, November 2021: informative, no requirements at all |
+| **Audience** | Members of the governing body (board, trustees, owners), plus executives, advisers, auditors and regulators | Engineers, data scientists, model validators, fairness reviewers |
+| **What it gives you** | How the governing body keeps accountability, sets direction and oversees AI use so that it is effective, efficient and acceptable: accountability cannot be handed to the AI or to the vendor | Sources of unwanted bias across the life cycle (human cognitive biases such as automation and confirmation bias, data bias, bias from engineering choices), how to measure it, and how to address it from data collection to use |
+| **Companion** | ISO/IEC 42001 (the management system that delivers the direction); [Module 07 Lesson 02](../07-ai-governance/02-roles-policies-and-operating-model.md) (roles) | **ISO/IEC TS 12791:2024** (*Treatment of unwanted bias in classification and regression machine learning tasks*, Technical Specification, October 2024): the mitigation-side companion; NIST SP 1270 for US-style bias categories; the fairness checks in [AI quality monitoring](../06-ai-devsecops/ai-quality-monitoring/README.md) |
+
+**How each shows up in your work.**
+
+- **38507** is what a board pack, an internal audit charter or an RBI- or SEBI-style "board oversight of AI" question leans on. As a security or GRC analyst you feed it: an AI inventory the board can read, risk appetite for AI, the top AI risks with owners, incidents, and the 42001 management review output. The DBA analogy: the board does not tune queries, but it approves the backup and DR policy and must be told when the RPO is missed. 38507 is the AI version of that line of accountability.
+- **TR 24027** is the vocabulary a model-risk or fairness reviewer uses when they ask "which biases did you look for, how did you measure them, and at which life-cycle stage?". It pairs with the ISO/IEC 42001 impact assessment and the EU AI Act Art 10 data-governance duty (examine possible biases). Because it is a TR, "compliant with TR 24027" is a meaningless claim; "we used TR 24027's categories to structure our bias review" is a sensible one.
+
+**How to check a claim that cites them.** A vendor deck says "certified to ISO/IEC 38507" or "TR 24027 compliant": both are wrong in kind (guidance, and a Technical Report). Ask instead which bias metrics were computed on which groups and data, what was done about the results (TS 12791 territory), and who on the governing body saw them. An AI assistant that gives 24027 as an International Standard, or 38507 a year other than 2022, has the catalogue wrong: open the ISO listing.
 
 ---
 
@@ -185,6 +206,7 @@ Take ten Annex A controls from section 2.3. For each, write one sentence on what
 ## 6. Common mistakes
 
 - Calling ISO/IEC 23894 or 27090 "certifiable". They are guidance.
+- Claiming "compliance" with ISO/IEC 38507 or TR 24027. 38507 is guidance for governing bodies; TR 24027 is an informative Technical Report.
 - Calling SOC 2 a certificate.
 - Mapping controls to clause numbers from memory without the licensed text.
 - Forgetting that India's DPDP Rules phase in until around May 2027 and that the EU AI Act high-risk dates moved after the Omnibus.
@@ -243,6 +265,11 @@ Explain that NIST AI RMF is voluntary and not certifiable, so "compliant" is the
 "Laws tell us what we must do and can fine us. ISO certificates show customers that our management system runs and is audited. They overlap but are not the same: a certificate can be valid while a legal duty is missed, and we can be legally fine while customers still demand a certificate. One control set and one evidence store let us satisfy both without doing the work twice."
 </details>
 
+<details><summary><b>Q11. What are ISO/IEC 38507 and ISO/IEC TR 24027, and would you put either on a certificate wish list?</b></summary>
+
+38507:2022 is guidance for governing bodies on the governance implications of using AI: the board stays accountable and must direct and oversee AI use. TR 24027:2021 is a Technical Report on bias in AI systems and AI-aided decision-making: where bias comes from, how to measure it and how to address it across the life cycle; ISO/IEC TS 12791:2024 covers treating unwanted bias in classification and regression. None of them is certifiable. I would use 38507 to shape board reporting on AI and TR 24027 to structure the bias review, and certify the management system against ISO/IEC 42001.
+</details>
+
 ---
 
 ## 8. Checklist (definition of done)
@@ -250,6 +277,7 @@ Explain that NIST AI RMF is voluntary and not certifiable, so "compliant" is the
 - [ ] I can recite the law / standard / framework table from memory for the six main instruments.
 - [ ] I wrote an instrument register for my capstone with dates checked.
 - [ ] I wrote an AI interpretation for ten ISO/IEC 27001 Annex A controls.
+- [ ] I can say what ISO/IEC 38507 and TR 24027 are for, who reads them, and why neither is certifiable.
 - [ ] `python -m pytest 08-ai-compliance` passes.
 
 ## 9. References
@@ -263,5 +291,8 @@ Explain that NIST AI RMF is voluntary and not certifiable, so "compliant" is the
 - ISO/IEC 27090:2026 (addressing security threats and compromises to AI systems, published October 2026): https://www.iso.org/standard/27090
 - ISO/IEC 27091 (AI privacy protection; under publication in December 2026): https://www.iso.org/standard/56582.html
 - ISO/IEC 5338:2023 (AI system life cycle processes): https://www.iso.org/standard/81118.html
+- ISO/IEC 38507:2022 (governance implications of the use of AI by organizations): https://www.iso.org/standard/56641.html
+- ISO/IEC TR 24027:2021 (bias in AI systems and AI aided decision making): https://www.iso.org/standard/77607.html
+- ISO/IEC TS 12791:2024 (treatment of unwanted bias in classification and regression ML tasks): https://www.iso.org/standard/84110.html
 - NIST AI RMF: https://www.nist.gov/itl/ai-risk-management-framework
 - AICPA SOC 2: https://www.aicpa-cima.com/

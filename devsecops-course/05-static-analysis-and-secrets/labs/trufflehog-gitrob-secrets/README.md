@@ -89,7 +89,7 @@ A pre-commit hook can run this same scan on staged files, but the developer can 
 
 ```text
 trufflehog git file://. --since-commit <base> --only-verified
-gitleaks detect --source . --redact
+gitleaks git . --redact          # gitleaks 8.19+; `gitleaks dir .` for files without history
 detect-secrets scan > .secrets.baseline
 ```
 

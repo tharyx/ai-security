@@ -1,6 +1,6 @@
 # Module 07 — AI Governance
 
-> **Weeks:** 29–30 · **Time:** ~33 hours · **Outcome:** you can set up and run the governance layer for AI in an organization: an inventory with rule-based risk tiers, clear roles and policies, a working risk register, and an AI management system that an auditor can test.
+> **Weeks:** 29–30 · **Time:** ~38 hours · **Outcome:** you can set up and run the governance layer for AI in an organization: an inventory with rule-based risk tiers, clear roles and policies, a working risk register, and an AI management system that an auditor can test.
 
 ## What and why
 
@@ -28,14 +28,15 @@ The lifecycle view from the original repository diagram is still useful: every s
 | 01 | [AI inventory and system register](01-ai-inventory-and-system-register.md) | 29 | Discover shadow AI, write system cards, compute risk tiers from rules |
 | 02 | [Roles, policies and the operating model](02-roles-policies-and-operating-model.md) | 29–30 (policy lifecycle again in 32) | Design the board and RACI, write an AI acceptable-use policy, run time-limited exceptions |
 | 03 | [AI risk management](03-ai-risk-management.md) | 30 | Use NIST AI RMF, NIST AI 600-1 and ISO/IEC 23894; score inherent and residual risk; assess vendors |
-| 04 | [ISO/IEC 42001 AI management system](04-iso-42001-ai-management-system.md) | 30 | Understand AIMS clauses and Annex A areas, plan certification, run a mini internal audit |
+| 04 | [ISO/IEC 42001 AI management system](04-iso-42001-ai-management-system.md) | 30 | Understand AIMS clauses and all 38 Annex A controls, write a control-level SoA and an auditable scope, list the mandatory documented information, see Stage 1/2, surveillance and recertification from the certification body's side, lint an SoA against scope and inventory, run a mini internal audit |
 | 05 | [Model cards, data documentation and transparency](05-model-cards-data-documentation-and-transparency.md) | 29–30 | Write and validate model cards and datasheets, propagate data labels, decide what to disclose to whom |
 | 06 | [Model approval, lifecycle governance and AI incidents](06-model-approval-lifecycle-and-ai-incidents.md) | 30 | Approve model versions through gates, block silent swaps at deploy, triage AI incidents and start the legal clocks |
 | 07 | [Quantitative AI risk](07-quantitative-ai-risk.md) | 30 | Run a rapid risk audit across many AI systems, see where heat maps mislead, estimate annual loss with FAIR and Monte Carlo, update a guardrail's bypass rate with Bayesian (beta-binomial) updates, present a loss exceedance curve against risk appetite |
 | 08 | [Agent controls and audit evidence](08-agent-controls-and-audit-evidence.md) | 30 | Keep an agent register, apply ten agent controls with tests, evidence, frequency and owners, map them to ISO/IEC 42001, ISO/IEC 27090, NIST AI RMF, the EU AI Act and guardrail rules, and build an evidence pack and per-framework gap report |
 | 09 | [Auditing AI systems](09-auditing-ai-systems.md) | 30 | Audit AI decisions: reconcile the model inventory with what really decided, verify sealed decision traces, reconcile the population, draw random and risk-based samples, reperform decisions on the same model version, check override logs and retention, write and retest findings; govern a support-reply assistant end to end in 12 steps |
-| Pack | [`policies/`](policies/README.md) | 29–30 | Seven policy templates (AUP, risk, model approval, data, third-party questionnaire, incident response, AI security standard), linted like code |
-| Lab | [`lab/`](lab/) | 29–30 | Governed register vs spreadsheet register, risk-register scorer, shadow-AI discovery, documentation validator, model approval gates, incident triage, policy linter, quantitative risk simulator, agent evidence collector, approved-AI-tools egress policy, AI decision audit |
+| 10 | [AI literacy and role-based training](10-ai-literacy-and-role-based-training.md) | 29–30 | Apply the EU AI Act Art 4 duty as reworded by the Digital Omnibus, train by role (executives, staff, reviewers and automation bias, builders, responders, procurement, finance, contractors), rank skills gaps (required minus assessed) with high-authority roles first, measure with Kirkpatrick levels and leading vs lagging measures, run deepfake call-back drills, show auditors evidence |
+| Pack | [`policies/`](policies/README.md) | 29–30 | Eight policy templates (AUP, risk, model approval, data, third-party questionnaire, incident response, AI security standard, AI system impact assessment procedure), linted like code |
+| Lab | [`lab/`](lab/) | 29–30 | Governed register vs spreadsheet register, risk-register scorer, shadow-AI discovery, documentation validator, model approval gates, incident triage, policy linter, quantitative risk simulator, agent evidence collector, approved-AI-tools egress policy, AI decision audit, ISO/IEC 42001 SoA linter, impact assessment checker, AI literacy skills gap |
 
 Week-plan deliverables ([36-week plan](../00-program/36-week-plan.md)): week 29 → **AI system register**; week 30 → **AI risk register and treatment plan**.
 
@@ -63,6 +64,8 @@ Week-plan deliverables ([36-week plan](../00-program/36-week-plan.md)): week 29 
 | **ISO/IEC 42001** | Certifiable standard for an AI management system (AIMS) |
 | **Statement of Applicability (SoA)** | Which Annex A controls apply, why, and how they are implemented |
 | **Nonconformity** | A requirement that is not met; it needs a corrective action |
+| **Major / minor nonconformity** | Major: affects the management system's ability to achieve its intended results (must be verified fixed before certification); minor: does not |
+| **Stage 1 / Stage 2 / surveillance** | Certification body's readiness and document review / test that the AIMS works / yearly sampling audits in the three-year cycle (there is no "Stage 3") |
 | **Model card / datasheet** | Structured facts about one model version / one dataset; checked like code in Lesson 05 |
 | **Classification propagation** | Derived artifacts (embeddings, logs, fine-tune sets) keep at least the source data's label |
 | **Model approval** | A time-limited approval of one pinned artifact (hash) for one system, through tiered gates |
@@ -80,6 +83,11 @@ Week-plan deliverables ([36-week plan](../00-program/36-week-plan.md)): week 29 
 | **Sealed record** | A record hashed when written and chained to the previous one, so edits and deletions show up |
 | **Reperformance** | Re-running a logged decision with the same input, context and model version, and comparing the result |
 | **Random vs risk-based sample** | Seeded sample that supports a population-wide conclusion / targeted sample of the riskiest decisions |
+| **ISO/IEC 22989 roles** | AI provider, producer, customer, partner, subject, relevant authorities; recorded per system (`ai_roles`) because the role changes the controls; not the same as EU AI Act provider / deployer |
+| **AI system impact assessment** | What a system does to people (benefits and harms, severity, reach, reversibility, foreseeable misuse), decided and signed; ISO/IEC 42001 6.1.4, guidance in ISO/IEC 42005 ([policy 08](policies/08-ai-impact-assessment-procedure.md)) |
+| **Regulatory contamination / algorithmic disgorgement** | Derived artefacts inherit the source data's restrictions / a regulator orders the models built from bad data deleted (FTC: Everalbum, WW/Kurbo, Rite Aid) |
+| **AI literacy (Art 4)** | Providers and deployers take measures to support the AI literacy of staff and others acting for them (Digital Omnibus wording) |
+| **Skills gap / Kirkpatrick levels** | Required minus assessed level per role and competency / reaction, learning, behaviour, results |
 
 ## How the lessons connect
 
@@ -92,8 +100,9 @@ Week-plan deliverables ([36-week plan](../00-program/36-week-plan.md)): week 29 
 7. **Lesson 07** puts money on the few risks that matter: a rapid audit picks them, FAIR and Monte Carlo size them, Bayesian updates keep them tied to red-team and incident evidence, and the board sees them against its appetite.
 8. **Lesson 08** narrows to AI agents: a register of what each agent can really do, ten agent controls, and an evidence pack that an auditor can test against ISO/IEC 42001, ISO/IEC 27090, NIST AI RMF and the EU AI Act.
 9. **Lesson 09** audits the decisions themselves: inventory reconciliation, sealed traces, population, sampling, reperformance and findings, then walks one system (a support-reply assistant) through all twelve governance steps, reusing every earlier lesson.
-10. **The policy pack** writes all of this down as seven checkable policies.
-11. **Module 08** then maps these controls to laws and standards and checks the evidence behind them.
+10. **Lesson 10** makes the people competent: role-based AI literacy, skills gaps ranked by authority, and evidence that training changed behaviour.
+11. **The policy pack** writes all of this down as eight checkable policies, including the impact assessment procedure (policy 08) that Lesson 01's `CTL-IA` control points to.
+12. **Module 08** then maps these controls to laws and standards and checks the evidence behind them.
 
 Main links to other modules: system cards describe the systems you secured in [Module 02](../02-llm-security/) (LLM), [03](../03-rag-security/) (RAG), [04](../04-mcp-security/) (MCP) and [05](../05-agent-security/) (agents); the release gate plugs into the CI/CD from [Module 06](../06-ai-devsecops/); the [capstone](../10-capstone-project/) needs your register, risk register and governance pack.
 
@@ -118,7 +127,11 @@ python 07-ai-governance/lab/demo_ai_egress.py       # approved AI tools: allow, 
 python 07-ai-governance/lab/ai_egress_policy.py --host chat.genai-vendor-b.example --dept legal
 python 07-ai-governance/lab/ai_decision_audit.py    # lesson 09: audit a week of AI decisions
 python 07-ai-governance/lab/ai_decision_audit.py --full --retest   # reperform 100%, then retest after fixes
-python -m pytest 07-ai-governance -v               # 190 tests
+python 07-ai-governance/lab/aims_soa_lint.py --readiness   # lesson 04: control-level SoA, scope <-> inventory, readiness
+python 07-ai-governance/lab/impact_assessment.py    # policy 08: check the AI-002 impact assessment against the registers
+python 07-ai-governance/lab/impact_assessment.py fixtures/impact_assessment_ai002_tickbox.json   # every section filled, still fails
+python 07-ai-governance/lab/skills_gap.py           # lesson 10: AI literacy gaps, high-authority roles first
+python -m pytest 07-ai-governance -v               # 263 tests
 ```
 
 | File | Role |
@@ -134,8 +147,11 @@ python -m pytest 07-ai-governance -v               # 190 tests
 | `ai_egress_policy.py`, `demo_ai_egress.py` | Approved AI tools at egress: ALLOW / ALLOW_WITH_CONTROLS / REDIRECT / BLOCK from the register, host parsing pitfalls, time-boxed exceptions, the redirect/block report, discovery proposals a human approves ([section below](#approved-ai-tools-allow-redirect-or-block)) |
 | `agent_controls.py` | Agent register checks (REG-01..06), evidence collector (MISSING, FILE_MISSING, TAMPERED, STALE, MANUAL_ONLY, SAMPLE_TOO_SMALL), evidence pack, per-framework gap report |
 | `ai_decision_audit.py` | Lesson 09: model inventory reconciliation (INV-01..03), sealed hash-chained decision records (SEAL-01..02), population reconciliation (POP-01), trace completeness (TRACE-01), override log and oversight threshold (OVR-01..03), retention (RET-01), seeded random and risk-based samples, reperformance on a deterministic fake model per version (REP-01), findings with root cause and severity, retest before closure, and the extract-based `naive_audit()` baseline |
+| `aims_soa_lint.py` | Lesson 04: ISO/IEC 42001 control-level Statement of Applicability (all 38 Annex A IDs) checks SOA-01..13 (missing, unknown or duplicate control, exclusion without reason, implemented with no or broken evidence path, exclusion contradicting the system's ISO/IEC 22989 role, clause-backed control excluded, unknown or out-of-scope system), scope ↔ inventory reconciliation SCOPE-01..06, mandatory documented information DOC-01, the readiness scorecard (maturity 0–4 per clause), and the `naive_review()` "looks complete" baseline; fixtures `aims_soa.yaml` (draft) and `aims_soa_clean.yaml` (fixed) |
+| `impact_assessment.py` | Policy 08 / Lesson 01: AI system impact assessment checks IA-01..14 (non-users and foreseeable misuse considered, benefits and harms, severity x reach x reversibility scoring, residual credit only for implemented or tested safeguards, decision fits the residual level, sign-off authority and separation of duties, review triggers, model version and affected people reconciled with the register, feed into the risk register, DPIA and EU AI Act Art 27 FRIA applicability from the register's `ai_roles`), and the `checkbox_review()` baseline; fixtures `impact_assessment_ai002.json` and `impact_assessment_ai002_tickbox.json` |
+| `skills_gap.py` | Lesson 10: role-based AI literacy gaps (required minus assessed; never assessed counts as 0), ranking with high-authority roles first, LIT-01..07 (unknown role, not assessed, stale training, approver with an automation-bias gap, missing or failed deepfake call-back drill, no contractor role, no Kirkpatrick level 3/4 measure); fixture `ai_literacy_programme.json` |
 | `fixtures/` | Vulnerable and governed system YAML, risk CSVs, synthetic proxy log, documentation packs, model requests, incidents, the quantitative portfolio, the agent register, the agent control library, the agent evidence store, the approved-AI-tools policy and its synthetic proxy log, the support assistant's sealed decision log, model registry and audit scope |
-| `test_governance.py`, `test_risk_register.py`, `test_model_governance.py`, `test_quant_ai_risk.py`, `test_agent_controls_evidence.py`, `test_ai_egress_policy.py` (35), `test_ai_decision_audit.py` (26) | Impact tests: what can deploy, which finding appears, what each layer catches, where the heat map is wrong, which framework reference fails |
+| `test_governance.py`, `test_risk_register.py`, `test_model_governance.py`, `test_quant_ai_risk.py`, `test_agent_controls_evidence.py`, `test_ai_egress_policy.py` (35), `test_ai_decision_audit.py` (26), `test_aims_soa_lint.py` (34), `test_impact_assessment.py` (13), `test_skills_gap.py` (13), `test_model_retirement.py` (13) | Impact tests: what can deploy, which finding appears, what each layer catches, where the heat map is wrong, which framework reference fails |
 
 Finding codes: GOV-00 schema · 01 unowned · 02 no intended use · 03 weak oversight · 04 tier under-declared · 05 missing control · 06 review overdue · 07 prohibited · 08 no risk entry · 09 expired exception. RISK-01 no owner · 02 overdue treatment · 03 above appetite with no plan · 04 invalid acceptance · 05 closed on a planned control · 06 bad scores.
 
@@ -338,7 +354,7 @@ Produce, in your journal folder:
 1. **Inventory (register):** system cards (YAML) for every AI component of your capstone, validated by `secure_register.py`, with computed tiers and reasons; a shadow-AI discovery memo.
 2. **Documentation:** a datasheet for each dataset and a model card for each model, with zero `doc_validator.py` findings; the disclosure block for every user-facing system.
 3. **Operating model:** a one-page diagram, RACI for at least eight activities, the board charter (what it approves, what it can block) and a one-page board AI report (strategy, structure, practices, enablers).
-4. **Policy set:** adapt the seven templates in [`policies/`](policies/) to your organization; `policy_lint.py` reports no findings.
+4. **Policy set:** adapt the eight templates in [`policies/`](policies/) to your organization; `policy_lint.py` reports no findings; fill in one impact assessment (policy 08) for your highest-tier system and get zero `impact_assessment.py` findings.
 5. **Risk register:** 15+ risks across security, privacy, safety, reliability, misuse and third parties, with OWASP LLM 2026 / ASI / MCP IDs, scored by `risk_register.py`, with treatments, owners and dates.
 6. **Model approval and vendor review:** one approved model request (`model_approval.py`) and one completed vendor questionnaire (policy 05, Appendix A).
 7. **Incident readiness:** triage of three incident scenarios with `incident_triage.py`, and the kill-switch design for your highest-tier system.
@@ -451,7 +467,11 @@ Verify current editions before use. For each source you rely on, record the edit
 | Model cards and data documentation | Lesson 05, `doc_validator.py`, policy 04 |
 | Risk classification | Lesson 01 (rule-based tiers), Lesson 03 (scoring) |
 | Explainability and transparency | Lesson 05 sections 2.4–2.6 (audiences, disclosure patterns, TR checks) |
-| Accountability and human oversight | Lesson 02 (RACI, three lines, board duties), GOV-03, policy 01 |
+| Accountability and human oversight | Lesson 02 (RACI, three lines, board duties, CAIO / AI champions / ethics board vs risk committee in 2.9, reporting concerns and anti-retaliation in 2.8), GOV-03, policy 01 |
+| AI roles and impact assessment | Lesson 01 section 2.6 (ISO/IEC 22989 roles per system, EU AI Act provider / deployer), [policy 08](policies/08-ai-impact-assessment-procedure.md) (ISO/IEC 42005-style procedure, AI-002 worked example, Art 27 FRIA), `impact_assessment.py` |
+| AI literacy and training | Lesson 10 (Art 4 after the Digital Omnibus, training by role, skills gaps, Kirkpatrick, deepfake drills), `skills_gap.py` |
+| Data sovereignty | Lesson 02 section 2.6 (residency, sovereignty, localisation; US CLOUD Act; EU-US Data Privacy Framework status) |
+| Derived-data and environmental risk | Lesson 03 sections 2.11 (regulatory contamination, FTC algorithmic disgorgement) and 2.12 (sustainability, EU AI Act Annex XI energy documentation) |
 | Third-party AI risk | Lesson 03 section 2.8, policy 05 (questionnaire and vendor tiers), MA-05 |
 | AI incident management | Lesson 06 section 2.4, `incident_triage.py`, policy 06; reporting clocks in Module 08 Lesson 04 |
 | Lifecycle governance | Lesson 06 section 2.1 (nine stages and gates, retirement) |
@@ -460,7 +480,7 @@ Verify current editions before use. For each source you rely on, record the edit
 | Auditing | Lesson 04 (internal audit), Lesson 08 (agent controls, evidence quality, evidence pack), Lesson 09 (auditing AI decisions: inventory reconciliation, sealed traces, sampling, reperformance, findings and retest; `ai_decision_audit.py`), Module 08 Lessons 03, 04 and 06 |
 | End-to-end governance of one AI system | Lesson 09 section 2.13 (support-reply assistant in twelve steps, with the artefact of each step) |
 | Hands-on: enterprise AI governance framework and risk register | Lab + mini-project (Portfolio Project 5 part 1) |
-| Policies: AUP, risk management, model approval, data governance, third-party risk assessment, incident response, AI security standard | [`policies/`](policies/README.md) 01–07, checked by `policy_lint.py` |
+| Policies: AUP, risk management, model approval, data governance, third-party risk assessment, incident response, AI security standard, impact assessment procedure | [`policies/`](policies/README.md) 01–08, checked by `policy_lint.py` |
 
 ## Further reading from your library
 

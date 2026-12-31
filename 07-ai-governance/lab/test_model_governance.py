@@ -192,9 +192,9 @@ def test_unknown_vector_fails_closed():
 
 # ---------- policy pack ----------------------------------------------------------------------
 
-def test_policy_pack_has_seven_clean_policies():
+def test_policy_pack_has_eight_clean_policies():
     results = lint.lint_folder(POLICIES, AS_OF)
-    assert len(results) == 7
+    assert len(results) == 8
     assert {name: [f.code for f in fs] for name, fs in results.items() if fs} == {}
 
 

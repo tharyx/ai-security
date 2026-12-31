@@ -1,7 +1,7 @@
 # Module 14. Defending Against AI-Driven Attacks
 
 > **Weeks:** 16 to 17 (after modules 05 to 10) · **Time:** ~37 hours · **Level:** SOC analyst moving towards incident lead / security engineer
-> **You will:** explain what AI really changes for attackers, prepare the leadership decisions that let responders act in minutes, revoke every trust path of a stolen identity and prove it, contain and recover at AI speed with bounded defensive AI, report readiness to a board, defend video KYC and payments against deepfakes with layers and process controls, watch for look-alike domains of your brand without leaking anything but public brand data, use content credentials and watermarks as one fraud signal, and detect malware that calls an LLM at runtime without drowning in developer and copilot traffic.
+> **You will:** explain what AI really changes for attackers, prepare the leadership decisions that let responders act in minutes, revoke every trust path of a stolen identity and prove it, contain and recover at AI speed with bounded defensive AI, report readiness to a board, defend video KYC and payments against deepfakes with layers and process controls, watch for look-alike domains of your brand without leaking anything but public brand data, use content credentials and watermarks as one fraud signal, detect malware that calls an LLM at runtime without drowning in developer and copilot traffic, and plan the recovery of an AI service (dependency map, critical path vs RTO and MTD, fallback parity, vector-store restore-and-verify).
 > **Exam link:** CompTIA Security+ SY0-801 Domain 2 has an objective on the security risks of AI. Lessons 01, 06 and 08 cover it; see the [certification map](../03-security-foundations/06-cert-map.md).
 
 ## Why this module
@@ -22,6 +22,7 @@ It links rather than repeats: [05 SOC](../05-soc-fundamentals/) (IR lifecycle), 
 | 06 | [Deepfakes, liveness and KYC fraud (+ lab)](06-deepfakes-liveness-and-kyc-fraud.md) | 17 | Security+ impersonation and biometrics; ISO/IEC 30107-3 (APCER, BPCER); CEN/TS 18099; RBI V-CIP |
 | 07 | [Brand and look-alike domain watch (+ lab)](07-brand-and-lookalike-domain-watch.md) | 17 | Security+ typosquatting and threat intel; CySA+; certificate transparency (RFC 6962/9162); RDAP (RFC 9083); IDN / punycode |
 | 08 | [Malware that calls LLMs at runtime (+ lab)](08-malware-that-calls-llms.md) | 17 | Security+ malware indicators; CySA+ detection and hunting; SC-200 advanced hunting (KQL); MITRE ATLAS AML.T0102, AML.CS0044 |
+| 09 | [AI continuity and recovery (+ lab)](09-ai-continuity-and-recovery.md) | 17 | NIST SP 800-34 (BIA, MTD, RTO, RPO); ISO/IEC 27001:2022 A.5.29–A.5.30; ISO 22301; NIST CSF 2.0 RC; Security+ / CySA+ BC/DR |
 
 Check the official CompTIA, ISC2, Microsoft and AWS pages before booking any exam.
 
@@ -34,12 +35,13 @@ Check the official CompTIA, ISC2, Microsoft and AWS pages before booking any exa
 [`lab/`](lab/) is offline, deterministic, standard library + `aisec_lab` only. Every identity, host, IP and CVE is fake (`.example` names, TEST-NET IPs, AWS documentation account `111122223333`, CVE year 2099).
 
 ```bash
-.venv/Scripts/python -m pytest cybersecurity-track/14-defending-against-ai-driven-attacks -p no:cacheprovider     # 117 tests
+.venv/Scripts/python -m pytest cybersecurity-track/14-defending-against-ai-driven-attacks -p no:cacheprovider     # 138 tests
 .venv/Scripts/python cybersecurity-track/14-defending-against-ai-driven-attacks/lab/demo.py
 .venv/Scripts/python cybersecurity-track/14-defending-against-ai-driven-attacks/lab/demo.py deepfake   # parts (d) to (f) only
 .venv/Scripts/python cybersecurity-track/14-defending-against-ai-driven-attacks/lab/brand_watch_demo.py   # part (g)
 .venv/Scripts/python cybersecurity-track/14-defending-against-ai-driven-attacks/lab/llm_malware_demo.py   # part (h)
 .venv/Scripts/python cybersecurity-track/14-defending-against-ai-driven-attacks/lab/content_provenance.py  # part (i)
+.venv/Scripts/python cybersecurity-track/14-defending-against-ai-driven-attacks/lab/ai_dependency_map.py   # part (j)
 ```
 
 | File | Purpose |
@@ -64,6 +66,8 @@ Check the official CompTIA, ISC2, Microsoft and AWS pages before booking any exa
 | `test_cyb14_llm_malware_detect.py` | 24 tests for part (h), one per claim in lesson 08 (including: every rule has KQL and SPL in the lesson) |
 | `content_provenance.py` | (i) Toy C2PA-style manifest verifier (hash binding, signature, trust list, ingredient chain) and a watermark signal, turned into a fraud weight; `python content_provenance.py` prints the demo |
 | `test_cyb14_content_provenance.py` | 12 tests for part (i), one per claim in lesson 06, section 2.8 |
+| `ai_dependency_map.py` | (j) FAKE AI service dependency map (hosted model, embedding model, vector store, GPUs, IdP, guardrails, tools, reviewers): owner/route/RTO/RPO/test-date review, critical path vs RTO and MTD, fallback parity, vector-store restore-and-verify against the source list and tombstones; `python ai_dependency_map.py` prints the demo |
+| `test_cyb14_ai_dependency_map.py` | 21 tests for part (j), one per claim in lesson 09 |
 
 Real output (summary lines from `demo.py`):
 
@@ -87,7 +91,7 @@ layered      : attacks accepted none | genuine rejected none | genuine to review
   controlled policy -> BLOCKED incident=True
 ```
 
-Full output and explanations are in lessons [03](03-exposure-and-identity-revocation.md#4-hands-on-the-revocation-simulator-and-exposure-first-prioritiser), [04](04-containment-and-recovery-at-ai-speed.md#4-hands-on-approval-for-everything-vs-pre-approved), [06](06-deepfakes-liveness-and-kyc-fraud.md#4-hands-on), [07](07-brand-and-lookalike-domain-watch.md#4-hands-on) and [08](08-malware-that-calls-llms.md#4-hands-on).
+Full output and explanations are in lessons [03](03-exposure-and-identity-revocation.md#4-hands-on-the-revocation-simulator-and-exposure-first-prioritiser), [04](04-containment-and-recovery-at-ai-speed.md#4-hands-on-approval-for-everything-vs-pre-approved), [06](06-deepfakes-liveness-and-kyc-fraud.md#4-hands-on), [07](07-brand-and-lookalike-domain-watch.md#4-hands-on), [08](08-malware-that-calls-llms.md#4-hands-on) and [09](09-ai-continuity-and-recovery.md#4-hands-on).
 
 ## Key terms
 
@@ -117,6 +121,9 @@ Full output and explanations are in lessons [03](03-exposure-and-identity-revoca
 | **AI watermark** | A hidden signal a generator puts in its output (for example SynthID); only that vendor's detector finds it, and "not detected" proves nothing |
 | **LLM-calling malware** | Malware that queries a model while it runs to get its commands or code (LAMEHUG / PROMPTSTEAL, PROMPTFLUX), or drives AI tools already on the host (s1ngularity) |
 | **Approved-AI-tools inventory** | The register-backed list of AI tools, signers, device roles and service accounts allowed to call AI APIs; the source of every detection exception |
+| **MTD / RTO / RPO** | Maximum tolerable downtime of the business process / recovery time objective of a system (shorter than the MTD) / how much data, in time, may be lost |
+| **Critical path (recovery)** | The longest chain of dependent recoveries; the service is back only when it is back |
+| **Fallback parity** | A fallback model route counts only with the same guardrails, a passing eval run, an allowed region and a drill record |
 
 ## How this connects to your job
 

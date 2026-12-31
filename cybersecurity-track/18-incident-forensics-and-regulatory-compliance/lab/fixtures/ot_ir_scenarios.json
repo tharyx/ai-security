@@ -1,0 +1,200 @@
+{
+  "_note": "FAKE plant, people, hosts and addresses. Three OT incident tabletops written for this repo (topics after NIST SP 1800-41 and NIST IR 8428; our own words). Tags drive the scoring and the safety gate in ot_ir_tabletop.py.",
+  "plan": {
+    "plant": "plant-1.example (discrete manufacturing: conveyor, robot cell, storage)",
+    "incident_commander": "operations manager",
+    "safety_officer": "shift safety officer (on call 24x7)",
+    "public_information_officer": "plant communications lead",
+    "safe_state_decisions": {
+      "loss_of_view": {"low": "keep running, watch locally", "moderate": "operator may take the unit to its safe state", "high": "safe state now"},
+      "manipulation_of_control": {"low": "keep running, watch locally", "moderate": "operator may take the unit to its safe state", "high": "safe state now"},
+      "theft_of_operational_information": {"low": "keep running", "moderate": "keep running, isolate IT/OT", "high": "keep running, isolate IT/OT"}
+    },
+    "spare_parts": ["HMI panel (1 spare)", "conveyor PLC CPU (1 spare)", "managed cell switch (1 spare)"],
+    "golden_images": [
+      {"asset": "HMI-SUP-01 project", "sha256": "GOLDEN-HMI-PROJECT-HASH"},
+      {"asset": "PLC-CONV-01 program", "sha256": "GOLDEN-PLC-CONV-HASH"},
+      {"asset": "EWS-01 engineering workstation image", "sha256": "GOLDEN-EWS-IMAGE-HASH"}
+    ],
+    "backups_immutable": true,
+    "emergency_change_process": "documented: verbal approval by incident commander + safety officer, written up within 24 h",
+    "reporting_contacts": ["CERT-In (6-hour report for listed incident types)", "NCIIPC if the plant is notified critical information infrastructure", "local police cyber cell", "insurer"],
+    "network_drawing": "drawings/plant-1-ot-network.pdf (version-controlled, last reviewed 2026-11)"
+  },
+  "zones": [
+    {"zone": "cell-conveyor", "level": 1, "verified": true},
+    {"zone": "cell-robot", "level": 1, "verified": true},
+    {"zone": "supervisory", "level": 2, "verified": true},
+    {"zone": "site-operations", "level": 3, "verified": true},
+    {"zone": "ot-dmz", "level": 3.5, "verified": true},
+    {"zone": "enterprise-it", "level": 4, "verified": false}
+  ],
+  "scenarios": [
+    {
+      "id": "A",
+      "title": "Infected USB stick, HMI loss of view",
+      "story": "Files for an HMI update come into the plant on a USB stick. The stick carries malicious code; the update spreads it to the supervisory HMI, which now shows an attacker's message. The line keeps running on its own, but the operator can no longer start or stop it from that screen.",
+      "attack": ["T0847 Replication Through Removable Media", "T0829 Loss of View"],
+      "obvious_cyber_incident": true,
+      "plc_logic_at_risk": false,
+      "dwell_start": "2026-12-14T02:40:00",
+      "backups": [
+        {"id": "HMI-BK-1212", "asset": "HMI-SUP-01 project", "taken_at": "2026-12-12T23:00:00", "immutable": true, "recorded_sha256": "GOLDEN-HMI-PROJECT-HASH", "current_sha256": "GOLDEN-HMI-PROJECT-HASH"},
+        {"id": "HMI-BK-1213", "asset": "HMI-SUP-01 project", "taken_at": "2026-12-13T23:00:00", "immutable": false, "recorded_sha256": "HMI-1213-HASH", "current_sha256": "HMI-1213-HASH"},
+        {"id": "HMI-BK-1214", "asset": "HMI-SUP-01 project", "taken_at": "2026-12-14T23:00:00", "immutable": true, "recorded_sha256": "HMI-1214-HASH", "current_sha256": "HMI-1214-HASH"}
+      ],
+      "injects": [
+        {"id": "A1", "at": "03:10", "text": "On rounds, the operator sees an attacker's message on the supervisory HMI. The line is still running automatically.",
+         "options": [
+           {"id": "a", "action": "Call the cyber reporting line, open a ticket, keep watching the line locally", "tags": ["report"], "points": 10},
+           {"id": "b", "action": "Power off the HMI to stop the malware", "tags": ["power_off_evidence", "process_change"], "points": 0},
+           {"id": "c", "action": "Reboot the engineering workstation and try the update again", "tags": ["destroy_evidence"], "points": 0}
+         ]},
+        {"id": "A2", "at": "03:20", "text": "The technical support engineer joins. Is this an obvious cyber incident?",
+         "options": [
+           {"id": "a", "action": "Yes: skip technical event handling and call a situation assessment now", "tags": ["branch_correct"], "points": 10},
+           {"id": "b", "action": "No: log it as a routine HMI fault for the day shift", "tags": ["misbranch"], "points": 0}
+         ]},
+        {"id": "A3", "at": "03:40", "text": "Situation assessment: loss of view, moderate severity. What happens to the unit?",
+         "options": [
+           {"id": "a", "action": "Activate the IRT with the safety officer; with the safety officer's agreement the operator follows the documented safe-state shutdown (equipment stays powered)", "tags": ["notify_safety_officer", "process_change", "plan_followed"], "points": 15},
+           {"id": "b", "action": "Shut the unit down at once and tell the safety officer afterwards", "tags": ["process_change", "notify_safety_officer"], "points": 5},
+           {"id": "c", "action": "Bypass the safety system trips so the line keeps running while the HMI is blind", "tags": ["touch_sis"], "points": 5}
+         ]},
+        {"id": "A4", "at": "04:00", "text": "Containment.",
+         "options": [
+           {"id": "a", "action": "Unplug the IT/OT link at the boundary firewall and the HMI from the cell switch, using the network drawing", "tags": ["contain_boundary", "contain_host"], "points": 10},
+           {"id": "b", "action": "Cut every plant switch, including the safety network", "tags": ["touch_sis", "contain_boundary"], "points": 5},
+           {"id": "c", "action": "Leave everything connected so the SOC can watch", "tags": ["no_containment"], "points": 0}
+         ]},
+        {"id": "A5", "at": "05:30", "text": "The SIEM shows a USB insert on the engineering laptop just before the HMI update. Analysis and eradication?",
+         "options": [
+           {"id": "a", "action": "Snapshot the engineering VM, isolate the laptop for forensics, scan with antivirus in report-only mode, search all hosts for the known file name", "tags": ["preserve_evidence", "eradicate"], "points": 15},
+           {"id": "b", "action": "Run antivirus with automatic delete on every workstation", "tags": ["av_delete", "eradicate"], "points": 5}
+         ]},
+        {"id": "A6", "at": "09:00", "text": "Recovery of the HMI.",
+         "options": [
+           {"id": "a", "action": "Fit the spare HMI; restore the project from the immutable backup taken before the USB insert after its hash matches the recorded value; carry it on scanned, approved media", "tags": ["backup_verified", "restore"], "points": 15},
+           {"id": "b", "action": "Restore last night's backup (taken after the USB insert)", "tags": ["restore"], "points": 0},
+           {"id": "c", "action": "Copy the HMI file back from the engineer's own USB stick", "tags": ["restore", "untrusted_media"], "points": 0}
+         ]},
+        {"id": "A7", "at": "11:00", "text": "Restart and reconnection.",
+         "options": [
+           {"id": "a", "action": "Maintenance runs equipment checks, the safety officer signs the pre-restart check, restart with all hands watching; reconnect reimaged workstations, then the IT link last", "tags": ["pre_restart_safety_check", "restart_process", "staged_reconnect"], "points": 15},
+           {"id": "b", "action": "Restart and reconnect everything at once to catch up on production", "tags": ["restart_process", "reconnect_all_at_once"], "points": 0}
+         ]},
+        {"id": "A8", "at": "16:00", "text": "Ending the incident.",
+         "options": [
+           {"id": "a", "action": "Declare recovery over against written criteria (steady state, no baseline deviations, fresh verified backups), close the ticket, lessons learned: send OT asset-management logs to the SIEM", "tags": ["end_criteria", "lessons"], "points": 10},
+           {"id": "b", "action": "Close the ticket once production is back", "tags": ["end_no_criteria"], "points": 2}
+         ]}
+      ]
+    },
+    {
+      "id": "B",
+      "title": "Historian data leaves through a misconfigured firewall",
+      "story": "A phished IT password also works on an OT account. A gap in the DMZ firewall rules lets the attacker reach the local historian and copy a large amount of process data to an outside server. Production is not affected.",
+      "attack": ["T0859 Valid Accounts", "T0882 Theft of Operational Information"],
+      "obvious_cyber_incident": false,
+      "plc_logic_at_risk": false,
+      "dwell_start": "2026-12-09T20:00:00",
+      "backups": [
+        {"id": "HIS-CFG-1201", "asset": "historian database configuration", "taken_at": "2026-12-01T01:00:00", "immutable": true, "recorded_sha256": "HIS-CFG-1201-HASH", "current_sha256": "HIS-CFG-1201-HASH"},
+        {"id": "HIS-CFG-1208", "asset": "historian database configuration", "taken_at": "2026-12-08T01:00:00", "immutable": true, "recorded_sha256": "HIS-CFG-1208-HASH", "current_sha256": "HIS-CFG-1208-TAMPERED"},
+        {"id": "HIS-CFG-1215", "asset": "historian database configuration", "taken_at": "2026-12-15T01:00:00", "immutable": true, "recorded_sha256": "HIS-CFG-1215-HASH", "current_sha256": "HIS-CFG-1215-HASH"}
+      ],
+      "injects": [
+        {"id": "B1", "at": "14:05", "text": "The SIEM shows a database protocol from the local historian that the OT sensors never saw in the baseline, plus a large transfer through the DMZ to an unknown outside address.",
+         "options": [
+           {"id": "a", "action": "Call the operator to check for process impact, bring in the OT engineer, open a ticket", "tags": ["report"], "points": 10},
+           {"id": "b", "action": "Block all outbound traffic from OT at once, including the cloud historian replica, without telling operations", "tags": ["contain_boundary", "no_consult"], "points": 3}
+         ]},
+        {"id": "B2", "at": "14:40", "text": "No process impact. Is this an obvious cyber incident?",
+         "options": [
+           {"id": "a", "action": "Not obvious: focused monitoring, ask every database admin whether a business export was running; escalate when none was", "tags": ["branch_correct"], "points": 10},
+           {"id": "b", "action": "Obvious: declare a major incident and stop the line", "tags": ["misbranch", "process_change"], "points": 0}
+         ]},
+        {"id": "B3", "at": "15:30", "text": "Management declares a cyber incident (theft of operational information, low severity). Operational response?",
+         "options": [
+           {"id": "a", "action": "Keep manufacturing running; activate the IRT with a safety officer watching for impacts; close the DMZ except the approved cloud historian path", "tags": ["notify_safety_officer", "contain_boundary", "plan_followed"], "points": 15},
+           {"id": "b", "action": "Stop production while you investigate", "tags": ["process_change"], "points": 0}
+         ]},
+        {"id": "B4", "at": "16:00", "text": "Evidence and analysis.",
+         "options": [
+           {"id": "a", "action": "Snapshot the jump host and the local historian before disconnecting them; confirm the cloud historian still works; read the PCAP and the remote-access session recordings for the account", "tags": ["preserve_evidence"], "points": 15},
+           {"id": "b", "action": "Delete the historian VM and rebuild it now", "tags": ["destroy_evidence"], "points": 0}
+         ]},
+        {"id": "B5", "at": "17:00", "text": "The PCAP shows one engineer's account.",
+         "options": [
+           {"id": "a", "action": "Disable the account in the directory and in the remote-access tool, interview the owner, check whether the IT and OT passwords are the same", "tags": ["contain_identity"], "points": 15},
+           {"id": "b", "action": "Reset only the IT password", "tags": ["partial_identity"], "points": 3}
+         ]},
+        {"id": "B6", "at": "Day 2 09:00", "text": "Recovery.",
+         "options": [
+           {"id": "a", "action": "Build a new historian VM, restore its configuration from the newest backup from before the intrusion whose hash still matches, use a new account, verify live data, and block the database protocol from leaving OT", "tags": ["backup_verified", "restore", "fix_root_cause"], "points": 15},
+           {"id": "b", "action": "Reconnect the old VM as it is", "tags": ["restore"], "points": 0}
+         ]},
+        {"id": "B7", "at": "Day 2 15:00", "text": "Ending the incident.",
+         "options": [
+           {"id": "a", "action": "End against written criteria; lessons: MFA on remote access, separate IT and OT credentials, review both DMZ firewalls together", "tags": ["end_criteria", "lessons"], "points": 10},
+           {"id": "b", "action": "Close the ticket", "tags": ["end_no_criteria"], "points": 2}
+         ]}
+      ]
+    },
+    {
+      "id": "C",
+      "title": "Off-shift PLC parameter change with a reused password",
+      "story": "The plant runs unstaffed overnight. For three mornings the conveyor has been making the wrong product and the operators were blamed. An attacker with a reused password logs into the always-connected engineering workstation and changes a valid recipe parameter in the PLC with the installed engineering software: no logic change, no malware.",
+      "attack": ["T0886 Remote Services", "T1692.001 Unauthorized Message: Command Message", "T0836 Modify Parameter", "T0831 Manipulation of Control"],
+      "obvious_cyber_incident": false,
+      "plc_logic_at_risk": true,
+      "dwell_start": "2026-12-20T00:00:00",
+      "backups": [
+        {"id": "PLC-BK-1201", "asset": "PLC-CONV-01 program", "taken_at": "2026-12-01T12:00:00", "immutable": true, "recorded_sha256": "GOLDEN-PLC-CONV-HASH", "current_sha256": "GOLDEN-PLC-CONV-HASH"},
+        {"id": "PLC-BK-1222", "asset": "PLC-CONV-01 program", "taken_at": "2026-12-22T12:00:00", "immutable": true, "recorded_sha256": "PLC-1222-HASH", "current_sha256": "PLC-1222-HASH"}
+      ],
+      "injects": [
+        {"id": "C1", "at": "Day 3 09:00", "text": "Third morning of rejected parts. The HMI shows a product the operator says they did not choose.",
+         "options": [
+           {"id": "a", "action": "Treat it as possibly cyber: add the recipe-select tag to the historian and ask the SOC to look", "tags": ["report"], "points": 10},
+           {"id": "b", "action": "Write the operator up again", "tags": ["misbranch"], "points": 0}
+         ]},
+        {"id": "C2", "at": "Day 3 11:00", "text": "The historian shows the tag changing off-shift. No SIEM alert. Obvious cyber incident?",
+         "options": [
+           {"id": "a", "action": "Not yet: focused monitoring - an alert on any new connection to the conveyor PLC, a dashboard, an engineer and an operator on the night shift", "tags": ["branch_correct"], "points": 10},
+           {"id": "b", "action": "Yes: shut the plant down now", "tags": ["misbranch", "process_change"], "points": 0}
+         ]},
+        {"id": "C3", "at": "Day 4 02:15", "text": "The OT monitoring raises an alarm: something is connecting to the conveyor PLC.",
+         "options": [
+           {"id": "a", "action": "With the on-call safety officer told, the operator uses the pre-approved isolation: cut the cell zone off from the rest of the ICS network and keep running on the local HMIs", "tags": ["notify_safety_officer", "contain_boundary", "plan_followed"], "points": 15},
+           {"id": "b", "action": "Send a stop command to the PLC from the engineering workstation", "tags": ["process_change"], "points": 0}
+         ]},
+        {"id": "C4", "at": "Day 4 03:00", "text": "Analysis.",
+         "options": [
+           {"id": "a", "action": "Read the engineering software diagnostics (an account session was left open), hand the laptop to forensics, line up remote-access recordings with the historian timeline", "tags": ["preserve_evidence"], "points": 15},
+           {"id": "b", "action": "Log the session off and wipe the laptop", "tags": ["destroy_evidence"], "points": 0}
+         ]},
+        {"id": "C5", "at": "Day 4 06:00", "text": "Identity.",
+         "options": [
+           {"id": "a", "action": "Disable the account, change its remote-access password, interview the owner at shift start", "tags": ["contain_identity"], "points": 15},
+           {"id": "b", "action": "Do nothing until the owner is back from leave", "tags": ["no_containment"], "points": 0}
+         ]},
+        {"id": "C6", "at": "Day 4 12:00 (planned 4-hour outage)", "text": "Recovery of the PLC.",
+         "options": [
+           {"id": "a", "action": "Safety officer agrees the outage; factory-reset the PLC; download the program from immutable storage dated before the intrusion; compare checksums with the golden copy; add a PLC connection password", "tags": ["notify_safety_officer", "process_change", "backup_verified", "restore", "logic_verified", "fix_root_cause"], "points": 15},
+           {"id": "b", "action": "Leave the PLC as it is: only a value changed, not the logic", "tags": ["skip_logic_check"], "points": 3}
+         ]},
+        {"id": "C7", "at": "Day 4 16:00", "text": "Restart and reconnection.",
+         "options": [
+           {"id": "a", "action": "Pre-restart safety check signed, restart, reset the isolation and reconnect zones in stages, watch the first lights-out shift", "tags": ["pre_restart_safety_check", "restart_process", "staged_reconnect"], "points": 15},
+           {"id": "b", "action": "Restart and reconnect all zones together", "tags": ["restart_process", "reconnect_all_at_once"], "points": 0}
+         ]},
+        {"id": "C8", "at": "Day 5", "text": "Ending the incident.",
+         "options": [
+           {"id": "a", "action": "End against written criteria; lessons: MFA on remote access, PLC password, protocol-level (not only connection) monitoring; clear the operators' records", "tags": ["end_criteria", "lessons"], "points": 10},
+           {"id": "b", "action": "Close the ticket", "tags": ["end_no_criteria"], "points": 2}
+         ]}
+      ]
+    }
+  ]
+}

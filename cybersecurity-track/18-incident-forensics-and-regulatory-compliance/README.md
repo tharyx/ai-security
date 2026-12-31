@@ -1,7 +1,7 @@
 # Module 18. Incident Forensics and Regulatory Compliance
 
-> **Time:** ~31 hours (after modules 05 to 10 and 14) · **Level:** SOC analyst moving towards incident lead, cloud security or GRC-facing engineer
-> **You will:** build the incident response program around the lifecycle you already know, run a PSIRT from report to advisory, collect evidence that survives a challenge, compute every breach-notification deadline for one incident across India, the EU, the UK, the US and Canada, explain sector rules for finance, healthcare and payments, and compare five privacy laws from data.
+> **Time:** ~37 hours (after modules 05 to 10 and 14) · **Level:** SOC analyst moving towards incident lead, cloud security or GRC-facing engineer
+> **You will:** build the incident response program around the lifecycle you already know, run a PSIRT from report to advisory, collect evidence that survives a challenge, compute every breach-notification deadline for one incident across India, the EU, the UK, the US and Canada, explain sector rules for finance, healthcare and payments, compare five privacy laws from data, and run an OT/ICS incident in a plant with a safety officer and a verified recovery.
 
 > **Educational, not legal advice.** Laws and regulator circulars change. Every rule here is simplified and marked "verify" where it is new or phased. Record the source and the date you checked it.
 
@@ -25,6 +25,7 @@ It links rather than repeats: the IR lifecycle and playbooks are in [05 lesson 0
 | 03 | [Breach notification across jurisdictions (+ lab a)](03-breach-notification-across-jurisdictions.md) | 6 h | CERT-In Directions; DPDP Rules; GDPR Art 33/34; NYDFS; SEC 8-K; HIPAA; GLBA |
 | 04 | [Sector regulation: finance, healthcare and payments (+ lab e)](04-sector-regulation-finance-health-payments.md) | 7 h | GLBA, Interagency Guidelines, NYDFS 500, RBI/SEBI/IRDAI; HIPAA Security Rule; PCI DSS v4.0.1 |
 | 05 | [Privacy laws compared (+ lab d)](05-privacy-laws-compared.md) | 5 h | CIPP basics; GDPR, UK GDPR, CCPA/CPRA, PIPEDA, DPDP |
+| 06 | [OT/ICS incident response and recovery (+ lab f)](06-ot-ics-incident-response-and-recovery.md) | 6 h | NIST SP 1800-41 (Dec 2026), NIST IR 8428; CSF 2.0 RC.RP; ATT&CK for ICS; GICSP/GRID-style OT incident handling |
 
 ![Breach notification clocks](../../images/cyb-18-breach-clocks.svg)
 
@@ -33,7 +34,7 @@ It links rather than repeats: the IR lifecycle and playbooks are in [05 lesson 0
 [`lab/`](lab/) is offline, deterministic, standard library + `aisec_lab` only. Every organisation, person, product, card number and CVE is fake (`.example` names, CVE year 2099, published test card numbers only).
 
 ```bash
-.venv/Scripts/python -m pytest cybersecurity-track/18-incident-forensics-and-regulatory-compliance -p no:cacheprovider     # 44 tests
+.venv/Scripts/python -m pytest cybersecurity-track/18-incident-forensics-and-regulatory-compliance -p no:cacheprovider     # 71 tests
 .venv/Scripts/python cybersecurity-track/18-incident-forensics-and-regulatory-compliance/lab/demo.py
 ```
 
@@ -44,8 +45,10 @@ It links rather than repeats: the IR lifecycle and playbooks are in [05 lesson 0
 | `psirt_intake.py` | (c) Product vulnerability reports: scope, duplicates, CVSS v3.1 (reused from the AI disclosure lab), fix targets, 90-day disclosure date, advisory with affected and fixed versions |
 | `privacy_compare.py` | (d) Data-driven comparison of GDPR, UK GDPR, CCPA/CPRA, PIPEDA and DPDP; answers questions from `fixtures/privacy_laws.json` |
 | `pan_tools.py` | (e) Luhn check, PAN masking, Luhn-filtered PAN discovery, simplified SAQ picker |
-| `fixtures/` | `incidents.json` (6 incidents), `vuln_reports.json` (5 reports), `privacy_laws.json` (5 laws) |
+| `ot_ir_tabletop.py` | (f) Lesson 06: three OT incident tabletops (USB stick and HMI loss of view, historian data theft, off-shift PLC change) scored two ways: points only (naive) vs a safety gate (never touch the SIS, safety officer before any process change, verified backup before restore, pre-restart check, PLC logic check); plan readiness gaps, restore-point picker (dwell time, immutability, hash), staged reconnection check. Run it on its own: `lab/ot_ir_tabletop.py` |
+| `fixtures/` | `incidents.json` (6 incidents), `vuln_reports.json` (5 reports), `privacy_laws.json` (5 laws), `ot_ir_scenarios.json` (plan, zones, 3 OT scenarios) |
 | `test_incident_forensics_compliance.py` | 44 tests; every deadline checked by hand against a calendar |
+| `test_ot_ir_tabletop.py` | 27 tests for the OT tabletop: each safety gate, warnings, readiness, restore point, reconnection order |
 
 Real output (summary lines from `demo.py`):
 

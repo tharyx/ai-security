@@ -12,9 +12,10 @@
 | # | Lesson | Week | Certification objective |
 |---|---|---|---|
 | 01 | [Risk concepts and NIST SP 800-30](01-risk-concepts.md) | 7 | Security+ domain 5 · CC domain 1 |
-| 02 | [NIST CSF 2.0](02-nist-csf-2.md) | 7 | Security+ domain 5 · CC domains 1, 2 |
+| 02 | [NIST CSF 2.0](02-nist-csf-2.md) (functions to subcategory IDs, policy tracing, CIS Controls v8.1 IG1–IG3) | 7 | Security+ domain 5 · CC domains 1, 2 |
 | 03 | [ISO/IEC 27001:2022](03-iso-27001-2022.md) | 8 | Security+ domain 5 · ISO 27001 foundation |
 | 04 | [Third-party risk, BIA and BC/DR](04-third-party-risk-bia-bcdr.md) | 8 | Security+ domains 3, 5 · CC domain 2 |
+| 05 | [NIST RMF and SP 800-53](05-nist-rmf-and-800-53.md) (seven steps, FIPS 199, 800-53B baselines, SSP, SAR, POA&M, ATO) | 8 | Security+ domain 5 · CC domain 1 · FedRAMP / CMMC background |
 
 ![How a risk is built and treated](../../images/cyb-04-risk-flow.svg)
 
@@ -64,6 +65,12 @@
 | `lab/samples/` | Synthetic registers (`risks.yaml`, `risks.csv`) and a synthetic `soa.yaml` for a fictional company |
 | `lab/demo.py` | Prints both reports (output shown in lessons 01 and 03) |
 | `lab/test_risk_iso_lab.py` | 16 tests |
+| `lab/cis_ig1_scorer.py` | Scores a CIS Controls v8.1 IG1 self-assessment (56 Safeguards): claimed vs checked score, by control and security function; flags evidence-free claims, N/A without reason or on must-have Safeguards, IG2/IG3 rows, no owner, stale reviews (lesson 02 §2.9) |
+| `lab/rmf_package_check.py` | Checks a fake RMF authorization package: FIPS 199 high-water mark vs baseline, 800-53 Rev. 5 control IDs, planned controls and SAR findings missing from the POA&M, POA&M owners/milestones/overdue, risk accepted by someone other than the AO, inherited controls with no provider, lapsed ATO (lesson 05) |
+| `lab/samples/cis_ig1_selfassessment.json`, `lab/samples/rmf_package.json` | Fake inputs for the two checkers |
+| `lab/test_cis_ig1_scorer.py`, `lab/test_rmf_package_check.py` | 10 + 10 tests (36 in the module) |
+
+Lesson 02's policy-to-CSF coverage check lives in the module 17 lab: [`policy_lint.py --csf`](../17-security-program-and-policy/lab/policy_lint.py).
 
 ## Mini-project: a one-page security risk report (about 4 hours)
 

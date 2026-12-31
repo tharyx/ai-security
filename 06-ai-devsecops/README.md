@@ -36,7 +36,7 @@ Run every lab test in the module:
 python -m pytest 06-ai-devsecops
 ```
 
-Expected: `272 passed`.
+Expected: `359 passed`.
 
 ## Module architecture
 

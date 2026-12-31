@@ -362,4 +362,4 @@ Pick one control you own at work (or in a home lab) and build its evidence the w
 
 ---
 
-Previous: [05. GRC vocabulary and registers](05-grc-vocabulary-and-registers.md) · [Module home](README.md)
+Previous: [05. GRC vocabulary and registers](05-grc-vocabulary-and-registers.md) · [Module home](README.md) · Next: [07. AI-assisted GRC](07-ai-assisted-grc.md)

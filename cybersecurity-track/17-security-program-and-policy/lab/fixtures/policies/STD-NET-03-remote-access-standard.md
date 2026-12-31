@@ -10,6 +10,7 @@
 | Effective | 2026-02-01 |
 | Next review | 2027-02-01 |
 | Parent | POL-NET-09 |
+| CSF subcategories | PR.AA-03, PR.IR-01 |
 
 ## Purpose
 

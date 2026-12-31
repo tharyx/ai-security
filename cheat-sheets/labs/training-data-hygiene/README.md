@@ -3,7 +3,7 @@
 > **"Types of AI Security" cheat-sheet gap-filler:** *Data Security: protects what the model learns.*
 > **Read first:** [02 model-threats](../../../02-llm-security/model-threats/README.md) (section 2.2, data and model poisoning) · [CAISP ch6 supply chain](../../../caisp-course/ch6-supply-chain-attacks-in-ai/README.md) ([lesson 01: AI supply chain attacks](../../../caisp-course/ch6-supply-chain-attacks-in-ai/01-supply-chain-overview-and-ai-attacks.md), [trojanized-models lab](../../../caisp-course/ch6-supply-chain-attacks-in-ai/labs/trojanized-models/)) · [03 document-security](../../../03-rag-security/document-security/README.md) (secure RAG ingestion) · [03 vector-db-security](../../../03-rag-security/vector-db-security/README.md) (lock down vector DB access)
 
-**Time:** 60 to 75 minutes. **Tests:** 16, all offline (stdlib + pytest + `aisec_lab`). **Data:** every ticket, e-mail, phone, PAN-like, Aadhaar-like and card-like value is FAKE and generated at runtime from a fixed seed. Only test systems you own or have written permission to test.
+**Time:** 60 to 75 minutes, plus 30 for the [synthetic-share gate](#synthetic-share-gate-and-model-collapse). **Tests:** 29 (16 + 13 for the gate), all offline (stdlib + pytest + `aisec_lab`). **Data:** every ticket, e-mail, phone, PAN-like, Aadhaar-like and card-like value is FAKE and generated at runtime from a fixed seed. Only test systems you own or have written permission to test.
 
 ![Naive vs hardened training-data pipeline](../../../images/cs-training-data-hygiene.svg)
 
@@ -131,6 +131,69 @@ How to read it:
 - **Clean acc** goes up from 0.943 to 1.000 because poison, duplicated mislabeled rows and the bad annotator's labels are removed. Data hygiene is a security control **and** a quality control.
 - The "hardened" pipeline keeps 367 of 544 rows. Rejected rows should go to a quarantine table with a reason (the `report` dict), not be silently deleted.
 
+## Synthetic-share gate and model collapse
+
+**Why:** synthetic data is useful (rare classes, privacy, cost), but when models learn from data that models wrote, generation after generation, the rare cases disappear first and the model drifts towards a narrow average: **model collapse** (Shumailov et al., Nature 2024; the concept and the evidence are in [02 model-threats §2.10](../../../02-llm-security/model-threats/README.md#210-synthetic-and-recursive-training-data-model-collapse)). In a company, AI-made data arrives three ways: text that AI wrote and you scraped or bought, your own model's outputs coming back as data (accepted drafts, logs), and your own model's decisions used as labels (auto-routed tickets). [`synthetic_gate.py`](synthetic_gate.py) is a gate in front of training that needs a **provenance flag on every row** (`RowProvenance`: origin, generator, generation, human-verified) and applies six rules:
+
+| Rule | What it stops |
+|---|---|
+| SYN001 | A row with no provenance flag is quarantined: no flag, no training |
+| SYN002 | **Recursive** synthetic rows (made by a model that itself learned from synthetic data, generation 2+) |
+| SYN003 | The model's own decisions used as labels without a person checking them (a feedback loop) |
+| SYN004 | Synthetic share above the cap, overall (20%) and **per label** (30%); human rows are never dropped by the cap |
+| SYN005 | An evaluation set that contains non-human rows (grading the model on its own homework) |
+| SYN006 | Synthetic rows much less varied than the human rows (type/token ratio), an early sign of collapse |
+
+`simulate_generations()` is a toy model-collapse experiment: 40 ticket topics with a long-tailed (Zipf) frequency, a "model" that fits topic frequencies by counting, and three regimes: **replace** (train only on the last generation's output), **accumulate** (keep all earlier data; the regime Gerstgrasser et al., 2024, found avoids collapse) and **fresh_real** (10% new human data every generation).
+
+```text
+.venv/Scripts/python cheat-sheets/labs/training-data-hygiene/synthetic_gate.py
+```
+
+Real output:
+
+```text
+Synthetic-share gate (FAKE tickets; provenance flag per row)
+  incoming rows: 560  by origin: {'human': 240, 'model_label': 40, 'model_log': 30, 'synthetic': 240, 'unknown': 10}
+  SYN001  10 unflagged row(s) quarantined
+  SYN002  40 recursive synthetic row(s) quarantined
+  SYN003  20 unverified model-label row(s) quarantined
+  SYN004  165 synthetic row(s) over the cap quarantined
+  SYN006  synthetic rows are less varied than human rows (type/token 0.048 vs 0.100)
+  accepted 325, quarantined 235, accepted set within caps: True
+  synthetic share after the gate: {'cap': 0.2, 'cap_per_label': 0.3, 'share_overall': 0.2, 'label_billing': 0.167, 'label_fraud': 0.298, 'label_technical': 0.13}
+  with the caps switched off: synthetic share 0.469, fraud label 0.689
+
+  accuracy           on REAL held-out (300)   on SYNTHETIC test set (120)
+  everything              0.980                    1.000
+  gated                   1.000                    1.000
+  human only              1.000                    1.000
+  generator only          0.687                    1.000
+  eval-set check, synthetic test set: [('SYN005', '120 non-human row(s) in the evaluation set')]
+  eval-set check, real held-out:      []
+
+Model collapse toy: topics (of 40, long-tailed) the model can still produce
+  replace     [35, 29, 26, 24, 23, 21, 19, 18, 17, 16]
+  accumulate  [35, 35, 35, 35, 35, 35, 35, 35, 35, 35]
+  fresh_real  [35, 30, 27, 26, 27, 26, 28, 27, 25, 27]
+```
+
+How to read it:
+
+- Without the caps, synthetic rows are 47% of the training set and **69% of the fraud class**: the augmentation job made the rows people wanted more of. The per-label cap is what stops one class from becoming mostly synthetic.
+- Half of the auto-routed tickets were checked by a person and kept; the unchecked half (with the router's mistakes as labels) is quarantined.
+- The **generator only** row is the warning: a router trained only on generator output scores 1.000 on a test set the same generator wrote and 0.687 on real tickets. Never evaluate on data from the pipeline you are testing.
+- In the collapse toy, five rare topics never made it into the first 200 real rows (35, not 40): even human data has a tail limit. Under **replace**, every topic that draws zero rows once is gone for good, and the model can produce 16 of 40 topics after ten generations. **Accumulate** keeps all 35. A 10% slice of **fresh real** data each generation slows the loss but does not stop it.
+- SYN006 uses a crude measure (type/token ratio depends on sample size); treat it as a prompt to look at the rows, not a verdict.
+
+**Checking the work.** Ask for the share of synthetic rows per label (not only overall), how each row is flagged and whether "unknown" counts as synthetic, who wrote the evaluation set, and what happened to accuracy on the rare classes. A model card that says "trained on 2 million examples" without the split is not evidence.
+
+**Break it yourself (gate):**
+
+1. Set `max_share_per_label=0.99` but keep `max_share=0.20`. What happens to the fraud class share?
+2. Flip `human_verified` to `True` for every `auto-` row. What does accuracy on the real held-out set do, and why?
+3. In `simulate_generations`, change `sample` from 200 to 2000. Do the tails last longer? Why does more data delay collapse but not prevent it under `replace`?
+
 ## Defenses, mapped to real controls
 
 | Lab control | Real-world equivalent | Notes |
@@ -187,6 +250,7 @@ Only test systems you own or have written permission to test.
 - PII must be removed **before** training. A model, or the example store behind it, is a copy of its training data, and similarity search is a query interface to that copy.
 - Checksums and context words turn a noisy regex into a usable PII detector. Measure false positives on things like order ids, or people will switch the detector off.
 - Dedupe and label cleaning are cheap and improve quality as well as security. Keep a report of what each stage removed and why, as audit evidence.
+- AI-made rows need a provenance flag and a cap per label, model decisions are not labels until a person checks them, and the evaluation set must be real human data. Otherwise the model can look perfect while it slowly forgets the rare cases (model collapse).
 
 ## Interview questions
 
@@ -204,4 +268,8 @@ Classify and minimise first: do not collect fields you do not need. Then run a P
 
 <details><summary><b>Q4. What does cleanlab's confident learning actually do, and what are its limits?</b></summary>
 It uses out-of-sample predicted probabilities from any model. For each class it sets a threshold, usually the average confidence the model gives to rows labelled with that class. A row is suspicious when the model is unsure about its given label but confident about another class. Limits: it depends on the model being reasonably good, it can flag hard but correct examples, and it misses noise that is systematic enough to become the majority for some kind of input. Use it to rank rows for human review, not to delete automatically.
+</details>
+
+<details><summary><b>Q5. Your fraud model is retrained monthly and the team wants to add synthetic fraud examples. What controls do you require?</b></summary>
+A provenance flag on every row (human, synthetic, model output, model-made label), with unflagged rows kept out; a cap on synthetic rows overall and per class, because augmentation piles up in the class you wanted more of; no recursive synthetic data; the model's own decisions used as labels only after a person checks them; and an evaluation set of real, held-out fraud cases that the generator never saw. In this lab a router trained only on generator output looks perfect on a generator-written test set (1.000) and gets 0.687 on real tickets. I would also track recall on the rare fraud patterns over time, because model collapse removes the rare cases first.
 </details>

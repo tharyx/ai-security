@@ -141,6 +141,67 @@ Section 2.4 covers sites and recovery plans; [networking lesson 10](../02-networ
 
 **For a SOC analyst:** resilience features show up in alerts. A health-check failure storm can be an attack or a failed deployment; a sudden autoscaling event can be a DDoS, a crypto-mining compromise or a product launch; a cluster failover at 03:00 deserves a look at what failed. Attackers target the shared parts: the load balancer's certificate, the cluster's storage, the image pipeline that every autoscaled instance comes from.
 
+### 2.8 Recovery execution: playbooks, backup integrity and ending recovery
+
+Sections 2.3 to 2.5 set the targets and the plan. This section is about the day you actually recover from a cyber attack, which is different from recovering from a flood: the attacker may still be inside, and the backups may be infected.
+
+**NIST SP 800-184** (*Guide for Cybersecurity Event Recovery*, December 2016) splits recovery into two phases:
+
+- **Tactical recovery:** carrying out a **recovery playbook** written before the incident. The guide describes organising a playbook into **initiation** (what triggers it, who declares it), **execution** (ordered steps, dependencies, checks) and **termination** (when and how recovery ends). It says it is not itself a playbook; it tells you how to plan and prepare one, ideally one per type of cyber event.
+- **Strategic recovery:** using the lessons to improve the organisation's controls (all the CSF functions) so the next event is less likely and less damaging.
+
+A one-page recovery playbook, per incident type:
+
+| Part | Content | Example (ransomware on the file servers) |
+|---|---|---|
+| Trigger and authority | Who may start it, after what | Incident commander, once containment is confirmed |
+| Preconditions | What must be true first | Attacker access removed; credentials reset; clean build environment ready |
+| Restore order | Dependencies first | Directory and DNS, then storage, then file servers, then applications |
+| Restore point rule | Which backup is allowed | Newest backup from **before** the earliest attacker activity, immutable copy, hash verified |
+| Verification | How each step is proven | Malware scan of restored data, configuration compared with the baseline, test logons |
+| Reconnection | In stages | Isolated clean network first, then internal users, then partners and internet |
+| Communication | Who is told, when | Status to staff every 4 hours; regulator updates per [module 18 lesson 03](../18-incident-forensics-and-regulatory-compliance/03-breach-notification-across-jurisdictions.md) |
+| End criteria | When recovery is over | See the table below |
+
+**What CSF 2.0 expects** (Recover function, *Incident Recovery Plan Execution*, RC.RP; paraphrased, check the official text):
+
+| ID | In short |
+|---|---|
+| RC.RP-01 | The recovery part of the incident response plan is executed once the incident response process starts it |
+| RC.RP-02 | Recovery actions are selected, scoped, prioritised and performed |
+| **RC.RP-03** | **The integrity of backups and other restoration assets is verified before they are used** |
+| RC.RP-04 | Critical mission functions and cybersecurity risk management are considered when setting post-incident operational norms |
+| RC.RP-05 | Restored assets are verified, systems and services are restored, and normal operating status is confirmed |
+| **RC.RP-06** | **The end of incident recovery is declared based on criteria, and incident-related documentation is completed** |
+
+The communication outcomes sit next to them (RC.CO: recovery activities and progress communicated to stakeholders; public updates through approved methods and messaging). PR.DS-11 (backups created, protected, maintained and tested) is the Protect-side partner of RC.RP-03.
+
+**Verifying a backup before you restore it (RC.RP-03).**
+
+1. **Date against dwell time.** When did the attacker first get in (earliest evidence, not first alert)? Anything taken after that may contain their persistence: accounts, scheduled tasks, web shells, changed configuration.
+2. **Integrity.** Compare a hash of the backup with the hash recorded **when it was taken**, stored somewhere the attacker could not reach. Immutable or offline storage reduces the risk but is not a substitute for the check.
+3. **Restore into isolation first.** A clean, separate network; scan the restored data and systems with current signatures and the incident's IOCs; compare configuration with the known-good baseline.
+4. **Application checks.** Databases: `RMAN VALIDATE`, consistency checks, row counts against the last known totals, and a review of users, roles and triggers created during the dwell time.
+5. **Record it.** Which backup, its hash, who checked it, when. Auditors and regulators ask.
+
+For OT (PLC programs, HMI projects, engineering workstations), NIST's **SP 1339** *OT Backup Quick Start Guide* (June 2026) covers which assets to back up and how to build backups into change management and test them; restoring them safely is in [module 18, lesson 06](../18-incident-forensics-and-regulatory-compliance/06-ot-ics-incident-response-and-recovery.md#28-recovery-from-known-good-verified-in-stages).
+
+**Criteria for ending recovery (RC.RP-06).** "The system is up" is not a criterion. Write them in the playbook:
+
+| Criterion | Evidence |
+|---|---|
+| Critical services restored and tested by their business owners | Sign-off per service |
+| No sign of the attacker for an agreed watch period | Hunting results; EDR and SIEM quiet for the IOCs and techniques seen |
+| Root cause addressed, or a compensating control in place | Change records (patch, MFA, firewall rule) |
+| Fresh backups taken after recovery and verified | Backup job reports with hashes |
+| Monitoring raised for a defined post-incident period | Detection changes, watch list |
+| Documentation complete | Incident report, decisions log, evidence register, lessons-learned actions with owners |
+| Notifications and regulator updates done | Notification log |
+
+**Rotation is not recovery.** Resetting passwords and keys removes one access path; it does not restore integrity. Recovery is finished only when the restored systems are verified and the end criteria are met.
+
+**Checking the work.** When an MSP, a cloud provider or your AI assistant reports "restored and verified", ask: which backup (ID and timestamp), compared with which dwell-time estimate, what hash was recorded at backup time and what does it show now, where was it restored first, which scans and checks were run, and who signed which end criterion. A screenshot of a green "restore succeeded" job is evidence that the copy worked, not that the copy was clean.
+
 ---
 
 ## 3. Hands-on
@@ -154,6 +215,7 @@ No new code lab. Reuse and extend the risk register lab.
 5. **RFP security section (45 minutes).** For a fictional payroll SaaS, write the security part of an RFP: ten requirements, which are deal-breakers, how many of the 100 scoring points security gets, the evidence you will ask for (assurance report, pen test summary), and a right-to-audit and breach-notice clause in your own words. Add a one-line conflict-of-interest declaration for the evaluators.
 6. **Resilience review.** For the order system in your mini BIA, mark which of clustering, load balancing, autoscaling, multi-region and platform diversity it would need to meet its RTO, and write one security catch for each choice.
 7. **Optional free tools:** OpenSSF Scorecard and `pip-audit` / `npm audit` show the health of open-source dependencies (software supply chain). Use them on a small personal project.
+8. **Recovery playbook (45 minutes, section 2.8).** For the order system in your mini BIA, write the one-page playbook from section 2.8 for ransomware. Then take three backups with made-up timestamps and hashes (one after the attacker's first activity, one on mutable storage, one whose current hash differs from the recorded one) and decide which you may restore. Check your reasoning against `pick_restore_point` in the [module 18 OT tabletop lab](../18-incident-forensics-and-regulatory-compliance/lab/ot_ir_tabletop.py), which applies the same rule.
 
 ---
 
@@ -265,6 +327,18 @@ Only when the copies really are independent. Two operating systems that share on
 People (enough trained staff, cross-training, succession), technology (tools and licences that scale) and infrastructure (compute, storage, bandwidth, power and cooling, with headroom for a full failover to one site).
 </details>
 
+<details><summary><b>Q20. What is a recovery playbook and how is it organised?</b></summary>
+A pre-written, per-incident-type procedure for the tactical recovery phase (NIST SP 800-184): initiation (trigger, authority, preconditions), execution (restore order by dependency, restore-point rule, verification, staged reconnection, communication) and termination (end criteria and documentation). Strategic recovery then feeds the lessons into the wider security program.
+</details>
+
+<details><summary><b>Q21. How do you verify a backup before restoring after ransomware?</b></summary>
+Pick one taken before the earliest attacker activity; compare its hash with the hash recorded at backup time; prefer immutable or offline copies; restore into an isolated network first; scan with current signatures and the incident's IOCs; compare configuration and accounts with the known-good baseline; record the backup ID, hash and checker. This is CSF 2.0 RC.RP-03.
+</details>
+
+<details><summary><b>Q22. When is recovery over?</b></summary>
+When written criteria are met and documented (CSF 2.0 RC.RP-06): critical services restored and accepted by owners, no attacker activity over an agreed watch period, root cause fixed or compensated, fresh verified backups, monitoring raised, notifications done and the incident documentation complete. Not when the dashboard turns green.
+</details>
+
 ---
 
 ## 8. Checklist
@@ -275,6 +349,7 @@ People (enough trained staff, cross-training, succession), technology (tools and
 - [ ] I can explain why restore tests matter in numbers, not words.
 - [ ] I can put EOI, RFI, RFP and RFQ in order and say where security requirements go, and explain right to audit, conflict of interest and rules of engagement.
 - [ ] I can explain clustering, load balancing, autoscaling, platform diversity, multi-cloud and capacity planning, with one security catch for each.
+- [ ] I wrote a one-page recovery playbook for one incident type, with a restore-point rule, verification steps (RC.RP-03) and end criteria (RC.RP-06).
 
 ## 9. References
 
@@ -283,5 +358,8 @@ People (enough trained staff, cross-training, succession), technology (tools and
 - CISA Cybersecurity Tabletop Exercise Packages (CTEP).
 - NIST IR 8374 Rev. 1 (ransomware profile).
 - CompTIA Security+ objectives (SY0-801 objectives 3.4 and 5.3): https://www.comptia.org/en-us/certifications/security/v8/; ISC2 CC domain 2.
+- NIST SP 800-184, *Guide for Cybersecurity Event Recovery* (December 2016): https://csrc.nist.gov/pubs/sp/800/184/final
+- NIST CSF 2.0 (CSWP 29), Recover function (RC.RP, RC.CO) and PR.DS-11: https://doi.org/10.6028/NIST.CSWP.29
+- NIST SP 1339, *OT Backup Quick Start Guide* (June 2026): https://csrc.nist.gov/pubs/sp/1339/final
 
-**Back to:** [Module 04 overview](README.md)
+**Next:** [05 · NIST RMF and SP 800-53](05-nist-rmf-and-800-53.md) · **Back to:** [Module 04 overview](README.md)

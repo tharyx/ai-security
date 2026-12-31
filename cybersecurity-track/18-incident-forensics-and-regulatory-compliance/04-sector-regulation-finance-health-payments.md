@@ -1,7 +1,7 @@
 # 04. Sector regulation: finance, healthcare and payments
 
 > **Module:** 18 · Incident Forensics and Regulatory Compliance · **Time:** ~7 hours
-> **You will:** explain what banks, insurers, market intermediaries, hospitals and merchants must do for security in the US and India, prepare for a regulatory examination, map the HIPAA Security Rule to NIST CSF 2.0, and handle the PCI DSS basics this repo had not covered yet (PAN, Luhn, SAQ types, scoping).
+> **You will:** explain what banks, insurers, market intermediaries, hospitals and merchants must do for security in the US and India, prepare for a regulatory examination, map the HIPAA Security Rule to NIST CSF 2.0, check whether health data used for AI training is really de-identified under HIPAA (Safe Harbor vs Expert Determination), and handle the PCI DSS basics this repo had not covered yet (PAN, Luhn, SAQ types, scoping).
 > **Certification map:** CISSP Domain 1; CISA and CRISC (regulatory compliance); HCISPP; PCI Professional (PCIP) basics; NIST CSF 2.0 GV.OC.
 > **Lab:** [`lab/pan_tools.py`](lab/pan_tools.py) (part e of [`lab/demo.py`](lab/demo.py)).
 
@@ -14,7 +14,7 @@
 - Regulated sectors do not ask for *different* security; they ask for **written, board-owned, tested and evidenced** security, and they inspect it.
 - **US finance:** GLBA (privacy and the Safeguards Rule), the banking agencies' Interagency Guidelines, FFIEC examinations, and NYDFS Part 500 for New York licensees, which since its 2023 amendment demands a CISO, MFA everywhere, an asset inventory and annual certification.
 - **India finance:** RBI (cyber security framework 2016, IT governance master direction 2023, IT outsourcing 2023, FREE-AI report 2025, model risk management and responsible-AI guidance Dec 2026), SEBI's CSCRF (2024) and its AI responsibility rule (reg. 16C, 2025), and IRDAI's 2023 guidelines, all on top of CERT-In.
-- **Healthcare (US):** the HIPAA Security Rule's administrative, physical and technical safeguards; HITECH and the Omnibus Rule made business associates directly liable; a 2025 proposal would make MFA and encryption mandatory (status: verify).
+- **Healthcare (US):** the HIPAA Security Rule's administrative, physical and technical safeguards; HITECH and the Omnibus Rule made business associates directly liable; a 2025 proposal would make MFA and encryption mandatory (status: verify). For AI training data, the Privacy Rule's two **de-identification** methods (Safe Harbor's 18 identifiers, or an Expert Determination) decide whether data is still PHI.
 - **Payments:** PCI DSS v4.0.1. The repo already teaches the requirements as code; this lesson adds the PAN, the Luhn check, SAQ types and scoping.
 
 ---
@@ -95,6 +95,42 @@ The rule protects **electronic protected health information (ePHI)** held by **c
 **The 2025 proposal.** In January 2025 HHS proposed the first major update to the Security Rule: removing the required/addressable distinction, requiring MFA and encryption with limited exceptions, an asset inventory and network map, vulnerability scans and pen tests, restoring critical systems within 72 hours, and annual compliance audits. **Check whether it has been finalised and when it applies.**
 
 India has no HIPAA equivalent: health data is personal data under the DPDP Act, and the Ayushman Bharat Digital Mission has its own health data management policy for participants.
+
+#### De-identification: Safe Harbor vs Expert Determination, and why AI training data cares
+
+The HIPAA **Privacy Rule** (45 CFR 164.514(a)–(c)) says health information that has been properly **de-identified is no longer PHI**, so the Privacy Rule stops applying to it. That is why every "we trained our clinical model on de-identified data" claim rests on this section. There are exactly two methods:
+
+| | **Safe Harbor**, 164.514(b)(2) | **Expert Determination**, 164.514(b)(1) |
+|---|---|---|
+| How | Remove **18 kinds of identifiers** of the patient *and of their relatives, employers and household members*, **and** have no actual knowledge that what is left could identify the person | A person with appropriate statistical and scientific knowledge applies accepted methods, concludes the re-identification risk is **very small** (alone or combined with other reasonably available information) and **documents the methods and results** |
+| Strength | Mechanical, easy to audit | Keeps more useful detail (dates, finer geography) when the risk analysis supports it |
+| Weakness | Loses data that models need (exact dates, locations); still fails on free text and rare cases | Depends on the expert, the assumptions and the recipient; the report is evidence you must keep and re-check when things change |
+
+**The 18 Safe Harbor identifiers** (164.514(b)(2)(i)(A)–(R), in our short words): (A) names; (B) geography smaller than a state, except the first three ZIP digits when the area those digits cover has **more than 20,000 people** (otherwise use `000`); (C) all **date elements except the year** directly related to the person (birth, admission, discharge, death) and **ages over 89** (group them as 90 or older); (D) phone numbers; (E) fax numbers; (F) email addresses; (G) Social Security numbers; (H) medical record numbers; (I) health plan beneficiary numbers; (J) account numbers; (K) certificate and licence numbers; (L) vehicle identifiers and serial numbers, including plates; (M) device identifiers and serial numbers; (N) web URLs; (O) IP addresses; (P) biometric identifiers such as finger and voice prints; (Q) full-face photographs and comparable images; (R) **any other unique identifying number, characteristic or code**.
+
+**Re-identification codes (164.514(c)).** A covered entity may keep a code that lets *it* re-link the records, but only if the code is **not derived from information about the person** and cannot be translated to identify them, and the entity does not use or disclose it for other purposes or reveal how it works. A hash of the medical record number is derived from it, so it does not meet this condition. Use a random token with the lookup table kept elsewhere.
+
+**Not the same as a limited data set.** A *limited data set* (164.514(e)) removes direct identifiers but can keep dates, city, state and ZIP code; it is **still PHI** and can be shared only under a data use agreement. Vendors and AI assistants mix these up often.
+
+**Why it matters for AI training data:**
+
+- **Free text defeats mechanical removal.** Clinical notes mention names, relatives' jobs, "the only liver transplant in this town last March". Item (R) and the actual-knowledge condition catch these, and pattern-based scrubbers miss many of them. Sample and review scrubbed notes by hand before training.
+- **Images carry identifiers** in DICOM headers and burned-in text, and head CT or MRI scans can be rendered into a recognisable face (item (Q) territory).
+- **Rare conditions and small populations** are unique even without the 18 items, which is where an expert determination is the honest route.
+- **Models memorise.** A model trained on records that were *not* properly de-identified can regurgitate PHI later; once you know it does, the "no actual knowledge" condition is in trouble. Canary and extraction tests ([08-ai-compliance lesson 07](../../08-ai-compliance/07-privacy-preserving-ai-and-explainability.md#28-machine-unlearning-deleting-from-a-trained-model)) are the evidence.
+- **Derived data inherits the problem.** Embeddings, fine-tuning sets, prompt logs and evaluation sets built from PHI are PHI unless they themselves meet one of the two methods. An AI vendor receiving PHI to train or host a model needs a **BAA**, whatever it calls the data.
+
+**The India angle.** Indian medical-coding, revenue-cycle, transcription and AI data-labelling companies process US PHI every day as business associates or their subcontractors, so HIPAA reaches them through the BAA chain. The DPDP Act has no Safe Harbor list: whether data is still personal data depends on whether a person can be identified from it, so a HIPAA-de-identified US dataset is not automatically "outside DPDP" for Indian patients' data, and the reverse holds too.
+
+**How to check a "de-identified" dataset** (from a vendor, a data-science colleague or an AI pipeline):
+
+1. Which method: Safe Harbor or Expert Determination? "Anonymised" or "masked" is neither.
+2. Safe Harbor: scan structured fields *and* free text for all 18 kinds, including (R); check ZIP3 values against the 20,000-population list; check that no full dates or ages over 89 remain; check the re-identification code is random, not a hash of an identifier.
+3. Expert Determination: ask for the report (who, which methods, which risk threshold, which assumptions about recipients and other available data, which conditions and limits, and the date) and check that the data you received matches what the expert assessed.
+4. Is it really a limited data set (dates and ZIPs kept)? Then it is still PHI and needs a data use agreement.
+5. For AI use: was it scrubbed before tokenisation and embedding, were images' headers and burned-in text handled, and is there a test showing the trained model does not emit identifiers?
+
+For the SOC: label training buckets that hold PHI, alert on PHI-pattern DLP hits flowing into AI tools or unapproved training storage, and treat a "de-identified" bucket that DLP keeps firing on as an incident to investigate, not as noise.
 
 ### 2.5 Payments: PCI DSS v4.0.1 basics
 
@@ -211,6 +247,10 @@ Real output, part (e):
 
 <details><summary><b>Q8. A broker's bought-in AI tool gives a client wrong advice. Who is responsible under SEBI's rules, and what evidence do you want?</b></summary>Under reg. 16C of the SEBI Intermediaries Regulations (in force since February 2025) the broker is solely responsible for the output of AI tools it relies on, whether built or bought. Evidence: the tool in the AI inventory (and the quarterly AI/ML report), pre-release and periodic test results, human review records for client-facing output, AI-use disclosure, and the vendor contract's audit and incident clauses.</details>
 
+<details><summary><b>Q9. A US hospital client sends your team in India "de-identified" notes to fine-tune a summarisation model. What do you check before training?</b></summary>Which HIPAA method was used. For Safe Harbor: all 18 identifier kinds removed for the patient and their relatives, employers and household members, including in free text and item (R) unique characteristics; ZIP3 only where the area has more than 20,000 people; no date elements except the year and no ages over 89; any re-identification code random, not derived from an identifier; and no actual knowledge that the rest identifies someone. For Expert Determination: the expert's documented methods, results, assumptions and conditions, and that our use matches them. If dates and ZIPs are still there, it is a limited data set, still PHI, and needs a data use agreement (and we would need a BAA anyway as the party handling PHI). Before training I would sample notes by hand, and after training run extraction tests for identifiers.</details>
+
+<details><summary><b>Q10. Safe Harbor vs Expert Determination in one sentence each?</b></summary>Safe Harbor: remove a fixed list of 18 identifier kinds and have no actual knowledge the rest can identify anyone. Expert Determination: a qualified expert applies accepted statistical methods, documents them, and concludes that the risk of re-identification by the anticipated recipient is very small.</details>
+
 ---
 
 ## 8. Checklist
@@ -219,6 +259,7 @@ Real output, part (e):
 - [ ] I can name the RBI, SEBI and IRDAI instruments and what they add to CERT-In.
 - [ ] I can explain SEBI reg. 16C and RBI's 2026 model risk management guidance for an AI system.
 - [ ] I can map five HIPAA standards to CSF 2.0 functions.
+- [ ] I can name the two HIPAA de-identification methods, list the 18 Safe Harbor identifier kinds, and explain why free-text notes and model memorisation make AI training data the hard case.
 - [ ] I can compute a Luhn check by hand for 4111 1111 1111 1111.
 - [ ] I can choose an SAQ for three merchant setups and explain why.
 
@@ -235,6 +276,8 @@ Real output, part (e):
 - RBI, Guidance on Regulatory Principles for Model Risk Management, 2026: https://www.rbi.org.in/scripts/bs_viewcontent.aspx?Id=5240 · Guidance on Responsible Adoption of AI in the Financial Sector, 2026: https://www.rbi.org.in/scripts/NotificationUser.aspx?Id=13782&Mode=0 · FREE-AI report: https://www.rbi.org.in/Scripts/PublicationReportDetails.aspx?ID=1306
 - IRDAI guidelines: https://irdai.gov.in/
 - HHS HIPAA Security Rule and NPRM: https://www.hhs.gov/hipaa/for-professionals/security/
+- 45 CFR 164.514 (de-identification, re-identification codes, limited data sets): read it in the Electronic Code of Federal Regulations (eCFR), Title 45, Part 164, Subpart E, section 164.514
+- HHS OCR, *Guidance Regarding Methods for De-identification of PHI* (Expert Determination and Safe Harbor): https://www.hhs.gov/hipaa/for-professionals/privacy/special-topics/de-identification/index.html
 - NIST SP 800-66 Rev. 2: https://csrc.nist.gov/pubs/sp/800/66/r2/final
 - PCI SSC document library (PCI DSS v4.0.1, SAQs): https://www.pcisecuritystandards.org/document_library/
 - **Further reading from your library:** *Developing Cybersecurity Programs and Policies in an AI-Driven World* (Omar Santos, 4th ed., Pearson), chapters 13 (financial institutions, examinations, fintech and digital assets), 14 (HIPAA Security Rule, HITECH and Omnibus) and 15 (PCI compliance, PAN and Luhn, SAQs). Check its PCI details against v4.0.1 and its HIPAA section against the 2025 proposal.

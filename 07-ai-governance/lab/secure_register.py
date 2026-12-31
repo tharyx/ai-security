@@ -39,6 +39,9 @@ Oversight = Literal["none", "sample_review", "approve_each", "human_decides"]
 DecisionImpact = Literal["none", "informs_human", "automated_decision"]
 DataClass = Literal["public", "internal", "confidential", "personal", "sensitive_personal"]
 Status = Literal["proposed", "pilot", "production", "retired"]
+# The organization's own role(s) for this system, in ISO/IEC 22989 terms (Lesson 01 section 2.6).
+AIRole = Literal["ai_provider", "ai_producer", "ai_customer", "ai_partner", "ai_subject",
+                 "relevant_authority"]
 
 # Organizational policy: uses the company will not build or buy at all.
 PROHIBITED_USES = {
@@ -129,6 +132,7 @@ class AISystem(BaseModel):
     last_review: date | None = None
     egress_domains: list[str] = []
     exceptions: list[PolicyException] = []
+    ai_roles: list[AIRole] = []  # optional; read by impact_assessment.py
 
 
 class LenientAISystem(AISystem):

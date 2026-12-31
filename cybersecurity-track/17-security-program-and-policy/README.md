@@ -29,13 +29,13 @@ Check the official ISC2 and CompTIA pages before booking any exam.
 [`lab/`](lab/) is offline, deterministic, standard library + `aisec_lab` only. Every policy, person, dataset, host and system is fake (`.example` names, fictional bank). The lab's "today" is fixed at 2026-12-17 so results never change.
 
 ```bash
-.venv/Scripts/python -m pytest cybersecurity-track/17-security-program-and-policy -p no:cacheprovider     # 46 tests
+.venv/Scripts/python -m pytest cybersecurity-track/17-security-program-and-policy -p no:cacheprovider     # 55 tests
 .venv/Scripts/python cybersecurity-track/17-security-program-and-policy/lab/demo.py
 ```
 
 | File | Purpose |
 |---|---|
-| `policy_lint.py` | (a) Lints a policy library: required components per document type, owner/version/review header, procedure steps inside policies, orphan or wrong-level parents, Flesch Reading Ease computed by hand, passive and jargon sentences, stale review dates, guidelines that say "must" |
+| `policy_lint.py` | (a) Lints a policy library: required components per document type, owner/version/review header, procedure steps inside policies, orphan or wrong-level parents, Flesch Reading Ease computed by hand, passive and jargon sentences, stale review dates, guidelines that say "must". With `--csf PROFILE` it traces each document's declared NIST CSF 2.0 subcategories to a target profile in `fixtures/csf_profiles.json` and lists uncovered and stale-only subcategories (taught in [04.02 §2.8](../04-risk-management-and-iso27001/02-nist-csf-2.md#28-csf-20-at-subcategory-level-ids-mappings-and-tracing-a-policy)) |
 | `handling_matrix.py` | (b) Classification + handling standard as data; checks a data-flow inventory for personal-mail, unencrypted, public-AI, enterprise-AI-over-class, print, storage and disposal violations |
 | `joiner_mover_leaver.py` | (c) Reconciles HR events with access grants: leavers past SLA (and used after leaving), privilege creep on movers, missing NDA/AUP/AI-AUP, access before NDA, overdue training, orphan accounts |
 | `pqc_inventory.py` | (d) Scores a crypto inventory by quantum risk x data shelf life x exposure, applies Mosca's inequality, assigns waves, flags agility and vendor issues, exports a CBOM-shaped JSON |
@@ -44,6 +44,7 @@ Check the official ISC2 and CompTIA pages before booking any exam.
 | `demo.py` | Prints parts (a) to (d) |
 | `test_security_program_policy.py` | 30 tests, one per claim in the lessons |
 | `test_data_protection_lab.py` | 16 tests for `data_protection.py` |
+| `test_policy_lint_csf.py` | 9 tests for the CSF 2.0 traceability check in `policy_lint.py` |
 
 Real output (summary lines from `demo.py`):
 

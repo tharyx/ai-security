@@ -1,6 +1,6 @@
 # Chapter 05: Static Analysis (SAST) and Secrets in the CI/CD Pipeline
 
-This chapter covers **finding vulnerabilities and leaked secrets in source code before it runs**: what SAST is and where it struggles, how to embed SpotBugs (successor of FindBugs), Brakeman and Bandit, how secret scanning works (including the history of a git repository), why a pre-commit hook is not your gate, and how to **write custom rules** with regular expressions, ASTs and data and control flow (taint) analysis. Five labs run offline with fixtures and tests; **Java, Ruby, Bandit, TruffleHog and the network are not required**.
+This chapter covers **finding vulnerabilities and leaked secrets in source code before it runs**: what SAST is and where it struggles, how to embed SpotBugs (successor of FindBugs), Brakeman and Bandit, how secret scanning works (including the history of a git repository), why a pre-commit hook is not your gate, and how to **write custom rules** with regular expressions, ASTs and data and control flow (taint) analysis, then how to use one confirmed bug to **hunt for its variants** and fix the whole bug class. Six labs run offline with fixtures and tests; **Java, Ruby, Bandit, TruffleHog and the network are not required**.
 
 > **Safety.** All scanned code is fixture code that is only parsed. Every secret is FAKE and **built at runtime from pieces**, so no source file contains a token-shaped literal. The git lab uses a temporary repository and isolated git config. Scan only code you own.
 
@@ -20,7 +20,7 @@ This chapter covers **finding vulnerabilities and leaked secrets in source code 
 | [CDP 5] using SpotBugs to scan Java code. | [01 section 3](01-sast-basics-and-tools.md#3-tools-by-language); [real-tools/sast-tools.md](real-tools/sast-tools.md) | [spotbugs-java-scan](labs/spotbugs-java-scan/README.md) |
 | [CDP 5] using trufflehog/gitrob to scan for secrets in CI/CD pipeline. | [Lesson 02](02-secrets-scanning-and-pre-commit.md) (gitrob is unmaintained; TruffleHog, gitleaks, detect-secrets are current); [real-tools/secrets-tools.md](real-tools/secrets-tools.md) | [trufflehog-gitrob-secrets](labs/trufflehog-gitrob-secrets/README.md) |
 | [CDP 5] using brakeman/bandit to scan Ruby on Rails and Python Code Base. | [01 section 3](01-sast-basics-and-tools.md#3-tools-by-language); [real-tools/sast-tools.md](real-tools/sast-tools.md) | [brakeman-bandit](labs/brakeman-bandit/README.md) |
-| [CDE 3] Advanced Static Analysis (SAST) in CI/CD pipeline | [Lesson 02](02-secrets-scanning-and-pre-commit.md), [Lesson 03](03-custom-rules-regex-ast-graph.md) | [bandit-custom-checks](labs/bandit-custom-checks/README.md), [custom-rules-regex-ast-graph](labs/custom-rules-regex-ast-graph/README.md) |
+| [CDE 3] Advanced Static Analysis (SAST) in CI/CD pipeline | [Lesson 02](02-secrets-scanning-and-pre-commit.md), [Lesson 03](03-custom-rules-regex-ast-graph.md), [Lesson 04](04-variant-analysis-and-custom-rules.md) (variant analysis, extension) | [bandit-custom-checks](labs/bandit-custom-checks/README.md), [custom-rules-regex-ast-graph](labs/custom-rules-regex-ast-graph/README.md), [variant-analysis](labs/variant-analysis/README.md) |
 | [CDE 3] Why pre-commit hooks are not a good fit in DevSecOps. | [02 section 5](02-secrets-scanning-and-pre-commit.md#5-why-pre-commit-hooks-are-not-a-good-fit-in-devsecops) (SVG); contrast with repo [CSE ch2 pre-commit-hooks](../../csse-course/ch2-attacking-code-and-application-supply-chain/labs/pre-commit-hooks/README.md), [sca-sast-pre-commit](../../csse-course/ch2-attacking-code-and-application-supply-chain/labs/sca-sast-pre-commit/README.md), [exploiting-pre-commit-hooks](../../csse-course/ch2-attacking-code-and-application-supply-chain/labs/exploiting-pre-commit-hooks/README.md) | [trufflehog-gitrob-secrets](labs/trufflehog-gitrob-secrets/README.md) (CI range scan) |
 | [CDE 3] Writing custom rules to weed out false positives and improve the quality of the results. | [03 section 1](03-custom-rules-regex-ast-graph.md#1-why-write-custom-rules-at-all) | [bandit-custom-checks](labs/bandit-custom-checks/README.md) (5 false positives down to 0) |
 | [CDE 3] Various approaches to write custom rules in free and paid tools | [03 sections 2 to 4](03-custom-rules-regex-ast-graph.md#2-three-approaches) (SVG); [real-tools/semgrep-codeql.md](real-tools/semgrep-codeql.md) | [custom-rules-regex-ast-graph](labs/custom-rules-regex-ast-graph/README.md) |
@@ -49,7 +49,8 @@ This chapter covers **finding vulnerabilities and leaked secrets in source code 
 3. [Lesson 02](02-secrets-scanning-and-pre-commit.md), then [trufflehog-gitrob-secrets](labs/trufflehog-gitrob-secrets/README.md) and the [secrets tools guide](real-tools/secrets-tools.md). About 3 hours.
 4. [Lesson 03](03-custom-rules-regex-ast-graph.md), then [bandit-custom-checks](labs/bandit-custom-checks/README.md) and [custom-rules-regex-ast-graph](labs/custom-rules-regex-ast-graph/README.md). About 5 hours.
 5. [Real-tool notes](real-tools/sast-tools.md) and [Semgrep and CodeQL](real-tools/semgrep-codeql.md). About 1 hour.
-6. Then [Chapter 06: Dynamic Analysis](../06-dynamic-analysis/README.md).
+6. [Lesson 04: variant analysis](04-variant-analysis-and-custom-rules.md), then the [variant-analysis lab](labs/variant-analysis/README.md). About 3.5 hours.
+7. Then [Chapter 06: Dynamic Analysis](../06-dynamic-analysis/README.md).
 
 ## Lab index
 
@@ -62,6 +63,7 @@ All labs run offline: `.venv/Scripts/python -m pytest devsecops-course/05-static
 | [trufflehog-gitrob-secrets](labs/trufflehog-gitrob-secrets/README.md) | using trufflehog/gitrob to scan for secrets in CI/CD pipeline | 13 (3 need git) |
 | [brakeman-bandit](labs/brakeman-bandit/README.md) | using brakeman/bandit to scan Ruby on Rails and Python Code Base | 9 |
 | [custom-rules-regex-ast-graph](labs/custom-rules-regex-ast-graph/README.md) | Regular expressions, Abstract Syntax Trees, Graphs | 12 |
+| [variant-analysis](labs/variant-analysis/README.md) | Extension: one fixed bug → derived AST rule → hunt in three sibling repos → recurrence by bug class | 19 |
 
 Hedged guides for real tools: [SAST tools](real-tools/sast-tools.md), [secrets tools](real-tools/secrets-tools.md), [Semgrep and CodeQL](real-tools/semgrep-codeql.md).
 
